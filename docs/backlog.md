@@ -13,10 +13,7 @@ Empty.
 
 ## 2. Next — small, concrete
 
-| # | Item | Size | Origin |
-|---|---|---|---|
-| 2e.1 | `tests/evals` red since 2.8 (1391c9f6): 10 cases call builders with `organism=` / `organisms=` the builders no longer take (`resolve_gene`, `genes_by_function`, `list_publications`, `list_experiments`(+summary), `genes_by_homolog_group`(+summary), `differential_expression_by_gene`, `differential_expression_by_ortholog`). Fix the eval runner / cases to the new resolver path. | S | absorb 2026-11-25 |
-| 2e.2 | `gene_derived_metrics` `by_metric` has no tiebreak on equal `count` — order follows storage, so a rebuild reorders the golden. Add `derived_metric_id` as secondary sort key. | S | absorb 2026-11-25 |
+Empty.
 
 ## 3. Larger — needs a spec / design
 

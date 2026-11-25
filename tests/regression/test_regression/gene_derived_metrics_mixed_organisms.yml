@@ -12,30 +12,25 @@ by_compartment:
   count: 4
 by_metric:
 - count: 1
-  derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:pangenome_membership
-  metric_type: pangenome_membership
-  name: MED4 core vs flexible genome assignment (Wang 2014)
-  value_kind: categorical
+  derived_metric_id: derived_metric:1462-2920.15834:s3_mit9313_abundance:cell_abundance_biovolume_normalized
+  metric_type: cell_abundance_biovolume_normalized
+  name: MIT9313 whole-cell protein abundance (biovolume-normalized, Trypsin/Lys-C)
+  value_kind: numeric
 - count: 1
   derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:expression_level_class
   metric_type: expression_level_class
   name: MED4 RPKM expression-level class (Wang 2014)
   value_kind: categorical
 - count: 1
-  derived_metric_id: derived_metric:science.1243457:s2_med4_vesicle_proteome:predicted_subcellular_localization
-  metric_type: predicted_subcellular_localization
-  name: MED4 vesicle protein PSORTb predicted localization (Biller 2014 Table S2)
+  derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:pangenome_membership
+  metric_type: pangenome_membership
+  name: MED4 core vs flexible genome assignment (Wang 2014)
   value_kind: categorical
 - count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:internal_tss_count
-  metric_type: internal_tss_count
-  name: Internal TSS count
-  value_kind: numeric
-- count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:antisense_tss_count
-  metric_type: antisense_tss_count
-  name: Antisense TSS count
-  value_kind: numeric
+  derived_metric_id: derived_metric:gb-2010-11-5-r54:halflife_table:expressed_above_background
+  metric_type: expressed_above_background
+  name: Expressed above background at t0
+  value_kind: boolean
 - count: 1
   derived_metric_id: derived_metric:gb-2010-11-5-r54:halflife_table:expression_at_t0_log2
   metric_type: expression_at_t0_log2
@@ -50,6 +45,46 @@ by_metric:
   derived_metric_id: derived_metric:gb-2010-11-5-r54:halflife_table:rna_half_life_min
   metric_type: rna_half_life_min
   name: mRNA half-life (min)
+  value_kind: numeric
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:antisense_tss_count
+  metric_type: antisense_tss_count
+  name: Antisense TSS count
+  value_kind: numeric
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:has_primary_tss
+  metric_type: has_primary_tss
+  name: Has mapped primary TSS (gTSS)
+  value_kind: boolean
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:internal_tss_count
+  metric_type: internal_tss_count
+  name: Internal TSS count
+  value_kind: numeric
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:antisense_tss_count
+  metric_type: antisense_tss_count
+  name: Antisense TSS count
+  value_kind: numeric
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:has_primary_tss
+  metric_type: has_primary_tss
+  name: Has mapped primary TSS (gTSS)
+  value_kind: boolean
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:internal_tss_count
+  metric_type: internal_tss_count
+  name: Internal TSS count
+  value_kind: numeric
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:minus10_element_score
+  metric_type: minus10_element_score
+  name: -10 element score (best gTSS)
+  value_kind: numeric
+- count: 1
+  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:tss_distance_to_cds
+  metric_type: tss_distance_to_cds
+  name: TSS distance to CDS (5^UTR length)
   value_kind: numeric
 - count: 1
   derived_metric_id: derived_metric:journal.pone.0043432:table_s2_waldbauer_diel_metrics:damping_ratio
@@ -67,11 +102,6 @@ by_metric:
   name: Transcript amplitude (log2)
   value_kind: numeric
 - count: 1
-  derived_metric_id: derived_metric:journal.pone.0043432:table_s2_waldbauer_diel_metrics:protein_transcript_lag_h
-  metric_type: protein_transcript_lag_h
-  name: Protein-transcript lag (h)
-  value_kind: numeric
-- count: 1
   derived_metric_id: derived_metric:journal.pone.0043432:table_s2_waldbauer_diel_metrics:peak_time_protein_h
   metric_type: peak_time_protein_h
   name: Time of peak protein abundance (h)
@@ -82,56 +112,26 @@ by_metric:
   name: Time of peak transcript abundance (h)
   value_kind: numeric
 - count: 1
+  derived_metric_id: derived_metric:journal.pone.0043432:table_s2_waldbauer_diel_metrics:protein_transcript_lag_h
+  metric_type: protein_transcript_lag_h
+  name: Protein-transcript lag (h)
+  value_kind: numeric
+- count: 1
   derived_metric_id: derived_metric:science.1243457:s2_med4_vesicle_proteome:mascot_identification_probability
   metric_type: mascot_identification_probability
   name: MED4 vesicle protein Mascot identification probability (Biller 2014 Table
     S2)
   value_kind: numeric
 - count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:has_primary_tss
-  metric_type: has_primary_tss
-  name: Has mapped primary TSS (gTSS)
-  value_kind: boolean
-- count: 1
-  derived_metric_id: derived_metric:gb-2010-11-5-r54:halflife_table:expressed_above_background
-  metric_type: expressed_above_background
-  name: Expressed above background at t0
-  value_kind: boolean
+  derived_metric_id: derived_metric:science.1243457:s2_med4_vesicle_proteome:predicted_subcellular_localization
+  metric_type: predicted_subcellular_localization
+  name: MED4 vesicle protein PSORTb predicted localization (Biller 2014 Table S2)
+  value_kind: categorical
 - count: 1
   derived_metric_id: derived_metric:science.1243457:s2_med4_vesicle_proteome:vesicle_proteome_member
   metric_type: vesicle_proteome_member
   name: MED4 protein detected in vesicle proteome (Biller 2014 Table S2)
   value_kind: boolean
-- count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:has_primary_tss
-  metric_type: has_primary_tss
-  name: Has mapped primary TSS (gTSS)
-  value_kind: boolean
-- count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:tss_distance_to_cds
-  metric_type: tss_distance_to_cds
-  name: TSS distance to CDS (5^UTR length)
-  value_kind: numeric
-- count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:minus10_element_score
-  metric_type: minus10_element_score
-  name: -10 element score (best gTSS)
-  value_kind: numeric
-- count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:internal_tss_count
-  metric_type: internal_tss_count
-  name: Internal TSS count
-  value_kind: numeric
-- count: 1
-  derived_metric_id: derived_metric:1462-2920.15834:s3_mit9313_abundance:cell_abundance_biovolume_normalized
-  metric_type: cell_abundance_biovolume_normalized
-  name: MIT9313 whole-cell protein abundance (biovolume-normalized, Trypsin/Lys-C)
-  value_kind: numeric
-- count: 1
-  derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:antisense_tss_count
-  metric_type: antisense_tss_count
-  name: Antisense TSS count
-  value_kind: numeric
 by_metric_type:
 - count: 2
   metric_type: internal_tss_count

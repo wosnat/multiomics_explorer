@@ -5535,6 +5535,33 @@ class TestGeneDerivedMetrics:
         assert data["by_metric"][0]["count"] == 4
         assert data["by_metric"][1]["count"] == 1
 
+    def test_by_metric_ties_broken_by_derived_metric_id(self):
+        """Backlog 2e.2: equal counts must not follow Cypher collect order
+        (storage order — a rebuild reorders the golden)."""
+        from unittest.mock import MagicMock, patch
+        mock_conn = MagicMock()
+
+        def dm(dm_id, count):
+            return {"derived_metric_id": dm_id, "name": dm_id,
+                    "metric_type": "x", "value_kind": "numeric", "count": count}
+
+        mock_summary = [{
+            "total_matching": 6, "total_derived_metrics": 4,
+            "genes_with_metrics": 1, "genes_without_metrics": 0,
+            "not_found": [], "not_matched": [],
+            "by_value_kind": [], "by_metric_type": [],
+            "by_metric": [dm("dm:c", 1), dm("dm:a", 1), dm("dm:z", 3),
+                          dm("dm:b", 1)],
+            "by_compartment": [], "by_treatment_type": [],
+            "by_background_factors": [], "by_publication": [],
+        }]
+        mock_conn.execute_query.side_effect = [mock_summary, []]
+        with patch("multiomics_explorer.api.functions._validate_organism_inputs"):
+            data = api.gene_derived_metrics(
+                ["X"], conn=mock_conn, summary=True)
+        assert [m["derived_metric_id"] for m in data["by_metric"]] == [
+            "dm:z", "dm:a", "dm:b", "dm:c"]
+
     def test_not_found_plumbed_through(self):
         from unittest.mock import MagicMock, patch
         mock_conn = MagicMock()

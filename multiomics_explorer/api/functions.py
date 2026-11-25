@@ -7097,9 +7097,11 @@ def gene_derived_metrics(
 
     total_matching = raw_summary["total_matching"]
 
-    # by_metric is already shaped — sort by count desc; no rename
+    # by_metric is already shaped — sort by count desc, ties by
+    # derived_metric_id (collect order is storage order); no rename
     by_metric = sorted(
-        raw_summary["by_metric"], key=lambda x: x["count"], reverse=True)
+        raw_summary["by_metric"],
+        key=lambda x: (-x["count"], x["derived_metric_id"]))
 
     envelope = {
         "total_matching": total_matching,
