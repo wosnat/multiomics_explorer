@@ -145,8 +145,8 @@ genes_by_function(search_text="chaperone", summary=True)
   "total_matching": 3635,
   "by_organism": [
     {"organism_name": "Pseudomonas putida KT2440", "count": 63},
-    {"organism_name": "Shewanella sp. W3-18-1", "count": 55},
     {"organism_name": "Marinobacter (MarRef v6)", "count": 55},
+    {"organism_name": "Shewanella sp. W3-18-1", "count": 55},
     ...
   ],
   "by_organism_truncated": null,

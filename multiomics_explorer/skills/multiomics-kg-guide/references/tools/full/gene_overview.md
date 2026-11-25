@@ -115,9 +115,9 @@ gene_overview(locus_tags=["PMM1428"])
   "by_organism": [{"organism_name": "Prochlorococcus MED4", "count": 1}],
   "by_category": [{"category": "Unknown", "count": 1}],
   "by_annotation_type": [
-    {"annotation_type": "go_mf", "count": 1},
-    {"annotation_type": "pfam", "count": 1},
     {"annotation_type": "cog_category", "count": 1},
+    {"annotation_type": "go_mf", "count": 1},
+    {"annotation_type": "interpro", "count": 1},
     ...
   ],
   "by_annotation_state": [{"annotation_state": "informative_multi", "count": 1}],
@@ -208,9 +208,9 @@ gene_overview(locus_tags=["MIT1002_01809"])
   "by_organism": [{"organism_name": "Alteromonas macleodii MIT1002", "count": 1}],
   "by_category": [{"category": "Transcription", "count": 1}],
   "by_annotation_type": [
+    {"annotation_type": "cog_category", "count": 1},
     {"annotation_type": "go_bp", "count": 1},
     {"annotation_type": "go_mf", "count": 1},
-    {"annotation_type": "pfam", "count": 1},
     ...
   ],
   "by_annotation_state": [{"annotation_state": "informative_multi", "count": 1}],
@@ -279,9 +279,9 @@ gene_overview(locus_tags=["PMM0372", "PMM0001"])
     {"category": "Replication and repair", "count": 1}
   ],
   "by_annotation_type": [
-    {"annotation_type": "go_bp", "count": 2},
-    {"annotation_type": "go_mf", "count": 2},
-    {"annotation_type": "go_cc", "count": 2},
+    {"annotation_type": "brite", "count": 2},
+    {"annotation_type": "cog_category", "count": 2},
+    {"annotation_type": "cyanorak_role", "count": 2},
     ...
   ],
   "by_annotation_state": [{"annotation_state": "informative_multi", "count": 2}],
@@ -394,9 +394,9 @@ gene_overview(locus_tags=["HP15_1897"])
   "by_organism": [{"organism_name": "Marinobacter (MarRef v6)", "count": 1}],
   "by_category": [{"category": "Carbohydrate metabolism", "count": 1}],
   "by_annotation_type": [
-    {"annotation_type": "pfam", "count": 1},
+    {"annotation_type": "brite", "count": 1},
+    {"annotation_type": "cazy", "count": 1},
     {"annotation_type": "cog_category", "count": 1},
-    {"annotation_type": "kegg", "count": 1},
     ...
   ],
   "by_annotation_state": [{"annotation_state": "informative_multi", "count": 1}],
@@ -462,9 +462,9 @@ gene_overview(locus_tags=["MIT1002_03660"])
   "by_organism": [{"organism_name": "Alteromonas macleodii MIT1002", "count": 1}],
   "by_category": [{"category": "Post-translational modification", "count": 1}],
   "by_annotation_type": [
-    {"annotation_type": "go_bp", "count": 1},
-    {"annotation_type": "go_mf", "count": 1},
-    {"annotation_type": "go_cc", "count": 1},
+    {"annotation_type": "brite", "count": 1},
+    {"annotation_type": "cog_category", "count": 1},
+    {"annotation_type": "ec", "count": 1},
     ...
   ],
   "by_annotation_state": [{"annotation_state": "informative_multi", "count": 1}],

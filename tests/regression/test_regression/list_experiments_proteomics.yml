@@ -3248,10 +3248,10 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Axenic status of the SS120 cultures is not stated in the paper.
-  distinct_gene_count: 362
+  distinct_gene_count: 397
   experiment_id: 10.1128/mSystems.00008-17_azaserine_ss120_proteomics
   experiment_name: 'SS120 proteomics: control vs azaserine (N-limitation proxy)'
-  gene_count: 362
+  gene_count: 397
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -3261,8 +3261,8 @@ rows:
   omics_type: PROTEOMICS
   organism_name: Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   publication_doi: 10.1128/mSystems.00008-17
-  significant_down_count: 335
-  significant_up_count: 27
+  significant_down_count: 368
+  significant_up_count: 29
   table_scope: significant_only
   table_scope_detail: Only significantly-changing proteins reported in S3 (up + down).
   time_point_count: 1
@@ -3275,11 +3275,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '335'
+  - '368'
   time_point_significant_up:
-  - '27'
+  - '29'
   time_point_totals:
-  - '362'
+  - '397'
   treatment_type:
   - nitrogen
 - authors:

@@ -122,8 +122,8 @@ genes_by_boolean_metric(metric_types=['vesicle_proteome_member'])
   "by_value": [{"value": "flagged", "count": 59}],
   "top_categories": [
     {"gene_category": "Unknown", "count": 12},
-    {"gene_category": "Stress response and adaptation", "count": 9},
     {"gene_category": "Cell wall and membrane", "count": 9},
+    {"gene_category": "Stress response and adaptation", "count": 9},
     ...
   ],
   "by_metric": [
@@ -278,8 +278,8 @@ genes_by_boolean_metric(metric_types=['vesicle_proteome_member'], summary=True)
   "by_value": [{"value": "flagged", "count": 59}],
   "top_categories": [
     {"gene_category": "Unknown", "count": 12},
-    {"gene_category": "Stress response and adaptation", "count": 9},
     {"gene_category": "Cell wall and membrane", "count": 9},
+    {"gene_category": "Stress response and adaptation", "count": 9},
     ...
   ],
   "by_metric": [

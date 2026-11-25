@@ -295,8 +295,8 @@ genes_by_categorical_metric(metric_types=['predicted_subcellular_localization'],
   ],
   "top_categories": [
     {"gene_category": "Unknown", "count": 12},
-    {"gene_category": "Stress response and adaptation", "count": 9},
     {"gene_category": "Cell wall and membrane", "count": 9},
+    {"gene_category": "Stress response and adaptation", "count": 9},
     ...
   ],
   "by_metric": [

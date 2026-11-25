@@ -165,8 +165,8 @@ assays_by_metabolite(metabolite_ids=["kegg.compound:C00074"])
   "total_matching": 20,
   "by_evidence_kind": [{"evidence_kind": "quantifies", "count": 18}, {"evidence_kind": "flags", "count": 2}],
   "by_organism": [
-    {"organism_name": "Prochlorococcus MIT9313", "count": 8},
     {"organism_name": "Prochlorococcus MIT9301", "count": 8},
+    {"organism_name": "Prochlorococcus MIT9313", "count": 8},
     {"organism_name": "Prochlorococcus MIT0801", "count": 2},
     ...
   ],
@@ -246,9 +246,9 @@ assays_by_metabolite(metabolite_ids=["kegg.compound:C00041"], summary=True)
   "total_matching": 6,
   "by_evidence_kind": [{"evidence_kind": "quantifies", "count": 4}, {"evidence_kind": "flags", "count": 2}],
   "by_organism": [
-    {"organism_name": "Prochlorococcus MIT9313", "count": 2},
+    {"organism_name": "Prochlorococcus MIT9301", "count": 2},
     {"organism_name": "Prochlorococcus MIT9312", "count": 2},
-    {"organism_name": "Prochlorococcus MIT9301", "count": 2}
+    {"organism_name": "Prochlorococcus MIT9313", "count": 2}
   ],
   "by_compartment": [
     {"compartment": "whole_cell", "count": 3},
@@ -257,20 +257,20 @@ assays_by_metabolite(metabolite_ids=["kegg.compound:C00041"], summary=True)
   ],
   "by_assay": [
     {
-      "assay_id": "metabolite_assay:1462-2920.15834:s7_metabolites_vesicles_mit9313:relative_peak_area_biovolume_nor...",
-      "count": 1
-    },
-    {
-      "assay_id": "metabolite_assay:1462-2920.15834:s7_metabolites_vesicles_mit9312:relative_peak_area_biovolume_nor...",
+      "assay_id": "metabolite_assay:1462-2920.15834:s7_metabolites_cells_mit9312:relative_peak_area_biovolume_normal...",
       "count": 1
     },
     {
       "assay_id": "metabolite_assay:1462-2920.15834:s7_metabolites_cells_mit9313:relative_peak_area_biovolume_normal...",
       "count": 1
     },
+    {
+      "assay_id": "metabolite_assay:1462-2920.15834:s7_metabolites_vesicles_mit9312:relative_peak_area_biovolume_nor...",
+      "count": 1
+    },
     ...
   ],
-  "by_detection_status": [{"detection_status": "not_detected", "count": 2}, {"detection_status": "detected", "count": 2}],
+  "by_detection_status": [{"detection_status": "detected", "count": 2}, {"detection_status": "not_detected", "count": 2}],
   "by_flag_value": [{"flag_value": false, "count": 2}],
   "by_stereo_assignment": [{"stereo_assignment": "dominant_form_assumed", "count": 6}],
   "metabolites_with_evidence": ["kegg.compound:C00041"],

@@ -117,7 +117,7 @@ list_metabolite_assays(summary=True)
   "by_organism": [
     {"organism_name": "Prochlorococcus MIT9313", "count": 5},
     {"organism_name": "Prochlorococcus MIT9301", "count": 4},
-    {"organism_name": "Prochlorococcus MIT9312", "count": 2},
+    {"organism_name": "Prochlorococcus MIT0801", "count": 2},
     ...
   ],
   "by_value_kind": [{"value_kind": "numeric", "count": 12}, {"value_kind": "boolean", "count": 2}],
@@ -134,8 +134,8 @@ list_metabolite_assays(summary=True)
   ],
   "by_treatment_type": [
     {"treatment_type": "compartment", "count": 4},
-    {"treatment_type": "phosphorus", "count": 4},
     {"treatment_type": "growth_phase", "count": 4},
+    {"treatment_type": "phosphorus", "count": 4},
     ...
   ],
   "by_background_factors": [{"background_factor": "axenic", "count": 14}, {"background_factor": "light", "count": 6}],

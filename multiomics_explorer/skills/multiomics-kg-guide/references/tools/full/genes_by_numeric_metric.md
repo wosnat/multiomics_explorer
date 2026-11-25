@@ -341,7 +341,7 @@ genes_by_numeric_metric(metric_types=['cell_abundance_biovolume_normalized'], me
   "top_categories": [
     {"gene_category": "Translation", "count": 52},
     {"gene_category": "Unknown", "count": 41},
-    {"gene_category": "Stress response and adaptation", "count": 34},
+    {"gene_category": "Carbohydrate metabolism", "count": 34},
     ...
   ],
   "genes_per_metric_max": 157,

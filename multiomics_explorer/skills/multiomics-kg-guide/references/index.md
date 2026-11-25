@@ -69,14 +69,14 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_homologs/full` — ~2068 tok
 - `docs://tools/gene_neighbors/full` — ~3354 tok
 - `docs://tools/gene_ontology_terms/full` — ~9558 tok
-- `docs://tools/gene_overview/full` — ~9834 tok
+- `docs://tools/gene_overview/full` — ~9842 tok
 - `docs://tools/gene_response_profile/full` — ~5468 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
 - `docs://tools/genes_by_categorical_metric/full` — ~5291 tok
 - `docs://tools/genes_by_function/full` — ~2785 tok
 - `docs://tools/genes_by_homolog_group/full` — ~2581 tok
 - `docs://tools/genes_by_metabolite/full` — ~11102 tok
-- `docs://tools/genes_by_numeric_metric/full` — ~6350 tok
+- `docs://tools/genes_by_numeric_metric/full` — ~6348 tok
 - `docs://tools/genes_by_ontology/full` — ~14810 tok
 - `docs://tools/genes_in_cluster/full` — ~1987 tok
 - `docs://tools/kegg_module_completeness/full` — ~5712 tok
@@ -88,8 +88,8 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/list_filter_values/full` — ~7313 tok
 - `docs://tools/list_metabolite_assays/full` — ~3667 tok
 - `docs://tools/list_metabolites/full` — ~12595 tok
-- `docs://tools/list_organisms/full` — ~12260 tok
-- `docs://tools/list_publications/full` — ~8062 tok
+- `docs://tools/list_organisms/full` — ~12264 tok
+- `docs://tools/list_publications/full` — ~8056 tok
 - `docs://tools/metabolites_by_flags_assay/full` — ~4422 tok
 - `docs://tools/metabolites_by_gene/full` — ~12215 tok
 - `docs://tools/metabolites_by_quantifies_assay/full` — ~6095 tok

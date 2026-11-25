@@ -113,8 +113,8 @@ list_organisms()
   "total_matching": 123,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 11},
-    {"cluster_type": "time_course", "count": 3},
     {"cluster_type": "condition_comparison", "count": 3},
+    {"cluster_type": "time_course", "count": 3},
     ...
   ],
   "by_organism_type": [
@@ -312,8 +312,8 @@ list_organisms(summary=True)
   "total_matching": 123,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 11},
-    {"cluster_type": "time_course", "count": 3},
     {"cluster_type": "condition_comparison", "count": 3},
+    {"cluster_type": "time_course", "count": 3},
     ...
   ],
   "by_organism_type": [
@@ -412,9 +412,9 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Alteromonas macleodii MI
   "total_entries": 123,
   "total_matching": 2,
   "by_cluster_type": [
-    {"cluster_type": "genomic_island", "count": 1},
     {"cluster_type": "decay_pattern", "count": 1},
     {"cluster_type": "diel", "count": 1},
+    {"cluster_type": "genomic_island", "count": 1},
     ...
   ],
   "by_organism_type": [{"organism_type": "genome_strain", "count": 2}],
@@ -558,8 +558,8 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Prochlorococcus MIT9301"
   "total_matching": 2,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 2},
+    {"cluster_type": "condition_comparison", "count": 1},
     {"cluster_type": "decay_pattern", "count": 1},
-    {"cluster_type": "diel", "count": 1},
     ...
   ],
   "by_organism_type": [{"organism_type": "genome_strain", "count": 2}],
@@ -916,9 +916,9 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Pseudomonas putida KT244
   "total_entries": 123,
   "total_matching": 2,
   "by_cluster_type": [
-    {"cluster_type": "genomic_island", "count": 1},
     {"cluster_type": "decay_pattern", "count": 1},
     {"cluster_type": "diel", "count": 1},
+    {"cluster_type": "genomic_island", "count": 1},
     ...
   ],
   "by_organism_type": [{"organism_type": "genome_strain", "count": 2}],

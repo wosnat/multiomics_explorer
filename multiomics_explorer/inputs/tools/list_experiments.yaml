@@ -58,8 +58,8 @@ examples:
         ],
         "by_cluster_type": [
           {"cluster_type": "time_course", "count": 8},
-          {"cluster_type": "diel", "count": 2},
           {"cluster_type": "condition_comparison", "count": 2},
+          {"cluster_type": "diel", "count": 2},
           ...
         ],
         "by_growth_phase": [
@@ -231,8 +231,8 @@ examples:
         ],
         "by_table_scope": [
           {"table_scope": "top_n", "count": 7},
-          {"table_scope": "significant_only", "count": 2},
-          {"table_scope": "all_detected_genes", "count": 2}
+          {"table_scope": "all_detected_genes", "count": 2},
+          {"table_scope": "significant_only", "count": 2}
         ],
         "by_value_kind": [
           {"value_kind": "numeric", "count": 11},
@@ -322,12 +322,12 @@ examples:
           {"organism_name": "Prochlorococcus MIT9313", "count": 1}
         ],
         "...": "15 empty fields omitted",
-        "by_treatment_type": [{"treatment_type": "phosphorus", "count": 1}, {"treatment_type": "carbon", "count": 1}],
+        "by_treatment_type": [{"treatment_type": "carbon", "count": 1}, {"treatment_type": "phosphorus", "count": 1}],
         "by_background_factors": [{"background_factor": "axenic", "count": 2}, {"background_factor": "light", "count": 1}],
         "by_omics_type": [{"omics_type": "METABOLOMICS", "count": 2}],
         "by_publication": [
-          {"publication_doi": "10.1128/msystems.01261-22", "count": 1},
-          {"publication_doi": "10.1073/pnas.2213271120", "count": 1}
+          {"publication_doi": "10.1073/pnas.2213271120", "count": 1},
+          {"publication_doi": "10.1128/msystems.01261-22", "count": 1}
         ],
         "by_compartment": [{"compartment": "whole_cell", "count": 2}],
         "time_course_count": 0,

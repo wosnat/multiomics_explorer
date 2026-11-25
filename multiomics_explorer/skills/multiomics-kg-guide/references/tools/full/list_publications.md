@@ -132,8 +132,8 @@ list_publications()
   ],
   "by_cluster_type": [
     {"cluster_type": "time_course", "count": 4},
-    {"cluster_type": "diel", "count": 2},
     {"cluster_type": "condition_comparison", "count": 2},
+    {"cluster_type": "diel", "count": 2},
     ...
   ],
   "by_value_kind": [
@@ -144,7 +144,7 @@ list_publications()
   "by_metric_type": [
     {"metric_type": "exoproteome_avg_pct_nsaf", "count": 2},
     {"metric_type": "exoproteome_detection_status", "count": 2},
-    {"metric_type": "expression_change_high_light_shock", "count": 1},
+    {"metric_type": "antisense_tss_count", "count": 1},
     ...
   ],
   "by_metric_type_truncated": true,
@@ -275,8 +275,8 @@ list_publications(compartment="vesicle")
   "total_matching": 3,
   "by_organism": [
     {"organism_name": "Prochlorococcus MIT9313", "count": 2},
-    {"organism_name": "Prochlorococcus MED4", "count": 1},
-    {"organism_name": "Prochlorococcus MIT9312", "count": 1},
+    {"organism_name": "Alteromonas macleodii AD45", "count": 1},
+    {"organism_name": "Alteromonas macleodii ATCC27126", "count": 1},
     ...
   ],
   "...": "4 empty fields omitted (by_organism_truncated, by_cluster_type, by_metric_type_truncated, warnings)",
@@ -288,8 +288,8 @@ list_publications(compartment="vesicle")
   ],
   "by_omics_type": [
     {"omics_type": "VESICLE_PROTEOMICS", "count": 3},
-    {"omics_type": "VESICLE_DNASEQ", "count": 1},
-    {"omics_type": "METABOLOMICS", "count": 1}
+    {"omics_type": "METABOLOMICS", "count": 1},
+    {"omics_type": "VESICLE_DNASEQ", "count": 1}
   ],
   "by_value_kind": [
     {"value_kind": "numeric", "count": 3},
@@ -297,9 +297,9 @@ list_publications(compartment="vesicle")
     {"value_kind": "categorical", "count": 1}
   ],
   "by_metric_type": [
-    {"metric_type": "mascot_identification_probability", "count": 1},
-    {"metric_type": "predicted_subcellular_localization", "count": 1},
-    {"metric_type": "vesicle_dna_avg_read_coverage", "count": 1},
+    {"metric_type": "cell_abundance_biovolume_normalized", "count": 1},
+    {"metric_type": "log2_mv_cell_enrichment", "count": 1},
+    {"metric_type": "log2_vesicle_cell_enrichment", "count": 1},
     ...
   ],
   "by_compartment": [{"compartment": "vesicle", "count": 3}, {"compartment": "whole_cell", "count": 1}],
@@ -397,22 +397,22 @@ list_publications(publication_dois=["10.1128/msystems.01261-22", "10.1073/pnas.2
   "total_matching": 3,
   "by_organism": [
     {"organism_name": "Prochlorococcus MIT9313", "count": 3},
-    {"organism_name": "Prochlorococcus MIT9312", "count": 1},
-    {"organism_name": "Prochlorococcus MIT9303", "count": 1},
+    {"organism_name": "Prochlorococcus MIT0801", "count": 1},
+    {"organism_name": "Prochlorococcus MIT9301", "count": 1},
     ...
   ],
   "...": "4 empty fields omitted (by_organism_truncated, by_cluster_type, by_metric_type_truncated, warnings)",
   "by_treatment_type": [
-    {"treatment_type": "compartment", "count": 1},
     {"treatment_type": "carbon", "count": 1},
+    {"treatment_type": "compartment", "count": 1},
     {"treatment_type": "growth_phase", "count": 1},
     ...
   ],
   "by_background_factors": [{"background_factor": "axenic", "count": 3}, {"background_factor": "light", "count": 2}],
   "by_omics_type": [
     {"omics_type": "METABOLOMICS", "count": 3},
-    {"omics_type": "VESICLE_PROTEOMICS", "count": 1},
-    {"omics_type": "RNASEQ", "count": 1}
+    {"omics_type": "RNASEQ", "count": 1},
+    {"omics_type": "VESICLE_PROTEOMICS", "count": 1}
   ],
   "by_value_kind": [{"value_kind": "numeric", "count": 1}],
   "by_metric_type": [
@@ -422,8 +422,8 @@ list_publications(publication_dois=["10.1128/msystems.01261-22", "10.1073/pnas.2
   ],
   "by_compartment": [
     {"compartment": "whole_cell", "count": 3},
-    {"compartment": "vesicle", "count": 1},
-    {"compartment": "extracellular", "count": 1}
+    {"compartment": "extracellular", "count": 1},
+    {"compartment": "vesicle", "count": 1}
   ],
   "by_discusses_coverage": {"has_discusses": 3, "no_discusses": 0},
   "returned": 3,
@@ -544,8 +544,8 @@ list_publications()
   ],
   "by_cluster_type": [
     {"cluster_type": "time_course", "count": 4},
-    {"cluster_type": "diel", "count": 2},
     {"cluster_type": "condition_comparison", "count": 2},
+    {"cluster_type": "diel", "count": 2},
     ...
   ],
   "by_value_kind": [
@@ -556,7 +556,7 @@ list_publications()
   "by_metric_type": [
     {"metric_type": "exoproteome_avg_pct_nsaf", "count": 2},
     {"metric_type": "exoproteome_detection_status", "count": 2},
-    {"metric_type": "expression_change_high_light_shock", "count": 1},
+    {"metric_type": "antisense_tss_count", "count": 1},
     ...
   ],
   "by_metric_type_truncated": true,
