@@ -19,7 +19,7 @@ docs://tools/gene_response_profile.
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments. Get these from list_experiments. |
 | group_by | string ('treatment_type', 'experiment') | treatment_type | Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment). |
-| exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; precomputed ranks are not recomputed. Absent flag = passed or not assessed (see the experiment's low_signal_basis). |
+| exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; dropped edges count as not responded (the group still counts as tested). Ranks are not recomputed. Unflagged = passed or not assessed. |
 | limit | int | 50 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 

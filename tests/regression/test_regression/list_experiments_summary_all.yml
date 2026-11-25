@@ -26,6 +26,19 @@ rows:
   - '{''count'': 167, ''item'': ''matched''}'
   - '{''count'': 22, ''item'': ''baseline''}'
   - '{''count'': 4, ''item'': ''mixed''}'
+  by_data_caveat:
+  - '{''count'': 1, ''item'': ''comparison_direction_unclear''}'
+  - '{''count'': 1, ''item'': ''no_biological_replicates''}'
+  - '{''count'': 13, ''item'': ''fold_change_inflated_at_low_counts''}'
+  - '{''count'': 2, ''item'': ''conditions_not_normalized_to_each_other''}'
+  - '{''count'': 4, ''item'': ''table_may_be_a_different_comparison''}'
+  by_fold_change_provenance:
+  - '{''count'': 11, ''item'': ''computed_by_kg''}'
+  - '{''count'': 12, ''item'': ''significance_rule_differs_from_paper''}'
+  - '{''count'': 8, ''item'': ''sign_reversed_by_kg''}'
+  by_fold_change_type:
+  - '{''count'': 16, ''item'': ''signed_linear''}'
+  - '{''count'': 177, ''item'': ''log2''}'
   by_growth_phase:
   - '{''count'': 1, ''item'': ''other:early_incubation''}'
   - '{''count'': 10, ''item'': ''infected''}'
@@ -323,3 +336,4 @@ rows:
   - '{''count'': 26, ''item'': ''numeric''}'
   time_course_count: 41
   total_matching: 340
+  unreviewed_count: 0

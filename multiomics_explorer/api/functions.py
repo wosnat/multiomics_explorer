@@ -46,10 +46,12 @@ from multiomics_explorer.kg.queries_lib import (
     build_evidence_score_signals,
     build_de_table_qc,
     build_de_table_qc_absent_with_paralog,
+    build_de_table_qc_experiment_diagnostics,
     build_de_table_qc_identical_pairs,
     build_de_table_qc_target_paralogs,
     build_de_table_qc_targets,
     build_experiment_caveats,
+    build_clustering_analysis_experiments,
     build_vocab_pivot_values,
     build_vocab_values,
     build_discussed_by_publication,
@@ -6009,7 +6011,7 @@ def differential_expression_by_gene(
         Per result (compact): locus_tag, gene_name, product, experiment_id,
         treatment_type, timepoint, timepoint_hours, timepoint_order,
         log2fc, padj, rank, rank_up, rank_down, expression_status,
-        growth_phase, control_timing, low_signal_reason (None unless the KG
+        growth_phase, control_timing, low_signal_reason (omitted unless the KG
         flagged the edge). Per result (verbose): adds
         experiment_name, treatment, gene_category, omics_type,
         coculture_partner, table_scope, table_scope_detail,
@@ -6238,6 +6240,10 @@ def differential_expression_by_gene(
             verbose=verbose, limit=limit, offset=offset,
         )
         results = conn.execute_query(det_cypher, **det_params)
+        # Sparse: low_signal_reason only on edges the KG flagged.
+        for r in results:
+            if r.get("low_signal_reason") is None:
+                r.pop("low_signal_reason", None)
 
     returned = len(results)
     envelope = {
@@ -6510,14 +6516,8 @@ def differential_expression_by_ortholog(
 
     by_organism = _rename_freq(global_raw["by_organism"], "organism_name")
     top_experiments = top_exp_raw[0]["top_experiments"] if top_exp_raw else []
-    # Every experiment that contributed rows; the capped top_experiments
-    # list is the fallback when the summary row carries no id list.
-    if "experiment_ids" in global_raw:
-        caveat_warning = _caveat_warning(conn, global_raw["experiment_ids"])
-    else:
-        caveat_warning = _format_caveat_warning(
-            [(t.get("experiment_id"), t.get("data_caveats") or [])
-             for t in top_experiments])
+    # Every experiment that contributed rows (uncapped, from the summary).
+    caveat_warning = _caveat_warning(conn, global_raw.get("experiment_ids") or [])
     _append_caveat_warning(warnings, caveat_warning)
 
     envelope = {
@@ -6762,13 +6762,9 @@ def gene_response_profile(
         else False
     )
 
-    # Every experiment that contributed an edge (envelope, unpaged); the
-    # page's own rows are the fallback when the envelope carries no list.
-    if "experiment_ids" in env_row:
-        contributing = env_row.get("experiment_ids") or []
-    else:
-        contributing = [e for r in agg_rows for e in (r.get("experiment_ids") or [])]
-    _append_caveat_warning(warnings, _caveat_warning(conn, contributing))
+    # Every experiment that contributed an edge (envelope, unpaged).
+    _append_caveat_warning(
+        warnings, _caveat_warning(conn, env_row.get("experiment_ids") or []))
 
     return {
         "organism_name": organism_name,
@@ -6831,17 +6827,9 @@ def _dtq_experiment_diagnostics(
 ) -> tuple[list[str], list[str]]:
     """(not_found_experiments, not_matched_experiments) for `experiment_ids`:
     unknown ids / known ids that are not a DE experiment of the organism."""
-    rows = conn.execute_query(
-        "UNWIND $experiment_ids AS eid\n"
-        "OPTIONAL MATCH (e:Experiment {id: eid})\n"
-        "RETURN collect(CASE WHEN e IS NOT NULL THEN eid END) AS found,\n"
-        "       collect(CASE WHEN e IS NULL THEN eid END) AS not_found_experiments,\n"
-        "       collect(CASE WHEN e IS NOT NULL AND ($organism_name IS NULL\n"
-        "                 OR e.organism_name <> $organism_name\n"
-        "                 OR e.data_caveats IS NULL) THEN eid END)\n"
-        "         AS not_matched_experiments",
-        experiment_ids=experiment_ids, organism_name=organism_name,
-    )
+    cypher, params = build_de_table_qc_experiment_diagnostics(
+        experiment_ids=experiment_ids, organism_name=organism_name)
+    rows = conn.execute_query(cypher, **params)
     row = rows[0] if rows else {}
     nf = set(row.get("not_found_experiments") or [])
     nm = set(row.get("not_matched_experiments") or [])
@@ -6949,6 +6937,13 @@ def de_table_qc(
         )
     if summary:
         limit = 0
+    # Empty list = no filter.
+    experiment_ids = experiment_ids or None
+    treatment_type = treatment_type or None
+    background_factors = background_factors or None
+    omics_type = omics_type or None
+    table_scope = table_scope or None
+    publication_dois = publication_dois or None
     conn = _default_conn(conn)
 
     warnings = _closed_vocab_warnings(
@@ -9896,13 +9891,10 @@ def _add_inputs_warning(inputs, warning: str | None) -> None:
 def _analysis_caveat_warning(conn, analysis_id: str) -> str | None:
     """Caveat warning for the experiments a clustering analysis was built
     from (ExperimentHasClusteringAnalysis); None when none is linked."""
-    rows = conn.execute_query(
-        "MATCH (e:Experiment)-[:ExperimentHasClusteringAnalysis]->"
-        "(:ClusteringAnalysis {id: $analysis_id})\n"
-        "RETURN e.id AS experiment_id ORDER BY experiment_id",
-        analysis_id=analysis_id,
-    ) or []
-    return _caveat_warning(conn, [r.get("experiment_id") for r in rows])
+    cypher, params = build_clustering_analysis_experiments(
+        analysis_id=analysis_id)
+    rows = conn.execute_query(cypher, **params) or []
+    return _caveat_warning(conn, rows[0]["experiment_ids"] if rows else [])
 
 
 def _cluster_enrichment_params_dict(

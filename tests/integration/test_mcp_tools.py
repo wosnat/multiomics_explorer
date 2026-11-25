@@ -6327,17 +6327,26 @@ class TestDeTableQcLive:
 
 @pytest.mark.kg
 class TestDeTableQualityExtensionsLive:
+    @staticmethod
+    def _caveated_count(conn) -> int:
+        # Live count, not a literal: curation adds caveats between builds.
+        return conn.execute_query(
+            "MATCH (e:Experiment) WHERE size(coalesce(e.data_caveats, [])) > 0 "
+            "RETURN count(e) AS n")[0]["n"]
+
     def test_list_experiments_all_caveats(self, conn):
+        n = self._caveated_count(conn)
+        assert n > 0
         out = api.list_experiments(data_caveats=_DTQ_CAVEATS, summary=True,
                                    conn=conn)
-        assert out["total_matching"] == 17
+        assert out["total_matching"] == n
         assert out["warnings"] == []
 
     def test_list_experiments_exclude_complement(self, conn):
         total = api.list_experiments(summary=True, conn=conn)["total_matching"]
         excl = api.list_experiments(exclude_data_caveats=_DTQ_CAVEATS,
                                     summary=True, conn=conn)
-        assert excl["total_matching"] == total - 17
+        assert excl["total_matching"] == total - self._caveated_count(conn)
 
     def test_list_experiments_caveat_fields_and_table_stats(self, conn):
         out = api.list_experiments(experiment_ids=[_DTQ_AHARONOVICH],

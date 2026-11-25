@@ -83,7 +83,7 @@ organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc
 | rank_down | int \| None (optional) | Rank by |log2FC| among significant_down genes within experiment x timepoint. Null if not significant_down. 1 = strongest. NOT a genome-wide directional rank — populated only on the significant-down subset (see rank_up). |
 | expression_status | string ('significant_up', 'significant_down', 'not_significant') | Significance call using publication-specific threshold (e.g. 'significant_up') |
 | growth_phase | string \| None (optional) | Physiological state of the culture at this timepoint (e.g. 'exponential', 'nutrient_limited'). Timepoint-level condition — not gene-specific. |
-| low_signal_reason | string \| None (optional) | Why the KG flags this value low signal; null = passed or not assessed (see the experiment's low_signal_basis). Values: list_filter_values('low_signal_reason'). |
+| low_signal_reason | string \| None (optional) | Why the KG flags this value low signal. Omitted when the row passed or the table was not assessed (see the experiment's low_signal_basis). Values: list_filter_values('low_signal_reason'). |
 
 **Verbose-only fields** (included when `verbose=True`):
 
@@ -163,35 +163,17 @@ differential_expression_by_gene(organism="MED4", summary=True)
       "table_scope": "all_detected_genes",
       "control_timing": "matched",
       "design_notes": "Control for 2h and 4h is the normal-diel circadian time-course sample at the same ZT (ZT 2 and ZT...",
+      "data_caveats": [],
+      "fold_change_provenance": ["significance_rule_differs_from_paper"],
       "matching_genes": 1876,
       "rows_by_status": {"significant_up": 1120, "significant_down": 1101, "not_significant": 1531}
-    },
-    {
-      "experiment_id": "10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture",
-      "treatment_type": ["nitrogen"],
-      "omics_type": "PROTEOMICS",
-      "is_time_course": "time_course",
-      "table_scope": "all_detected_genes",
-      "control_timing": "baseline",
-      "design_notes": "Each timepoint (day 18, day 31, day 60, day 89, days 60+89) is coculture MED4 vs the same cocultu...",
-      "matching_genes": 1424,
-      "rows_by_status": {"significant_up": 1087, "significant_down": 1038, "not_significant": 4995}
-    },
-    {
-      "experiment_id": "10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture",
-      "treatment_type": ["nitrogen"],
-      "omics_type": "RNASEQ",
-      "is_time_course": "time_course",
-      "table_scope": "all_detected_genes",
-      "control_timing": "baseline",
-      "design_notes": "Each timepoint (day 18, day 31, day 60, day 89) is coculture MED4 vs the same coculture series sa...",
-      "matching_genes": 1849,
-      "rows_by_status": {"significant_up": 857, "significant_down": 1142, "not_significant": 7246}
     },
     ...
   ],
   "...": "6 empty fields omitted",
+  "low_signal_row_count": 568,
   "not_found": [],
+  "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
   "returned": 0,
   "offset": 0,
   "truncated": true,
@@ -223,7 +205,7 @@ differential_expression_by_gene(locus_tags=["ACZ81_01830", "ACZ81_15555"], exper
   "matching_genes": 2,
   "total_matching": 4,
   "rows_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 4},
-  "...": "8 empty fields omitted",
+  "...": "9 empty fields omitted",
   "experiment_count": 1,
   "rows_by_treatment_type": {"nitrogen": 4},
   "rows_by_background_factors": {"axenic": 4, "light": 4},
@@ -242,10 +224,13 @@ differential_expression_by_gene(locus_tags=["ACZ81_01830", "ACZ81_15555"], exper
       "table_scope": "all_detected_genes",
       "control_timing": "baseline",
       "design_notes": "day 18 and day 31: axenic HOT1A3 vs the same axenic series sampled on day 11 (nutrient_limited, A...",
+      "data_caveats": [],
+      "fold_change_provenance": [],
       "matching_genes": 2,
       "rows_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 4}
     }
   ],
+  "low_signal_row_count": 0,
   "not_found": [],
   "returned": 4,
   "offset": 0,
@@ -254,6 +239,7 @@ differential_expression_by_gene(locus_tags=["ACZ81_01830", "ACZ81_15555"], exper
     {
       "locus_tag": "ACZ81_01830",
       "gene_name": "amtB",
+      "product": "ammonium transporter",
       "experiment_id": "10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_axenic",
       "treatment_type": ["nitrogen"],
       "timepoint": "day 18",
@@ -263,14 +249,14 @@ differential_expression_by_gene(locus_tags=["ACZ81_01830", "ACZ81_15555"], exper
       "log2fc": 0.8560175767959709,
       "padj": 0.2588535702469227,
       "rank": 1103,
-      "rank_up": null,
-      "rank_down": null,
       "expression_status": "not_significant",
-      "growth_phase": "nutrient_limited"
+      "growth_phase": "nutrient_limited",
+      "...": "3 null fields omitted (rank_up, rank_down, low_signal_reason)"
     },
     {
       "locus_tag": "ACZ81_01830",
       "gene_name": "amtB",
+      "product": "ammonium transporter",
       "experiment_id": "10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_axenic",
       "treatment_type": ["nitrogen"],
       "timepoint": "day 31",
@@ -280,14 +266,14 @@ differential_expression_by_gene(locus_tags=["ACZ81_01830", "ACZ81_15555"], exper
       "log2fc": 0.5554277673766344,
       "padj": 0.5104041330731693,
       "rank": 1715,
-      "rank_up": null,
-      "rank_down": null,
       "expression_status": "not_significant",
-      "growth_phase": "nutrient_limited"
+      "growth_phase": "nutrient_limited",
+      "...": "3 null fields omitted (rank_up, rank_down, low_signal_reason)"
     },
     {
       "locus_tag": "ACZ81_15555",
       "gene_name": "glnL",
+      "product": "nitrogen regulation protein NR(II)",
       "experiment_id": "10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_axenic",
       "treatment_type": ["nitrogen"],
       "timepoint": "day 31",
@@ -297,10 +283,9 @@ differential_expression_by_gene(locus_tags=["ACZ81_01830", "ACZ81_15555"], exper
       "log2fc": 0.4591817421638743,
       "padj": 0.5046507150018495,
       "rank": 2012,
-      "rank_up": null,
-      "rank_down": null,
       "expression_status": "not_significant",
-      "growth_phase": "nutrient_limited"
+      "growth_phase": "nutrient_limited",
+      "...": "3 null fields omitted (rank_up, rank_down, low_signal_reason)"
     },
     ...
   ]
@@ -319,8 +304,9 @@ differential_expression_by_gene(experiment_ids=["10.1126/science.1243457_vesicle
   "matching_genes": 0,
   "total_matching": 0,
   "rows_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-  "...": "13 empty fields omitted",
+  "...": "14 empty fields omitted",
   "experiment_count": 0,
+  "low_signal_row_count": 0,
   "not_found": [],
   "not_matched_experiments": ["10.1126/science.1243457_vesicle_proteomics_med4"],
   "returned": 0,

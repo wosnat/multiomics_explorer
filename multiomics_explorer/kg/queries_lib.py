@@ -7085,6 +7085,33 @@ def build_de_table_qc_targets(
     return cypher, {"locus_tags": locus_tags}
 
 
+def build_de_table_qc_experiment_diagnostics(
+    *,
+    experiment_ids: list[str],
+    organism_name: str,
+) -> tuple[str, dict]:
+    """Diagnose de_table_qc experiment_ids (always exactly one row).
+
+    RETURN keys: not_found_experiments (ids with no Experiment node),
+    not_matched_experiments (Experiment exists but is not a DE experiment
+    of organism_name: organism differs or data_caveats IS NULL). Both lists
+    keep input order (collect over the UNWIND); [] when none.
+    """
+    cypher = (
+        "UNWIND $experiment_ids AS eid\n"
+        "OPTIONAL MATCH (e:Experiment {id: eid})\n"
+        "RETURN collect(CASE WHEN e IS NULL THEN eid END)"
+        " AS not_found_experiments,\n"
+        "       collect(CASE WHEN e IS NOT NULL AND ($organism_name IS NULL"
+        " OR e.organism_name <> $organism_name"
+        " OR e.data_caveats IS NULL) THEN eid END)"
+        " AS not_matched_experiments"
+    )
+    return cypher, {
+        "experiment_ids": experiment_ids, "organism_name": organism_name,
+    }
+
+
 def build_de_table_qc(
     *,
     locus_tags: list[str],
@@ -7123,11 +7150,21 @@ def build_de_table_qc(
         "locus_tags": locus_tags,
         "organism_name": organism_name,
         "experiment_ids": experiment_ids,
-        "treatment_type": treatment_type,
-        "background_factors": background_factors,
-        "omics_type": omics_type,
+        # Case handling mirrors _list_experiments_where: treatment /
+        # background / DOI lowercased, omics_type uppercased (both sides).
+        "treatment_type": (
+            [t.lower() for t in treatment_type]
+            if treatment_type is not None else None),
+        "background_factors": (
+            [b.lower() for b in background_factors]
+            if background_factors is not None else None),
+        "omics_type": (
+            [o.upper() for o in omics_type]
+            if omics_type is not None else None),
         "table_scope": table_scope,
-        "publication_dois": publication_dois,
+        "publication_dois": (
+            [d.lower() for d in publication_dois]
+            if publication_dois is not None else None),
     }
     cypher = (
         "MATCH (g:Gene)\n"
@@ -7136,21 +7173,22 @@ def build_de_table_qc(
         "MATCH (p:Publication)-[:Has_experiment]->(e:Experiment)\n"
         "WHERE e.organism_name = org AND e.data_caveats IS NOT NULL\n"
         "  AND ($experiment_ids IS NULL OR e.id IN $experiment_ids)\n"
-        "  AND ($omics_type IS NULL OR e.omics_type IN $omics_type)\n"
+        "  AND ($omics_type IS NULL OR toUpper(e.omics_type) IN $omics_type)\n"
         "  AND ($table_scope IS NULL OR e.table_scope IN $table_scope)\n"
         "  AND ($treatment_type IS NULL"
-        " OR any(t IN e.treatment_type WHERE t IN $treatment_type))\n"
+        " OR any(t IN coalesce(e.treatment_type, [])"
+        " WHERE toLower(t) IN $treatment_type))\n"
         "  AND ($background_factors IS NULL"
         " OR any(b IN coalesce(e.background_factors, [])"
-        " WHERE b IN $background_factors))\n"
-        "  AND ($publication_dois IS NULL OR p.doi IN $publication_dois)\n"
+        " WHERE toLower(b) IN $background_factors))\n"
+        "  AND ($publication_dois IS NULL OR toLower(p.doi) IN $publication_dois)\n"
         "OPTIONAL MATCH (e)-[r:Changes_expression_of]->(t:Gene)"
         " WHERE t IN targets\n"
         "WITH org, p, e, targets,\n"
         "     collect(CASE WHEN r IS NOT NULL THEN\n"
         "       {lt: t.locus_tag, tpo: r.time_point_order,"
         " ls: r.low_signal_reason} END) AS hits\n"
-        "UNWIND range(0, size(e.time_point_orders) - 1) AS i\n"
+        "UNWIND range(0, size(coalesce(e.time_point_orders, [])) - 1) AS i\n"
         "WITH org, p, e, targets, i,"
         " [h IN hits WHERE h.tpo = e.time_point_orders[i]] AS tp_hits\n"
         "RETURN e.id AS experiment_id, e.name AS experiment_name,"
@@ -7158,16 +7196,17 @@ def build_de_table_qc(
         "       p.doi AS publication_doi, e.omics_type AS omics_type,"
         " e.table_scope AS table_scope,\n"
         "       e.treatment_type AS treatment_type,\n"
-        "       e.time_point_labels[i] AS timepoint,"
+        "       coalesce(e.time_point_labels, [])[i] AS timepoint,"
         " e.time_point_orders[i] AS timepoint_order,\n"
-        "       CASE WHEN e.time_point_hours[i] = -1.0 THEN null"
-        " ELSE e.time_point_hours[i] END AS timepoint_hours,\n"
+        "       CASE WHEN coalesce(e.time_point_hours, [])[i] = -1.0"
+        " THEN null ELSE coalesce(e.time_point_hours, [])[i] END"
+        " AS timepoint_hours,\n"
         "       e.data_caveats AS data_caveats,"
         " e.fold_change_provenance AS fold_change_provenance,\n"
         "       e.fold_change_type AS fold_change_type,\n"
         "       e.data_caveats_reviewed_on AS data_caveats_reviewed_on,\n"
         "       e.low_signal_basis AS low_signal_basis,\n"
-        "       e.time_point_totals[i] AS reported_gene_count,\n"
+        "       coalesce(e.time_point_totals, [])[i] AS reported_gene_count,\n"
         "       coalesce(e.time_point_negative_fractions, [])[i]"
         " AS negative_fraction,\n"
         "       coalesce(e.time_point_median_log2fc, [])[i] AS median_log2fc,\n"
@@ -8429,7 +8468,6 @@ def build_gene_response_profile(
     )
     params["locus_tags"] = locus_tags
     conditions.append("g.locus_tag IN $locus_tags")
-    where_block = "WHERE " + " AND ".join(conditions) + "\n"
 
     pass2_conditions, _ = _gene_response_profile_where(
         organism_name=organism_name, treatment_types=treatment_types,
@@ -8578,6 +8616,24 @@ def _clustering_analysis_where(
         )
         params["growth_phases"] = [gp.lower() for gp in growth_phases]
     return conditions, params
+
+
+def build_clustering_analysis_experiments(
+    *,
+    analysis_id: str,
+) -> tuple[str, dict]:
+    """Experiments a clustering analysis was built from (always one row).
+
+    RETURN keys: experiment_ids (list[str], sorted; [] when the analysis
+    has no ExperimentHasClusteringAnalysis edge or does not exist).
+    """
+    cypher = (
+        "OPTIONAL MATCH (e:Experiment)-[:ExperimentHasClusteringAnalysis]->"
+        "(:ClusteringAnalysis {id: $analysis_id})\n"
+        "WITH e ORDER BY e.id\n"
+        "RETURN collect(DISTINCT e.id) AS experiment_ids"
+    )
+    return cypher, {"analysis_id": analysis_id}
 
 
 def build_list_clustering_analyses_summary(

@@ -8,6 +8,7 @@ rows:
   growth_phase: exponential
   locus_tag: PMM0001
   log2fc: -2.8863
+  low_signal_reason: null
   padj: 0.0311
   product: DNA polymerase III, beta subunit
   rank: 581
@@ -25,6 +26,7 @@ rows:
   growth_phase: acute_stress
   locus_tag: PMM0001
   log2fc: 2.23
+  low_signal_reason: null
   padj: 0.0
   product: DNA polymerase III, beta subunit
   rank: 75
@@ -42,6 +44,7 @@ rows:
   growth_phase: death
   locus_tag: PMM0001
   log2fc: 1.885
+  low_signal_reason: null
   padj: 0.0
   product: DNA polymerase III, beta subunit
   rank: 459
@@ -59,6 +62,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: -1.2476
+  low_signal_reason: null
   padj: 0.0005
   product: DNA polymerase III, beta subunit
   rank: 583
@@ -76,6 +80,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 1.1985
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 362
@@ -93,6 +98,7 @@ rows:
   growth_phase: exponential
   locus_tag: PMM0001
   log2fc: -1.1726
+  low_signal_reason: null
   padj: 0.1017
   product: DNA polymerase III, beta subunit
   rank: 81
@@ -110,6 +116,7 @@ rows:
   growth_phase: diel
   locus_tag: PMM0001
   log2fc: 1.1294
+  low_signal_reason: null
   padj: 0.0
   product: DNA polymerase III, beta subunit
   rank: 544
@@ -127,6 +134,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 1.1005
+  low_signal_reason: null
   padj: 0.0007
   product: DNA polymerase III, beta subunit
   rank: 213
@@ -144,6 +152,7 @@ rows:
   growth_phase: diel
   locus_tag: PMM0001
   log2fc: 1.0312
+  low_signal_reason: null
   padj: 0.0
   product: DNA polymerase III, beta subunit
   rank: 562
@@ -161,6 +170,7 @@ rows:
   growth_phase: acute_stress
   locus_tag: PMM0001
   log2fc: 1.008
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 462
@@ -178,6 +188,7 @@ rows:
   growth_phase: acute_stress
   locus_tag: PMM0001
   log2fc: 0.89
+  low_signal_reason: null
   padj: 0.54
   product: DNA polymerase III, beta subunit
   rank: 467
@@ -195,6 +206,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 0.87
+  low_signal_reason: null
   padj: 0.49
   product: DNA polymerase III, beta subunit
   rank: 493
@@ -212,6 +224,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 0.8628
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 468
@@ -229,6 +242,7 @@ rows:
   growth_phase: diel
   locus_tag: PMM0001
   log2fc: 0.8456
+  low_signal_reason: null
   padj: 0.0002
   product: DNA polymerase III, beta subunit
   rank: 605
@@ -246,6 +260,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 0.7135
+  low_signal_reason: null
   padj: 0.036
   product: DNA polymerase III, beta subunit
   rank: 211
@@ -263,6 +278,7 @@ rows:
   growth_phase: exponential
   locus_tag: PMM0001
   log2fc: 0.7087
+  low_signal_reason: null
   padj: 0.2466
   product: DNA polymerase III, beta subunit
   rank: 248
@@ -280,6 +296,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 0.6172
+  low_signal_reason: null
   padj: 0.028
   product: DNA polymerase III, beta subunit
   rank: 574
@@ -297,6 +314,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 0.5893
+  low_signal_reason: null
   padj: 0.0135
   product: DNA polymerase III, beta subunit
   rank: 549
@@ -314,6 +332,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: 0.5614
+  low_signal_reason: null
   padj: 0.0484
   product: DNA polymerase III, beta subunit
   rank: 570
@@ -331,6 +350,7 @@ rows:
   growth_phase: acute_stress
   locus_tag: PMM0001
   log2fc: 0.5111
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 722
@@ -348,6 +368,7 @@ rows:
   growth_phase: darkness
   locus_tag: PMM0001
   log2fc: -0.5071
+  low_signal_reason: null
   padj: 0.1863
   product: DNA polymerase III, beta subunit
   rank: 172
@@ -365,6 +386,7 @@ rows:
   growth_phase: death
   locus_tag: PMM0001
   log2fc: 0.3774
+  low_signal_reason: null
   padj: 0.191
   product: DNA polymerase III, beta subunit
   rank: 717
@@ -382,6 +404,7 @@ rows:
   growth_phase: diel
   locus_tag: PMM0001
   log2fc: 0.3637
+  low_signal_reason: null
   padj: 0.7829
   product: DNA polymerase III, beta subunit
   rank: 1190
@@ -399,6 +422,7 @@ rows:
   growth_phase: exponential
   locus_tag: PMM0001
   log2fc: 0.334
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 694
@@ -416,6 +440,7 @@ rows:
   growth_phase: darkness
   locus_tag: PMM0001
   log2fc: -0.2314
+  low_signal_reason: null
   padj: 0.2832
   product: DNA polymerase III, beta subunit
   rank: 132
@@ -433,6 +458,7 @@ rows:
   growth_phase: exponential
   locus_tag: PMM0001
   log2fc: 0.2121
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 936
@@ -450,6 +476,7 @@ rows:
   growth_phase: acute_stress
   locus_tag: PMM0001
   log2fc: 0.1577
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 1299
@@ -467,6 +494,7 @@ rows:
   growth_phase: acute_stress
   locus_tag: PMM0001
   log2fc: 0.1564
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 1275
@@ -484,6 +512,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: -0.1452
+  low_signal_reason: null
   padj: 0.7754
   product: DNA polymerase III, beta subunit
   rank: 1578
@@ -501,6 +530,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: -0.1271
+  low_signal_reason: null
   padj: 0.8007
   product: DNA polymerase III, beta subunit
   rank: 1630
@@ -518,6 +548,7 @@ rows:
   growth_phase: exponential
   locus_tag: PMM0001
   log2fc: 0.121
+  low_signal_reason: null
   padj: 0.4309
   product: DNA polymerase III, beta subunit
   rank: 236
@@ -535,6 +566,7 @@ rows:
   growth_phase: death
   locus_tag: PMM0001
   log2fc: 0.1087
+  low_signal_reason: null
   padj: 0.6459
   product: DNA polymerase III, beta subunit
   rank: 1316
@@ -552,6 +584,7 @@ rows:
   growth_phase: death
   locus_tag: PMM0001
   log2fc: 0.1035
+  low_signal_reason: null
   padj: 0.665
   product: DNA polymerase III, beta subunit
   rank: 1323
@@ -569,6 +602,7 @@ rows:
   growth_phase: acclimated_steady_state
   locus_tag: PMM0001
   log2fc: 0.0821
+  low_signal_reason: null
   padj: 1.0
   product: DNA polymerase III, beta subunit
   rank: 1624
@@ -586,6 +620,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: -0.0794
+  low_signal_reason: null
   padj: 0.8653
   product: DNA polymerase III, beta subunit
   rank: 1670
@@ -603,6 +638,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: -0.0714
+  low_signal_reason: null
   padj: 0.9335
   product: DNA polymerase III, beta subunit
   rank: 1616
@@ -620,6 +656,7 @@ rows:
   growth_phase: nutrient_limited
   locus_tag: PMM0001
   log2fc: -0.0161
+  low_signal_reason: null
   padj: 0.9762
   product: DNA polymerase III, beta subunit
   rank: 1823

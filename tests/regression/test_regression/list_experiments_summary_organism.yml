@@ -23,6 +23,16 @@ rows:
   - '{''count'': 2, ''item'': ''mixed''}'
   - '{''count'': 29, ''item'': ''matched''}'
   - '{''count'': 6, ''item'': ''baseline''}'
+  by_data_caveat:
+  - '{''count'': 1, ''item'': ''comparison_direction_unclear''}'
+  - '{''count'': 1, ''item'': ''conditions_not_normalized_to_each_other''}'
+  - '{''count'': 1, ''item'': ''fold_change_inflated_at_low_counts''}'
+  by_fold_change_provenance:
+  - '{''count'': 2, ''item'': ''computed_by_kg''}'
+  - '{''count'': 4, ''item'': ''significance_rule_differs_from_paper''}'
+  by_fold_change_type:
+  - '{''count'': 29, ''item'': ''log2''}'
+  - '{''count'': 8, ''item'': ''signed_linear''}'
   by_growth_phase:
   - '{''count'': 1, ''item'': ''recovery''}'
   - '{''count'': 15, ''item'': ''acute_stress''}'
@@ -122,3 +132,4 @@ rows:
   - '{''count'': 5, ''item'': ''numeric''}'
   time_course_count: 15
   total_matching: 45
+  unreviewed_count: 0

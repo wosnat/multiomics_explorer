@@ -14,6 +14,8 @@ rows:
   - Prochlorococcus MIT9312
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'logFC is the partner deviation from the partner-averaged coculture
@@ -28,6 +30,8 @@ rows:
   experiment_id: 10.1038/s43705-022-00197-2_coculture_prochlorococcus_mit9312_at_400_ez55_rnaseq
   experiment_name: EZ55 Coculture with Prochlorococcus MIT9312 vs Mean Coculture Response
     across Three Partners at 400 ppm pCO2 (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 419
   growth_phases:
   - exponential
@@ -72,6 +76,9 @@ rows:
   - Prochlorococcus MIT9312
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - table_may_be_a_different_comparison
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'The paper presents logFC as the partner deviation from the partner-averaged
@@ -90,6 +97,8 @@ rows:
   experiment_id: 10.1038/s43705-022-00197-2_coculture_prochlorococcus_mit9312_at_800_ez55_rnaseq
   experiment_name: EZ55 Coculture with Prochlorococcus MIT9312 vs Mean Coculture Response
     across Three Partners at 800 ppm pCO2 (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 188
   growth_phases:
   - exponential
@@ -134,6 +143,8 @@ rows:
   - Synechococcus CC9311
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'logFC is the partner deviation from the partner-averaged coculture
@@ -148,6 +159,8 @@ rows:
   experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_cc9311_at_400_ez55_rnaseq
   experiment_name: EZ55 Coculture with Synechococcus CC9311 vs Mean Coculture Response
     across Three Partners at 400 ppm pCO2 (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 293
   growth_phases:
   - exponential
@@ -192,6 +205,9 @@ rows:
   - Synechococcus CC9311
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - table_may_be_a_different_comparison
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'The paper presents logFC as the partner deviation from the partner-averaged
@@ -210,6 +226,8 @@ rows:
   experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_cc9311_at_800_ez55_rnaseq
   experiment_name: EZ55 Coculture with Synechococcus CC9311 vs Mean Coculture Response
     across Three Partners at 800 ppm pCO2 (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 83
   growth_phases:
   - exponential
@@ -254,6 +272,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'logFC is the partner deviation from the partner-averaged coculture
@@ -268,6 +288,8 @@ rows:
   experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_wh8102_at_400_ez55_rnaseq
   experiment_name: EZ55 Coculture with Synechococcus WH8102 vs Mean Coculture Response
     across Three Partners at 400 ppm pCO2 (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 136
   growth_phases:
   - exponential
@@ -312,6 +334,9 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - table_may_be_a_different_comparison
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'The paper presents logFC as the partner deviation from the partner-averaged
@@ -330,6 +355,8 @@ rows:
   experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_wh8102_at_800_ez55_rnaseq
   experiment_name: EZ55 Coculture with Synechococcus WH8102 vs Mean Coculture Response
     across Three Partners at 800 ppm pCO2 (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 58
   growth_phases:
   - exponential
@@ -373,6 +400,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Coculture vs axenic HOT1A3 with both arms sampled on the same day
@@ -380,6 +409,8 @@ rows:
   distinct_gene_count: 3947
   experiment_id: 10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq
   experiment_name: HOT1A3 Coculture with Prochlorococcus MED4 vs Axenic (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 11841
   growth_phases:
   - nutrient_limited
@@ -436,6 +467,8 @@ rows:
   - Prochlorococcus MIT9313
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Both arms are 20 h HOT1A3 cocultures with MIT9313, differing only
@@ -445,6 +478,9 @@ rows:
   experiment_name: HOT1A3 Coculture with Prochlorococcus MIT9313 (high Alteromonas
     inoculum, 5x10^6 cells/ml) vs coculture with MIT9313 at low Alteromonas inoculum
     (0.5x10^6 cells/ml) (RNASEQ)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 1848
   growth_phases:
   - exponential
@@ -487,6 +523,8 @@ rows:
   - Prochlorococcus MIT9313
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Both arms are 20 h HOT1A3 cocultures: HOT1A3 with MIT9313 (treatment)
@@ -496,6 +534,9 @@ rows:
   experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
   experiment_name: HOT1A3 Coculture with Prochlorococcus MIT9313 vs coculture with
     Prochlorococcus MED4 (RNASEQ)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 2295
   growth_phases:
   - exponential
@@ -539,6 +580,8 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the axenic MED4 control
@@ -549,6 +592,8 @@ rows:
   distinct_gene_count: 1849
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 3698
   growth_phases:
   - exponential
@@ -599,6 +644,11 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - comparison_direction_unclear
+  - conditions_not_normalized_to_each_other
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -606,6 +656,8 @@ rows:
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth conditions
     (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1714
   growth_phases:
   - exponential
@@ -648,6 +700,9 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -655,6 +710,8 @@ rows:
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_mit9313_rnaseq_inoc_05e6
   experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth
     conditions (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 2267
   growth_phases:
   - exponential
@@ -697,6 +754,9 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -704,6 +764,8 @@ rows:
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_mit9313_rnaseq_inoc_5e6
   experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth
     conditions (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 2268
   growth_phases:
   - exponential
@@ -747,6 +809,8 @@ rows:
   - Alteromonas macleodii MIT1002
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Each time point compares coculture and axenic bottles split from the
@@ -757,6 +821,8 @@ rows:
   experiment_id: 10.1038/ismej.2016.82_coculture_alteromonas_macleodii_mit1002_natl2a_rnaseq
   experiment_name: NATL2A Co-culture with Alteromonas macleodii MIT1002 vs Axenic
     Prochlorococcus NATL2A (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 2471
   growth_phases:
   - exponential
@@ -847,6 +913,8 @@ rows:
   - Synechococcus elongatus PCC 7942
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -854,6 +922,9 @@ rows:
   experiment_id: 10.1038/s42003-024-06098-5_coculture_vs_pputida_axenic_rnaseq
   experiment_name: P. putida cscRABY coculture with S. elongatus cscB vs axenic P.
     putida cscRABY (RNA-seq)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 5103
   growth_phases:
   - exponential
@@ -902,6 +973,8 @@ rows:
   - Synechococcus elongatus PCC 7942
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -909,6 +982,8 @@ rows:
   experiment_id: 10.1038/s42003-024-06098-5_coculture_vs_pputida_axenic_proteomics
   experiment_name: P. putida cscRABY coculture with S. elongatus cscB vs axenic P.
     putida cscRABY (proteomics)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 228
   growth_phases:
   - exponential
@@ -956,6 +1031,8 @@ rows:
   - Thalassiosira pseudonana
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Both arms sampled 8 h after bacterial inoculation, during the light
@@ -967,6 +1044,9 @@ rows:
   experiment_id: 10.1038/s41396-020-00811-y_coculture_tpseudonana_dss3_rnaseq
   experiment_name: R. pomeroyi DSS-3 transcriptome in co-culture with Thalassiosira
     pseudonana vs glucose control (8 h)
+  fold_change_provenance:
+  - sign_reversed_by_kg
+  fold_change_type: log2
   gene_count: 4224
   growth_phases:
   - exponential
@@ -1012,6 +1092,8 @@ rows:
   - Synechococcus WH7803
   compartment: exoproteome
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Every timepoint (day 3, day 7, day 14, day 21, day 32, day 60, day
@@ -1024,6 +1106,8 @@ rows:
   experiment_id: 10.1111/1462-2920.14012_rpom_dss3_exoproteome_asw
   experiment_name: R. pomeroyi DSS-3 exoproteome time course in ASW coculture with
     Synechococcus WH7803
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 1554
   growth_phases:
   - acclimated_steady_state
@@ -1113,6 +1197,8 @@ rows:
   - Synechococcus WH7803
   compartment: exoproteome
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Every timepoint (day 3, day 7, day 14, day 21, day 32, day 60, day
@@ -1124,6 +1210,8 @@ rows:
   experiment_id: 10.1111/1462-2920.14012_rpom_dss3_exoproteome_sw
   experiment_name: R. pomeroyi DSS-3 exoproteome time course in SW coculture with
     Synechococcus WH7803
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 1288
   growth_phases:
   - acclimated_steady_state
@@ -1213,6 +1301,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -1220,6 +1310,9 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_longterm_coculture_rpom_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome in coculture with Synechococcus WH7803
     (natural seawater, 10 days)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: signed_linear
   gene_count: 1724
   growth_phases:
   - acclimated_steady_state
@@ -1273,6 +1366,8 @@ rows:
   - Thalassiosira pseudonana
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Both arms sampled 8 h after bacterial inoculation at the midpoint
@@ -1283,6 +1378,8 @@ rows:
   experiment_id: 10.1073/pnas.1413137112_coculture_tpseudonana_dss3_rnaseq
   experiment_name: R. pomeroyi DSS-3 transcriptome in co-culture with B12-limited
     Thalassiosira pseudonana vs DSS-3 alone (8 h)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 101
   growth_phases:
   - unknown
@@ -1327,6 +1424,8 @@ rows:
   - Synechococcus WH7803
   compartment: exoproteome
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 2
   derived_metric_value_kinds:
   - categorical
@@ -1336,6 +1435,8 @@ rows:
   experiment_id: 10.1002/pmic.201400562_dss3_exoproteome_with_wh7803
   experiment_name: Ruegeria pomeroyi DSS-3 exoproteome in co-culture with Synechococcus
     WH7803
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1372,6 +1473,8 @@ rows:
   - Synechococcus WH8102
   compartment: exoproteome
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 2
   derived_metric_value_kinds:
   - categorical
@@ -1381,6 +1484,8 @@ rows:
   experiment_id: 10.1002/pmic.201400562_dss3_exoproteome_with_wh8102
   experiment_name: Ruegeria pomeroyi DSS-3 exoproteome in co-culture with Synechococcus
     WH8102
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1429,6 +1534,8 @@ rows:
   - Synechococcus PCC 7002
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the conditions are
@@ -1438,6 +1545,9 @@ rows:
   distinct_gene_count: 1330
   experiment_id: 10.1038/ismej.2014.69_coculture_hco3_vs_axenic_shew_w3181_rnaseq
   experiment_name: Shewanella W3-18-1 coculture (HCO3-) vs axenic (SOLiD RNA-seq)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 1330
   growth_phases:
   - acclimated_steady_state
@@ -1493,6 +1603,8 @@ rows:
   - Synechococcus PCC 7002
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the conditions are
@@ -1502,6 +1614,9 @@ rows:
   distinct_gene_count: 455
   experiment_id: 10.1038/ismej.2014.69_coculture_lactate_vs_axenic_shew_w3181_rnaseq
   experiment_name: Shewanella W3-18-1 coculture (lactate) vs axenic (SOLiD RNA-seq)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 455
   growth_phases:
   - acclimated_steady_state
@@ -1557,6 +1672,8 @@ rows:
   - Synechococcus PCC 7002
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the conditions are
@@ -1567,6 +1684,9 @@ rows:
   experiment_id: 10.1038/ismej.2014.69_coculture_hco3_vs_lactate_shew_w3181_rnaseq
   experiment_name: Shewanella W3-18-1 coculture HCO3- vs coculture lactate (SOLiD
     RNA-seq)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 1266
   growth_phases:
   - acclimated_steady_state
@@ -1623,6 +1743,8 @@ rows:
   - Shewanella sp. W3-18-1
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the conditions are
@@ -1632,6 +1754,9 @@ rows:
   distinct_gene_count: 671
   experiment_id: 10.1038/ismej.2014.69_coculture_hco3_vs_axenic_syn7002_rnaseq
   experiment_name: Synechococcus 7002 coculture (HCO3-) vs axenic (SOLiD RNA-seq)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 671
   growth_phases:
   - acclimated_steady_state
@@ -1687,6 +1812,8 @@ rows:
   - Shewanella sp. W3-18-1
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the conditions are
@@ -1696,6 +1823,9 @@ rows:
   distinct_gene_count: 1158
   experiment_id: 10.1038/ismej.2014.69_coculture_lactate_vs_axenic_syn7002_rnaseq
   experiment_name: Synechococcus 7002 coculture (lactate) vs axenic (SOLiD RNA-seq)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 1158
   growth_phases:
   - acclimated_steady_state
@@ -1751,6 +1881,8 @@ rows:
   - Shewanella sp. W3-18-1
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the conditions are
@@ -1761,6 +1893,9 @@ rows:
   experiment_id: 10.1038/ismej.2014.69_coculture_hco3_vs_lactate_syn7002_rnaseq
   experiment_name: Synechococcus 7002 coculture HCO3- vs coculture lactate (SOLiD
     RNA-seq)
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 673
   growth_phases:
   - acclimated_steady_state
@@ -1807,6 +1942,8 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: exoproteome
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Every timepoint (day 3, day 7, day 14, day 21, day 32, day 60, day
@@ -1819,6 +1956,8 @@ rows:
   experiment_id: 10.1111/1462-2920.14012_syn_wh7803_exoproteome_asw
   experiment_name: Synechococcus WH7803 exoproteome time course in ASW coculture with
     R. pomeroyi DSS-3
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 1547
   growth_phases:
   - acclimated_steady_state
@@ -1910,6 +2049,8 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: exoproteome
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Every timepoint (day 3, day 7, day 14, day 21, day 32, day 60, day
@@ -1921,6 +2062,8 @@ rows:
   experiment_id: 10.1111/1462-2920.14012_syn_wh7803_exoproteome_sw
   experiment_name: Synechococcus WH7803 exoproteome time course in SW coculture with
     R. pomeroyi DSS-3
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 1309
   growth_phases:
   - acclimated_steady_state
@@ -2011,6 +2154,9 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-25'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Cells were collected at 35 days (arrow in Fig. 1c), when both the
@@ -2020,6 +2166,9 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_early_coculture_syn_wh7803_proteomics
   experiment_name: Synechococcus WH7803 proteome in coculture with R. pomeroyi DSS-3
     (ASW, 35 days)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: signed_linear
   gene_count: 564
   growth_phases:
   - stationary
@@ -2066,6 +2215,9 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - conditions_not_normalized_to_each_other
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2073,6 +2225,8 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_late_coculture_syn_wh7803_proteomics
   experiment_name: Synechococcus WH7803 proteome in coculture with R. pomeroyi DSS-3
     (natural seawater, 10 days)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 1050
   growth_phases:
   - acclimated_steady_state
@@ -2118,6 +2272,8 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: exoproteome
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2125,6 +2281,8 @@ rows:
   experiment_id: 10.1111/1462-2920.12822_wh8102_exoproteome_coculture_dss3
   experiment_name: Synechococcus WH8102 exoproteome in coculture with Ruegeria pomeroyi
     DSS-3 vs axenic (4 days)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 151
   growth_phases:
   - exponential
@@ -2171,12 +2329,16 @@ rows:
   - Vibrio parahaemolyticus
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 574
   experiment_id: 10.1111/j.1462-2920.2009.01997.x_vibrio_coculture_wh8102_microarray
   experiment_name: WH8102 coculture with V. parahaemolyticus vs monoculture (microarray)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 574
   growth_phases:
   - exponential
@@ -2232,6 +2394,8 @@ rows:
   - Pseudomonas putida KT2440
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2239,6 +2403,8 @@ rows:
   experiment_id: 10.1038/s42003-024-06098-5_coculture_vs_selongatus_axenic_rnaseq
   experiment_name: S. elongatus cscB coculture with P. putida cscRABY vs axenic S.
     elongatus cscB (RNA-seq)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 2626
   growth_phases:
   - exponential
@@ -2287,6 +2453,8 @@ rows:
   - Pseudomonas putida KT2440
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2294,6 +2462,9 @@ rows:
   experiment_id: 10.1038/s42003-024-06098-5_coculture_vs_selongatus_axenic_proteomics
   experiment_name: S. elongatus cscB coculture with P. putida cscRABY vs axenic S.
     elongatus cscB (proteomics)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 522
   growth_phases:
   - exponential
@@ -2340,6 +2511,8 @@ rows:
   - Escherichia coli
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Methods do not state the RNA sampling day; the axenic control was
@@ -2350,6 +2523,8 @@ rows:
   experiment_id: 10.1186/s13068-022-02163-5_coculture_ecoli_vs_axenic_utex2973_rnaseq
   experiment_name: S. elongatus UTEX 2973 cscB+ coculture with E. coli ABKm vs axenic
     (RNA-seq)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 129
   growth_phases:
   - exponential
@@ -2404,6 +2579,8 @@ rows:
   - Escherichia coli
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2411,6 +2588,8 @@ rows:
   experiment_id: 10.1186/s13068-022-02163-5_coculture_ecoli_vs_axenic_utex2973_proteomics
   experiment_name: S. elongatus UTEX 2973 cscB+ coculture with E. coli ABKm vs axenic
     (proteomics)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 34
   growth_phases:
   - exponential

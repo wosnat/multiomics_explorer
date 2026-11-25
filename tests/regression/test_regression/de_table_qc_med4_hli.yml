@@ -1,0 +1,2570 @@
+by_absent_gene_means:
+- absent_gene_means: not_detected
+  count: 28
+- absent_gene_means: outside_published_subset
+  count: 18
+- absent_gene_means: not_significant
+  count: 17
+- absent_gene_means: not_significant_or_not_on_array
+  count: 12
+- absent_gene_means: not_on_array
+  count: 8
+by_data_caveat:
+- count: 1
+  data_caveat: comparison_direction_unclear
+- count: 1
+  data_caveat: conditions_not_normalized_to_each_other
+- count: 1
+  data_caveat: fold_change_inflated_at_low_counts
+by_fold_change_provenance:
+- count: 4
+  fold_change_provenance: significance_rule_differs_from_paper
+- count: 2
+  fold_change_provenance: computed_by_kg
+by_omics_type:
+- count: 35
+  omics_type: MICROARRAY
+- count: 34
+  omics_type: RNASEQ
+- count: 14
+  omics_type: PROTEOMICS
+by_table_scope:
+- count: 36
+  table_scope: all_detected_genes
+- count: 25
+  table_scope: significant_only
+- count: 18
+  table_scope: filtered_subset
+- count: 4
+  table_scope: significant_any_timepoint
+by_target:
+- locus_tag: PMM0815
+  tables_duplicated_with_paralog: 9
+  tables_in_scope: 83
+  tables_low_signal: 0
+  tables_missing_with_reported_paralog: 20
+  tables_reported: 14
+- locus_tag: PMM1384
+  tables_duplicated_with_paralog: 1
+  tables_in_scope: 83
+  tables_low_signal: 0
+  tables_missing_with_reported_paralog: 20
+  tables_reported: 28
+- locus_tag: PMM1396
+  tables_duplicated_with_paralog: 9
+  tables_in_scope: 83
+  tables_low_signal: 1
+  tables_missing_with_reported_paralog: 1
+  tables_reported: 33
+- locus_tag: PMM0958
+  tables_duplicated_with_paralog: 0
+  tables_in_scope: 83
+  tables_low_signal: 1
+  tables_missing_with_reported_paralog: 0
+  tables_reported: 37
+- locus_tag: PMM0817
+  tables_duplicated_with_paralog: 10
+  tables_in_scope: 83
+  tables_low_signal: 0
+  tables_missing_with_reported_paralog: 18
+  tables_reported: 39
+- locus_tag: PMM1404
+  tables_duplicated_with_paralog: 0
+  tables_in_scope: 83
+  tables_low_signal: 0
+  tables_missing_with_reported_paralog: 0
+  tables_reported: 40
+case_id: de_table_qc_med4_hli
+caveat_descriptions:
+  comparison_direction_unclear: The source table does not make clear which condition
+    is the numerator. The KG keeps the sign the paper states.
+  conditions_not_normalized_to_each_other: The two conditions differ in overall signal,
+    which shifts most genes in one direction. Compare genes within this experiment,
+    not across experiments.
+  fold_change_inflated_at_low_counts: Genes with zero or very few reads in one condition
+    get extreme fold changes. Do not rank or filter these genes by fold-change size.
+experiment_count: 37
+not_found: []
+not_found_experiments: []
+not_matched: []
+not_matched_experiments: []
+offset: 0
+organism_name: Prochlorococcus MED4
+results:
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 1
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1021/pr060460c_light_HL_vs_LL_med4_proteomics
+  experiment_name: 'MED4 proteomics: high light (100 uE) vs low light (20 uE) (iTRAQ)'
+  extreme_fc_count: 0
+  fold_change_provenance:
+  - computed_by_kg
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.7791
+  median_log2fc: 0.072
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.4302
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1021/pr060460c
+  reported_gene_count: 179
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: acclimated mid-exponential
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 1
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1021/pr060460c_light_ML_vs_LL_med4_proteomics
+  experiment_name: 'MED4 proteomics: medium light (60 uE) vs low light (20 uE) (iTRAQ)'
+  extreme_fc_count: 0
+  fold_change_provenance:
+  - computed_by_kg
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.9505
+  median_log2fc: 0.0298
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.4382
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1021/pr060460c
+  reported_gene_count: 178
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: acclimated mid-exponential
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
+  experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.28
+  median_log2fc: 0.405
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.4018
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2011.49
+  reported_gene_count: 112
+  table_scope: significant_any_timepoint
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 12h
+  timepoint_hours: 12.0
+  timepoint_order: 1
+  treatment_type:
+  - iron
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
+  experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.65
+  median_log2fc: 0.55
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.3839
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2011.49
+  reported_gene_count: 112
+  table_scope: significant_any_timepoint
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 2
+  treatment_type:
+  - iron
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
+  experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.4
+  median_log2fc: 0.77
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.3839
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2011.49
+  reported_gene_count: 112
+  table_scope: significant_any_timepoint
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 48h
+  timepoint_hours: 48.0
+  timepoint_order: 3
+  treatment_type:
+  - iron
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2011.49_iron_rescue_med4_microarray
+  experiment_name: MED4 Iron rescue - after vs before iron re-addition (MED4) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.06
+  median_log2fc: -1.035
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.6161
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2011.49
+  reported_gene_count: 112
+  table_scope: significant_any_timepoint
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 'R (rescue: 70h vs 48h)'
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - iron
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2015.36_carbon_air_0036_co2_21_med4_microarray
+  experiment_name: MED4 Air (0.036% CO2 / 21% O2) vs Time 0 (pre-shock) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.7
+  median_log2fc: 0.7
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.2711
+  omics_type: MICROARRAY
+  paralog_identical_groups: 2
+  publication_doi: 10.1038/ismej.2015.36
+  reported_gene_count: 166
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 2
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: max across 70min-24h
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2015.36_carbon_ambient_co2_no_o2_med4_microarray
+  experiment_name: MED4 Ambient CO2, no O2 (0.036% CO2 / 0% O2) vs Air (0.036% CO2
+    / 21% O2) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.7
+  median_log2fc: 0.75
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.0
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2015.36
+  reported_gene_count: 4
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: max across 70min-24h
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2015.36_carbon_low_co2_0004_co2_med4_microarray
+  experiment_name: MED4 Low CO2 (0.004% CO2 / 21% O2) vs Air (0.036% CO2 / 21% O2)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.6
+  median_log2fc: -0.9
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.7404
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2015.36
+  reported_gene_count: 285
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: max across 70min-24h
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2015.36_carbon_low_co2_and_no_med4_microarray
+  experiment_name: MED4 Low CO2 and no O2 (0.004% CO2 / 0% O2) vs Air (0.036% CO2
+    / 21% O2) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.8
+  median_log2fc: -1.1
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.8095
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2015.36
+  reported_gene_count: 252
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: max across 70min-24h
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 5
+  data_caveats:
+  - comparison_direction_unclear
+  - conditions_not_normalized_to_each_other
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
+  experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth conditions
+    (RNASEQ)
+  extreme_fc_count: 265
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 291
+  low_signal_count: 562
+  max_abs_log2fc: 15.3887
+  median_log2fc: -1.4633
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8238
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2016.70
+  reported_gene_count: 1714
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 2
+  targets_reported: 6
+  targets_total: 6
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2017.88_nitrogen_stress_ndepleted_pro99_medium_med4_rnaseq
+  experiment_name: MED4 N-depleted Pro99 medium vs N-replete Pro99 medium (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 5.88
+  median_log2fc: -0.48
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6445
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2017.88
+  reported_gene_count: 841
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 6
+  targets_total: 6
+  timepoint: 3h
+  timepoint_hours: 3.0
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2017.88_nitrogen_stress_ndepleted_pro99_medium_med4_rnaseq
+  experiment_name: MED4 N-depleted Pro99 medium vs N-replete Pro99 medium (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 8.66
+  median_log2fc: 0.13
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.4583
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2017.88
+  reported_gene_count: 840
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 6
+  targets_total: 6
+  timepoint: 12h
+  timepoint_hours: 12.0
+  timepoint_order: 2
+  treatment_type:
+  - nitrogen
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/ismej.2017.88_nitrogen_stress_ndepleted_pro99_medium_med4_rnaseq
+  experiment_name: MED4 N-depleted Pro99 medium vs N-replete Pro99 medium (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 8.45
+  median_log2fc: 0.06
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.4853
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/ismej.2017.88
+  reported_gene_count: 853
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 6
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 3
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray
+  experiment_name: MED4 Growth on cyanate as sole N source (MED4) vs N-replete Pro99
+    medium (MED4) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.034
+  median_log2fc: 0.0494
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4452
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: steady state
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_growth_medium_growth_on_urea_as_med4_microarray
+  experiment_name: MED4 Growth on urea as sole N source (MED4) vs N-replete Pro99
+    medium (MED4) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.9197
+  median_log2fc: -0.0229
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5224
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: steady state
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.3908
+  median_log2fc: -0.2932
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.7606
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: 0h
+  timepoint_hours: 0.0
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.8204
+  median_log2fc: -0.1754
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.6392
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: 3h
+  timepoint_hours: 3.0
+  timepoint_order: 2
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 6.0186
+  median_log2fc: -0.0325
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.52
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: 6h
+  timepoint_hours: 6.0
+  timepoint_order: 3
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.6669
+  median_log2fc: -0.1171
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5596
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: 12h
+  timepoint_hours: 12.0
+  timepoint_order: 4
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.329
+  median_log2fc: -0.2116
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.6279
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 5
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_on_array
+  absent_genes_with_reported_paralog: 10
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.4664
+  median_log2fc: -0.2894
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.6321
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1038/msb4100087
+  reported_gene_count: 1696
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 5
+  targets_total: 6
+  timepoint: 48h
+  timepoint_hours: 48.0
+  timepoint_order: 6
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.3219
+  median_log2fc: -0.0841
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5556
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 1h
+  timepoint_hours: 1.0
+  timepoint_order: 1
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.9672
+  median_log2fc: -0.1243
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.6222
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 2h
+  timepoint_hours: 2.0
+  timepoint_order: 2
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.1619
+  median_log2fc: -0.251
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5778
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 3h
+  timepoint_hours: 3.0
+  timepoint_order: 3
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.8074
+  median_log2fc: 0.2869
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4444
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 4h
+  timepoint_hours: 4.0
+  timepoint_order: 4
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.5497
+  median_log2fc: 0.2265
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4444
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 5h
+  timepoint_hours: 5.0
+  timepoint_order: 5
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.0959
+  median_log2fc: -0.111
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5333
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 6h
+  timepoint_hours: 6.0
+  timepoint_order: 6
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.4356
+  median_log2fc: 0.0566
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4444
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 7h
+  timepoint_hours: 7.0
+  timepoint_order: 7
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant_or_not_on_array
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
+  experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.1293
+  median_log2fc: -0.189
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5778
+  omics_type: MICROARRAY
+  paralog_identical_groups: 4
+  publication_doi: 10.1038/nature06130
+  reported_gene_count: 45
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 8h
+  timepoint_hours: 8.0
+  timepoint_order: 8
+  treatment_type:
+  - viral
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray
+  experiment_name: MED4 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.2296
+  median_log2fc: -0.08
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6765
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1073/pnas.0601301103
+  reported_gene_count: 34
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 0h
+  timepoint_hours: 0.0
+  timepoint_order: 1
+  treatment_type:
+  - phosphorus
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray
+  experiment_name: MED4 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.1097
+  median_log2fc: 0.2308
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.2059
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1073/pnas.0601301103
+  reported_gene_count: 34
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 4h
+  timepoint_hours: 4.0
+  timepoint_order: 2
+  treatment_type:
+  - phosphorus
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray
+  experiment_name: MED4 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.8032
+  median_log2fc: 0.249
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.2059
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1073/pnas.0601301103
+  reported_gene_count: 34
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 12h
+  timepoint_hours: 12.0
+  timepoint_order: 3
+  treatment_type:
+  - phosphorus
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray
+  experiment_name: MED4 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.7729
+  median_log2fc: 0.3539
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.1765
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1073/pnas.0601301103
+  reported_gene_count: 34
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 4
+  treatment_type:
+  - phosphorus
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray
+  experiment_name: MED4 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 7.3425
+  median_log2fc: 2.1402
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.1176
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1073/pnas.0601301103
+  reported_gene_count: 34
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 48h
+  timepoint_hours: 48.0
+  timepoint_order: 5
+  treatment_type:
+  - phosphorus
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
+  experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 4.5271
+  median_log2fc: 0.0253
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4754
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 11
+  timepoint_hours: 264.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
+  experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 1
+  max_abs_log2fc: 7.7007
+  median_log2fc: 0.0034
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4986
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 18
+  timepoint_hours: 432.0
+  timepoint_order: 2
+  treatment_type:
+  - coculture
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_axenic
+  experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
+    growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 4.8508
+  median_log2fc: 0.0658
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4501
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 14
+  timepoint_hours: 336.0
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_axenic
+  experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
+    growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 1
+  max_abs_log2fc: 5.8299
+  median_log2fc: 0.0792
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4754
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 31
+  timepoint_hours: 744.0
+  timepoint_order: 2
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_axenic
+  experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
+    growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 2
+  max_abs_log2fc: 6.4067
+  median_log2fc: 0.1368
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.448
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 89
+  timepoint_hours: 2136.0
+  timepoint_order: 3
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 2.9085
+  median_log2fc: 0.0013
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4993
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 18
+  timepoint_hours: 432.0
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 3.6011
+  median_log2fc: -0.013
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.507
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 31
+  timepoint_hours: 744.0
+  timepoint_order: 2
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 4.2449
+  median_log2fc: -0.0204
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5091
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 60
+  timepoint_hours: 1440.0
+  timepoint_order: 3
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 4.6722
+  median_log2fc: -0.0289
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5147
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: day 89
+  timepoint_hours: 2136.0
+  timepoint_order: 4
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (PROTEOMICS)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 4.2159
+  median_log2fc: -0.0362
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5246
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1424
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 1
+  targets_total: 6
+  timepoint: days 60+89
+  timepoint_hours: null
+  timepoint_order: 5
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_axenic
+  experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
+    growth (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 2
+  max_abs_log2fc: 9.5828
+  median_log2fc: 0.0495
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.4824
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 14
+  timepoint_hours: 336.0
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 2.9774
+  median_log2fc: -0.0811
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5673
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 18
+  timepoint_hours: 432.0
+  timepoint_order: 1
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 5.9418
+  median_log2fc: -0.1034
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5473
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 31
+  timepoint_hours: 744.0
+  timepoint_order: 2
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 5.3144
+  median_log2fc: -0.1153
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5554
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 60
+  timepoint_hours: 1440.0
+  timepoint_order: 3
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 5.3808
+  median_log2fc: -0.1574
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.589
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: day 89
+  timepoint_hours: 2136.0
+  timepoint_order: 4
+  treatment_type:
+  - nitrogen
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 6
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture
+  experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
+    PRO99-lowN exponential growth (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 5.2858
+  median_log2fc: -0.1031
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.5619
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1101/2025.11.24.690089
+  reported_gene_count: 1849
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: 0
+  targets_reported: 3
+  targets_total: 6
+  timepoint: days 60+89
+  timepoint_hours: null
+  timepoint_order: 5
+  treatment_type:
+  - nitrogen
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/JB.01097-06_light_stress_blue_light_13_umol_med4_microarray
+  experiment_name: MED4 Blue light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 5.2172
+  median_log2fc: 0.4854
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.3434
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/JB.01097-06
+  reported_gene_count: 198
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/JB.01097-06_light_stress_dcmu_white_light_13_med4_microarray
+  experiment_name: MED4 DCMU + white light (13 umol photons m-2 s-1) vs White light
+    (13 umol photons m-2 s-1) (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.0704
+  median_log2fc: -0.3785
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.8283
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/JB.01097-06
+  reported_gene_count: 198
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/JB.01097-06_light_stress_green_light_13_umol_med4_microarray
+  experiment_name: MED4 Green light (13 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.2016
+  median_log2fc: 0.1375
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.2778
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/JB.01097-06
+  reported_gene_count: 198
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 5.9355
+  median_log2fc: 1.1375
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.3232
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/JB.01097-06
+  reported_gene_count: 198
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/JB.01097-06_light_stress_red_light_13_umol_med4_microarray
+  experiment_name: MED4 Red light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.6781
+  median_log2fc: 0.3785
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.2929
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/JB.01097-06
+  reported_gene_count: 198
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: outside_published_subset
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/JB.01097-06_light_stress_white_light_13_umol_med4_microarray
+  experiment_name: MED4 White light (13 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: signed_linear
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 4.121
+  median_log2fc: 0.7655
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.2576
+  omics_type: MICROARRAY
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/JB.01097-06
+  reported_gene_count: 198
+  table_scope: filtered_subset
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_med4_proteomics
+  experiment_name: 'MED4 proteomics: darkness +5 mM glucose vs darkness (control)'
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 2
+  low_signal_count: null
+  max_abs_log2fc: 6.0587
+  median_log2fc: -0.176
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6024
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/spectrum.03275-22
+  reported_gene_count: 327
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_med4_proteomics
+  experiment_name: 'MED4 proteomics: darkness +100 nM glucose vs darkness (control)'
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.4215
+  median_log2fc: -0.0007
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.5015
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/spectrum.03275-22
+  reported_gene_count: 327
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_med4_proteomics
+  experiment_name: 'MED4 proteomics: light +5 mM glucose vs light (control)'
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 1
+  low_signal_count: null
+  max_abs_log2fc: 5.418
+  median_log2fc: -0.3186
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6575
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/spectrum.03275-22
+  reported_gene_count: 327
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_med4_proteomics
+  experiment_name: 'MED4 proteomics: light +100 nM glucose vs light (control)'
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.8696
+  median_log2fc: 0.0633
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.4404
+  omics_type: PROTEOMICS
+  paralog_identical_groups: 0
+  publication_doi: 10.1128/spectrum.03275-22
+  reported_gene_count: 327
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 24h
+  timepoint_hours: 24.0
+  timepoint_order: 1
+  treatment_type:
+  - carbon
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in uninfected
+    cultures (spent medium, no phage) (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.877
+  median_log2fc: 1.877
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.0
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 1
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 1.5h post-inoculation
+  timepoint_hours: 1.5
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in uninfected
+    cultures (spent medium, no phage) (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.242
+  median_log2fc: 1.626
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.3333
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 3
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 2.5h post-inoculation
+  timepoint_hours: 2.5
+  timepoint_order: 2
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in uninfected
+    cultures (spent medium, no phage) (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.993
+  median_log2fc: -1.5795
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6429
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 14
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 4.5h post-inoculation
+  timepoint_hours: 4.5
+  timepoint_order: 3
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in uninfected
+    cultures (spent medium, no phage) (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.487
+  median_log2fc: -1.87
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8387
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 31
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 8.5h post-inoculation
+  timepoint_hours: 8.5
+  timepoint_order: 4
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2
+    infected cultures (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.806
+  median_log2fc: -2.0495
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 1.0
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 8
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 3
+  targets_total: 6
+  timepoint: 0.5h post-inoculation
+  timepoint_hours: 0.5
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2
+    infected cultures (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 2.398
+  median_log2fc: 2.398
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.0
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 1
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 1.5h post-inoculation
+  timepoint_hours: 1.5
+  timepoint_order: 2
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2
+    infected cultures (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.518
+  median_log2fc: -1.533
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6667
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 3
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 2.5h post-inoculation
+  timepoint_hours: 2.5
+  timepoint_order: 3
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2
+    infected cultures (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.793
+  median_log2fc: -1.751
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.7
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 10
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 4.5h post-inoculation
+  timepoint_hours: 4.5
+  timepoint_order: 4
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected
+  experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2
+    infected cultures (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 3.521
+  median_log2fc: -1.815
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8621
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 29
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 8.5h post-inoculation
+  timepoint_hours: 8.5
+  timepoint_order: 5
+  treatment_type:
+  - light
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_dark
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in dark
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.164
+  median_log2fc: -1.019
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8571
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 7
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 2.5h post-inoculation
+  timepoint_hours: 2.5
+  timepoint_order: 1
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_dark
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in dark
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.294
+  median_log2fc: -0.7955
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8125
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 16
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 4.5h post-inoculation
+  timepoint_hours: 4.5
+  timepoint_order: 2
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_dark
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in dark
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 0.794
+  median_log2fc: 0.4685
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.3333
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 6
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 8.5h post-inoculation
+  timepoint_hours: 8.5
+  timepoint_order: 3
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_light
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in light
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.654
+  median_log2fc: 1.238
+  missing_targets_with_reported_paralog: 2
+  negative_fraction: 0.125
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 8
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 1
+  targets_total: 6
+  timepoint: 0.5h post-inoculation
+  timepoint_hours: 0.5
+  timepoint_order: 1
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_light
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in light
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 0.744
+  median_log2fc: -0.558
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 5
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 1.5h post-inoculation
+  timepoint_hours: 1.5
+  timepoint_order: 2
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_light
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in light
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 0.778
+  median_log2fc: -0.617
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6667
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 3
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 2.5h post-inoculation
+  timepoint_hours: 2.5
+  timepoint_order: 3
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_light
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in light
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 0.797
+  median_log2fc: -0.497
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.6667
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 3
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 4.5h post-inoculation
+  timepoint_hours: 4.5
+  timepoint_order: 4
+  treatment_type:
+  - viral
+- absent_gene_means: not_significant
+  absent_genes_with_reported_paralog: null
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_light
+  experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in light
+    (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 1.152
+  median_log2fc: -0.611
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.8462
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.1371/journal.pone.0165375
+  reported_gene_count: 13
+  table_scope: significant_only
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 0
+  targets_total: 6
+  timepoint: 8.5h post-inoculation
+  timepoint_hours: 8.5
+  timepoint_order: 5
+  treatment_type:
+  - viral
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.3389/fmicb.2022.1038136_salt_low_salinity_acclimation_28_med4_rnaseq
+  experiment_name: MED4 Low salinity acclimation (28 psu) vs Normal seawater salinity
+    (34 psu) (RNASEQ)
+  extreme_fc_count: 0
+  fold_change_provenance: []
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: 0
+  max_abs_log2fc: 4.7915
+  median_log2fc: -0.0
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.5146
+  omics_type: RNASEQ
+  paralog_identical_groups: 4
+  publication_doi: 10.3389/fmicb.2022.1038136
+  reported_gene_count: 1953
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 3
+  targets_low_signal: 0
+  targets_reported: 6
+  targets_total: 6
+  timepoint: acclimated
+  timepoint_hours: null
+  timepoint_order: 1
+  treatment_type:
+  - salt
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.64898/2026.04.15.718746_extended_darkness_med4
+  experiment_name: MED4 extended darkness past dawn vs normal light period (RNA-seq)
+  extreme_fc_count: 0
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 6.9053
+  median_log2fc: -0.0096
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.5027
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.64898/2026.04.15.718746
+  reported_gene_count: 1876
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 2h
+  timepoint_hours: 2.0
+  timepoint_order: 1
+  treatment_type:
+  - darkness
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.64898/2026.04.15.718746_extended_darkness_med4
+  experiment_name: MED4 extended darkness past dawn vs normal light period (RNA-seq)
+  extreme_fc_count: 0
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 8.2624
+  median_log2fc: -0.0287
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.5112
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.64898/2026.04.15.718746
+  reported_gene_count: 1876
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 4h
+  timepoint_hours: 4.0
+  timepoint_order: 2
+  treatment_type:
+  - darkness
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  extreme_fc_count: 0
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 6.6426
+  median_log2fc: -0.067
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.5336
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.64898/2026.04.15.718746
+  reported_gene_count: 1876
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+- absent_gene_means: not_detected
+  absent_genes_with_reported_paralog: 0
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  extreme_fc_count: 0
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  large_fc_not_significant_count: 0
+  low_signal_count: null
+  max_abs_log2fc: 6.4797
+  median_log2fc: 0.0376
+  missing_targets_with_reported_paralog: 0
+  negative_fraction: 0.4869
+  omics_type: RNASEQ
+  paralog_identical_groups: 0
+  publication_doi: 10.64898/2026.04.15.718746
+  reported_gene_count: 1875
+  table_scope: all_detected_genes
+  targets_duplicated_with_paralog: 0
+  targets_low_signal: null
+  targets_reported: 4
+  targets_total: 6
+  timepoint: 16h
+  timepoint_hours: 16.0
+  timepoint_order: 2
+  treatment_type:
+  - light
+returned: 83
+row_count: 83
+targets_found: 6
+targets_never_reported: []
+total_matching: 83
+truncated: false
+unreviewed_experiment_count: 0
+warnings:
+- '1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
+  (fold_change_inflated_at_low_counts, conditions_not_normalized_to_each_other, comparison_direction_unclear)
+  — see list_filter_values(filter_type=''data_caveats'') or de_table_qc.'

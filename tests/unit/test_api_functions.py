@@ -28290,7 +28290,8 @@ class TestDeTableQc:
     def test_case_mismatch_tag_warns(self, monkeypatch):
         class _CaseKG(_QcKG):
             def _dispatch(self, cypher, params):
-                if "toUpper" in cypher:
+                # the main detail query also upper-cases omics_type now
+                if "toUpper" in cypher and "low_signal_count_raw" not in cypher:
                     return "case", [{"locus_tag": "PMM0815", "input": "pmm0815",
                                      "not_found": "pmm0815"}]
                 return super()._dispatch(cypher, params)
@@ -28468,10 +28469,12 @@ class TestDeTableQualityDifferentialExpressionByGene:
         assert "fold_change_provenance" in api._DE_EXPERIMENT_COMPACT_KEYS
 
     def test_rows_carry_low_signal_reason(self):
+        # sparse: the key is omitted when the edge is not flagged
         kg = _DeByGeneKG()
         out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
         for r in out["results"]:
-            assert "low_signal_reason" in r
+            assert r.get("low_signal_reason") is None or isinstance(
+                r["low_signal_reason"], str)
         assert isinstance(out["low_signal_row_count"], int)
 
     def test_exclude_low_signal_forwarded(self):
@@ -28934,3 +28937,76 @@ class TestListExperimentsDeTableQuality:
         row = out["results"][0]
         assert [s["low_signal_count"] for s in row["table_stats"]] == [4, 7]
         assert row["low_signal_basis"] == "detection_level"
+
+
+# ---------------------------------------------------------------------------
+# de_table_qc code-review fixes: builders, sparse low_signal_reason,
+# empty-list filters
+# ---------------------------------------------------------------------------
+
+
+class TestDeTableQualityReviewFixes:
+    def test_dtq_experiment_diagnostics_uses_builder(self, monkeypatch):
+        seen = {}
+
+        def fake_builder(**kw):
+            seen.update(kw)
+            return "DIAG_CYPHER", {"experiment_ids": kw["experiment_ids"]}
+
+        monkeypatch.setattr(
+            api, "build_de_table_qc_experiment_diagnostics", fake_builder)
+        conn = MagicMock()
+        conn.execute_query.return_value = [{
+            "not_found_experiments": ["nope"],
+            "not_matched_experiments": ["other"]}]
+        nf, nm = api._dtq_experiment_diagnostics(
+            conn, ["ok", "other", "nope"], _QC_MED4)
+        assert seen == {"experiment_ids": ["ok", "other", "nope"],
+                        "organism_name": _QC_MED4}
+        assert conn.execute_query.call_args.args[0] == "DIAG_CYPHER"
+        assert nf == ["nope"]
+        assert nm == ["other"]
+
+    def test_analysis_caveat_warning_uses_builder(self, monkeypatch):
+        seen = {}
+
+        def fake_builder(**kw):
+            seen.update(kw)
+            return "CA_EXP_CYPHER", {"analysis_id": kw["analysis_id"]}
+
+        monkeypatch.setattr(
+            api, "build_clustering_analysis_experiments", fake_builder)
+        captured = {}
+
+        def fake_caveat_warning(conn, ids):
+            captured["ids"] = ids
+            return None
+
+        monkeypatch.setattr(api, "_caveat_warning", fake_caveat_warning)
+        conn = MagicMock()
+        conn.execute_query.return_value = [{"experiment_ids": ["e1", "e2"]}]
+        api._analysis_caveat_warning(conn, "ca_1")
+        assert seen == {"analysis_id": "ca_1"}
+        assert conn.execute_query.call_args.args[0] == "CA_EXP_CYPHER"
+        assert captured["ids"] == ["e1", "e2"]
+
+    def test_de_by_gene_low_signal_reason_sparse(self):
+        kg = _DeByGeneKG()
+        assert len(kg.detail) >= 2
+        kg.detail[0]["low_signal_reason"] = "below_detection"
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0001"], conn=kg)
+        flagged = [r for r in out["results"] if "low_signal_reason" in r]
+        assert [r["low_signal_reason"] for r in flagged] == ["below_detection"]
+        assert len(out["results"]) == len(kg.detail)
+
+    def test_de_table_qc_empty_list_filters_are_no_filter(self, monkeypatch):
+        _, kg = _qc_run(
+            monkeypatch, experiment_ids=[], treatment_type=[],
+            background_factors=[], omics_type=[], table_scope=[],
+            publication_dois=[])
+        (main_params,) = [p for k, p in kg.calls if k == "main"]
+        for key in ("experiment_ids", "treatment_type", "background_factors",
+                    "omics_type", "table_scope", "publication_dois"):
+            assert main_params[key] is None, key
+        assert "exp_diag" not in kg._kinds()

@@ -1,0 +1,828 @@
+case_id: list_experiments_caveated
+row_count: 13
+rows:
+- authors:
+  - Guadalupe Gómez-Baena
+  - Jesús Díez
+  - José Manuel García-Fernández
+  - José Ángel Moreno-Cabezuelo
+  background_factors:
+  - coculture
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Marinobacter (MarRef v6)
+  - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction). The p-values are one-tailed (half
+    the two-tailed value) from a paired t-test.
+  distinct_gene_count: 54
+  experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_alt_in_ss120_proteomics
+  experiment_name: 'Alteromonas in SS120 coculture: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 54
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: PROTEOMICS
+  organism_name: Alteromonas (MarRef v6)
+  publication_doi: 10.1128/spectrum.03275-22
+  significant_down_count: 1
+  significant_up_count: 17
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '24.0'
+  time_point_labels:
+  - 24h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '1'
+  time_point_significant_up:
+  - '17'
+  time_point_totals:
+  - '54'
+  treatment_type:
+  - carbon
+- authors:
+  - Guadalupe Gómez-Baena
+  - Jesús Díez
+  - José Manuel García-Fernández
+  - José Ángel Moreno-Cabezuelo
+  background_factors:
+  - coculture
+  - darkness
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Alteromonas (MarRef v6)
+  - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction). The p-values are one-tailed (half
+    the two-tailed value) from an unpaired Student t-test.
+  distinct_gene_count: 195
+  experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_ss120_proteomics
+  experiment_name: 'Marinobacter in SS120 coculture: darkness +5 mM glucose vs darkness
+    (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 195
+  growth_phases:
+  - darkness
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: PROTEOMICS
+  organism_name: Marinobacter (MarRef v6)
+  publication_doi: 10.1128/spectrum.03275-22
+  significant_down_count: 14
+  significant_up_count: 78
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - darkness
+  time_point_hours:
+  - '24.0'
+  time_point_labels:
+  - 24h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '14'
+  time_point_significant_up:
+  - '78'
+  time_point_totals:
+  - '195'
+  treatment_type:
+  - carbon
+- authors:
+  - Daniel Sher
+  - Dikla Aharonovich
+  background_factors:
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Alteromonas macleodii HOT1A3
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - comparison_direction_unclear
+  - conditions_not_normalized_to_each_other
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: null
+  distinct_gene_count: 1714
+  experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
+  experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth conditions
+    (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 1714
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus MED4
+  publication_doi: 10.1038/ismej.2016.70
+  significant_down_count: 300
+  significant_up_count: 42
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '20.0'
+  time_point_labels:
+  - 20h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '300'
+  time_point_significant_up:
+  - '42'
+  time_point_totals:
+  - '1714'
+  treatment_type:
+  - coculture
+- authors:
+  - James I. Mullet
+  - Katelyn G. Jones
+  - Kurt G. Castro
+  - Maya I. Anjur-Dietrich
+  - Nhi Vo
+  - Sallie W. Chisholm
+  - Sierra M. Parker
+  background_factors:
+  - axenic
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner: []
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: null
+  distinct_gene_count: 234
+  experiment_id: 10.1038/s41467-026-77598-7_growth_state_freeliving_planktonic_enrichment_mit9301_rnaseq
+  experiment_name: MIT9301 Free-living (planktonic) enrichment vs Biofilm (adherent)
+    enrichment (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 234
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus MIT9301
+  publication_doi: 10.1038/s41467-026-77598-7
+  significant_down_count: 97
+  significant_up_count: 137
+  table_scope: significant_only
+  table_scope_detail: FDR < 0.05 and ,logFC, > 0.8
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '-1.0'
+  time_point_labels:
+  - mid-exponential
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '97'
+  time_point_significant_up:
+  - '137'
+  time_point_totals:
+  - '234'
+  treatment_type:
+  - growth_phase
+- authors:
+  - Alessandro Mongero
+  - Alexis Yelton
+  - Elaina Thomas
+  - Elizabeth B. Kujawinska
+  - Giovanna Capovilla
+  - Gregory P. Fournier
+  - Gretchen Swarr
+  - Jack G. Payette
+  - Jacob R. Waldbauer
+  - Julia Schwartzman
+  - Krista Longnecker
+  - Kurt G. Castro
+  - Melissa C. Kido-Soule
+  - Otto X. Cordero
+  - Rogier Braakman
+  - Sallie W. Chisholm
+  - Thomas Hackl
+  - Xinda Lu
+  background_factors:
+  - axenic
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner: []
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: null
+  distinct_gene_count: 25
+  experiment_id: 10.1073/pnas.2213271120_chitosan_addition_mit9303_rnaseq
+  experiment_name: MIT9303 chitosan addition RNA-seq (primary degrader, full pathway)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 25
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus MIT9303
+  publication_doi: 10.1073/pnas.2213271120
+  significant_down_count: 14
+  significant_up_count: 11
+  table_scope: significant_only
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '24.0'
+  time_point_labels:
+  - day 1
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '14'
+  time_point_significant_up:
+  - '11'
+  time_point_totals:
+  - '25'
+  treatment_type:
+  - carbon
+- authors:
+  - Alessandro Mongero
+  - Alexis Yelton
+  - Elaina Thomas
+  - Elizabeth B. Kujawinska
+  - Giovanna Capovilla
+  - Gregory P. Fournier
+  - Gretchen Swarr
+  - Jack G. Payette
+  - Jacob R. Waldbauer
+  - Julia Schwartzman
+  - Krista Longnecker
+  - Kurt G. Castro
+  - Melissa C. Kido-Soule
+  - Otto X. Cordero
+  - Rogier Braakman
+  - Sallie W. Chisholm
+  - Thomas Hackl
+  - Xinda Lu
+  background_factors:
+  - axenic
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner: []
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: null
+  distinct_gene_count: 72
+  experiment_id: 10.1073/pnas.2213271120_chitosan_addition_mit9313_rnaseq
+  experiment_name: MIT9313 chitosan addition RNA-seq (secondary degrader, partial
+    pathway)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 72
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus MIT9313
+  publication_doi: 10.1073/pnas.2213271120
+  significant_down_count: 30
+  significant_up_count: 42
+  table_scope: significant_only
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '24.0'
+  time_point_labels:
+  - day 1
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '30'
+  time_point_significant_up:
+  - '42'
+  time_point_totals:
+  - '72'
+  treatment_type:
+  - carbon
+- authors:
+  - Daniel Sher
+  - Dikla Aharonovich
+  background_factors:
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Alteromonas macleodii HOT1A3
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: null
+  distinct_gene_count: 2267
+  experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_mit9313_rnaseq_inoc_05e6
+  experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth
+    conditions (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 2267
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus MIT9313
+  publication_doi: 10.1038/ismej.2016.70
+  significant_down_count: 50
+  significant_up_count: 153
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '20.0'
+  time_point_labels:
+  - 20h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '50'
+  time_point_significant_up:
+  - '153'
+  time_point_totals:
+  - '2267'
+  treatment_type:
+  - coculture
+- authors:
+  - Daniel Sher
+  - Dikla Aharonovich
+  background_factors:
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Alteromonas macleodii HOT1A3
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: null
+  distinct_gene_count: 2268
+  experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_mit9313_rnaseq_inoc_5e6
+  experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth
+    conditions (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 2268
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus MIT9313
+  publication_doi: 10.1038/ismej.2016.70
+  significant_down_count: 3
+  significant_up_count: 96
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '20.0'
+  time_point_labels:
+  - 20h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '3'
+  time_point_significant_up:
+  - '96'
+  time_point_totals:
+  - '2268'
+  treatment_type:
+  - coculture
+- authors:
+  - Allison Coe
+  - Sallie W. Chisholm
+  - Sara E. Roggensack
+  - Steven J. Biller
+  background_factors:
+  - axenic
+  - diel
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner: []
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 3
+  derived_metric_value_kinds:
+  - boolean
+  - categorical
+  design_notes: Dark and diel arms were split from the same bottles at 24 h and sampled
+    at the same times at every timepoint.
+  distinct_gene_count: 1954
+  experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_axenic
+  experiment_name: NATL2A Extended darkness vs 13:11 diel light:dark cycle control
+    (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 5862
+  growth_phases:
+  - darkness
+  is_time_course: time_course
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Prochlorococcus NATL2A
+  publication_doi: 10.1128/mSystems.00040-18
+  significant_down_count: 2067
+  significant_up_count: 1176
+  table_scope: significant_any_timepoint
+  table_scope_detail: ''
+  time_point_count: 3
+  time_point_growth_phases:
+  - darkness
+  - darkness
+  - darkness
+  time_point_hours:
+  - '36.0'
+  - '40.0'
+  - '48.0'
+  time_point_labels:
+  - 13h extended darkness (48h)
+  - 1h extended darkness (36h)
+  - 5h extended darkness (40h)
+  time_point_orders:
+  - '1'
+  - '2'
+  - '3'
+  time_point_significant_down:
+  - '1104'
+  - '174'
+  - '789'
+  time_point_significant_up:
+  - '134'
+  - '472'
+  - '570'
+  time_point_totals:
+  - '1954'
+  - '1954'
+  - '1954'
+  treatment_type:
+  - darkness
+- authors:
+  - Guadalupe Gómez-Baena
+  - Jesús Díez
+  - José Manuel García-Fernández
+  - José Ángel Moreno-Cabezuelo
+  background_factors:
+  - coculture
+  - darkness
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Alteromonas (MarRef v6)
+  - Marinobacter (MarRef v6)
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction). The p-values are one-tailed (half
+    the two-tailed value) from an unpaired Student t-test.
+  distinct_gene_count: 929
+  experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_ss120_proteomics
+  experiment_name: 'SS120 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 929
+  growth_phases:
+  - darkness
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: PROTEOMICS
+  organism_name: Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
+  publication_doi: 10.1128/spectrum.03275-22
+  significant_down_count: 78
+  significant_up_count: 260
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - darkness
+  time_point_hours:
+  - '24.0'
+  time_point_labels:
+  - 24h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '78'
+  time_point_significant_up:
+  - '260'
+  time_point_totals:
+  - '929'
+  treatment_type:
+  - carbon
+- authors:
+  - Guadalupe Gómez-Baena
+  - Jesús Díez
+  - José Manuel García-Fernández
+  - José Ángel Moreno-Cabezuelo
+  background_factors:
+  - coculture
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Alteromonas (MarRef v6)
+  - Marinobacter (MarRef v6)
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction). The p-values are one-tailed (half
+    the two-tailed value) from an unpaired Student t-test.
+  distinct_gene_count: 928
+  experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_ss120_proteomics
+  experiment_name: 'SS120 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 928
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: PROTEOMICS
+  organism_name: Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
+  publication_doi: 10.1128/spectrum.03275-22
+  significant_down_count: 90
+  significant_up_count: 179
+  table_scope: all_detected_genes
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '24.0'
+  time_point_labels:
+  - 24h
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '90'
+  time_point_significant_up:
+  - '179'
+  time_point_totals:
+  - '928'
+  treatment_type:
+  - carbon
+- authors:
+  - Lijuan Long
+  - Si Zhang
+  - Sijun Huang
+  - Yingting Sun
+  background_factors:
+  - light
+  cluster_types:
+  - time_course
+  clustering_analysis_count: 1
+  coculture_partner:
+  - Phage
+  compartment: whole_cell
+  control_timing: baseline
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  - no_biological_replicates
+  data_caveats_reviewed_on: '2026-11-19'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: Every infected timepoint (15 min, 1h, 3h, 5h, 7h) is compared with
+    one parallel uninfected control culture sampled 30 min after the start (exponential),
+    so no contrast is matched. A second uninfected control sampled at 8 h was not
+    used because edgeR found no differences between the 30 min and 8 h controls. adjusted_p_value
+    on these edges is the unadjusted p-value reported by the paper (no multiple-testing
+    correction).
+  distinct_gene_count: 2455
+  experiment_id: 10.1002/mbo3.1150_viral_s_sbp1_infection_wh7803_rnaseq
+  experiment_name: WH7803 Cyanopodovirus S-SBP1 infection vs Uninfected control (RNASEQ)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
+  gene_count: 12275
+  growth_phases:
+  - infected
+  is_time_course: time_course
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Synechococcus WH7803
+  publication_doi: 10.1002/mbo3.1150
+  significant_down_count: 204
+  significant_up_count: 70
+  table_scope: all_detected_genes
+  table_scope_detail: All 2528 detected host genes reported at every timepoint; not
+    pre-filtered for significance
+  time_point_count: 5
+  time_point_growth_phases:
+  - infected
+  - infected
+  - infected
+  - infected
+  - infected
+  time_point_hours:
+  - '0.25'
+  - '1.0'
+  - '3.0'
+  - '5.0'
+  - '7.0'
+  time_point_labels:
+  - 15 min
+  - 1h
+  - 3h
+  - 5h
+  - 7h
+  time_point_orders:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  time_point_significant_down:
+  - '22'
+  - '24'
+  - '62'
+  - '7'
+  - '89'
+  time_point_significant_up:
+  - '10'
+  - '13'
+  - '2'
+  - '22'
+  - '23'
+  time_point_totals:
+  - '2455'
+  - '2455'
+  - '2455'
+  - '2455'
+  - '2455'
+  treatment_type:
+  - viral
+- authors:
+  - David J. Scanlan
+  - Despoina Sousoni
+  - Jean Armengaud
+  - Joseph A. Christie-Oleza
+  - Matthew Lloyd
+  background_factors:
+  - light
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Ruegeria pomeroyi DSS-3
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-25'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: Cells were collected at 35 days (arrow in Fig. 1c), when both the
+    co-culture and the axenic cultures were at maximal cell density after exponential
+    growth, before the axenic cultures died (4-6 weeks).
+  distinct_gene_count: 564
+  experiment_id: 10.1038/nmicrobiol.2017.100_early_coculture_syn_wh7803_proteomics
+  experiment_name: Synechococcus WH7803 proteome in coculture with R. pomeroyi DSS-3
+    (ASW, 35 days)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: signed_linear
+  gene_count: 564
+  growth_phases:
+  - stationary
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: PROTEOMICS
+  organism_name: Synechococcus WH7803
+  publication_doi: 10.1038/nmicrobiol.2017.100
+  significant_down_count: 154
+  significant_up_count: 80
+  table_scope: all_detected_genes
+  table_scope_detail: All 564 Synechococcus proteins detected in ASW axenic and/or
+    co-culture conditions
+  time_point_count: 1
+  time_point_growth_phases:
+  - stationary
+  time_point_hours:
+  - '840.0'
+  time_point_labels:
+  - 35 days
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '154'
+  time_point_significant_up:
+  - '80'
+  time_point_totals:
+  - '564'
+  treatment_type:
+  - coculture

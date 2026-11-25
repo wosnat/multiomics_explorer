@@ -15,7 +15,7 @@ docs://tools/de_table_qc; docs://analysis/expression
 |---|---|---|---|
 | locus_tags | list[string] | — | Target genes to check the DE tables against (locus tags of ONE organism, e.g. ['PMM0815', 'PMM1396']). Only presence is reported, never values. |
 | organism | string \| None | None | Organism, optional: inferred from locus_tags, which must share one organism (a mixed batch raises). When given it must resolve to ONE organism ('MED4'); a tag from another organism raises. |
-| experiment_ids | list[string] \| None | None | Check only these experiments (must be DE experiments of the targets' organism; others go to not_matched_experiments). Default: all of them. |
+| experiment_ids | list[string] \| None | None | Check only these experiments. Default: all DE experiments of the targets' organism. Unknown ids go to not_found_experiments; ids of another organism or of non-DE experiments go to not_matched_experiments. |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | omics_type | list[string] \| None | None | Keep experiments whose omics_type is in this list. Values: list_filter_values('omics_type'). |

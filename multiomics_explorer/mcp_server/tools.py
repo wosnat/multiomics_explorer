@@ -4417,7 +4417,7 @@ def register_tools(mcp: FastMCP):
         median_log2fc: float | None = Field(default=None, description="Median log2FC over all reported genes (e.g. -1.1).")
         max_abs_log2fc: float | None = Field(default=None, description="Largest |log2FC| in the table (e.g. 15.4). Very large values often come from genes with near-zero counts.")
         large_fc_not_significant_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 5 called not significant (e.g. 291). 0 by construction in significant-only tables.")
-        extreme_fc_count: int | None = Field(default=None, description="Reported genes with an extreme |log2FC| (e.g. 265 on Aharonovich 2016 MED4).")
+        extreme_fc_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 10 (e.g. 265). Usually near-zero-count genes with inflated fold changes.")
         low_signal_count: int | None = Field(default=None, description="Reported genes flagged low signal. None = not assessed (the experiment has no low_signal_basis), not zero.")
 
     class ExperimentResult(SparseRow):
@@ -4968,8 +4968,9 @@ def register_tools(mcp: FastMCP):
         )
         low_signal_reason: str | None = Field(
             default=None,
-            description="Why the KG flags this value low signal; null = passed"
-            " or not assessed (see the experiment's low_signal_basis)."
+            description="Why the KG flags this value low signal. Omitted when"
+            " the row passed or the table was not assessed (see the"
+            " experiment's low_signal_basis)."
             " Values: list_filter_values('low_signal_reason').",
         )
         # Verbose (present when verbose=True)
@@ -6045,7 +6046,7 @@ def register_tools(mcp: FastMCP):
         background_factors: BackgroundFactorsParam = None,
         experiment_ids: Annotated[list[str] | None, Field(description="Restrict to specific experiments. Get these from list_experiments.")] = None,
         group_by: Annotated[Literal["treatment_type", "experiment"], Field(description="Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment).")] = "treatment_type",
-        exclude_low_signal: Annotated[bool, Field(description="If true, drop expression edges the KG flags low signal before rolling up; precomputed ranks are not recomputed. Absent flag = passed or not assessed (see the experiment's low_signal_basis).")] = False,
+        exclude_low_signal: Annotated[bool, Field(description="If true, drop expression edges the KG flags low signal before rolling up; dropped edges count as not responded (the group still counts as tested). Ranks are not recomputed. Unflagged = passed or not assessed.")] = False,
         limit: LimitParam = 50,
         offset: OffsetParam = 0,
     ) -> GeneResponseProfileResponse:
@@ -6103,7 +6104,7 @@ def register_tools(mcp: FastMCP):
     class DeTableQcResult(SparseRow):
         # compact
         experiment_id: str = Field(description="Experiment ID (e.g. '10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq').")
-        experiment_name: str | None = Field(default=None, description="Experiment display name.")
+        experiment_name: str | None = Field(default=None, description="Experiment display name (e.g. 'MED4 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth conditions (RNASEQ)').")
         publication_doi: str | None = Field(default=None, description="Publication DOI (e.g. '10.1038/ismej.2016.70').")
         omics_type: str | None = Field(default=None, description="Omics platform ('RNASEQ', 'MICROARRAY', 'PROTEOMICS', 'EXOPROTEOMICS').")
         table_scope: str | None = Field(default=None, description="What genes the source DE table contains (e.g. 'all_detected_genes', 'significant_only'). Sets what a missing gene means; see absent_gene_means.")
@@ -6120,7 +6121,7 @@ def register_tools(mcp: FastMCP):
         median_log2fc: float | None = Field(default=None, description="Median log2FC over all reported genes (e.g. -1.1). Table-wide, not the targets'.")
         max_abs_log2fc: float | None = Field(default=None, description="Largest |log2FC| in the table (e.g. 15.4). Table-wide, not the targets'.")
         large_fc_not_significant_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 5 called not significant (e.g. 291). 0 by construction in significant-only tables.")
-        extreme_fc_count: int | None = Field(default=None, description="Reported genes with an extreme |log2FC| (e.g. 265 on Aharonovich 2016 MED4).")
+        extreme_fc_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 10 (e.g. 265). Usually near-zero-count genes with inflated fold changes.")
         low_signal_count: int | None = Field(default=None, description="Reported genes the KG flags low signal. None = not assessed (no low_signal_basis), not zero.")
         absent_gene_means: str | None = Field(default=None, description="What a missing gene means in this table (e.g. 'not_detected', 'not_on_array', 'not_significant_or_not_on_array', 'outside_published_subset'). Derived from table_scope x omics_type.")
         targets_total: int | None = Field(default=None, description="Found target genes (e.g. 6); same on every row.")
@@ -6205,8 +6206,9 @@ def register_tools(mcp: FastMCP):
         )],
         organism: OrganismFromTagsSingleParam = None,
         experiment_ids: Annotated[list[str] | None, Field(
-            description="Check only these experiments (must be DE experiments of the targets' "
-                        "organism; others go to not_matched_experiments). Default: all of them.",
+            description="Check only these experiments. Default: all DE experiments of the "
+                        "targets' organism. Unknown ids go to not_found_experiments; ids of "
+                        "another organism or of non-DE experiments go to not_matched_experiments.",
         )] = None,
         treatment_type: TreatmentTypeParam = None,
         background_factors: BackgroundFactorsParam = None,

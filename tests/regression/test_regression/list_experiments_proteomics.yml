@@ -16,6 +16,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -25,6 +27,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_alt_in_bl107_proteomics
   experiment_name: 'Alteromonas in BL107 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 11
   growth_phases:
   - darkness
@@ -71,6 +75,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -80,6 +86,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_alt_in_bl107_proteomics
   experiment_name: 'Alteromonas in BL107 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 11
   growth_phases:
   - darkness
@@ -126,6 +134,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -135,6 +145,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_alt_in_bl107_proteomics
   experiment_name: 'Alteromonas in BL107 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 11
   growth_phases:
   - exponential
@@ -181,6 +193,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -189,6 +203,8 @@ rows:
   distinct_gene_count: 11
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_alt_in_bl107_proteomics
   experiment_name: 'Alteromonas in BL107 coculture: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 11
   growth_phases:
   - exponential
@@ -235,6 +251,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -244,6 +262,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_alt_in_med4_proteomics
   experiment_name: 'Alteromonas in MED4 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 16
   growth_phases:
   - darkness
@@ -290,6 +310,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -299,6 +321,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_alt_in_med4_proteomics
   experiment_name: 'Alteromonas in MED4 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 16
   growth_phases:
   - darkness
@@ -345,6 +369,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -354,6 +380,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_alt_in_med4_proteomics
   experiment_name: 'Alteromonas in MED4 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 16
   growth_phases:
   - exponential
@@ -400,6 +428,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -408,6 +438,8 @@ rows:
   distinct_gene_count: 16
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_alt_in_med4_proteomics
   experiment_name: 'Alteromonas in MED4 coculture: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 16
   growth_phases:
   - exponential
@@ -454,6 +486,8 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -463,6 +497,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_alt_in_ss120_proteomics
   experiment_name: 'Alteromonas in SS120 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 54
   growth_phases:
   - darkness
@@ -509,6 +545,8 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -518,6 +556,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_alt_in_ss120_proteomics
   experiment_name: 'Alteromonas in SS120 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 54
   growth_phases:
   - darkness
@@ -564,6 +604,8 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -573,6 +615,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_alt_in_ss120_proteomics
   experiment_name: 'Alteromonas in SS120 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 54
   growth_phases:
   - exponential
@@ -619,6 +663,9 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -627,6 +674,8 @@ rows:
   distinct_gene_count: 54
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_alt_in_ss120_proteomics
   experiment_name: 'Alteromonas in SS120 coculture: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 54
   growth_phases:
   - exponential
@@ -673,6 +722,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -682,6 +733,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_alt_in_wh7803_proteomics
   experiment_name: 'Alteromonas in WH7803 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4
   growth_phases:
   - darkness
@@ -728,6 +781,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -737,6 +792,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_alt_in_wh7803_proteomics
   experiment_name: 'Alteromonas in WH7803 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4
   growth_phases:
   - darkness
@@ -783,6 +840,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -792,6 +851,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_alt_in_wh7803_proteomics
   experiment_name: 'Alteromonas in WH7803 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4
   growth_phases:
   - exponential
@@ -838,6 +899,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -847,6 +910,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_alt_in_wh7803_proteomics
   experiment_name: 'Alteromonas in WH7803 coculture: light +5 mM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4
   growth_phases:
   - exponential
@@ -893,6 +958,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -902,6 +969,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_alt_in_wh8102_proteomics
   experiment_name: 'Alteromonas in WH8102 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 78
   growth_phases:
   - darkness
@@ -948,6 +1017,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -957,6 +1028,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_alt_in_wh8102_proteomics
   experiment_name: 'Alteromonas in WH8102 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 78
   growth_phases:
   - darkness
@@ -1003,6 +1076,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1012,6 +1087,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_alt_in_wh8102_proteomics
   experiment_name: 'Alteromonas in WH8102 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 78
   growth_phases:
   - exponential
@@ -1058,6 +1135,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1067,6 +1146,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_alt_in_wh8102_proteomics
   experiment_name: 'Alteromonas in WH8102 coculture: light +5 mM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 78
   growth_phases:
   - exponential
@@ -1117,6 +1198,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 4
   derived_metric_value_kinds:
   - numeric
@@ -1125,6 +1208,8 @@ rows:
   experiment_id: 10.1038/s41396-018-0252-4_proteome_nsaf_831_proteomics
   experiment_name: Alteromonas 83-1 whole-cell proteome on glucose and on a polysaccharide
     mix at 13 h and 21 h (%NSAF)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1161,6 +1246,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 3
   derived_metric_value_kinds:
   - boolean
@@ -1168,6 +1255,8 @@ rows:
   distinct_gene_count: 0
   experiment_id: 10.1128/aem.00798-26_ez55_whole_cell_proteome
   experiment_name: EZ55 whole-cell proteome (crude cell lysate)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1203,6 +1292,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'day 18, day 31 and day 89: axenic HOT1A3 vs the same axenic series
@@ -1212,6 +1303,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_axenic
   experiment_name: HOT1A3 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN day
     11 (PROTEOMICS)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 6675
   growth_phases:
   - nutrient_limited
@@ -1270,6 +1363,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Each timepoint (day 18, day 31, day 60, day 89, days 60+89) is coculture
@@ -1280,6 +1375,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   experiment_name: HOT1A3 in coculture with MED4, PRO99-lowN nutrient starvation vs
     PRO99-lowN day 11 (PROTEOMICS)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 11125
   growth_phases:
   - nutrient_limited
@@ -1354,6 +1451,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1363,6 +1462,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_marino_in_bl107_proteomics
   experiment_name: 'Marinobacter in BL107 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 82
   growth_phases:
   - darkness
@@ -1409,6 +1510,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1418,6 +1521,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_bl107_proteomics
   experiment_name: 'Marinobacter in BL107 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 82
   growth_phases:
   - darkness
@@ -1464,6 +1569,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1473,6 +1580,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_marino_in_bl107_proteomics
   experiment_name: 'Marinobacter in BL107 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 82
   growth_phases:
   - exponential
@@ -1519,6 +1628,8 @@ rows:
   - Synechococcus sp. BL107
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1528,6 +1639,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_marino_in_bl107_proteomics
   experiment_name: 'Marinobacter in BL107 coculture: light +5 mM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 82
   growth_phases:
   - exponential
@@ -1574,6 +1687,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1583,6 +1698,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_marino_in_med4_proteomics
   experiment_name: 'Marinobacter in MED4 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 342
   growth_phases:
   - darkness
@@ -1629,6 +1746,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1638,6 +1757,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_med4_proteomics
   experiment_name: 'Marinobacter in MED4 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 342
   growth_phases:
   - darkness
@@ -1684,6 +1805,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1693,6 +1816,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_marino_in_med4_proteomics
   experiment_name: 'Marinobacter in MED4 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 342
   growth_phases:
   - exponential
@@ -1739,6 +1864,8 @@ rows:
   - Prochlorococcus MED4
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1747,6 +1874,8 @@ rows:
   distinct_gene_count: 342
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_marino_in_med4_proteomics
   experiment_name: 'Marinobacter in MED4 coculture: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 342
   growth_phases:
   - exponential
@@ -1793,6 +1922,8 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1802,6 +1933,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: darkness +100 nM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 195
   growth_phases:
   - darkness
@@ -1848,6 +1981,9 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1857,6 +1993,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 195
   growth_phases:
   - darkness
@@ -1903,6 +2041,8 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1912,6 +2052,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 195
   growth_phases:
   - exponential
@@ -1958,6 +2100,8 @@ rows:
   - Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -1967,6 +2111,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: light +5 mM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 195
   growth_phases:
   - exponential
@@ -2013,6 +2159,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2022,6 +2170,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_marino_in_wh7803_proteomics
   experiment_name: 'Marinobacter in WH7803 coculture: darkness +100 nM glucose vs
     darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 146
   growth_phases:
   - darkness
@@ -2068,6 +2218,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2077,6 +2229,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_wh7803_proteomics
   experiment_name: 'Marinobacter in WH7803 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 145
   growth_phases:
   - darkness
@@ -2123,6 +2277,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2132,6 +2288,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_marino_in_wh7803_proteomics
   experiment_name: 'Marinobacter in WH7803 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 145
   growth_phases:
   - exponential
@@ -2178,6 +2336,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2187,6 +2347,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_marino_in_wh7803_proteomics
   experiment_name: 'Marinobacter in WH7803 coculture: light +5 mM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 146
   growth_phases:
   - exponential
@@ -2233,6 +2395,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2242,6 +2406,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_marino_in_wh8102_proteomics
   experiment_name: 'Marinobacter in WH8102 coculture: darkness +100 nM glucose vs
     darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 483
   growth_phases:
   - darkness
@@ -2288,6 +2454,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2298,6 +2466,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_wh8102_proteomics
   experiment_name: 'Marinobacter in WH8102 coculture: darkness +5 mM glucose vs darkness
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 484
   growth_phases:
   - darkness
@@ -2344,6 +2514,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2353,6 +2525,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_marino_in_wh8102_proteomics
   experiment_name: 'Marinobacter in WH8102 coculture: light +100 nM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 484
   growth_phases:
   - exponential
@@ -2399,6 +2573,8 @@ rows:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2408,6 +2584,8 @@ rows:
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_marino_in_wh8102_proteomics
   experiment_name: 'Marinobacter in WH8102 coculture: light +5 mM glucose vs light
     (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 484
   growth_phases:
   - exponential
@@ -2451,6 +2629,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'day 14, day 31 and day 89: axenic MED4 vs axenic MED4 sampled on
@@ -2460,6 +2640,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_axenic
   experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
     growth (PROTEOMICS)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4272
   growth_phases:
   - death
@@ -2518,6 +2700,8 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Each timepoint (day 18, day 31, day 60, day 89, days 60+89) is coculture
@@ -2527,6 +2711,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
     PRO99-lowN exponential growth (PROTEOMICS)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 7120
   growth_phases:
   - nutrient_limited
@@ -2601,6 +2787,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2609,6 +2797,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +100 nM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - darkness
@@ -2655,6 +2845,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2663,6 +2855,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - darkness
@@ -2709,6 +2903,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2717,6 +2913,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +100 nM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - exponential
@@ -2763,6 +2961,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -2771,6 +2971,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - exponential
@@ -2814,12 +3016,18 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 179
   experiment_id: 10.1021/pr060460c_light_HL_vs_LL_med4_proteomics
   experiment_name: 'MED4 proteomics: high light (100 uE) vs low light (20 uE) (iTRAQ)'
+  fold_change_provenance:
+  - computed_by_kg
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 179
   growth_phases:
   - acclimated_steady_state
@@ -2870,12 +3078,18 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 178
   experiment_id: 10.1021/pr060460c_light_ML_vs_LL_med4_proteomics
   experiment_name: 'MED4 proteomics: medium light (60 uE) vs low light (20 uE) (iTRAQ)'
+  fold_change_provenance:
+  - computed_by_kg
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 178
   growth_phases:
   - acclimated_steady_state
@@ -2923,6 +3137,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: Pi-replete and Pi-deplete
@@ -2931,6 +3147,8 @@ rows:
   distinct_gene_count: 38
   experiment_id: 10.1186/2046-9063-8-7_pi_limitation_mit9312_itraq
   experiment_name: 'MIT9312 proteomics: Pi replete vs Pi deplete (iTRAQ)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 38
   growth_phases:
   - stationary
@@ -2974,6 +3192,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: Pi-replete and Pi-deplete
@@ -2982,6 +3202,9 @@ rows:
   distinct_gene_count: 63
   experiment_id: 10.1186/2046-9063-8-7_pi_limitation_natl2a_itraq
   experiment_name: 'NATL2A proteomics: Pi replete vs Pi deplete (iTRAQ)'
+  fold_change_provenance:
+  - computed_by_kg
+  fold_change_type: log2
   gene_count: 63
   growth_phases:
   - exponential
@@ -3029,6 +3252,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3037,6 +3262,8 @@ rows:
   distinct_gene_count: 930
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: darkness +100 nM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 930
   growth_phases:
   - darkness
@@ -3083,6 +3310,9 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3091,6 +3321,8 @@ rows:
   distinct_gene_count: 929
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 929
   growth_phases:
   - darkness
@@ -3137,6 +3369,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3145,6 +3379,8 @@ rows:
   distinct_gene_count: 930
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: light +100 nM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 930
   growth_phases:
   - exponential
@@ -3191,6 +3427,9 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3199,6 +3438,8 @@ rows:
   distinct_gene_count: 928
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 928
   growth_phases:
   - exponential
@@ -3245,12 +3486,16 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Axenic status of the SS120 cultures is not stated in the paper.
   distinct_gene_count: 397
   experiment_id: 10.1128/mSystems.00008-17_azaserine_ss120_proteomics
   experiment_name: 'SS120 proteomics: control vs azaserine (N-limitation proxy)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 397
   growth_phases:
   - acute_stress
@@ -3293,6 +3538,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: Pi-replete and Pi-deplete
@@ -3301,6 +3548,8 @@ rows:
   distinct_gene_count: 34
   experiment_id: 10.1186/2046-9063-8-7_pi_limitation_ss120_itraq
   experiment_name: 'SS120 proteomics: Pi replete vs Pi deplete (iTRAQ)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 34
   growth_phases:
   - stationary
@@ -3350,6 +3599,8 @@ rows:
   - Synechococcus elongatus PCC 7942
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -3357,6 +3608,8 @@ rows:
   experiment_id: 10.1038/s42003-024-06098-5_coculture_vs_pputida_axenic_proteomics
   experiment_name: P. putida cscRABY coculture with S. elongatus cscB vs axenic P.
     putida cscRABY (proteomics)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 228
   growth_phases:
   - exponential
@@ -3404,6 +3657,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state: every culture was harvested at mid-log phase
@@ -3413,6 +3668,9 @@ rows:
   distinct_gene_count: 1836
   experiment_id: 10.1039/d6sc02372j_l_cysteine_vs_glucose_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome on L-cysteine vs glucose (LFQ proteomics)
+  fold_change_provenance:
+  - sign_reversed_by_kg
+  fold_change_type: log2
   gene_count: 1836
   growth_phases:
   - exponential
@@ -3461,6 +3719,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state: both enantiomer cultures harvested at mid-log
@@ -3469,6 +3729,8 @@ rows:
   distinct_gene_count: 1836
   experiment_id: 10.1039/d6sc02372j_r_dhps_vs_s_dhps_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome on R-DHPS vs S-DHPS (LFQ proteomics)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1836
   growth_phases:
   - exponential
@@ -3517,6 +3779,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state: every culture was harvested at mid-log phase
@@ -3526,6 +3790,9 @@ rows:
   distinct_gene_count: 1836
   experiment_id: 10.1039/d6sc02372j_r_dhps_vs_glucose_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome on R-DHPS vs glucose (LFQ proteomics)
+  fold_change_provenance:
+  - sign_reversed_by_kg
+  fold_change_type: log2
   gene_count: 1836
   growth_phases:
   - exponential
@@ -3574,6 +3841,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state: every culture was harvested at mid-log phase
@@ -3583,6 +3852,9 @@ rows:
   distinct_gene_count: 1836
   experiment_id: 10.1039/d6sc02372j_s_dhps_vs_glucose_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome on S-DHPS vs glucose (LFQ proteomics)
+  fold_change_provenance:
+  - sign_reversed_by_kg
+  fold_change_type: log2
   gene_count: 1836
   growth_phases:
   - exponential
@@ -3629,6 +3901,8 @@ rows:
   - Synechococcus WH7803
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -3636,6 +3910,9 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_longterm_coculture_rpom_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome in coculture with Synechococcus WH7803
     (natural seawater, 10 days)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: signed_linear
   gene_count: 1724
   growth_phases:
   - acclimated_steady_state
@@ -3683,6 +3960,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3691,6 +3970,8 @@ rows:
   distinct_gene_count: 359
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_wh7803_proteomics
   experiment_name: 'WH7803 proteomics: darkness +100 nM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 359
   growth_phases:
   - darkness
@@ -3737,6 +4018,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3745,6 +4028,8 @@ rows:
   distinct_gene_count: 359
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_wh7803_proteomics
   experiment_name: 'WH7803 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 359
   growth_phases:
   - darkness
@@ -3791,6 +4076,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3799,6 +4086,8 @@ rows:
   distinct_gene_count: 359
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_wh7803_proteomics
   experiment_name: 'WH7803 proteomics: light +100 nM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 359
   growth_phases:
   - exponential
@@ -3845,6 +4134,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -3853,6 +4144,8 @@ rows:
   distinct_gene_count: 359
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_wh7803_proteomics
   experiment_name: 'WH7803 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 359
   growth_phases:
   - exponential
@@ -3898,6 +4191,9 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-25'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Cells were collected at 35 days (arrow in Fig. 1c), when both the
@@ -3907,6 +4203,9 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_early_coculture_syn_wh7803_proteomics
   experiment_name: Synechococcus WH7803 proteome in coculture with R. pomeroyi DSS-3
     (ASW, 35 days)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: signed_linear
   gene_count: 564
   growth_phases:
   - stationary
@@ -3953,6 +4252,9 @@ rows:
   - Ruegeria pomeroyi DSS-3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - conditions_not_normalized_to_each_other
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -3960,6 +4262,8 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_late_coculture_syn_wh7803_proteomics
   experiment_name: Synechococcus WH7803 proteome in coculture with R. pomeroyi DSS-3
     (natural seawater, 10 days)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 1050
   growth_phases:
   - acclimated_steady_state
@@ -4007,6 +4311,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4015,6 +4321,8 @@ rows:
   distinct_gene_count: 895
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_wh8102_proteomics
   experiment_name: 'WH8102 proteomics: darkness +100 nM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 895
   growth_phases:
   - darkness
@@ -4061,6 +4369,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4069,6 +4379,8 @@ rows:
   distinct_gene_count: 895
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_wh8102_proteomics
   experiment_name: 'WH8102 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 895
   growth_phases:
   - darkness
@@ -4115,6 +4427,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4123,6 +4437,8 @@ rows:
   distinct_gene_count: 894
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_wh8102_proteomics
   experiment_name: 'WH8102 proteomics: light +100 nM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 894
   growth_phases:
   - exponential
@@ -4169,6 +4485,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4177,6 +4495,8 @@ rows:
   distinct_gene_count: 895
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_wh8102_proteomics
   experiment_name: 'WH8102 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 895
   growth_phases:
   - exponential
@@ -4225,6 +4545,8 @@ rows:
   - Pseudomonas putida KT2440
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -4232,6 +4554,9 @@ rows:
   experiment_id: 10.1038/s42003-024-06098-5_coculture_vs_selongatus_axenic_proteomics
   experiment_name: S. elongatus cscB coculture with P. putida cscRABY vs axenic S.
     elongatus cscB (proteomics)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 522
   growth_phases:
   - exponential
@@ -4278,6 +4603,8 @@ rows:
   - Escherichia coli
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -4285,6 +4612,8 @@ rows:
   experiment_id: 10.1186/s13068-022-02163-5_coculture_ecoli_vs_axenic_utex2973_proteomics
   experiment_name: S. elongatus UTEX 2973 cscB+ coculture with E. coli ABKm vs axenic
     (proteomics)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 34
   growth_phases:
   - exponential
@@ -4332,6 +4661,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4340,6 +4671,8 @@ rows:
   distinct_gene_count: 163
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: darkness +100 nM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 163
   growth_phases:
   - darkness
@@ -4386,6 +4719,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4394,6 +4729,8 @@ rows:
   distinct_gene_count: 163
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 163
   growth_phases:
   - darkness
@@ -4440,6 +4777,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4448,6 +4787,8 @@ rows:
   distinct_gene_count: 163
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: light +100 nM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 163
   growth_phases:
   - exponential
@@ -4494,6 +4835,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -4502,6 +4845,8 @@ rows:
   distinct_gene_count: 162
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 162
   growth_phases:
   - exponential

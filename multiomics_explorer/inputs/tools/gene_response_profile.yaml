@@ -11,7 +11,8 @@ examples:
         "genes_queried": 2,
         "genes_with_response": 2,
         "not_found": [],
-        "...": "3 empty fields omitted (no_expression, filtered_out, warnings)",
+        "...": "3 empty fields omitted (no_expression, filtered_out, low_signal_excluded_count)",
+        "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
         "returned": 2,
         "offset": 0,
         "truncated": false,
@@ -263,7 +264,8 @@ examples:
         "genes_queried": 1,
         "genes_with_response": 1,
         "not_found": [],
-        "...": "3 empty fields omitted (no_expression, filtered_out, warnings)",
+        "...": "3 empty fields omitted (no_expression, filtered_out, low_signal_excluded_count)",
+        "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
         "returned": 1,
         "offset": 0,
         "truncated": false,
@@ -429,6 +431,8 @@ mistakes:
   - wrong: "Using this tool to see time course dynamics"
     right: "This tool aggregates across timepoints. Use differential_expression_by_gene with a specific experiment to see temporal patterns."
   - "`exclude_low_signal=True` drops edges carrying `low_signal_reason` before the rollup, but the precomputed edge ranks behind `up_best_rank` / `up_median_rank` / `down_best_rank` / `down_median_rank` are not recomputed — they still rank each gene against the full table. Experiments without `low_signal_basis` were never assessed, so nothing is dropped there."
+  - wrong: "Reading a group in `groups_tested_not_responded` under `exclude_low_signal=True` as 'the gene was tested and did not respond'"
+    right: "With `exclude_low_signal=True`, a gene whose only edges in a group are low-signal is listed under `groups_tested_not_responded`: excluded edges count as not responded, and ranks are not recomputed. Rerun with `exclude_low_signal=False` (or check `low_signal_reason` in differential_expression_by_gene) to tell a low-signal gene from a non-responder."
   - "A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction."
   - "Results are sorted by response breadth — genes responding to more treatments appear first"
   - "Single organism enforced — call once per organism"

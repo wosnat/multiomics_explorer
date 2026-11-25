@@ -21,6 +21,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Control for 2h and 4h is the normal-diel circadian time-course sample
@@ -30,6 +32,9 @@ rows:
   distinct_gene_count: 1876
   experiment_id: 10.64898/2026.04.15.718746_extended_darkness_med4
   experiment_name: MED4 extended darkness past dawn vs normal light period (RNA-seq)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 3752
   growth_phases:
   - diel
@@ -88,6 +93,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Control for 14h and 16h is the normal-diel circadian time-course sample
@@ -97,6 +104,9 @@ rows:
   distinct_gene_count: 1876
   experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
   experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_change_provenance:
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 3751
   growth_phases:
   - diel
@@ -147,6 +157,8 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Matched by growth state, not by sampling day: the axenic MED4 control
@@ -157,6 +169,8 @@ rows:
   distinct_gene_count: 1849
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 3698
   growth_phases:
   - exponential
@@ -208,6 +222,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'day 14, day 31 and day 89: axenic MED4 vs axenic MED4 sampled on
@@ -217,6 +233,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_axenic
   experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
     growth (PROTEOMICS)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4272
   growth_phases:
   - death
@@ -274,6 +292,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'day 14: axenic MED4 vs the same axenic series sampled on day 7 (exponential);
@@ -283,6 +303,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_axenic
   experiment_name: MED4 axenic, PRO99-lowN nutrient starvation vs PRO99-lowN exponential
     growth (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1849
   growth_phases:
   - death
@@ -327,6 +349,8 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Each timepoint (day 18, day 31, day 60, day 89, days 60+89) is coculture
@@ -336,6 +360,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
     PRO99-lowN exponential growth (PROTEOMICS)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 7120
   growth_phases:
   - nutrient_limited
@@ -408,6 +434,8 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Each timepoint (day 18, day 31, day 60, day 89) is coculture MED4
@@ -417,6 +445,8 @@ rows:
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_coculture
   experiment_name: MED4 in coculture with HOT1A3, PRO99-lowN nutrient starvation vs
     PRO99-lowN exponential growth (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 9245
   growth_phases:
   - nutrient_limited
@@ -491,6 +521,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -499,6 +531,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +100 nM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - darkness
@@ -545,6 +579,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -553,6 +589,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +5 mM glucose vs darkness (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - darkness
@@ -599,6 +637,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -607,6 +647,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +100 nM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - exponential
@@ -653,6 +695,8 @@ rows:
   - Marinobacter (MarRef v6)
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
@@ -661,6 +705,8 @@ rows:
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +5 mM glucose vs light (control)'
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 327
   growth_phases:
   - exponential
@@ -706,6 +752,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -713,6 +761,8 @@ rows:
   experiment_id: 10.3389/fmicb.2022.1038136_salt_low_salinity_acclimation_28_med4_rnaseq
   experiment_name: MED4 Low salinity acclimation (28 psu) vs Normal seawater salinity
     (34 psu) (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1953
   growth_phases:
   - acclimated_steady_state
@@ -760,6 +810,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 2
   derived_metric_value_kinds:
   - categorical
@@ -768,6 +820,8 @@ rows:
   experiment_id: 10.1042/BST20200244_med4_sbp_annotation
   experiment_name: Prochlorococcus MED4 ABC substrate-binding protein annotation survey
     (Ford 2021)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -807,12 +861,16 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 857
   experiment_id: 10.1038/ismej.2017.88_nitrogen_stress_ndepleted_pro99_medium_med4_rnaseq
   experiment_name: MED4 N-depleted Pro99 medium vs N-replete Pro99 medium (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 2534
   growth_phases:
   - acute_stress
@@ -870,6 +928,11 @@ rows:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
   control_timing: matched
+  data_caveats:
+  - comparison_direction_unclear
+  - conditions_not_normalized_to_each_other
+  - fold_change_inflated_at_low_counts
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -877,6 +940,8 @@ rows:
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth conditions
     (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1714
   growth_phases:
   - exponential
@@ -919,6 +984,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Dark and light arms come from two experiments run on separate days,
@@ -928,6 +995,8 @@ rows:
   experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected
   experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2
     infected cultures (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 51
   growth_phases:
   - infected
@@ -998,6 +1067,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Dark and light arms come from two experiments run on separate days,
@@ -1007,6 +1078,8 @@ rows:
   experiment_id: 10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark
   experiment_name: MED4 Constant dark vs Constant light (90 µE m-2 s-1) in uninfected
     cultures (spent medium, no phage) (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 49
   growth_phases:
   - acute_stress
@@ -1071,6 +1144,8 @@ rows:
   - Phage
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -1078,6 +1153,8 @@ rows:
   experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_dark
   experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in dark
     (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 29
   growth_phases:
   - infected
@@ -1135,6 +1212,8 @@ rows:
   - Phage
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -1142,6 +1221,8 @@ rows:
   experiment_id: 10.1371/journal.pone.0165375_viral_phage_phm2_lysate_med4_rnaseq_light
   experiment_name: MED4 Phage (P-HM2) lysate vs Spent medium (uninfected) in light
     (RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 32
   growth_phases:
   - infected
@@ -1212,6 +1293,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'max across 70min-24h: the air-sparged culture at each time is compared
@@ -1222,6 +1305,8 @@ rows:
   distinct_gene_count: 166
   experiment_id: 10.1038/ismej.2015.36_carbon_air_0036_co2_21_med4_microarray
   experiment_name: MED4 Air (0.036% CO2 / 21% O2) vs Time 0 (pre-shock) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 166
   growth_phases:
   - acute_stress
@@ -1265,6 +1350,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'max across 70min-24h: gas-shocked and air-sparged control bottles
@@ -1276,6 +1363,8 @@ rows:
   experiment_id: 10.1038/ismej.2015.36_carbon_ambient_co2_no_o2_med4_microarray
   experiment_name: MED4 Ambient CO2, no O2 (0.036% CO2 / 0% O2) vs Air (0.036% CO2
     / 21% O2) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 4
   growth_phases:
   - acute_stress
@@ -1319,6 +1408,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 3
   derived_metric_value_kinds:
   - boolean
@@ -1332,6 +1423,8 @@ rows:
   experiment_id: 10.1038/ismej.2015.36_carbon_low_co2_0004_co2_med4_microarray
   experiment_name: MED4 Low CO2 (0.004% CO2 / 21% O2) vs Air (0.036% CO2 / 21% O2)
     (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 285
   growth_phases:
   - acute_stress
@@ -1375,6 +1468,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 2
   derived_metric_value_kinds:
   - boolean
@@ -1388,6 +1483,8 @@ rows:
   experiment_id: 10.1038/ismej.2015.36_carbon_low_co2_and_no_med4_microarray
   experiment_name: MED4 Low CO2 and no O2 (0.004% CO2 / 0% O2) vs Air (0.036% CO2
     / 21% O2) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 252
   growth_phases:
   - acute_stress
@@ -1436,6 +1533,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 2
   derived_metric_value_kinds:
   - categorical
@@ -1443,6 +1542,8 @@ rows:
   distinct_gene_count: 0
   experiment_id: 10.1186/1471-2180-14-11_expression_profiling_med4_rnaseq
   experiment_name: MED4 steady-state expression profiling across growth conditions
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1482,6 +1583,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 5
   derived_metric_value_kinds:
   - boolean
@@ -1491,6 +1594,8 @@ rows:
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_med4
   experiment_name: MED4 transcriptome architecture mapping (TSS map, 454 + Solexa
     dRNA-seq + tiling array)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1531,6 +1636,8 @@ rows:
   coculture_partner: []
   compartment: vesicle
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 3
   derived_metric_value_kinds:
   - boolean
@@ -1541,6 +1648,8 @@ rows:
   experiment_id: 10.1126/science.1243457_vesicle_proteomics_med4
   experiment_name: MED4 vesicle proteome (LC-MS/MS, presence + Mascot probability
     + PSORTb localization)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1580,6 +1689,8 @@ rows:
   coculture_partner: []
   compartment: vesicle
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 1
   derived_metric_value_kinds:
   - numeric
@@ -1587,6 +1698,8 @@ rows:
   distinct_gene_count: 0
   experiment_id: 10.1126/science.1243457_vesicle_dnaseq_med4
   experiment_name: MED4 vesicle-encapsulated DNA-seq (top-50 ORFs by avg read coverage)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1623,6 +1736,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 6
   derived_metric_value_kinds:
   - numeric
@@ -1630,6 +1745,8 @@ rows:
   distinct_gene_count: 0
   experiment_id: 10.1371/journal.pone.0043432_waldbauer_2012_med4_paired_diel
   experiment_name: MED4 diel paired transcript-protein analysis (Waldbauer 2012)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1667,6 +1784,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: baseline
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'R (rescue: 70h vs 48h): the -Fe cultures 21h after iron addition
@@ -1676,6 +1795,8 @@ rows:
   distinct_gene_count: 112
   experiment_id: 10.1038/ismej.2011.49_iron_rescue_med4_microarray
   experiment_name: MED4 Iron rescue - after vs before iron re-addition (MED4) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 112
   growth_phases:
   - recovery
@@ -1721,6 +1842,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: mixed
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: '12h and 24h: no-added-iron (-Fe) vs iron-replete (+Fe) cultures sampled
@@ -1729,6 +1852,8 @@ rows:
   distinct_gene_count: 112
   experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
   experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 336
   growth_phases:
   - acute_stress
@@ -1792,6 +1917,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 4
   derived_metric_value_kinds:
   - boolean
@@ -1801,6 +1928,8 @@ rows:
   experiment_id: 10.1186/gb-2010-11-5-r54_rifampicin_rna_decay_med4
   experiment_name: MED4 genome-wide mRNA half-life measurement (rifampicin transcription
     arrest)
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1847,12 +1976,16 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: null
+  data_caveats: null
+  data_caveats_reviewed_on: null
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 0
   experiment_id: 10.1371/journal.pone.0005135_diel_cycling_med4_microarray
   experiment_name: MED4 diel gene expression profiling over 48h light-dark cycle
+  fold_change_provenance: null
+  fold_change_type: null
   gene_count: 0
   growth_phases: []
   is_time_course: single_time_point
@@ -1898,6 +2031,8 @@ rows:
   - Phage
   compartment: whole_cell
   control_timing: mixed
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'Paired uninfected control cultures (amended with filter-sterilized
@@ -1908,6 +2043,8 @@ rows:
   distinct_gene_count: 45
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 360
   growth_phases:
   - infected
@@ -2000,12 +2137,18 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 179
   experiment_id: 10.1021/pr060460c_light_HL_vs_LL_med4_proteomics
   experiment_name: 'MED4 proteomics: high light (100 uE) vs low light (20 uE) (iTRAQ)'
+  fold_change_provenance:
+  - computed_by_kg
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 179
   growth_phases:
   - acclimated_steady_state
@@ -2056,12 +2199,18 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 178
   experiment_id: 10.1021/pr060460c_light_ML_vs_LL_med4_proteomics
   experiment_name: 'MED4 proteomics: medium light (60 uE) vs low light (20 uE) (iTRAQ)'
+  fold_change_provenance:
+  - computed_by_kg
+  - significance_rule_differs_from_paper
+  fold_change_type: log2
   gene_count: 178
   growth_phases:
   - acclimated_steady_state
@@ -2111,12 +2260,16 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 198
   experiment_id: 10.1128/JB.01097-06_light_stress_blue_light_13_umol_med4_microarray
   experiment_name: MED4 Blue light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
   - acute_stress
@@ -2163,6 +2316,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2170,6 +2325,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_dcmu_white_light_13_med4_microarray
   experiment_name: MED4 DCMU + white light (13 umol photons m-2 s-1) vs White light
     (13 umol photons m-2 s-1) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
   - acute_stress
@@ -2215,6 +2372,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2222,6 +2381,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_green_light_13_umol_med4_microarray
   experiment_name: MED4 Green light (13 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
   - acute_stress
@@ -2271,6 +2432,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'steady state: log-phase cultures acclimated to the alternative N
@@ -2281,6 +2444,8 @@ rows:
   experiment_id: 10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray
   experiment_name: MED4 Growth on cyanate as sole N source (MED4) vs N-replete Pro99
     medium (MED4) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1696
   growth_phases:
   - exponential
@@ -2329,6 +2494,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: 'steady state: log-phase cultures acclimated to the alternative N
@@ -2339,6 +2506,8 @@ rows:
   experiment_id: 10.1038/msb4100087_growth_medium_growth_on_urea_as_med4_microarray
   experiment_name: MED4 Growth on urea as sole N source (MED4) vs N-replete Pro99
     medium (MED4) (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 1696
   growth_phases:
   - exponential
@@ -2383,6 +2552,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2390,6 +2561,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
   experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
   - acute_stress
@@ -2440,6 +2613,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2447,6 +2622,8 @@ rows:
   experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: log2
   gene_count: 10176
   growth_phases:
   - acute_stress
@@ -2526,12 +2703,16 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 34
   experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray
   experiment_name: MED4 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 170
   growth_phases:
   - acute_stress
@@ -2606,12 +2787,16 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
   distinct_gene_count: 198
   experiment_id: 10.1128/JB.01097-06_light_stress_red_light_13_umol_med4_microarray
   experiment_name: MED4 Red light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
   - acute_stress
@@ -2657,6 +2842,8 @@ rows:
   coculture_partner: []
   compartment: whole_cell
   control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
@@ -2664,6 +2851,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_white_light_13_umol_med4_microarray
   experiment_name: MED4 White light (13 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
+  fold_change_provenance: []
+  fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
   - acute_stress

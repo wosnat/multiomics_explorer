@@ -18765,7 +18765,7 @@ class TestBuildDeTableQc:
     def test_omics_type_filter(self):
         cypher, params = _qc_main(omics_type=["MICROARRAY"])
         assert params["omics_type"] == ["MICROARRAY"]
-        assert "e.omics_type IN $omics_type" in _qc_norm(cypher)
+        assert "toUpper(e.omics_type) IN $omics_type" in _qc_norm(cypher)
 
     def test_table_scope_filter(self):
         cypher, params = _qc_main(table_scope=["significant_only"])
@@ -18788,7 +18788,7 @@ class TestBuildDeTableQc:
     def test_publication_dois_filter(self):
         cypher, params = _qc_main(publication_dois=["10.1038/ismej.2016.70"])
         assert params["publication_dois"] == ["10.1038/ismej.2016.70"]
-        assert "p.doi IN $publication_dois" in _qc_norm(cypher)
+        assert "toLower(p.doi) IN $publication_dois" in _qc_norm(cypher)
 
     def test_combined_filters(self):
         cypher, params = _qc_main(
@@ -18832,7 +18832,7 @@ class TestBuildDeTableQc:
     def test_one_row_per_timepoint(self):
         cypher, _ = _qc_main()
         n = _qc_norm(cypher)
-        assert "UNWIND range(0, size(e.time_point_orders) - 1) AS i" in n
+        assert "UNWIND range(0, size(coalesce(e.time_point_orders, [])) - 1) AS i" in n
 
     def test_no_target_values_returned(self):
         """D7: the builder never returns a target's log2FC / p-value / status."""
@@ -19114,3 +19114,99 @@ class TestBuildGeneResponseProfileLowSignal:
         cypher, _ = build_gene_response_profile(
             locus_tags=["PMM0815"], organism_name=_QC_MED4)
         assert "low_signal_reason IS NULL" not in cypher
+
+
+class TestBuildDeTableQcCaseInsensitive:
+    """Filters match _list_experiments_where's case handling."""
+
+    def test_omics_type_uppercased_both_sides(self):
+        cypher, params = _qc_main(omics_type=["rnaseq"])
+        assert params["omics_type"] == ["RNASEQ"]
+        assert "toUpper(e.omics_type) IN $omics_type" in _qc_norm(cypher)
+
+    def test_treatment_type_lowercased_both_sides(self):
+        cypher, params = _qc_main(treatment_type=["Light"])
+        assert params["treatment_type"] == ["light"]
+        assert "toLower(t) IN $treatment_type" in _qc_norm(cypher)
+
+    def test_background_factors_lowercased_both_sides(self):
+        cypher, params = _qc_main(background_factors=["Axenic"])
+        assert params["background_factors"] == ["axenic"]
+        assert "toLower(b) IN $background_factors" in _qc_norm(cypher)
+
+    def test_publication_dois_lowercased_both_sides(self):
+        cypher, params = _qc_main(publication_dois=["10.1038/ISMEJ.2016.70"])
+        assert params["publication_dois"] == ["10.1038/ismej.2016.70"]
+        assert "toLower(p.doi) IN $publication_dois" in _qc_norm(cypher)
+
+    def test_none_filters_stay_none(self):
+        _, params = _qc_main()
+        for k in ("treatment_type", "background_factors", "omics_type",
+                  "publication_dois"):
+            assert params[k] is None
+
+
+class TestBuildDeTableQcNullSafeArrays:
+    def test_time_point_arrays_coalesced(self):
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        for prop in ("time_point_orders", "time_point_labels",
+                     "time_point_hours", "time_point_totals"):
+            assert f"coalesce(e.{prop}, [])" in n, prop
+
+
+class TestBuildDeTableQcExperimentDiagnostics:
+    def _build(self, **kw):
+        kw.setdefault("experiment_ids", ["E1", "E2"])
+        kw.setdefault("organism_name", _QC_MED4)
+        return _qc_builder("build_de_table_qc_experiment_diagnostics")(**kw)
+
+    def test_params(self):
+        _, params = self._build()
+        assert params == {"experiment_ids": ["E1", "E2"],
+                          "organism_name": _QC_MED4}
+
+    def test_unwind_optional_match(self):
+        cypher, _ = self._build()
+        n = _qc_norm(cypher)
+        assert "UNWIND $experiment_ids AS eid" in n
+        assert "OPTIONAL MATCH (e:Experiment {id: eid})" in n
+
+    def test_return_keys_aggregate_only(self):
+        """Pure aggregate RETURN -> exactly one row even for [] input."""
+        cypher, _ = self._build(experiment_ids=[])
+        n = _qc_norm(cypher)
+        ret = n[n.rindex("RETURN"):]
+        assert "AS not_found_experiments" in ret
+        assert "AS not_matched_experiments" in ret
+        assert "AS found" not in ret
+        assert ret.count("collect(") == 2
+        assert "ORDER BY" not in ret
+
+    def test_not_matched_conditions(self):
+        n = _qc_norm(self._build()[0])
+        assert "e.organism_name <> $organism_name" in n
+        assert "e.data_caveats IS NULL" in n
+
+
+class TestBuildClusteringAnalysisExperiments:
+    def _build(self, analysis_id="ca:1"):
+        return _qc_builder("build_clustering_analysis_experiments")(
+            analysis_id=analysis_id)
+
+    def test_params(self):
+        _, params = self._build("ca:x")
+        assert params == {"analysis_id": "ca:x"}
+
+    def test_edge_pattern(self):
+        n = _qc_norm(self._build()[0])
+        assert ("(e:Experiment)-[:ExperimentHasClusteringAnalysis]->"
+                "(:ClusteringAnalysis {id: $analysis_id})") in n
+
+    def test_one_row_aggregate(self):
+        """OPTIONAL MATCH + collect -> one row, [] when no edge."""
+        n = _qc_norm(self._build()[0])
+        assert n.startswith("OPTIONAL MATCH")
+        ret = n[n.rindex("RETURN"):]
+        assert "collect(" in ret
+        assert "AS experiment_ids" in ret

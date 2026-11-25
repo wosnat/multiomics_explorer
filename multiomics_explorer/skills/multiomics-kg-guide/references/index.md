@@ -11,7 +11,7 @@
 
 - `docs://tools/assays_by_metabolite` — ~1368 tok
 - `docs://tools/cluster_enrichment` — ~1925 tok
-- `docs://tools/de_table_qc` — ~1335 tok
+- `docs://tools/de_table_qc` — ~1351 tok
 - `docs://tools/differential_expression_by_gene` — ~1309 tok
 - `docs://tools/differential_expression_by_ortholog` — ~1326 tok
 - `docs://tools/discussed_by_publication` — ~787 tok
@@ -23,7 +23,7 @@
 - `docs://tools/gene_neighbors` — ~790 tok
 - `docs://tools/gene_ontology_terms` — ~1841 tok
 - `docs://tools/gene_overview` — ~1530 tok
-- `docs://tools/gene_response_profile` — ~1119 tok
+- `docs://tools/gene_response_profile` — ~1123 tok
 - `docs://tools/genes_by_boolean_metric` — ~1397 tok
 - `docs://tools/genes_by_categorical_metric` — ~1455 tok
 - `docs://tools/genes_by_function` — ~1050 tok
@@ -60,8 +60,8 @@ Append /full for the complete page — all worked examples + full response forma
 
 - `docs://tools/assays_by_metabolite/full` — ~5373 tok
 - `docs://tools/cluster_enrichment/full` — ~4721 tok
-- `docs://tools/de_table_qc/full` — ~4329 tok
-- `docs://tools/differential_expression_by_gene/full` — ~7090 tok
+- `docs://tools/de_table_qc/full` — ~4375 tok
+- `docs://tools/differential_expression_by_gene/full` — ~6958 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3451 tok
 - `docs://tools/discussed_by_publication/full` — ~3344 tok
 - `docs://tools/gene_aa_sequence/full` — ~2386 tok
@@ -72,7 +72,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_neighbors/full` — ~3354 tok
 - `docs://tools/gene_ontology_terms/full` — ~9558 tok
 - `docs://tools/gene_overview/full` — ~9842 tok
-- `docs://tools/gene_response_profile/full` — ~5770 tok
+- `docs://tools/gene_response_profile/full` — ~5971 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
 - `docs://tools/genes_by_categorical_metric/full` — ~5291 tok
 - `docs://tools/genes_by_function/full` — ~2785 tok
@@ -86,7 +86,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/kg_schema/full` — ~2178 tok
 - `docs://tools/list_clustering_analyses/full` — ~2451 tok
 - `docs://tools/list_derived_metrics/full` — ~3519 tok
-- `docs://tools/list_experiments/full` — ~10680 tok
+- `docs://tools/list_experiments/full` — ~10949 tok
 - `docs://tools/list_filter_values/full` — ~7745 tok
 - `docs://tools/list_metabolite_assays/full` — ~3667 tok
 - `docs://tools/list_metabolites/full` — ~12595 tok

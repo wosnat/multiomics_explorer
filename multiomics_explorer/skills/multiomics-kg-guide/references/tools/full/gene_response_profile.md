@@ -19,7 +19,7 @@ docs://tools/gene_response_profile.
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments. Get these from list_experiments. |
 | group_by | string ('treatment_type', 'experiment') | treatment_type | Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment). |
-| exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; precomputed ranks are not recomputed. Absent flag = passed or not assessed (see the experiment's low_signal_basis). |
+| exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; dropped edges count as not responded (the group still counts as tested). Ranks are not recomputed. Unflagged = passed or not assessed. |
 | limit | int | 50 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 
@@ -73,7 +73,8 @@ gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
   "genes_queried": 2,
   "genes_with_response": 2,
   "not_found": [],
-  "...": "3 empty fields omitted (no_expression, filtered_out, warnings)",
+  "...": "3 empty fields omitted (no_expression, filtered_out, low_signal_excluded_count)",
+  "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
   "returned": 2,
   "offset": 0,
   "truncated": false,
@@ -334,7 +335,8 @@ gene_response_profile(locus_tags=["PMM0370"])
   "genes_queried": 1,
   "genes_with_response": 1,
   "not_found": [],
-  "...": "3 empty fields omitted (no_expression, filtered_out, warnings)",
+  "...": "3 empty fields omitted (no_expression, filtered_out, low_signal_excluded_count)",
+  "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
   "returned": 1,
   "offset": 0,
   "truncated": false,
@@ -537,6 +539,14 @@ This tool aggregates across timepoints. Use differential_expression_by_gene with
 ```
 
 - `exclude_low_signal=True` drops edges carrying `low_signal_reason` before the rollup, but the precomputed edge ranks behind `up_best_rank` / `up_median_rank` / `down_best_rank` / `down_median_rank` are not recomputed — they still rank each gene against the full table. Experiments without `low_signal_basis` were never assessed, so nothing is dropped there.
+
+```mistake
+Reading a group in `groups_tested_not_responded` under `exclude_low_signal=True` as 'the gene was tested and did not respond'
+```
+
+```correction
+With `exclude_low_signal=True`, a gene whose only edges in a group are low-signal is listed under `groups_tested_not_responded`: excluded edges count as not responded, and ranks are not recomputed. Rerun with `exclude_low_signal=False` (or check `low_signal_reason` in differential_expression_by_gene) to tell a low-signal gene from a non-responder.
+```
 
 - A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction.
 

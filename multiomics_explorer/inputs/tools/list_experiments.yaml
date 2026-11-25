@@ -87,6 +87,19 @@ examples:
           ...
         ],
         "by_coculture_role": [{"coculture_role": "background", "count": 77}, {"coculture_role": "treatment", "count": 47}],
+        "by_data_caveat": [
+          {"data_caveat": "fold_change_inflated_at_low_counts", "count": 13},
+          {"data_caveat": "table_may_be_a_different_comparison", "count": 4},
+          {"data_caveat": "conditions_not_normalized_to_each_other", "count": 2},
+          ...
+        ],
+        "by_fold_change_provenance": [
+          {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 12},
+          {"fold_change_provenance": "computed_by_kg", "count": 11},
+          {"fold_change_provenance": "sign_reversed_by_kg", "count": 8}
+        ],
+        "by_fold_change_type": [{"fold_change_type": "log2", "count": 177}, {"fold_change_type": "signed_linear", "count": 16}],
+        "unreviewed_count": 0,
         "time_course_count": 41,
         "not_found": [],
         "results": []
@@ -164,6 +177,16 @@ examples:
         ],
         "by_compartment": [{"compartment": "whole_cell", "count": 21}, {"compartment": "exoproteome", "count": 5}],
         "by_coculture_role": [{"coculture_role": "background", "count": 6}, {"coculture_role": "treatment", "count": 6}],
+        "by_data_caveat": [
+          {"data_caveat": "fold_change_inflated_at_low_counts", "count": 1},
+          {"data_caveat": "no_biological_replicates", "count": 1}
+        ],
+        "by_fold_change_provenance": [
+          {"fold_change_provenance": "sign_reversed_by_kg", "count": 2},
+          {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 1}
+        ],
+        "by_fold_change_type": [{"fold_change_type": "log2", "count": 21}, {"fold_change_type": "signed_linear", "count": 5}],
+        "unreviewed_count": 0,
         "time_course_count": 17,
         "not_found": [],
         "results": []
@@ -220,7 +243,7 @@ examples:
           {"organism_name": "Prochlorococcus MIT9312", "count": 2},
           ...
         ],
-        "...": "12 empty fields omitted",
+        "...": "15 empty fields omitted",
         "by_treatment_type": [{"treatment_type": "compartment", "count": 13}],
         "by_background_factors": [
           {"background_factor": "axenic", "count": 13},
@@ -254,6 +277,7 @@ examples:
           ...
         ],
         "by_compartment": [{"compartment": "vesicle", "count": 13}],
+        "unreviewed_count": 0,
         "time_course_count": 0,
         "not_found": [],
         "results": [
@@ -270,11 +294,9 @@ examples:
             "is_time_course": false,
             "table_scope": "top_n",
             "table_scope_detail": "Top-N most-abundant MV proteins per strain; complementary cell-fraction percentages provided wher...",
-            "control_timing": null,
             "gene_count": 0,
             "distinct_gene_count": 0,
             "genes_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-            "timepoints": null,
             "clustering_analysis_count": 0,
             "cluster_types": [],
             "growth_phases": [],
@@ -283,7 +305,8 @@ examples:
             "compartment": "vesicle",
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
-            "metabolite_compartments": []
+            "metabolite_compartments": [],
+            "...": "6 null fields omitted"
           },
           {
             "experiment_id": "10.1093/femsml/uqac025_vesicle_proteomics_atcc27126",
@@ -298,11 +321,9 @@ examples:
             "is_time_course": false,
             "table_scope": "top_n",
             "table_scope_detail": "Top-N most-abundant MV proteins per strain; complementary cell-fraction percentages provided wher...",
-            "control_timing": null,
             "gene_count": 0,
             "distinct_gene_count": 0,
             "genes_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-            "timepoints": null,
             "clustering_analysis_count": 0,
             "cluster_types": [],
             "growth_phases": [],
@@ -311,7 +332,8 @@ examples:
             "compartment": "vesicle",
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
-            "metabolite_compartments": []
+            "metabolite_compartments": [],
+            "...": "6 null fields omitted"
           }
         ]
       }
@@ -329,7 +351,7 @@ examples:
           {"organism_name": "Prochlorococcus MIT9301", "count": 1},
           {"organism_name": "Prochlorococcus MIT9313", "count": 1}
         ],
-        "...": "15 empty fields omitted",
+        "...": "18 empty fields omitted",
         "by_treatment_type": [{"treatment_type": "carbon", "count": 1}, {"treatment_type": "phosphorus", "count": 1}],
         "by_background_factors": [{"background_factor": "axenic", "count": 2}, {"background_factor": "light", "count": 1}],
         "by_omics_type": [{"omics_type": "METABOLOMICS", "count": 2}],
@@ -338,6 +360,7 @@ examples:
           {"publication_doi": "10.1128/msystems.01261-22", "count": 1}
         ],
         "by_compartment": [{"compartment": "whole_cell", "count": 2}],
+        "unreviewed_count": 0,
         "time_course_count": 0,
         "not_found": [],
         "results": [
@@ -365,7 +388,7 @@ examples:
             "metabolite_count": 96,
             "metabolite_assay_count": 2,
             "metabolite_compartments": ["whole_cell"],
-            "...": "3 null fields omitted (table_scope, control_timing, timepoints)"
+            "...": "7 null fields omitted"
           },
           {
             "experiment_id": "10.1073/pnas.2213271120_chitosan_addition_mit9313_metabolomics",
@@ -391,7 +414,7 @@ examples:
             "metabolite_count": 16,
             "metabolite_assay_count": 1,
             "metabolite_compartments": ["whole_cell"],
-            "...": "3 null fields omitted (table_scope, control_timing, timepoints)"
+            "...": "7 null fields omitted"
           }
         ]
       }

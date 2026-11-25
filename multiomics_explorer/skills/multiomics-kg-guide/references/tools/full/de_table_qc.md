@@ -15,7 +15,7 @@ docs://tools/de_table_qc; docs://analysis/expression
 |---|---|---|---|
 | locus_tags | list[string] | — | Target genes to check the DE tables against (locus tags of ONE organism, e.g. ['PMM0815', 'PMM1396']). Only presence is reported, never values. |
 | organism | string \| None | None | Organism, optional: inferred from locus_tags, which must share one organism (a mixed batch raises). When given it must resolve to ONE organism ('MED4'); a tag from another organism raises. |
-| experiment_ids | list[string] \| None | None | Check only these experiments (must be DE experiments of the targets' organism; others go to not_matched_experiments). Default: all of them. |
+| experiment_ids | list[string] \| None | None | Check only these experiments. Default: all DE experiments of the targets' organism. Unknown ids go to not_found_experiments; ids of another organism or of non-DE experiments go to not_matched_experiments. |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | omics_type | list[string] \| None | None | Keep experiments whose omics_type is in this list. Values: list_filter_values('omics_type'). |
@@ -63,7 +63,7 @@ organism_name, total_matching, experiment_count, targets_found, by_data_caveat, 
 | Field | Type | Description |
 |---|---|---|
 | experiment_id | string | Experiment ID (e.g. '10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq'). |
-| experiment_name | string \| None (optional) | Experiment display name. |
+| experiment_name | string \| None (optional) | Experiment display name (e.g. 'MED4 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth conditions (RNASEQ)'). |
 | publication_doi | string \| None (optional) | Publication DOI (e.g. '10.1038/ismej.2016.70'). |
 | omics_type | string \| None (optional) | Omics platform ('RNASEQ', 'MICROARRAY', 'PROTEOMICS', 'EXOPROTEOMICS'). |
 | table_scope | string \| None (optional) | What genes the source DE table contains (e.g. 'all_detected_genes', 'significant_only'). Sets what a missing gene means; see absent_gene_means. |
@@ -80,7 +80,7 @@ organism_name, total_matching, experiment_count, targets_found, by_data_caveat, 
 | median_log2fc | float \| None (optional) | Median log2FC over all reported genes (e.g. -1.1). Table-wide, not the targets'. |
 | max_abs_log2fc | float \| None (optional) | Largest |log2FC| in the table (e.g. 15.4). Table-wide, not the targets'. |
 | large_fc_not_significant_count | int \| None (optional) | Reported genes with |log2FC| > 5 called not significant (e.g. 291). 0 by construction in significant-only tables. |
-| extreme_fc_count | int \| None (optional) | Reported genes with an extreme |log2FC| (e.g. 265 on Aharonovich 2016 MED4). |
+| extreme_fc_count | int \| None (optional) | Reported genes with |log2FC| > 10 (e.g. 265). Usually near-zero-count genes with inflated fold changes. |
 | low_signal_count | int \| None (optional) | Reported genes the KG flags low signal. None = not assessed (no low_signal_basis), not zero. |
 | absent_gene_means | string \| None (optional) | What a missing gene means in this table (e.g. 'not_detected', 'not_on_array', 'not_significant_or_not_on_array', 'outside_published_subset'). Derived from table_scope x omics_type. |
 | targets_total | int \| None (optional) | Found target genes (e.g. 6); same on every row. |
