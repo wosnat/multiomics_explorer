@@ -186,6 +186,16 @@ def run_case(conn, tool: str, params: dict, dispatch: str | None = None) -> list
     limit = params.get("limit")
     # Strip tool-level params that aren't accepted by query builders
     builder_params = {k: v for k, v in params.items() if k not in ("limit",)}
+    # Backlog 2.8: builders take exact canonical `organism_names`; the
+    # case's organism text resolves through the api resolver first
+    # (list_publications also keeps gene-less taxa, as the api does).
+    # Mirrors tests/regression/test_regression.py.
+    for org_key in ("organism", "organisms"):
+        if org_key in builder_params:
+            builder_params["organism_names"] = api._resolve_organism_filter(
+                builder_params.pop(org_key), conn,
+                include_geneless=tool.startswith("list_publications"),
+            )
     cypher, query_params = builder(**builder_params)
     results = conn.execute_query(cypher, **query_params)
     # Apply limit at the test level (mirrors MCP layer behavior)
