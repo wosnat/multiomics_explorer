@@ -169,6 +169,14 @@ examples:
         "results": []
       }
 
+  - title: Experiments whose DE table carries a KG-curated caveat
+    call: list_experiments(data_caveats=["fold_change_inflated_at_low_counts"], summary=True)
+    note: "by_data_caveat counts experiments per caveat; caveat meanings: list_filter_values(filter_type='data_caveats')."
+
+  - title: MED4 all-detected-genes tables without caveats, with per-time-point statistics
+    call: list_experiments(organism="MED4", table_scope=["all_detected_genes"], exclude_data_caveats=["fold_change_inflated_at_low_counts", "conditions_not_normalized_to_each_other", "no_biological_replicates", "comparison_direction_unclear", "table_may_be_a_different_comparison"], verbose=True, limit=2)
+    note: "Verbose rows carry table_stats (one entry per time point: reported_gene_count, negative_fraction, median_log2fc, max_abs_log2fc, large_fc_not_significant_count, extreme_fc_count, low_signal_count) plus data_notes and low_signal_basis."
+
   - title: From publication to expression data
     steps: |
       Step 1: list_publications(author="Biller")
@@ -417,6 +425,9 @@ verbose_fields:
   - derived_metric_gene_count
   - derived_metric_types
   - reports_derived_metric_types
+  - data_notes
+  - low_signal_basis
+  - table_stats
 
 chaining:
   - "list_organisms → list_experiments"
@@ -424,6 +435,8 @@ chaining:
   - "list_filter_values → list_experiments"
   - "list_experiments(search_text=..., verbose=True) → classify → list_experiments(experiment_ids=[...]) for the picked subset"
   - "list_experiments → differential_expression_by_gene"
+  - "list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) — check the chosen tables against your target genes (presence, absent_gene_means, paralog hints) before reading values"
+  - "list_filter_values(filter_type='data_caveats') → list_experiments(exclude_data_caveats=[...]) / list_experiments(data_caveats=[...])"
   - "list_experiments → list_clustering_analyses(experiment_ids=[...])"
   - "list_experiments(compartment=...) → use derived_metric_value_kinds per result row to route to genes_by_{boolean,numeric,categorical}_metric (docs://analysis/derived_metrics)"
   - "list_filter_values(filter_type='metric_type') → list_experiments(search_text='<metric_type>') to find experiments with that metric"
@@ -439,6 +452,8 @@ mistakes:
   - "A DE timepoint label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check `control_timing` / `design_notes` before reading it as both arms' state. See docs://guide/conventions."
   - "`background_factors` containing both `axenic` and `coculture` marks a pooled design (axenic and coculture arms analyzed together) — a background partner on such an experiment was present in some arms, not all."
   - "timepoints is omitted for non-time-course experiments, not an empty list."
+  - "`data_caveats` are problems visible in the published data that change how its numbers read; `fold_change_provenance` is what the KG did to the table (recomputed, sign reversed, a different significance rule) — values differ from the paper, but it is not a data problem. Don't filter on provenance as if it were a caveat. Both are null on experiments without a DE table; those never match `data_caveats=` / `fold_change_provenance=` and always pass `exclude_data_caveats=`. An empty `data_caveats` with `data_caveats_reviewed_on` = reviewed, nothing found; summary `unreviewed_count` counts DE experiments not yet reviewed. See docs://analysis/expression."
+  - "`table_stats[].low_signal_count` None means the table was not assessed for low signal (no `low_signal_basis`), not zero flagged genes. The statistics describe what the table reports, so read them against `table_scope`: a significant-only table has no near-zero fold changes by construction."
   - "`table_scope` is sparse: absent on an experiment means the experiment has no differential-expression table at all (a characterization or metabolomics-only experiment), never an empty string. `by_table_scope` has no '' bucket; `table_scope=[...]` filters simply never match those experiments."
   - "`treatment_type` is dense and never empty on Experiment — a non-empty list is the marker of a real experiment. A characterization study with no perturbation names what was measured: `rna_decay` (mRNA half-life survey), `tss_mapping` (promoter / TSS survey), `growth_phase` (growth-curve profiling), `compartment` (vesicle vs whole-cell fractionation). Filter on those values to list characterization experiments; do not look for `treatment_type == []`. `genomic_analysis` marks annotation-only experiments (`omics_type='BIOINFORMATIC'`: computed from genome sequence or annotation, no sample, no culture — e.g. Ford 2021's per-genome SBP survey, which carries categorical DMs and no expression). `background_factors` is never null on Experiment and is non-empty on every wet-lab experiment; it is `[]` only on these `BIOINFORMATIC` / `genomic_analysis` experiments (and on the sequence-only genomic-island clustering analyses). Pass `omics_type=[...]` without `BIOINFORMATIC` to list wet-lab experiments only."
   - "`growth_phase` values (on `timepoints[].growth_phase` and the `growth_phases` filter) are an OPEN vocabulary — new papers add new labels. Enumerate live from the data rather than assuming a fixed set."

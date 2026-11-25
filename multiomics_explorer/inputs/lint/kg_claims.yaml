@@ -143,16 +143,16 @@
 
 - id: tool_count
   source: tool_registry
-  expect: {tools: 43}
+  expect: {tools: 44}
   quoted:
-    - '43 tools'
-    - '43 API functions'
+    - '44 tools'
+    - '44 API functions'
   used_in:
     - multiomics_explorer/mcp_server/server.py
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/start_here.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/python_api.md
-  note: "registered @mcp.tool count — '43 tools'"
+  note: "registered @mcp.tool count — '44 tools'"
 
 - id: cynd_tcdb_worked_example
   cypher: >
@@ -702,9 +702,9 @@
 
 - id: summary_param_tools
   source: summary_tools
-  expect: {summary_tools: 37, tools: 43}
+  expect: {summary_tools: 38, tools: 44}
   quoted:
-    - "37 of 43 tools accept `summary=True`"
+    - "38 of 44 tools accept `summary=True`"
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/start_here.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
@@ -725,3 +725,15 @@
   used_in:
     - multiomics_explorer/inputs/tools/kegg_module_completeness.yaml
   note: "no-edge-is-not-no-genes example: PCC 7942 has 5/6 PSII KOs (psbD K02706 missing), one-step module → no Organism_has_kegg_module edge"
+
+- id: de_experiments_with_low_signal_basis
+  cypher: >
+    MATCH (e:Experiment) WHERE e.data_caveats IS NOT NULL
+    RETURN count(e) AS de_experiments,
+           sum(CASE WHEN e.low_signal_basis IS NOT NULL THEN 1 ELSE 0 END) AS with_basis
+  expect: {de_experiments: 193, with_basis: 35}
+  quoted:
+    - '35 of the 193 DE experiments'
+  used_in:
+    - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/expression.md
+  note: "DE experiments (data_caveats dense on DE) that carry low_signal_basis; the others read low_signal_count as None (not assessed)"

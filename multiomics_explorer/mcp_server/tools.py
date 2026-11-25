@@ -2092,13 +2092,15 @@ def register_tools(mcp: FastMCP):
                     "partner_role", "structure_kind",
                     "kegg_functional_category", "kegg_brite_class",
                     "stereo_assignment", "control_timing",
-                    "kegg_module_status", "module_type"],
+                    "kegg_module_status", "module_type",
+                    "data_caveats", "fold_change_provenance",
+                    "fold_change_type", "low_signal_basis",
+                    "low_signal_reason"],
             Field(description=(
-                "Filter to enumerate: gene/expression (incl. "
-                "cluster_type), DerivedMetric, chemistry (detection_status, structure_kind, "
-                "kegg_functional_category, kegg_brite_class, "
-                "stereo_assignment), experiment (partner_role, "
-                "control_timing), KEGG modules, trust."
+                "Vocabulary to enumerate: gene / expression (incl. cluster_type, "
+                "low_signal_reason), DerivedMetric, chemistry, experiment "
+                "(partner_role, control_timing, data_caveats, fold_change_*, "
+                "low_signal_basis), KEGG modules, trust."
             )),
         ] = "gene_category",
         ontology: Annotated[OntologyKey | None, Field(
@@ -4406,6 +4408,18 @@ def register_tools(mcp: FastMCP):
         organism_id: str = Field(description="OrganismTaxon id (e.g. 'insdc.gcf:GCF_001578515.1', 'ncbitaxon:10239').")
         organism_type: str = Field(description="'genome_strain' (has genes in the KG — gene tools work on it), 'reference_proteome_match', or 'treatment'.")
 
+    class ExperimentTableStat(BaseModel):
+        timepoint: str | None = Field(default=None, description="Time point label, null if unlabeled (e.g. '24h').")
+        timepoint_order: int = Field(description="Sort order within the experiment (e.g. 1).")
+        timepoint_hours: float | None = Field(default=None, description="Time in hours, null if unknown.")
+        reported_gene_count: int | None = Field(default=None, description="Genes the DE table reports at this time point (e.g. 1700).")
+        negative_fraction: float | None = Field(default=None, description="Fraction of reported genes with log2FC < 0 (e.g. 0.82). Far from 0.5 can mean a direction or normalization problem; read with table_scope.")
+        median_log2fc: float | None = Field(default=None, description="Median log2FC over all reported genes (e.g. -1.1).")
+        max_abs_log2fc: float | None = Field(default=None, description="Largest |log2FC| in the table (e.g. 15.4). Very large values often come from genes with near-zero counts.")
+        large_fc_not_significant_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 5 called not significant (e.g. 291). 0 by construction in significant-only tables.")
+        extreme_fc_count: int | None = Field(default=None, description="Reported genes with an extreme |log2FC| (e.g. 265 on Aharonovich 2016 MED4).")
+        low_signal_count: int | None = Field(default=None, description="Reported genes flagged low signal. None = not assessed (the experiment has no low_signal_basis), not zero.")
+
     class ExperimentResult(SparseRow):
         # compact fields (always returned)
         experiment_id: str = Field(description="Experiment identifier (e.g. '10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq').")
@@ -4422,6 +4436,10 @@ def register_tools(mcp: FastMCP):
         table_scope_detail: str | None = Field(default=None, description="Free-text clarification of table_scope (e.g. 'FDR < 0.05 and |logFC| > 0.8').")
         control_timing: str | None = Field(default=None, description="Whether the control arm was sampled at the same time / growth state as the treatment ('matched'), at another time ('baseline'), or partly ('mixed'). Null when no DE contrast; timepoint / growth_phase describe the treatment arm.")
         design_notes: str | None = Field(default=None, description="Curator note on how treatment and control arms were sampled / matched (names timepoints). Present only when the KG has one; read before comparing timepoints.")
+        data_caveats: list[str] | None = Field(default=None, description="KG-curated problems with this DE table (e.g. ['fold_change_inflated_at_low_counts']); [] = none found; null without DE. Meanings: list_filter_values('data_caveats').")
+        fold_change_provenance: list[str] | None = Field(default=None, description="What the KG did to the published values (e.g. ['sign_reversed_by_kg'], ['computed_by_kg']); not a data problem. Null without DE. Meanings: list_filter_values('fold_change_provenance').")
+        fold_change_type: str | None = Field(default=None, description="Fold-change form of the source table ('log2' or 'signed_linear'); log2fc on DE rows is always log2. Null without DE.")
+        data_caveats_reviewed_on: str | None = Field(default=None, description="ISO date (YYYY-MM-DD) the KG last reviewed this table for caveats. Null without DE or when not yet reviewed.")
         gene_count: int = Field(description="Cumulative row count across timepoints (= sum(time_point_totals) for time-course experiments — a 6-TP experiment with 1697 genes/TP has gene_count=10182). Equals distinct_gene_count for non-time-course experiments.")
         distinct_gene_count: int = Field(description="Distinct gene count across the experiment — unique gene IDs with at least one measurement edge, regardless of timepoint. Use for detection-power / pathway-background sizing. distinct_gene_count <= gene_count.")
         genes_by_status: GeneStatusBreakdown = Field(description="Gene counts by expression status.")
@@ -4452,6 +4470,9 @@ def register_tools(mcp: FastMCP):
         derived_metric_types: list[str] | None = Field(default=None, description="Distinct DerivedMetric metric_type values for this experiment (verbose-only).")
         reports_derived_metric_types: list[str] | None = Field(default=None, description="DerivedMetric types reported by (not just associated with) this experiment (verbose-only).")
         coculture_partners: list[CoculturePartner] = Field(default_factory=list, description="Verbose only. One entry per coculture partner with its role (name, role, organism_id, organism_type), sorted by name; [] when axenic. Omitted from compact rows.")
+        data_notes: str | None = Field(default=None, description="Verbose only. Curator note on the DE table (how it was read or what to watch for). Present only when the KG has one.")
+        low_signal_basis: str | None = Field(default=None, description="Verbose only. How the KG assessed low-signal genes in this table; null = not assessed (low_signal_count is then None).")
+        table_stats: list[ExperimentTableStat] = Field(default_factory=list, description="Verbose only, DE experiments. Per time point: reported genes, negative fraction, median / max |log2FC|, large-but-not-significant and extreme counts, low_signal_count.")
 
     class OrganismBreakdown(BaseModel):
         organism_name: str = Field(description="Organism name (e.g. 'Prochlorococcus MED4').")
@@ -4505,6 +4526,18 @@ def register_tools(mcp: FastMCP):
         compartment: str = Field(description="Wet-lab fraction (e.g. 'whole_cell', 'vesicle', 'exoproteome').")
         count: int = Field(description="Number of experiments in this compartment.")
 
+    class DataCaveatBreakdown(BaseModel):
+        data_caveat: str = Field(description="KG-curated DE table caveat (e.g. 'fold_change_inflated_at_low_counts').")
+        count: int = Field(description="Number of experiments carrying this caveat.")
+
+    class FoldChangeProvenanceBreakdown(BaseModel):
+        fold_change_provenance: str = Field(description="What the KG did to the published values (e.g. 'computed_by_kg', 'sign_reversed_by_kg').")
+        count: int = Field(description="Number of experiments with this provenance value.")
+
+    class FoldChangeTypeBreakdown(BaseModel):
+        fold_change_type: str = Field(description="Fold-change form of the source table ('log2', 'signed_linear').")
+        count: int = Field(description="Number of experiments with this fold-change type.")
+
     class ListExperimentsResponse(BaseModel):
         total_entries: int = Field(description="Total experiments in the KG (unfiltered).")
         total_matching: int = Field(description="Experiments matching filters.")
@@ -4529,11 +4562,15 @@ def register_tools(mcp: FastMCP):
         by_metric_type_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 (detail and summary calls alike).")
         by_compartment: list[ExpCompartmentBreakdown] = Field(default_factory=list, description="Experiment counts per wet-lab compartment.")
         by_coculture_role: list[CocultureRoleBreakdown] = Field(default_factory=list, description="Matching experiments per coculture partner role, sorted desc. An experiment counts once per distinct role among its partners; axenic experiments count in none, so the sum need not equal total_matching.")
+        by_data_caveat: list[DataCaveatBreakdown] = Field(default_factory=list, description="Matching experiments per data caveat, sorted desc. An experiment counts once per caveat it carries; uncaveated and non-DE experiments count in none.")
+        by_fold_change_provenance: list[FoldChangeProvenanceBreakdown] = Field(default_factory=list, description="Matching experiments per fold_change_provenance value, sorted desc (what the KG did to the values, not a data problem).")
+        by_fold_change_type: list[FoldChangeTypeBreakdown] = Field(default_factory=list, description="Matching DE experiments per source fold-change type, sorted desc. Non-DE experiments are not counted.")
+        unreviewed_count: int = Field(default=0, description="Matching DE experiments with no data_caveats_reviewed_on date (not yet reviewed for caveats).")
         time_course_count: int = Field(description="Number of time-course experiments in matching set.")
         score_max: float | None = Field(default=None, description="Max Lucene relevance score, present only when search_text is used.")
         score_median: float | None = Field(default=None, description="Median Lucene relevance score, present only when search_text is used.")
         not_found: list[str] = Field(default_factory=list, description="Input experiment_ids that did not match any Experiment node (empty unless experiment_ids was provided).")
-        warnings: list[str] = Field(default_factory=list, description="A closed-vocabulary filter value (treatment_type / background_factors / omics_type / table_scope / control_timing / growth_phases / compartment) not found in the live vocabulary (see list_filter_values), or an organism that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="A closed-vocabulary filter value (treatment_type, table_scope, control_timing, data_caveats, fold_change_provenance, ...) not in the live vocabulary (see list_filter_values), or an organism matching no OrganismTaxon. Advisory only.")
         results: list[ExperimentResult] = Field(description="Individual experiments (empty when summary=true).")
 
     @mcp.tool(
@@ -4589,6 +4626,21 @@ def register_tools(mcp: FastMCP):
             "Live values: list_filter_values('control_timing').",
         )] = None,
         compartment: CompartmentParam = None,
+        data_caveats: Annotated[list[str] | None, Field(
+            description="Keep experiments carrying ANY of these caveats (e.g. "
+            "['fold_change_inflated_at_low_counts']). Experiments without DE never "
+            "match. Values: list_filter_values('data_caveats').",
+        )] = None,
+        exclude_data_caveats: Annotated[list[str] | None, Field(
+            description="Drop experiments carrying ANY of these caveats (e.g. "
+            "['table_may_be_a_different_comparison']). Experiments without DE "
+            "always pass. Values: list_filter_values('data_caveats').",
+        )] = None,
+        fold_change_provenance: Annotated[list[str] | None, Field(
+            description="Keep experiments with ANY of these provenance values "
+            "(e.g. ['sign_reversed_by_kg']). Experiments without DE never match. "
+            "Values: list_filter_values('fold_change_provenance').",
+        )] = None,
         summary: SummaryParam = False,
         verbose: VerboseParam = False,
         limit: LimitParam = 5,
@@ -4615,6 +4667,9 @@ def register_tools(mcp: FastMCP):
                 time_course_only=time_course_only, table_scope=table_scope,
                 experiment_ids=experiment_ids, compartment=compartment,
                 control_timing=control_timing,
+                data_caveats=data_caveats,
+                exclude_data_caveats=exclude_data_caveats,
+                fold_change_provenance=fold_change_provenance,
                 summary=summary,
                 verbose=verbose, limit=limit, offset=offset, conn=conn,
             )
@@ -4674,6 +4729,14 @@ def register_tools(mcp: FastMCP):
                 by_metric_type_truncated=result.get("by_metric_type_truncated"),
                 by_compartment=by_compartment,
                 by_coculture_role=by_coculture_role,
+                by_data_caveat=[DataCaveatBreakdown(**b) for b in result.get("by_data_caveat", [])],
+                by_fold_change_provenance=[
+                    FoldChangeProvenanceBreakdown(**b)
+                    for b in result.get("by_fold_change_provenance", [])],
+                by_fold_change_type=[
+                    FoldChangeTypeBreakdown(**b)
+                    for b in result.get("by_fold_change_type", [])],
+                unreviewed_count=result.get("unreviewed_count", 0),
                 time_course_count=result["time_course_count"],
                 score_max=result.get("score_max"),
                 score_median=result.get("score_median"),
@@ -4787,6 +4850,19 @@ def register_tools(mcp: FastMCP):
             " sampled / matched (names timepoints). Omitted when the KG has"
             " none; read before comparing timepoints.",
         )
+        data_caveats: list[str] | None = Field(
+            default=None,
+            description="KG-curated problems with this DE table"
+            " (e.g. ['fold_change_inflated_at_low_counts']); [] = none found."
+            " Meanings: list_filter_values('data_caveats'); per-table check:"
+            " de_table_qc.",
+        )
+        fold_change_provenance: list[str] | None = Field(
+            default=None,
+            description="What the KG did to the published values"
+            " (e.g. ['sign_reversed_by_kg']); not a data problem."
+            " Meanings: list_filter_values('fold_change_provenance').",
+        )
         matching_genes: int = Field(
             description="Distinct genes with data in this experiment (e.g. 5)",
         )
@@ -4889,6 +4965,12 @@ def register_tools(mcp: FastMCP):
             description="Physiological state of the culture at this timepoint "
             "(e.g. 'exponential', 'nutrient_limited'). "
             "Timepoint-level condition — not gene-specific.",
+        )
+        low_signal_reason: str | None = Field(
+            default=None,
+            description="Why the KG flags this value low signal; null = passed"
+            " or not assessed (see the experiment's low_signal_basis)."
+            " Values: list_filter_values('low_signal_reason').",
         )
         # Verbose (present when verbose=True)
         experiment_name: str | None = Field(
@@ -4994,6 +5076,17 @@ def register_tools(mcp: FastMCP):
             " experiment_count always reflects the full count.",
         )
         experiments_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 — `summary=True` returns the full list.")
+        low_signal_row_count: int = Field(
+            default=0,
+            description="Matching rows the KG flags low signal (row"
+            " low_signal_reason set; e.g. 0). Rows of tables without a"
+            " low_signal_basis are never flagged.",
+        )
+        low_signal_excluded_count: int | None = Field(
+            default=None,
+            description="Rows dropped by exclude_low_signal=True (e.g. 0)."
+            " Present only when exclude_low_signal is on.",
+        )
         not_found: list[str] = Field(
             default_factory=list,
             description="Input locus_tags not found in KG",
@@ -5014,11 +5107,9 @@ def register_tools(mcp: FastMCP):
         warnings: list[str] = Field(
             default_factory=list,
             description="One entry per growth_phases / treatment_type /"
-            " background_factors value not found in the"
-            " live vocabulary (see list_filter_values), plus one per"
-            " not_found locus_tag differing"
-            " only by case from a real one (locus_tags are never"
-            " case-normalised). Empty when clean.",
+            " background_factors value not in the live vocabulary, one per"
+            " not_found locus_tag differing only by case, and one naming"
+            " result experiments that carry data caveats. Empty when clean.",
         )
         not_found_experiments: list[str] = Field(
             default_factory=list,
@@ -5073,6 +5164,11 @@ def register_tools(mcp: FastMCP):
         growth_phases: GrowthPhasesParam = None,
         treatment_type: TreatmentTypeParam = None,
         background_factors: BackgroundFactorsParam = None,
+        exclude_low_signal: Annotated[bool, Field(
+            description="If true, drop rows the KG flags low signal (row "
+            "low_signal_reason set). Absent flag = passed or not assessed; check "
+            "the experiment's low_signal_basis (list_experiments verbose).",
+        )] = False,
         summary: SummaryParam = False,
         verbose: VerboseParam = False,
         limit: LimitParam = 5,
@@ -5101,6 +5197,7 @@ def register_tools(mcp: FastMCP):
                 growth_phases=growth_phases,
                 treatment_type=treatment_type,
                 background_factors=background_factors,
+                exclude_low_signal=exclude_low_signal,
                 summary=summary,
                 verbose=verbose,
                 limit=limit,
@@ -5162,6 +5259,8 @@ def register_tools(mcp: FastMCP):
                 top_categories=top_cat_models,
                 experiments=exp_models,
                 experiments_truncated=data.get("experiments_truncated"),
+                low_signal_row_count=data.get("low_signal_row_count", 0),
+                low_signal_excluded_count=data.get("low_signal_excluded_count"),
                 not_found=data["not_found"],
                 no_expression=data["no_expression"],
                 filtered_out=data["filtered_out"],
@@ -5628,6 +5727,17 @@ def register_tools(mcp: FastMCP):
             description="Distinct significant genes in this experiment"
             " across groups",
         )
+        data_caveats: list[str] | None = Field(
+            default=None,
+            description="KG-curated problems with this DE table"
+            " (e.g. ['fold_change_inflated_at_low_counts']); [] = none found."
+            " Meanings: list_filter_values('data_caveats').",
+        )
+        fold_change_provenance: list[str] | None = Field(
+            default=None,
+            description="What the KG did to the published values"
+            " (e.g. ['computed_by_kg']); not a data problem.",
+        )
 
     class DEByOrthologOrganismBreakdown(BaseModel):
         organism_name: str = Field(
@@ -5734,8 +5844,18 @@ def register_tools(mcp: FastMCP):
             description="Bare group_ids (e.g. 'CK_00000570', 'COG0592@2') coerced to "
             "canonical prefixed form, {input: [canonical]}. Empty when none were coerced.",
         )
+        low_signal_row_count: int = Field(
+            default=0,
+            description="Matching gene rows the KG flags low signal (e.g. 0)."
+            " Tables without a low_signal_basis are never flagged.",
+        )
+        low_signal_excluded_count: int | None = Field(
+            default=None,
+            description="Gene rows dropped by exclude_low_signal=True (e.g. 0)."
+            " Present only when exclude_low_signal is on.",
+        )
         warnings: list[str] = Field(default_factory=list,
-            description="Advisory diagnostics; empty when clean. Never changes which rows are returned.")
+            description="Advisory diagnostics (incl. one naming result experiments that carry data caveats); empty when clean. Never changes which rows are returned.")
 
     @mcp.tool(
         tags={"expression", "homology"},
@@ -5768,6 +5888,11 @@ def register_tools(mcp: FastMCP):
         growth_phases: GrowthPhasesParam = None,
         treatment_type: TreatmentTypeParam = None,
         background_factors: BackgroundFactorsParam = None,
+        exclude_low_signal: Annotated[bool, Field(
+            description="If true, drop rows the KG flags low signal (row "
+            "low_signal_reason set). Absent flag = passed or not assessed; check "
+            "the experiment's low_signal_basis (list_experiments verbose).",
+        )] = False,
         summary: SummaryParam = False,
         verbose: VerboseParam = False,
         limit: LimitParam = 5,
@@ -5795,6 +5920,7 @@ def register_tools(mcp: FastMCP):
                 growth_phases=growth_phases,
                 treatment_type=treatment_type,
                 background_factors=background_factors,
+                exclude_low_signal=exclude_low_signal,
                 summary=summary,
                 verbose=verbose,
                 limit=limit,
@@ -5841,6 +5967,8 @@ def register_tools(mcp: FastMCP):
                 not_found_experiments=data["not_found_experiments"],
                 not_matched_experiments=data["not_matched_experiments"],
                 resolved_aliases=data.get("resolved_aliases", {}),
+                low_signal_row_count=data.get("low_signal_row_count", 0),
+                low_signal_excluded_count=data.get("low_signal_excluded_count"),
                 warnings=data.get("warnings", []),
             )
             await ctx.info(
@@ -5898,7 +6026,8 @@ def register_tools(mcp: FastMCP):
         not_found: list[str] = Field(default_factory=list, description="Input locus_tags not found in KG")
         no_expression: list[str] = Field(default_factory=list, description="Gene exists but has NO Changes_expression_of edge at all in the organism")
         filtered_out: list[str] = Field(default_factory=list, description="Gene has expression edges but none survive the active treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo. Never confuse with no_expression.")
-        warnings: list[str] = Field(default_factory=list, description="One entry per treatment_type / background_factors value not found in the live vocabulary (see list_filter_values(filter_type='treatment_type' or 'background_factors')), plus one per not_found locus_tag differing only by case from a real one (locus_tags are never case-normalised). Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="One entry per treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming contributing experiments that carry data caveats. Empty when clean.")
+        low_signal_excluded_count: int | None = Field(default=None, description="Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.")
         returned: int = Field(description="Genes in results after pagination (e.g. 15)")
         offset: int = Field(description="Offset into paginated gene list (e.g. 0)")
         truncated: bool = Field(description="True if more genes available beyond returned + offset")
@@ -5916,13 +6045,14 @@ def register_tools(mcp: FastMCP):
         background_factors: BackgroundFactorsParam = None,
         experiment_ids: Annotated[list[str] | None, Field(description="Restrict to specific experiments. Get these from list_experiments.")] = None,
         group_by: Annotated[Literal["treatment_type", "experiment"], Field(description="Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment).")] = "treatment_type",
+        exclude_low_signal: Annotated[bool, Field(description="If true, drop expression edges the KG flags low signal before rolling up; precomputed ranks are not recomputed. Absent flag = passed or not assessed (see the experiment's low_signal_basis).")] = False,
         limit: LimitParam = 50,
         offset: OffsetParam = 0,
     ) -> GeneResponseProfileResponse:
         """Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses bucketed per treatment group with timepoints collapsed, broadest first.
 
         Use to see which treatments a gene set responds to; for log2FC per timepoint use `differential_expression_by_gene`.
-        Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by.
+        Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal.
         Returns: genes_queried, genes_with_response, not_found, no_expression, filtered_out; one row = one gene with response_summary and groups_tested_not_responded.
         docs://tools/gene_response_profile.
         """
@@ -5934,7 +6064,8 @@ def register_tools(mcp: FastMCP):
                 treatment_type=treatment_type,
                 background_factors=background_factors,
                 experiment_ids=experiment_ids,
-                group_by=group_by, limit=limit, offset=offset, conn=conn,
+                group_by=group_by, exclude_low_signal=exclude_low_signal,
+                limit=limit, offset=offset, conn=conn,
             )
             data["results"] = [
                 GeneResponseProfileResult(
@@ -5957,6 +6088,183 @@ def register_tools(mcp: FastMCP):
         except Exception as e:
             await ctx.error(f"gene_response_profile unexpected error: {e}")
             raise ToolError(f"Error in gene_response_profile: {e}")
+
+    # -----------------------------------------------------------------
+    # de_table_qc
+    # -----------------------------------------------------------------
+
+    class DeTableQcTargetParalogFlag(BaseModel):
+        locus_tag: str = Field(description="Target gene (e.g. 'PMM1396').")
+        paralog: str = Field(description="Its paralog in this table (e.g. 'PMM0815'), from shared ortholog groups.")
+        kind: Literal["duplicated", "collapsed"] = Field(
+            description="'duplicated' = target and paralog reported with identical values; "
+            "'collapsed' = target missing while the paralog is reported. An inference, not a probe map.")
+
+    class DeTableQcResult(SparseRow):
+        # compact
+        experiment_id: str = Field(description="Experiment ID (e.g. '10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq').")
+        experiment_name: str | None = Field(default=None, description="Experiment display name.")
+        publication_doi: str | None = Field(default=None, description="Publication DOI (e.g. '10.1038/ismej.2016.70').")
+        omics_type: str | None = Field(default=None, description="Omics platform ('RNASEQ', 'MICROARRAY', 'PROTEOMICS', 'EXOPROTEOMICS').")
+        table_scope: str | None = Field(default=None, description="What genes the source DE table contains (e.g. 'all_detected_genes', 'significant_only'). Sets what a missing gene means; see absent_gene_means.")
+        treatment_type: list[str] | None = Field(default=None, description="Treatment categories (e.g. ['coculture']).")
+        timepoint: str | None = Field(default=None, description="Time point label, null if unlabeled (e.g. '24h').")
+        timepoint_order: int = Field(description="Sort order within the experiment (e.g. 1). One row = one experiment x time point (one 'table').")
+        timepoint_hours: float | None = Field(default=None, description="Time in hours, null if unknown.")
+        data_caveats: list[str] | None = Field(default=None, description="KG-curated problems with this table (e.g. ['fold_change_inflated_at_low_counts']); [] = none found. Meanings in the envelope caveat_descriptions.")
+        fold_change_provenance: list[str] | None = Field(default=None, description="What the KG did to the published values (e.g. ['computed_by_kg']); not a data problem.")
+        fold_change_type: str | None = Field(default=None, description="Fold-change form of the source table ('log2' or 'signed_linear'); DE tools always return log2.")
+        data_caveats_reviewed_on: str | None = Field(default=None, description="ISO date (YYYY-MM-DD) the KG last reviewed this table for caveats; null = not reviewed.")
+        reported_gene_count: int | None = Field(default=None, description="Genes the table reports at this time point (e.g. 1700).")
+        negative_fraction: float | None = Field(default=None, description="Fraction of reported genes with log2FC < 0 (e.g. 0.82). Far from 0.5 can mean a direction or normalization problem; read with table_scope.")
+        median_log2fc: float | None = Field(default=None, description="Median log2FC over all reported genes (e.g. -1.1). Table-wide, not the targets'.")
+        max_abs_log2fc: float | None = Field(default=None, description="Largest |log2FC| in the table (e.g. 15.4). Table-wide, not the targets'.")
+        large_fc_not_significant_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 5 called not significant (e.g. 291). 0 by construction in significant-only tables.")
+        extreme_fc_count: int | None = Field(default=None, description="Reported genes with an extreme |log2FC| (e.g. 265 on Aharonovich 2016 MED4).")
+        low_signal_count: int | None = Field(default=None, description="Reported genes the KG flags low signal. None = not assessed (no low_signal_basis), not zero.")
+        absent_gene_means: str | None = Field(default=None, description="What a missing gene means in this table (e.g. 'not_detected', 'not_on_array', 'not_significant_or_not_on_array', 'outside_published_subset'). Derived from table_scope x omics_type.")
+        targets_total: int | None = Field(default=None, description="Found target genes (e.g. 6); same on every row.")
+        targets_reported: int | None = Field(default=None, description="Presence only: targets the table reports at this time point (e.g. 5). No values. In a significant-only table this equals targets significant.")
+        targets_low_signal: int | None = Field(default=None, description="Presence only: reported targets flagged low signal (e.g. 0). None = not assessed (no low_signal_basis).")
+        paralog_identical_groups: int | None = Field(default=None, description="Table-wide: groups of paralogs reported with identical log2FC and adjusted p-value (zero fold changes ignored; e.g. 4). Hints at collapsed probes or shared reads.")
+        absent_genes_with_reported_paralog: int | None = Field(default=None, description="Table-wide, all_detected_genes tables only (else None): genes missing here while a paralog is reported (e.g. 12).")
+        targets_duplicated_with_paralog: int | None = Field(default=None, description="Presence only: reported targets in an identical-value paralog group (e.g. 2).")
+        missing_targets_with_reported_paralog: int | None = Field(default=None, description="Presence only: missing targets whose paralog is reported here (e.g. 1). Read with absent_gene_means.")
+        # verbose
+        data_notes: str | None = Field(default=None, description="Verbose only. Curator note on the table; present only when the KG has one.")
+        table_scope_detail: str | None = Field(default=None, description="Verbose only. Free-text clarification of table_scope (e.g. 'FDR < 0.05 and |logFC| > 0.8').")
+        low_signal_basis: str | None = Field(default=None, description="Verbose only. How the KG assessed low-signal genes here; null = not assessed.")
+        missing_targets: list[str] | None = Field(default=None, description="Verbose only. Presence only: targets the table does not report at this time point (e.g. ['PMM1396']).")
+        target_paralog_flags: list[DeTableQcTargetParalogFlag] = Field(default_factory=list, description="Verbose only. Per target: a paralog it duplicates or that stands in for it here.")
+        paralog_identical_group_members: list[list[str]] | None = Field(default=None, description="Verbose only. Locus tags per identical-value paralog group (e.g. [['PMM0816', 'PMM1397']]); first 20 groups.")
+        paralog_identical_group_members_truncated: bool | None = Field(default=None, description="Verbose only. True when paralog_identical_group_members was capped at 20 groups.")
+
+    class DeTableQcByTarget(BaseModel):
+        locus_tag: str = Field(description="Target gene (e.g. 'PMM0815').")
+        tables_in_scope: int = Field(description="Tables (experiment x time point rows) in scope (e.g. 83).")
+        tables_reported: int = Field(description="Presence only: tables reporting this gene (e.g. 40). No values.")
+        tables_low_signal: int | None = Field(default=None, description="Tables where this gene is flagged low signal. None = no table in scope has a low_signal_basis (not assessed).")
+        tables_duplicated_with_paralog: int = Field(description="Tables where this gene shares identical values with a paralog (e.g. 9).")
+        tables_missing_with_reported_paralog: int = Field(description="Tables missing this gene while a paralog is reported (e.g. 2).")
+
+    class DeTableQcDataCaveatBreakdown(BaseModel):
+        data_caveat: str = Field(description="Caveat (e.g. 'fold_change_inflated_at_low_counts').")
+        count: int = Field(description="Experiments in scope carrying it.")
+
+    class DeTableQcProvenanceBreakdown(BaseModel):
+        fold_change_provenance: str = Field(description="Provenance value (e.g. 'computed_by_kg').")
+        count: int = Field(description="Experiments in scope with it.")
+
+    class DeTableQcTableScopeBreakdown(BaseModel):
+        table_scope: str = Field(description="Table scope (e.g. 'all_detected_genes').")
+        count: int = Field(description="Rows (experiment x time point) in scope.")
+
+    class DeTableQcOmicsBreakdown(BaseModel):
+        omics_type: str = Field(description="Omics platform (e.g. 'MICROARRAY').")
+        count: int = Field(description="Rows (experiment x time point) in scope.")
+
+    class DeTableQcAbsentMeansBreakdown(BaseModel):
+        absent_gene_means: str = Field(description="What a missing gene means (e.g. 'not_significant_or_not_on_array').")
+        count: int = Field(description="Rows (experiment x time point) in scope.")
+
+    class DeTableQcResponse(BaseModel):
+        organism_name: str | None = Field(default=None, description="The one organism of the targets (e.g. 'Prochlorococcus MED4'); null when no tag is found.")
+        total_matching: int = Field(description="Rows (experiment x time point) in scope (e.g. 83).")
+        experiment_count: int = Field(description="Distinct experiments in scope (e.g. 37).")
+        targets_found: int = Field(description="Input locus tags that exist as genes (e.g. 6).")
+        by_data_caveat: list[DeTableQcDataCaveatBreakdown] = Field(default_factory=list, description="Experiments in scope per caveat, count desc.")
+        by_fold_change_provenance: list[DeTableQcProvenanceBreakdown] = Field(default_factory=list, description="Experiments in scope per fold_change_provenance value, count desc.")
+        by_table_scope: list[DeTableQcTableScopeBreakdown] = Field(default_factory=list, description="Rows in scope per table_scope, count desc.")
+        by_omics_type: list[DeTableQcOmicsBreakdown] = Field(default_factory=list, description="Rows in scope per omics platform, count desc.")
+        by_absent_gene_means: list[DeTableQcAbsentMeansBreakdown] = Field(default_factory=list, description="Rows in scope per absent_gene_means value, count desc.")
+        unreviewed_experiment_count: int = Field(default=0, description="Experiments in scope with no data_caveats_reviewed_on date.")
+        caveat_descriptions: dict[str, str] = Field(default_factory=dict, description="One description per caveat present in scope (e.g. {'comparison_direction_unclear': '...'}); full list: list_filter_values('data_caveats').")
+        by_target: list[DeTableQcByTarget] = Field(default_factory=list, description="Every found target (no cap), least covered first: tables_reported asc, then paralog flags desc.")
+        targets_never_reported: list[str] = Field(default_factory=list, description="Found targets no table in scope reports (e.g. ['PMM0958']).")
+        not_found: list[str] = Field(default_factory=list, description="Input locus tags with no gene in the KG.")
+        not_matched: list[str] = Field(default_factory=list, description="Genes that exist, but their organism has no DE experiment in scope (e.g. genome-only strains); zero rows.")
+        not_found_experiments: list[str] = Field(default_factory=list, description="Input experiment_ids unknown to the KG.")
+        not_matched_experiments: list[str] = Field(default_factory=list, description="Input experiment_ids that exist but are not DE experiments of the targets' organism.")
+        warnings: list[str] = Field(default_factory=list, description="Filter values not in the live vocabulary, caveated experiments in scope, and not_found tags differing only by case. Empty when clean.")
+        returned: int = Field(description="Rows in results (e.g. 50).")
+        truncated: bool = Field(description="True if total_matching > offset + returned.")
+        offset: int = Field(default=0, description="Offset into the full row list (e.g. 0).")
+        results: list[DeTableQcResult] = Field(default_factory=list, description="One row per experiment x time point, sorted by experiment_id, timepoint_order (empty when summary=True).")
+
+    @mcp.tool(
+        tags={"expression", "quality", "batch"},
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+    )
+    async def de_table_qc(
+        ctx: Context,
+        locus_tags: Annotated[list[str], Field(
+            description="Target genes to check the DE tables against (locus tags of ONE "
+                        "organism, e.g. ['PMM0815', 'PMM1396']). Only presence is reported, "
+                        "never values.",
+            min_length=1,
+        )],
+        organism: OrganismFromTagsSingleParam = None,
+        experiment_ids: Annotated[list[str] | None, Field(
+            description="Check only these experiments (must be DE experiments of the targets' "
+                        "organism; others go to not_matched_experiments). Default: all of them.",
+        )] = None,
+        treatment_type: TreatmentTypeParam = None,
+        background_factors: BackgroundFactorsParam = None,
+        omics_type: OmicsTypeParam = None,
+        table_scope: Annotated[list[str] | None, Field(
+            description="Restrict to these table scopes (e.g. ['all_detected_genes']). "
+                        "Valid values: list_filter_values(filter_type='table_scope').",
+        )] = None,
+        publication_dois: PublicationDoisParam = None,
+        summary: SummaryParam = False,
+        verbose: VerboseParam = False,
+        limit: LimitParam = 50,
+        offset: OffsetParam = 0,
+    ) -> DeTableQcResponse:
+        """Check DE tables against ONE organism's target genes: per experiment × time point, caveats, table stats, targets reported, meaning of a missing gene, paralog hints. No values.
+
+        Use before reading DE values. Routing: pick experiment_ids, then differential_expression_by_gene or pathway_enrichment; caveats: list_filter_values('data_caveats').
+        Filters: locus_tags, organism, experiment_ids, omics_type, table_scope, publication / condition filters.
+        Returns: by_target, by_data_caveat, caveat_descriptions, targets_never_reported, not_matched.
+        docs://tools/de_table_qc; docs://analysis/expression
+        """
+        await ctx.info(
+            f"de_table_qc locus_tags={len(locus_tags)} organism={organism}"
+            f" experiment_ids={experiment_ids} summary={summary} limit={limit}"
+        )
+        try:
+            conn = _conn(ctx)
+            data = api.de_table_qc(
+                locus_tags=locus_tags,
+                organism=organism,
+                experiment_ids=experiment_ids,
+                treatment_type=treatment_type,
+                background_factors=background_factors,
+                omics_type=omics_type,
+                table_scope=table_scope,
+                publication_dois=publication_dois,
+                summary=summary,
+                verbose=verbose,
+                limit=limit,
+                offset=offset,
+                conn=conn,
+            )
+            response = DeTableQcResponse(**{
+                **data,
+                "results": [DeTableQcResult(**r) for r in data.get("results", [])],
+            })
+            await ctx.info(
+                f"Returning {response.returned} of {response.total_matching} rows"
+                f" ({response.experiment_count} experiments,"
+                f" {response.targets_found} targets found)"
+            )
+            return response
+        except ValueError as e:
+            await ctx.warning(f"de_table_qc error: {e}")
+            raise ToolError(str(e))
+        except Exception as e:
+            await ctx.error(f"de_table_qc unexpected error: {e}")
+            raise ToolError(f"Error in de_table_qc: {e}")
 
     # -----------------------------------------------------------------
     # list_clustering_analyses

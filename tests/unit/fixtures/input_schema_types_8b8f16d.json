@@ -3584,7 +3584,12 @@
      "stereo_assignment",
      "control_timing",
      "kegg_module_status",
-     "module_type"
+     "module_type",
+     "data_caveats",
+     "fold_change_provenance",
+     "fold_change_type",
+     "low_signal_basis",
+     "low_signal_reason"
     ],
     "type": "string"
    }

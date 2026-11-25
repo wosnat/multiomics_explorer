@@ -12496,12 +12496,13 @@ def test_r3_publication_dois_everywhere():
     """R3: ID batches are plural — no tool exposes the singular list-typed
     name. 11 tools had `publication_doi` renamed to `publication_dois`;
     `list_publications` and `discussed_by_publication` already used the
-    plural — 13 tools carry `publication_dois` in total."""
+    plural — 13 tools carry `publication_dois` in total (14 with
+    de_table_qc)."""
     schemas = _all_tool_input_schemas()
     singular = [n for n, s in schemas.items() if "publication_doi" in s["properties"]]
     assert singular == [], singular
     plural = [n for n, s in schemas.items() if "publication_dois" in s["properties"]]
-    assert len(plural) == 13, plural
+    assert len(plural) == 14, plural  # 13 -> 14: de_table_qc
 
 
 def _enum_choices(schema_prop: dict) -> set:

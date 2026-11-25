@@ -13,7 +13,7 @@ docs://tools/list_filter_values.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| filter_type | string ('gene_category', 'brite_tree', 'growth_phase', 'metric_type', 'value_kind', 'compartment', 'omics_type', 'evidence_source', 'evidence', 'sources', 'call_class', 'interpro_type', 'ncbifam_family_type', 'merops_catalytic_type', 'merops_family_class', 'best_hit_kind', 'pfam_support', 'tcdb_call', 'tcdb_gate', 'direction', 'trust_axes', 'link_kinds', 'cluster_type', 'treatment_type', 'background_factors', 'table_scope', 'detection_status', 'expression_status', 'partner_role', 'structure_kind', 'kegg_functional_category', 'kegg_brite_class', 'stereo_assignment', 'control_timing', 'kegg_module_status', 'module_type') | gene_category | Filter to enumerate: gene/expression (incl. cluster_type), DerivedMetric, chemistry (detection_status, structure_kind, kegg_functional_category, kegg_brite_class, stereo_assignment), experiment (partner_role, control_timing), KEGG modules, trust. |
+| filter_type | string ('gene_category', 'brite_tree', 'growth_phase', 'metric_type', 'value_kind', 'compartment', 'omics_type', 'evidence_source', 'evidence', 'sources', 'call_class', 'interpro_type', 'ncbifam_family_type', 'merops_catalytic_type', 'merops_family_class', 'best_hit_kind', 'pfam_support', 'tcdb_call', 'tcdb_gate', 'direction', 'trust_axes', 'link_kinds', 'cluster_type', 'treatment_type', 'background_factors', 'table_scope', 'detection_status', 'expression_status', 'partner_role', 'structure_kind', 'kegg_functional_category', 'kegg_brite_class', 'stereo_assignment', 'control_timing', 'kegg_module_status', 'module_type', 'data_caveats', 'fold_change_provenance', 'fold_change_type', 'low_signal_basis', 'low_signal_reason') | gene_category | Vocabulary to enumerate: gene / expression (incl. cluster_type, low_signal_reason), DerivedMetric, chemistry, experiment (partner_role, control_timing, data_caveats, fold_change_*, low_signal_basis), KEGG modules, trust. |
 | ontology | string ('go_bp', 'go_mf', 'go_cc', 'ec', 'kegg', 'cog_category', 'cyanorak_role', 'tigr_role', 'pfam', 'brite', 'tcdb', 'cazy', 'subcellular_localization', 'signal_peptide_type', 'interpro', 'ncbifam', 'merops', 'kegg_module') \| None | None | Scope a trust filter_type (e.g. 'trust_axes') to one ontology key. Ignored on non-trust filter types. |
 
 ## Response format
@@ -53,6 +53,11 @@ genes), `growth_phase` (timepoint-level culture state), `omics_type`
 fallback + warning), `expression_status` (the `Changes_expression_of`
 edge). Experiment: `table_scope`, `control_timing` (whether the
 control arm was sampled at the treatment arm's time or growth state),
+the DE-table curation `data_caveats` (known problems in the published
+table), `fold_change_provenance` (what the KG did to it),
+`fold_change_type` (scale of the source column) and
+`low_signal_basis`, with its edge twin `low_signal_reason`
+(`Changes_expression_of`),
 `partner_role` (`Tests_coculture_with` edge; feeds
 `list_experiments(coculture_role=...)`), and `treatment_type` /
 `background_factors`, which span four labels (Experiment,
@@ -647,6 +652,28 @@ list_filter_values(filter_type="treatment_type")
 list_filter_values(filter_type="partner_role")
 ```
 
+### Example 23: DE-table caveats curated by the KG (for list_experiments(data_caveats=... / exclude_data_caveats=...))
+
+```example-call
+list_filter_values(filter_type="data_caveats")
+```
+
+*Each row's description says how the caveat changes the reading of the table; de_table_qc repeats the descriptions of the caveats in scope as caveat_descriptions.*
+
+### Example 24: What the KG did to a published DE table (fold_change_provenance)
+
+```example-call
+list_filter_values(filter_type="fold_change_provenance")
+```
+
+### Example 25: Low-signal flags (experiment basis and edge reason)
+
+```example-call
+list_filter_values(filter_type="low_signal_reason")
+```
+
+*low_signal_reason is the edge-side twin of low_signal_basis (filter_type='low_signal_basis'): an edge carrying it has a fold change resting on too little signal to trust its size.*
+
 ## Chaining patterns
 
 ```
@@ -666,6 +693,8 @@ list_filter_values(filter_type='treatment_type') → list_experiments(treatment_
 list_filter_values(filter_type='growth_phase') → list_experiments(growth_phases=[...]) / list_derived_metrics(growth_phases=[...]) / differential_expression_by_gene(growth_phases=[...])
 list_filter_values(filter_type='partner_role') → list_experiments(coculture_role=...) to separate coculture-vs-axenic (treatment) partners from background partners
 list_filter_values(filter_type='table_scope') → list_experiments(table_scope=[...]) to keep only experiments whose DE table reports every detected gene
+list_filter_values(filter_type='data_caveats') → list_experiments(exclude_data_caveats=[...]) to drop caveated DE tables, or list_experiments(data_caveats=[...]) to inspect them; filter_type='fold_change_provenance' → list_experiments(fold_change_provenance=[...])
+list_filter_values(filter_type='low_signal_reason') → differential_expression_by_gene / differential_expression_by_ortholog / gene_response_profile(exclude_low_signal=True)
 list_filter_values(filter_type='control_timing') → list_experiments(control_timing=[...]) to find experiments whose control was sampled at another time, then read their design_notes
 list_filter_values(filter_type='value_kind') → list_derived_metrics(value_kind=...) / list_metabolite_assays(value_kind=...) → the matching genes_by_{kind}_metric or metabolites_by_{quantifies,flags}_assay drill-down
 list_filter_values(filter_type='kegg_module_status') → kegg_module_completeness(status=[...]); filter_type='module_type' → kegg_module_completeness / genes_by_ontology / pathway_enrichment(module_type=...)
@@ -678,7 +707,7 @@ list_filter_values(filter_type='evidence_source') → pick 'go_transport' → li
 
 - count is summed across all organisms — a category with count=770 may cover genes in 10+ organisms
 
-- `count` is None on every ControlledVocabulary-backed row: the trust filter types (`evidence`, `sources`, `call_class`, `interpro_type`, ...), the experiment types (`treatment_type`, `background_factors`, `table_scope`, `control_timing`, `partner_role`), the chemistry types (`structure_kind`, `kegg_*`, `detection_status`, `stereo_assignment`), `expression_status` and `cluster_type`. Only the pivoted / precomputed types (`gene_category`, `brite_tree`, `growth_phase`, `metric_type`, `value_kind`, `compartment`, `omics_type`, `evidence_source`) carry a count. Read `applies_to` / `description` on the count-less rows instead.
+- `count` is None on every ControlledVocabulary-backed row: the trust filter types (`evidence`, `sources`, `call_class`, `interpro_type`, ...), the experiment types (`treatment_type`, `background_factors`, `table_scope`, `control_timing`, `partner_role`, `data_caveats`, `fold_change_provenance`, `fold_change_type`, `low_signal_basis`, `low_signal_reason`), the chemistry types (`structure_kind`, `kegg_*`, `detection_status`, `stereo_assignment`), `expression_status` and `cluster_type`. Only the pivoted / precomputed types (`gene_category`, `brite_tree`, `growth_phase`, `metric_type`, `value_kind`, `compartment`, `omics_type`, `evidence_source`) carry a count. Read `applies_to` / `description` on the count-less rows instead.
 
 - treatment_type and background_factors are closed vocabularies on four labels (Experiment, DerivedMetric, MetaboliteAssay, ClusteringAnalysis) — read them here rather than from the by_treatment_type / by_background_factors rollups of list_experiments(summary=True); an unknown value passed to a filter returns 0 rows with a warning listing the valid values, not an error.
 

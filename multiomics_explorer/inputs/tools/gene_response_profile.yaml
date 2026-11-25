@@ -414,6 +414,7 @@ chaining:
   - "genes_by_ontology → gene_response_profile"
   - "gene_overview → gene_response_profile (check expression_edge_count first)"
   - "gene_response_profile → differential_expression_by_gene (drill into specific experiment)"
+  - "gene_response_profile → de_table_qc(locus_tags=[...]) — check the tables behind a response (caveats, what a missing gene means, paralog hints)"
 
 mistakes:
   - "A treatment group can mix experiments whose control was sampled alongside the treatment (`control_timing='matched'`) with ones compared to an early reference (`baseline` / `mixed`); check `control_timing` via list_experiments(experiment_ids=[...]) before reading a group's direction as one contrast."
@@ -427,6 +428,8 @@ mistakes:
     right: "log2FC magnitudes are not directly comparable across platforms (microarray vs RNA-seq). Ranks are more robust than log2FC but still depend on the table's size and `table_scope`; compare within like-scoped experiments."
   - wrong: "Using this tool to see time course dynamics"
     right: "This tool aggregates across timepoints. Use differential_expression_by_gene with a specific experiment to see temporal patterns."
+  - "`exclude_low_signal=True` drops edges carrying `low_signal_reason` before the rollup, but the precomputed edge ranks behind `up_best_rank` / `up_median_rank` / `down_best_rank` / `down_median_rank` are not recomputed — they still rank each gene against the full table. Experiments without `low_signal_basis` were never assessed, so nothing is dropped there."
+  - "A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction."
   - "Results are sorted by response breadth — genes responding to more treatments appear first"
   - "Single organism enforced — call once per organism"
   - "Two Python wrappers reshape this tool's output into matrix views: `response_matrix(genes, organism)` for a gene × treatment-group pivot, and `gene_set_compare(set_a, set_b)` for two-set overlap / only-A / only-B partitioning. Top-level imports: `from multiomics_explorer import response_matrix, gene_set_compare`. See `docs://analysis/expression`."

@@ -5,7 +5,7 @@
 Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses bucketed per treatment group with timepoints collapsed, broadest first.
 
 Use to see which treatments a gene set responds to; for log2FC per timepoint use `differential_expression_by_gene`.
-Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by.
+Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal.
 Returns: genes_queried, genes_with_response, not_found, no_expression, filtered_out; one row = one gene with response_summary and groups_tested_not_responded.
 docs://tools/gene_response_profile.
 
@@ -19,6 +19,7 @@ docs://tools/gene_response_profile.
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments. Get these from list_experiments. |
 | group_by | string ('treatment_type', 'experiment') | treatment_type | Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment). |
+| exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; precomputed ranks are not recomputed. Absent flag = passed or not assessed (see the experiment's low_signal_basis). |
 | limit | int | 50 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 
@@ -29,7 +30,7 @@ docs://tools/gene_response_profile.
 ### Envelope
 
 ```expected-keys
-organism_name, genes_queried, genes_with_response, not_found, no_expression, filtered_out, warnings, returned, offset, truncated, results
+organism_name, genes_queried, genes_with_response, not_found, no_expression, filtered_out, warnings, low_signal_excluded_count, returned, offset, truncated, results
 ```
 
 - **organism_name** (string | None): Resolved organism name
@@ -38,7 +39,8 @@ organism_name, genes_queried, genes_with_response, not_found, no_expression, fil
 - **not_found** (list[string]): Input locus_tags not found in KG
 - **no_expression** (list[string]): Gene exists but has NO Changes_expression_of edge at all in the organism
 - **filtered_out** (list[string]): Gene has expression edges but none survive the active treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo. Never confuse with no_expression.
-- **warnings** (list[string]): One entry per treatment_type / background_factors value not found in the live vocabulary (see list_filter_values(filter_type='treatment_type' or 'background_factors')), plus one per not_found locus_tag differing only by case from a real one (locus_tags are never case-normalised). Empty when clean.
+- **warnings** (list[string]): One entry per treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming contributing experiments that carry data caveats. Empty when clean.
+- **low_signal_excluded_count** (int | None): Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.
 - **returned** (int): Genes in results after pagination (e.g. 15)
 - **offset** (int): Offset into paginated gene list (e.g. 0)
 - **truncated** (bool): True if more genes available beyond returned + offset
@@ -491,6 +493,7 @@ genes_by_function → gene_response_profile
 genes_by_ontology → gene_response_profile
 gene_overview → gene_response_profile (check expression_edge_count first)
 gene_response_profile → differential_expression_by_gene (drill into specific experiment)
+gene_response_profile → de_table_qc(locus_tags=[...]) — check the tables behind a response (caveats, what a missing gene means, paralog hints)
 ```
 
 ## Common mistakes
@@ -533,6 +536,10 @@ Using this tool to see time course dynamics
 This tool aggregates across timepoints. Use differential_expression_by_gene with a specific experiment to see temporal patterns.
 ```
 
+- `exclude_low_signal=True` drops edges carrying `low_signal_reason` before the rollup, but the precomputed edge ranks behind `up_best_rank` / `up_median_rank` / `down_best_rank` / `down_median_rank` are not recomputed — they still rank each gene against the full table. Experiments without `low_signal_basis` were never assessed, so nothing is dropped there.
+
+- A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction.
+
 - Results are sorted by response breadth — genes responding to more treatments appear first
 
 - Single organism enforced — call once per organism
@@ -547,7 +554,7 @@ This tool aggregates across timepoints. Use differential_expression_by_gene with
 from multiomics_explorer import gene_response_profile
 
 result = gene_response_profile(locus_tags=...)
-# returns dict with keys: organism_name, genes_queried, genes_with_response, not_found, no_expression, filtered_out, warnings, returned, offset, truncated, results
+# returns dict with keys: organism_name, genes_queried, genes_with_response, not_found, no_expression, filtered_out, warnings, low_signal_excluded_count, returned, offset, truncated, results
 ```
 
 Use package import for bulk data extraction in scripts.

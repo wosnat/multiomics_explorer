@@ -27,6 +27,9 @@ docs://tools/list_experiments; summary=True first.
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments by id (exact match). Combines with other filters via AND. `not_found` in the response lists any provided ids that did not match. Mirrors the filter shape on sibling tools (pathway_enrichment, ontology_landscape). |
 | control_timing | list[string] \| None | None | Keep experiments whose control arm timing is one of: 'matched' (same time or growth state), 'baseline' (control sampled at another time), 'mixed'. Experiments without DE never match. Live values: list_filter_values('control_timing'). |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
+| data_caveats | list[string] \| None | None | Keep experiments carrying ANY of these caveats (e.g. ['fold_change_inflated_at_low_counts']). Experiments without DE never match. Values: list_filter_values('data_caveats'). |
+| exclude_data_caveats | list[string] \| None | None | Drop experiments carrying ANY of these caveats (e.g. ['table_may_be_a_different_comparison']). Experiments without DE always pass. Values: list_filter_values('data_caveats'). |
+| fold_change_provenance | list[string] \| None | None | Keep experiments with ANY of these provenance values (e.g. ['sign_reversed_by_kg']). Experiments without DE never match. Values: list_filter_values('fold_change_provenance'). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -45,7 +48,7 @@ list_experiments(summary=True)
 ## Response sketch
 
 ```expected-keys
-total_entries, total_matching, returned, offset, truncated, by_organism, by_treatment_type, by_background_factors, by_omics_type, by_publication, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_compartment, by_coculture_role, time_course_count, score_max, score_median, not_found, warnings, results
+total_entries, total_matching, returned, offset, truncated, by_organism, by_treatment_type, by_background_factors, by_omics_type, by_publication, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_compartment, by_coculture_role, by_data_caveat, by_fold_change_provenance, by_fold_change_type, unreviewed_count, time_course_count, score_max, score_median, not_found, warnings, results
 ```
 
 Result row: `experiment_id, experiment_name, publication_doi, authors, organism_name, treatment_type, background_factors, coculture_partner, omics_type, is_time_course, table_scope, table_scope_detail, …`
@@ -54,10 +57,6 @@ Result row: `experiment_id, experiment_name, publication_doi, authors, organism_
 
 - `coculture_partner` lists every organism sharing the culture: treatment partners (their presence is the contrast) AND background partners (the culture was a coculture, the contrast is something else). `treatment_type=['coculture']` keeps only the coculture-vs-axenic contrasts and drops the background cocultures. Use `coculture_role='treatment'` / `'background'` to choose explicitly (values: `list_filter_values(filter_type='partner_role')`); verbose `coculture_partners[].role` shows the role per partner.
 
-- `table_scope` decides whether a missing gene means 'not affected' or 'not reported': `all_detected_genes` keeps tested-absent rows, every other scope collapses them. Filter with `table_scope=['all_detected_genes']` to keep only experiments fair for cross-experiment comparison. See docs://guide/conventions.
-
-- A DE timepoint label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check `control_timing` / `design_notes` before reading it as both arms' state. See docs://guide/conventions.
-
 ## Chaining patterns
 
 - list_organisms → list_experiments
@@ -65,6 +64,8 @@ Result row: `experiment_id, experiment_name, publication_doi, authors, organism_
 - list_filter_values → list_experiments
 - list_experiments(search_text=..., verbose=True) → classify → list_experiments(experiment_ids=[...]) for the picked subset
 - list_experiments → differential_expression_by_gene
+- list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) — check the chosen tables against your target genes (presence, absent_gene_means, paralog hints) before reading values
+- list_filter_values(filter_type='data_caveats') → list_experiments(exclude_data_caveats=[...]) / list_experiments(data_caveats=[...])
 - list_experiments → list_clustering_analyses(experiment_ids=[...])
 - list_experiments(compartment=...) → use derived_metric_value_kinds per result row to route to genes_by_{boolean,numeric,categorical}_metric (docs://analysis/derived_metrics)
 - list_filter_values(filter_type='metric_type') → list_experiments(search_text='<metric_type>') to find experiments with that metric

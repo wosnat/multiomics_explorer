@@ -21,6 +21,7 @@ docs://tools/differential_expression_by_gene; summary=True first.
 | growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
+| exclude_low_signal | bool | False | If true, drop rows the KG flags low signal (row low_signal_reason set). Absent flag = passed or not assessed; check the experiment's low_signal_basis (list_experiments verbose). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -33,7 +34,7 @@ docs://tools/differential_expression_by_gene; summary=True first.
 ### Envelope
 
 ```expected-keys
-organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
+organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, low_signal_row_count, low_signal_excluded_count, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
 ```
 
 - **organism_name** (string): Single organism for all results (e.g. 'Alteromonas macleodii HOT1A3')
@@ -50,10 +51,12 @@ organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc
 - **top_categories** (list[ExpressionTopCategory]): Top gene categories by significant gene count, max 5
 - **experiments** (list[ExpressionByExperiment]): Per-experiment summary, sorted by significant row count desc. Compact by default (experiment_id, treatment_type, table_scope, control_timing, design_notes (omitted when absent), is_time_course, matching_genes, rows_by_status, omics_type); verbose=True restores experiment_name, background_factors, coculture_partner, table_scope_detail, and the nested per-timepoint breakdown. Capped to the first 10 entries; summary=True returns the full list —  experiment_count always reflects the full count.
 - **experiments_truncated** (bool | None): True when the list was capped at 10 — `summary=True` returns the full list.
+- **low_signal_row_count** (int): Matching rows the KG flags low signal (row low_signal_reason set; e.g. 0). Rows of tables without a low_signal_basis are never flagged.
+- **low_signal_excluded_count** (int | None): Rows dropped by exclude_low_signal=True (e.g. 0). Present only when exclude_low_signal is on.
 - **not_found** (list[string]): Input locus_tags not found in KG
 - **no_expression** (list[string]): Locus tags in KG with NO Changes_expression_of edge at all in the organism
 - **filtered_out** (list[string]): Locus tags that DO have expression edges but none survive the active direction / significant_only / growth_phases / treatment_type / background_factors filters — e.g. a growth_phases vocabulary typo. Never confuse with no_expression.
-- **warnings** (list[string]): One entry per growth_phases / treatment_type / background_factors value not found in the live vocabulary (see list_filter_values), plus one per not_found locus_tag differing only by case from a real one (locus_tags are never case-normalised). Empty when clean.
+- **warnings** (list[string]): One entry per growth_phases / treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming result experiments that carry data caveats. Empty when clean.
 - **not_found_experiments** (list[string]): Input experiment_ids not found in KG (empty unless experiment_ids was provided)
 - **not_matched_experiments** (list[string]): experiment_ids in KG but with no Changes_expression_of edges satisfying the active filters (e.g. vesicle proteomics / metabolomics experiments that never wire up DE edges; or experiments where no row passes direction / significant_only / growth_phases / treatment_type / background_factors). Empty unless experiment_ids was provided.
 - **returned** (int): Rows in results (e.g. 5)
@@ -80,6 +83,7 @@ organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc
 | rank_down | int \| None (optional) | Rank by |log2FC| among significant_down genes within experiment x timepoint. Null if not significant_down. 1 = strongest. NOT a genome-wide directional rank — populated only on the significant-down subset (see rank_up). |
 | expression_status | string ('significant_up', 'significant_down', 'not_significant') | Significance call using publication-specific threshold (e.g. 'significant_up') |
 | growth_phase | string \| None (optional) | Physiological state of the culture at this timepoint (e.g. 'exponential', 'nutrient_limited'). Timepoint-level condition — not gene-specific. |
+| low_signal_reason | string \| None (optional) | Why the KG flags this value low signal; null = passed or not assessed (see the experiment's low_signal_basis). Values: list_filter_values('low_signal_reason'). |
 
 **Verbose-only fields** (included when `verbose=True`):
 
@@ -332,7 +336,15 @@ differential_expression_by_gene(experiment_ids=["10.1126/science.1243457_vesicle
 differential_expression_by_gene(organism="MED4", direction="both", summary=True)
 ```
 
-### Example 7: Chaining — find genes then check expression
+### Example 7: Drop low-signal edges from a caveated coculture table
+
+```example-call
+differential_expression_by_gene(experiment_ids=["10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"], exclude_low_signal=True, limit=5)
+```
+
+*Edges whose fold change rests on too little signal carry low_signal_reason; exclude_low_signal=True drops them and low_signal_excluded_count says how many. The experiment's caveats come back as one entry in warnings and on experiments[].data_caveats.*
+
+### Example 8: Chaining — find genes then check expression
 
 ```
 Step 1: genes_by_function(search_text="nitrogen transport", organism="HOT1A3")
@@ -349,6 +361,7 @@ Step 3: differential_expression_by_gene(locus_tags=["ACZ81_01830", ...], signifi
 
 ```
 genes_by_function → differential_expression_by_gene
+genes_by_function → de_table_qc(locus_tags=[...]) → differential_expression_by_gene(experiment_ids=[<kept tables>]) — check the tables (caveats, what a missing gene means, paralog hints) before reading values
 genes_by_ontology → differential_expression_by_gene
 gene_overview → differential_expression_by_gene (check expression_edge_count first)
 list_experiments → differential_expression_by_gene (filter by table_scope there, pass experiment_ids)
@@ -427,6 +440,16 @@ Treating `rank_up` / `rank_down` as genome-wide directional ranks (e.g. as the r
 They are populated ONLY on the significant subset — `rank_up` is non-null on significant_up genes, `rank_down` on significant_down genes; every non-significant gene is null and silently drops out. The one rank present on every reported edge is `rank` (KG property `rank_by_effect`, surfaced here under the shorter name), which is |log2FC|-based and direction-blind. For a signed genome-wide ranking sort the rows by `log2fc` yourself over an `all_detected_genes` experiment (check `table_scope` first), and use `rank_up` / `rank_down` only as validation handles for the significant tail.
 ```
 
+- A `warnings` entry naming experiments with data caveats means some rows come from tables with a known problem (e.g. fold changes inflated for genes with almost no reads, which then sort to the top by |log2FC|). Read the caveats on `experiments[].data_caveats`, their meanings via list_filter_values(filter_type='data_caveats'), and decide per table; de_table_qc checks the tables before any values are read. `fold_change_provenance` (what the KG did to the table) is not a warning.
+
+```mistake
+Reading a row without `low_signal_reason` as a trustworthy fold change, or exclude_low_signal=True as having removed every weak edge.
+```
+
+```correction
+`low_signal_reason` is present only on flagged edges, and only experiments with a `low_signal_basis` were assessed. An unflagged edge passed the check or was never checked — look up the experiment's `low_signal_basis` (list_experiments(verbose=True) or de_table_qc). `low_signal_row_count` counts flagged rows in the result; `low_signal_excluded_count` (with exclude_low_signal=True) counts the dropped ones.
+```
+
 - expression_status uses publication-specific thresholds, not a uniform padj<0.05
 
 - Use summary=True first to see the landscape, then drill into specific genes/experiments
@@ -455,7 +478,7 @@ Expecting per-timepoint counts, experiment_name, or table_scope_detail inside `e
 from multiomics_explorer import differential_expression_by_gene
 
 result = differential_expression_by_gene()
-# returns dict with keys: organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, experiments_truncated, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
+# returns dict with keys: organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, experiments_truncated, low_signal_row_count, low_signal_excluded_count, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
 ```
 
 Use package import for bulk data extraction in scripts.

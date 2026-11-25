@@ -1,6 +1,6 @@
 # Start here — picking the right tool
 
-This MCP server exposes 43 tools over a Prochlorococcus/Alteromonas
+This MCP server exposes 44 tools over a Prochlorococcus/Alteromonas
 multi-omics KG, in ten families below. Match your question to a
 family, then read the entry-point tool's brief at `docs://tools/{name}`
 (append /full for every worked example).
@@ -24,7 +24,7 @@ tested-absent rows, summary/verbose modes, rankable-gated filters,
 |---|---|---|---|
 | **Identity** | "I have a gene name / locus tag / partial label" | `resolve_gene`, `gene_overview` | `gene_details` (every Gene property) when the overview isn't enough; family-specific tools below |
 | **Function / annotation** | "I have a function description, pathway, or ontology term" | `genes_by_function` (text), `search_ontology` (browse or search terms) | `ontology_term_details` (term → parents / children / bridges), `genes_by_ontology`, `gene_ontology_terms`. Per-ontology reference: `docs://ontologies/index` |
-| **Expression** | "I have an experimental condition or want DE results" | `list_experiments`, `list_publications` | `differential_expression_by_gene`, `differential_expression_by_ortholog`, `gene_response_profile` (`docs://analysis/expression`) |
+| **Expression** | "I have an experimental condition or want DE results" | `list_experiments`, `list_publications` | `de_table_qc` (check tables first), `differential_expression_by_gene`, `differential_expression_by_ortholog`, `gene_response_profile` (`docs://analysis/expression`) |
 | **Literature index** | "What does paper Y name in prose? / Which papers name gene X?" | `list_publications` | `discussed_by_publication`; reverse signals on `gene_overview` (`discussed_in_publication_count`) and `search_ontology(ontology='kegg')` (`discussed_by_n_publications`) |
 | **Orthology** | "I want to compare across organisms" | `search_homolog_groups`, `gene_homologs` | `genes_by_homolog_group`, `differential_expression_by_ortholog` |
 | **Co-expression / clustering** | "I want gene modules from a published clustering" | `list_clustering_analyses` | `genes_in_cluster`, `gene_clusters_by_gene` |
@@ -141,10 +141,10 @@ The **literature index** — a recall-biased index of genes and KEGG pathways ea
 
 ## When to call `summary=True` first
 
-37 of 43 tools accept `summary=True`: returns only the envelope rollups
+38 of 44 tools accept `summary=True`: returns only the envelope rollups
 (`by_organism`, `top_*`, counts) over the **full matched set**, with
-`results=[]`. Pattern: `summary=True` → read rollups → narrow with
-filters → drop `summary=True` for detail rows. The 6 tools without it,
+`results=[]`. Pattern: summary → read rollups → narrow with filters →
+detail rows. The 6 tools without it,
 and `truncated` semantics in summary mode: `docs://guide/conventions`.
 
 ---

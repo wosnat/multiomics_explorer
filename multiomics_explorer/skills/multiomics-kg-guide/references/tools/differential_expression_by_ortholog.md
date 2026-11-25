@@ -21,6 +21,7 @@ docs://tools/differential_expression_by_ortholog; summary=True first.
 | growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
+| exclude_low_signal | bool | False | If true, drop rows the KG flags low signal (row low_signal_reason set). Absent flag = passed or not assessed; check the experiment's low_signal_basis (list_experiments verbose). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -39,7 +40,7 @@ differential_expression_by_ortholog(group_ids=["cyanorak:CK_00000570"])
 ## Response sketch
 
 ```expected-keys
-total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, warnings, results
+total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, low_signal_row_count, low_signal_excluded_count, warnings, results
 ```
 
 Result row: `group_id, consensus_gene_name, consensus_product, experiment_id, treatment_type, background_factors, organism_name, coculture_partner, timepoint, timepoint_hours, timepoint_order, control_timing, …`
@@ -56,6 +57,7 @@ Result row: `group_id, consensus_gene_name, consensus_product, experiment_id, tr
 
 - search_homolog_groups → differential_expression_by_ortholog
 - gene_homologs → differential_expression_by_ortholog
+- differential_expression_by_ortholog (top_experiments[].data_caveats) → de_table_qc(locus_tags=[...], experiment_ids=[...]) once per organism — check the caveated tables against the member genes
 - genes_by_homolog_group (triage) → differential_expression_by_ortholog
 - differential_expression_by_ortholog → list_experiments(experiment_ids=[...], verbose=True) for partner roles — the row's `coculture_partner` is a flat list of every organism sharing the culture (treatment and background partners); `coculture_partners[].role` tells them apart
 - differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) → differential_expression_by_gene per organism (per-gene detail behind a group × experiment row; loop it in Python per docs://guide/python_api)

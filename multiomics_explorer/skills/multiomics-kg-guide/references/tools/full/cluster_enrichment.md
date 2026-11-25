@@ -210,6 +210,8 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry and rank-v
 
 - Single-organism enforced.
 
+- A `warnings` entry naming experiments with data caveats means the clustering was built from DE / expression tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')). An analysis with no linked experiment — the sequence-based genomic-island analyses, built from no DE table — has nothing to check and never warns; that silence is not a clean bill.
+
 - No signed_score — clusters aren't directional. For direction-aware enrichment, use pathway_enrichment with DE experiments.
 
 - At least one of `level` or `term_ids` must be provided.

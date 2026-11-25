@@ -21,6 +21,7 @@ docs://tools/differential_expression_by_gene; summary=True first.
 | growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
+| exclude_low_signal | bool | False | If true, drop rows the KG flags low signal (row low_signal_reason set). Absent flag = passed or not assessed; check the experiment's low_signal_basis (list_experiments verbose). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -39,7 +40,7 @@ differential_expression_by_gene(organism="MED4", summary=True)
 ## Response sketch
 
 ```expected-keys
-organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
+organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, low_signal_row_count, low_signal_excluded_count, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
 ```
 
 Result row: `locus_tag, gene_name, product, experiment_id, treatment_type, timepoint, timepoint_hours, timepoint_order, control_timing, log2fc, padj, rank, …`
@@ -67,6 +68,7 @@ Check truncated flag; use summary=True for reliable counts or increase limit
 ## Chaining patterns
 
 - genes_by_function → differential_expression_by_gene
+- genes_by_function → de_table_qc(locus_tags=[...]) → differential_expression_by_gene(experiment_ids=[<kept tables>]) — check the tables (caveats, what a missing gene means, paralog hints) before reading values
 - genes_by_ontology → differential_expression_by_gene
 - gene_overview → differential_expression_by_gene (check expression_edge_count first)
 - list_experiments → differential_expression_by_gene (filter by table_scope there, pass experiment_ids)

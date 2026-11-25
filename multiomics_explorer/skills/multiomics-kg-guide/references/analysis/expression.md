@@ -50,6 +50,145 @@ reported"; see "Tested-absent rows are real biology" in
 
 ---
 
+## Before you trust a DE table
+
+Choose the tables before you read any target value. The KG curates known
+problems per experiment and precomputes statistics per time point; three
+places surface them:
+
+- `de_table_qc(locus_tags=[...])` — the pre-flight check against your
+  target genes. One organism per call; every DE table of that organism
+  (narrow with `experiment_ids` / `omics_type` / `table_scope` /
+  `treatment_type`). One row per experiment × time point with the curation,
+  the statistics, what a missing gene means there, how many targets the
+  table reports, and paralog hints. It never returns a target's log2FC,
+  p-value or status, and it applies no threshold — the counts are yours to
+  judge.
+- `list_experiments` — the same curation per experiment (`data_caveats`,
+  `fold_change_provenance`, `fold_change_type`; verbose `table_stats` per
+  time point) for choosing experiments without targets.
+  `exclude_data_caveats=[...]` drops caveated experiments; `data_caveats=[...]`
+  keeps only them.
+- The DE tools, `gene_response_profile`, `pathway_enrichment` and
+  `cluster_enrichment` add one warning when an experiment that contributed
+  rows or tests carries a caveat. A clustering analysis with no linked
+  experiment (the sequence-based genomic-island analyses) has no DE table
+  to check.
+
+### Caveats vs provenance
+
+- **`data_caveats`** — a problem visible in the published data that changes
+  how its numbers read: fold changes inflated for genes with almost no
+  reads, conditions not normalized to each other (most genes shift one
+  way), no biological replicates, an unclear comparison direction, a table
+  that may report a different comparison than its label. The analysis
+  decides: drop the table, compare genes only within it, or ignore
+  fold-change size there. Meanings: `caveat_descriptions` in the
+  `de_table_qc` envelope, or `list_filter_values(filter_type='data_caveats')`.
+  An empty list with `data_caveats_reviewed_on` set means reviewed, nothing
+  found; without the date, not reviewed yet (`unreviewed_experiment_count`).
+- **`fold_change_provenance`** — what the KG did to the published table:
+  recomputed the fold change, reversed the sign so positive means up in the
+  treatment, or applied a different significance rule. Stored values then
+  differ from the paper's table, but this is not a data problem. Verbose
+  `data_notes` says what was done.
+- **`fold_change_type`** — the scale of the source table's fold-change
+  column. The stored `log2_fold_change` is log2 on every edge regardless.
+
+### The statistics, read against `table_scope`
+
+Per time point: `reported_gene_count`, `negative_fraction` (share of
+reported genes with log2FC below 0), `median_log2fc`, `max_abs_log2fc`,
+`large_fc_not_significant_count` (|log2FC| above 5 but called not
+significant) and
+`extreme_fc_count` (|log2FC| above 10, beyond what a real response
+produces — usually genes with almost no reads in one condition).
+
+What they describe depends on the table:
+
+- `all_detected_genes` — the whole measured gene set. A `negative_fraction`
+  far from one half or a `median_log2fc` far from 0 suggests a global shift
+  (normalization, different cell states), not a coordinated response.
+- `significant_only` — only the significant tail; near-zero fold changes
+  are absent by construction, so the median and the negative fraction
+  describe the responders, not the transcriptome.
+- `significant_any_timepoint` — genes significant at one time point or
+  more, reported at every time point; closer to the responders than to
+  the transcriptome, but a time point can hold near-zero values.
+- `filtered_subset` — a gene subset the paper chose to publish; statistics
+  describe that subset only.
+
+### What a missing gene means: `absent_gene_means`
+
+| Value | Table | A gene missing from the table is… |
+|---|---|---|
+| `not_detected` | RNA-seq / proteomics, all detected genes | not detected (no reads / no peptides) |
+| `not_on_array` | microarray, all detected genes | not on the array |
+| `not_significant` | RNA-seq, significant only | below the paper's cutoff |
+| `not_significant_or_not_on_array` | microarray, significant only | below the cutoff, or not on the array |
+| `not_significant_or_not_detected` | proteomics, significant only | below the cutoff, or not detected |
+| `outside_published_subset` | filtered subset | outside the subset the paper published — says nothing about the gene |
+| `unknown` | no recognized scope | cannot be read |
+
+Only the first two let a missing target count as "measured and not
+changed"; for the others it was not reported, for one of the listed
+reasons. `missing_targets` (verbose) names them per row.
+
+### Low signal: not assessed vs passed
+
+Some tables give a basis for flagging genes whose fold change rests on too
+little signal to trust its size (`low_signal_basis`; edges so flagged
+carry `low_signal_reason`). Only 35 of the 193 DE experiments carry a
+basis. On the others, `low_signal_count` and `targets_low_signal` are
+None — **not assessed**, which is not the same as 0 (assessed, nothing
+flagged). The DE tools and `gene_response_profile` take
+`exclude_low_signal=True` to drop flagged edges; an edge without the flag
+passed or was never assessed. `gene_response_profile` does not recompute
+its precomputed ranks after the drop.
+
+### Paralog hints are an inference
+
+Paralogs here are genes of the same organism in the same ortholog group
+(curated Cyanorak groups when the organism has them, eggNOG family level
+otherwise). Two hints, per target and table-wide:
+
+- **duplicated** — a target and a paralog carry identical log2FC and
+  adjusted p-value at that time point (`targets_duplicated_with_paralog`,
+  table-wide `paralog_identical_groups`). Often one shared probe or one
+  quantified protein group standing for both genes; in a rounded table it
+  can also be a coincidence.
+- **collapsed** — the target is missing while a paralog is reported
+  (`missing_targets_with_reported_paralog`; table-wide
+  `absent_genes_with_reported_paralog`, on all-detected tables only). One
+  feature may stand for both genes; read it with `absent_gene_means`.
+
+Neither is a probe map. Verbose `target_paralog_flags` names the pairs;
+check the paper's methods before treating two genes' values as one
+measurement or discarding a target.
+
+### Presence can reveal significance
+
+In a `significant_only` table a target is reported exactly when it is
+significant, so `targets_reported` there equals the number of significant
+targets (in a `significant_any_timepoint` table, the number significant at
+some time point). Counting presence is usually fine at the planning stage; an
+analysis that must stay blind to outcomes until the tables are chosen can
+read only the table-level fields for those tables.
+
+### The plan step
+
+1. `genes_by_function(search_text=..., organism=...)` (or `resolve_gene` /
+   `genes_by_homolog_group`) — the target locus tags.
+2. `de_table_qc(locus_tags=[...])` — drop or set aside caveated tables,
+   check `absent_gene_means` and the paralog flags, note the statistics.
+3. `differential_expression_by_gene(locus_tags=[...], experiment_ids=[...])`
+   (or `pathway_enrichment(experiment_ids=[...])`) on the tables you kept.
+
+For several strains, map the targets per strain with `gene_homologs` and
+run step 2 once per organism.
+
+---
+
 ## Cross-experiment summarization (`response_matrix` + `gene_set_compare`)
 
 Two analysis utilities turn `gene_response_profile` output into matrix

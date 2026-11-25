@@ -223,6 +223,10 @@ examples:
     # `direction=None, significant_only=True` — pick whichever spelling
     # is clearer at the call site.
 
+  - title: Drop low-signal edges from a caveated coculture table
+    call: differential_expression_by_gene(experiment_ids=["10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"], exclude_low_signal=True, limit=5)
+    note: "Edges whose fold change rests on too little signal carry low_signal_reason; exclude_low_signal=True drops them and low_signal_excluded_count says how many. The experiment's caveats come back as one entry in warnings and on experiments[].data_caveats."
+
   - title: Chaining — find genes then check expression
     steps: |
       Step 1: genes_by_function(search_text="nitrogen transport", organism="HOT1A3")
@@ -247,6 +251,7 @@ verbose_fields:
 
 chaining:
   - "genes_by_function → differential_expression_by_gene"
+  - "genes_by_function → de_table_qc(locus_tags=[...]) → differential_expression_by_gene(experiment_ids=[<kept tables>]) — check the tables (caveats, what a missing gene means, paralog hints) before reading values"
   - "genes_by_ontology → differential_expression_by_gene"
   - "gene_overview → differential_expression_by_gene (check expression_edge_count first)"
   - "list_experiments → differential_expression_by_gene (filter by table_scope there, pass experiment_ids)"
@@ -272,6 +277,9 @@ mistakes:
   - "`no_expression` is this tool's name for the not_matched bucket — a gene exists but has NO Changes_expression_of edge at all in the organism; `filtered_out` is the DIFFERENT bucket for a gene that DOES have edges but none survive direction / significant_only / growth_phases / treatment_type / background_factors (including a vocabulary typo); `not_found` = locus_tag absent; experiment ids get their own `not_found_experiments` / `not_matched_experiments` pair. See docs://guide/conventions for the shared not_found / not_matched semantics."
   - wrong: "Treating `rank_up` / `rank_down` as genome-wide directional ranks (e.g. as the ranked list for a GSEA-style test or a genome-wide null)"
     right: "They are populated ONLY on the significant subset — `rank_up` is non-null on significant_up genes, `rank_down` on significant_down genes; every non-significant gene is null and silently drops out. The one rank present on every reported edge is `rank` (KG property `rank_by_effect`, surfaced here under the shorter name), which is |log2FC|-based and direction-blind. For a signed genome-wide ranking sort the rows by `log2fc` yourself over an `all_detected_genes` experiment (check `table_scope` first), and use `rank_up` / `rank_down` only as validation handles for the significant tail."
+  - "A `warnings` entry naming experiments with data caveats means some rows come from tables with a known problem (e.g. fold changes inflated for genes with almost no reads, which then sort to the top by |log2FC|). Read the caveats on `experiments[].data_caveats`, their meanings via list_filter_values(filter_type='data_caveats'), and decide per table; de_table_qc checks the tables before any values are read. `fold_change_provenance` (what the KG did to the table) is not a warning."
+  - wrong: "Reading a row without `low_signal_reason` as a trustworthy fold change, or exclude_low_signal=True as having removed every weak edge."
+    right: "`low_signal_reason` is present only on flagged edges, and only experiments with a `low_signal_basis` were assessed. An unflagged edge passed the check or was never checked — look up the experiment's `low_signal_basis` (list_experiments(verbose=True) or de_table_qc). `low_signal_row_count` counts flagged rows in the result; `low_signal_excluded_count` (with exclude_low_signal=True) counts the dropped ones."
   - "expression_status uses publication-specific thresholds, not a uniform padj<0.05"
   - "Use summary=True first to see the landscape, then drill into specific genes/experiments"
   - "An organism-wide `summary=True` returns every experiment in `experiments[]` (uncapped, with design_notes) — for large organisms that is bigger than a detail call, whose `experiments[]` is capped. Narrow with experiment_ids / treatment_type first if you only need counts."

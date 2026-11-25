@@ -3813,6 +3813,9 @@ def _list_experiments_where(
     experiment_ids: list[str] | None = None,
     compartment: str | None = None,
     control_timing: list[str] | None = None,
+    data_caveats: list[str] | None = None,
+    exclude_data_caveats: list[str] | None = None,
+    fold_change_provenance: list[str] | None = None,
 ) -> tuple[str, dict]:
     """Build WHERE clause and params for experiment queries.
 
@@ -3902,6 +3905,29 @@ def _list_experiments_where(
         conditions.append("e.control_timing IN $control_timings")
         params["control_timings"] = control_timing
 
+    # Caveat filters. data_caveats / fold_change_provenance are absent on
+    # experiments with no DE table: they never match the any-of filters
+    # and always pass exclude_data_caveats.
+    if data_caveats:
+        conditions.append(
+            "any(c IN coalesce(e.data_caveats, []) WHERE c IN $data_caveats)"
+        )
+        params["data_caveats"] = data_caveats
+
+    if exclude_data_caveats:
+        conditions.append(
+            "none(c IN coalesce(e.data_caveats, [])"
+            " WHERE c IN $exclude_data_caveats)"
+        )
+        params["exclude_data_caveats"] = exclude_data_caveats
+
+    if fold_change_provenance:
+        conditions.append(
+            "any(fp IN coalesce(e.fold_change_provenance, [])"
+            " WHERE fp IN $fold_change_provenance)"
+        )
+        params["fold_change_provenance"] = fold_change_provenance
+
     where_block = "WHERE " + " AND ".join(conditions) + "\n" if conditions else ""
     return where_block, params
 
@@ -3922,6 +3948,9 @@ def build_list_experiments(
     experiment_ids: list[str] | None = None,
     compartment: str | None = None,
     control_timing: list[str] | None = None,
+    data_caveats: list[str] | None = None,
+    exclude_data_caveats: list[str] | None = None,
+    fold_change_provenance: list[str] | None = None,
     verbose: bool = False,
     limit: int | None = None,
     offset: int = 0,
@@ -3938,15 +3967,27 @@ def build_list_experiments(
     time_point_significant_up, time_point_significant_down,
     clustering_analysis_count, cluster_types, growth_phases,
     time_point_growth_phases, derived_metric_count,
-    derived_metric_value_kinds, compartment.
+    derived_metric_value_kinds, compartment, metabolite_count,
+    metabolite_assay_count, metabolite_compartments, data_caveats,
+    fold_change_provenance, fold_change_type, data_caveats_reviewed_on
+    (the last four null on experiments with no DE table).
     RETURN keys (verbose): adds publication_title, treatment,
     control, light_condition, light_intensity, medium, temperature,
     statistical_test, experimental_context, cluster_count,
     derived_metric_gene_count, derived_metric_types,
     reports_derived_metric_types, coculture_partners
     (list of {name, role, organism_id, organism_type} from
-    Tests_coculture_with edges, sorted by name; [] when axenic).
+    Tests_coculture_with edges, sorted by name; [] when axenic),
+    data_notes, low_signal_basis (sparse), and the per-time-point
+    statistics arrays parallel to time_point_orders —
+    time_point_negative_fractions, time_point_median_log2fc,
+    time_point_max_abs_log2fc, time_point_large_fc_not_significant,
+    time_point_extreme_fc_count, time_point_low_signal_count ([] on
+    non-DE; low_signal_count is stored as 0 even without a basis).
     RETURN keys (search_text): adds score.
+    data_caveats (any of) / exclude_data_caveats (none of) /
+    fold_change_provenance (any of): non-DE experiments never match the
+    any-of filters and always pass exclude_data_caveats.
     coculture_role: 'treatment' | 'background' — keep experiments with a
     Tests_coculture_with partner of that partner_role; with
     coculture_partner, role and name must hold for the same partner.
@@ -3972,7 +4013,9 @@ def build_list_experiments(
         time_course_only=time_course_only, table_scope=table_scope,
         background_factors=background_factors, growth_phases=growth_phases,
         experiment_ids=experiment_ids, compartment=compartment,
-        control_timing=control_timing,
+        control_timing=control_timing, data_caveats=data_caveats,
+        exclude_data_caveats=exclude_data_caveats,
+        fold_change_provenance=fold_change_provenance,
     )
 
     verbose_cols = (
@@ -3993,6 +4036,14 @@ def build_list_experiments(
         "\n                 RETURN {name: o.preferred_name, role: r.partner_role,"
         "\n                         organism_id: o.id, organism_type: o.organism_type}"
         "\n                 ORDER BY o.preferred_name } AS coculture_partners"
+        ",\n       e.data_notes AS data_notes"
+        ",\n       e.low_signal_basis AS low_signal_basis"
+        ",\n       coalesce(e.time_point_negative_fractions, []) AS time_point_negative_fractions"
+        ",\n       coalesce(e.time_point_median_log2fc, []) AS time_point_median_log2fc"
+        ",\n       coalesce(e.time_point_max_abs_log2fc, []) AS time_point_max_abs_log2fc"
+        ",\n       coalesce(e.time_point_large_fc_not_significant, []) AS time_point_large_fc_not_significant"
+        ",\n       coalesce(e.time_point_extreme_fc_count, []) AS time_point_extreme_fc_count"
+        ",\n       coalesce(e.time_point_low_signal_count, []) AS time_point_low_signal_count"
         if verbose else ""
     )
 
@@ -4043,6 +4094,10 @@ def build_list_experiments(
         ",\n       coalesce(e.metabolite_count, 0) AS metabolite_count"
         ",\n       coalesce(e.metabolite_assay_count, 0) AS metabolite_assay_count"
         ",\n       coalesce(e.metabolite_compartments, []) AS metabolite_compartments"
+        ",\n       e.data_caveats AS data_caveats"
+        ",\n       e.fold_change_provenance AS fold_change_provenance"
+        ",\n       e.fold_change_type AS fold_change_type"
+        ",\n       e.data_caveats_reviewed_on AS data_caveats_reviewed_on"
     )
 
     if search_text:
@@ -4084,6 +4139,9 @@ def build_list_experiments_summary(
     experiment_ids: list[str] | None = None,
     compartment: str | None = None,
     control_timing: list[str] | None = None,
+    data_caveats: list[str] | None = None,
+    exclude_data_caveats: list[str] | None = None,
+    fold_change_provenance: list[str] | None = None,
 ) -> tuple[str, dict]:
     """Build summary aggregation Cypher for list_experiments.
 
@@ -4096,7 +4154,9 @@ def build_list_experiments_summary(
     by_table_scope, by_control_timing (no-DE experiments not counted),
     by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_compartment, by_coculture_role
     (frequencies of distinct Tests_coculture_with.partner_role per
-    experiment; axenic experiments count in none).
+    experiment; axenic experiments count in none), by_data_caveat,
+    by_fold_change_provenance, by_fold_change_type, unreviewed_count (DE
+    experiments — data_caveats present — without data_caveats_reviewed_on).
     RETURN keys (search_text): adds score_max, score_median.
     coculture_role: same semantics as build_list_experiments.
 
@@ -4111,7 +4171,9 @@ def build_list_experiments_summary(
         time_course_only=time_course_only, table_scope=table_scope,
         background_factors=background_factors, growth_phases=growth_phases,
         experiment_ids=experiment_ids, compartment=compartment,
-        control_timing=control_timing,
+        control_timing=control_timing, data_caveats=data_caveats,
+        exclude_data_caveats=exclude_data_caveats,
+        fold_change_provenance=fold_change_provenance,
     )
 
     collect_cols = (
@@ -4132,6 +4194,11 @@ def build_list_experiments_summary(
         ",\n     collect(e.compartment) AS comps"
         ",\n     apoc.coll.flatten(collect(COLLECT { MATCH (e)-[r:Tests_coculture_with]->(:OrganismTaxon)\n"
         "                                         RETURN DISTINCT r.partner_role })) AS roles"
+        ",\n     apoc.coll.flatten(collect(coalesce(e.data_caveats, []))) AS dcs"
+        ",\n     apoc.coll.flatten(collect(coalesce(e.fold_change_provenance, []))) AS fcps"
+        ",\n     collect(e.fold_change_type) AS fcts"
+        ",\n     collect(CASE WHEN e.data_caveats IS NOT NULL"
+        " AND e.data_caveats_reviewed_on IS NULL THEN e.id END) AS unrev"
     )
 
     return_cols = (
@@ -4150,6 +4217,10 @@ def build_list_experiments_summary(
         ",\n       apoc.coll.frequencies(mtypes) AS by_metric_type"
         ",\n       apoc.coll.frequencies(comps) AS by_compartment"
         ",\n       apoc.coll.frequencies(roles) AS by_coculture_role"
+        ",\n       apoc.coll.frequencies(dcs) AS by_data_caveat"
+        ",\n       apoc.coll.frequencies(fcps) AS by_fold_change_provenance"
+        ",\n       apoc.coll.frequencies(fcts) AS by_fold_change_type"
+        ",\n       size(unrev) AS unreviewed_count"
     )
 
     if search_text:
@@ -6384,6 +6455,7 @@ def _differential_expression_where(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[list[str], dict]:
     """Build WHERE conditions + params shared by all de_by_gene builders.
 
@@ -6393,6 +6465,8 @@ def _differential_expression_where(
     property (case-insensitive). treatment_type / background_factors filter
     on the experiment's array properties (same fragments as
     _list_experiments_where; case-insensitive, background_factors null-safe).
+    exclude_low_signal drops edges the KG flagged with low_signal_reason
+    (absent flag = passed or not assessed).
     """
     conditions: list[str] = []
     params: dict = {}
@@ -6430,6 +6504,8 @@ def _differential_expression_where(
             " WHERE toLower(bf) IN $background_factors)"
         )
         params["background_factors"] = [bf.lower() for bf in background_factors]
+    if exclude_low_signal:
+        conditions.append("r.low_signal_reason IS NULL")
     return conditions, params
 
 
@@ -6534,30 +6610,69 @@ def build_differential_expression_by_gene_summary_global(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Global aggregate stats for differential_expression_by_gene.
 
     RETURN keys: total_matching, matching_genes, rows_by_status,
     rows_by_treatment_type, rows_by_background_factors,
-    by_table_scope, rows_by_growth_phase, median_abs_log2fc, max_abs_log2fc.
+    by_table_scope, rows_by_growth_phase, median_abs_log2fc, max_abs_log2fc,
+    low_signal_row_count; + low_signal_excluded_count when exclude_low_signal.
     rows_by_status = apoc list [{item, count}] — api/ converts to dict.
     rows_by_treatment_type = apoc list [{item, count}] — api/ converts to dict.
     rows_by_background_factors = apoc list [{item, count}] — api/ converts to dict.
     by_table_scope = apoc list [{item, count}] — api/ converts to dict.
     rows_by_growth_phase = apoc list [{item, count}] — api/ converts to dict.
+    low_signal_row_count = matching rows whose edge carries low_signal_reason
+    (0 when exclude_low_signal drops them).
+    low_signal_excluded_count (only when exclude_low_signal=True) = rows the
+    other filters match that the low-signal exclusion dropped.
     """
     conditions, params = _differential_expression_where(
         organism_names=organism_names, locus_tags=locus_tags,
         experiment_ids=experiment_ids, direction=direction,
         significant_only=significant_only, growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     where_block = "WHERE " + " AND ".join(conditions) + "\n" if conditions else ""
+
+    if exclude_low_signal:
+        base_conditions, _ = _differential_expression_where(
+            organism_names=organism_names, locus_tags=locus_tags,
+            experiment_ids=experiment_ids, direction=direction,
+            significant_only=significant_only, growth_phases=growth_phases,
+            treatment_type=treatment_type,
+            background_factors=background_factors,
+        )
+        excl_where = " AND ".join(
+            base_conditions + ["r.low_signal_reason IS NOT NULL"])
+        excluded_call = (
+            "\nCALL {\n"
+            "  MATCH (e:Experiment)-[r:Changes_expression_of]->(g:Gene)\n"
+            f"  WHERE {excl_where}\n"
+            "  RETURN count(*) AS low_signal_excluded_count\n"
+            "}"
+        )
+        # Aggregate in a WITH (one row even on an empty match), then add
+        # the uncorrelated excluded-count subquery.
+        agg_kw = "WITH"
+        excluded_tail = (
+            f"{excluded_call}\n"
+            "RETURN total_matching, matching_genes, rows_by_status,\n"
+            "       rows_by_treatment_type, rows_by_background_factors,\n"
+            "       by_table_scope, rows_by_growth_phase, median_abs_log2fc,\n"
+            "       max_abs_log2fc, low_signal_row_count,\n"
+            "       low_signal_excluded_count"
+        )
+    else:
+        agg_kw = "RETURN"
+        excluded_tail = ""
 
     cypher = (
         "MATCH (e:Experiment)-[r:Changes_expression_of]->(g:Gene)\n"
         f"{where_block}"
-        "RETURN count(*) AS total_matching,\n"
+        f"{agg_kw} count(*) AS total_matching,\n"
         "       count(DISTINCT g.locus_tag) AS matching_genes,\n"
         "       apoc.coll.frequencies(collect(r.expression_status)) AS rows_by_status,\n"
         "       apoc.coll.frequencies(apoc.coll.flatten(collect(coalesce(e.treatment_type, [])))) AS rows_by_treatment_type,\n"
@@ -6569,7 +6684,9 @@ def build_differential_expression_by_gene_summary_global(
         "                THEN abs(r.log2_fold_change) ELSE null END, 0.5\n"
         "       ) AS median_abs_log2fc,\n"
         "       max(CASE WHEN r.expression_status <> 'not_significant'\n"
-        "               THEN abs(r.log2_fold_change) END) AS max_abs_log2fc"
+        "               THEN abs(r.log2_fold_change) END) AS max_abs_log2fc,\n"
+        "       count(r.low_signal_reason) AS low_signal_row_count"
+        f"{excluded_tail}"
     )
     return cypher, params
 
@@ -6584,6 +6701,7 @@ def build_differential_expression_by_gene_summary_by_experiment(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Per-experiment breakdown with nested timepoints (single organism enforced).
 
@@ -6593,13 +6711,15 @@ def build_differential_expression_by_gene_summary_by_experiment(
     is_time_course included per experiment so api/ can null-out timepoints.
     timepoints include growth_phase from the edge.
     Each experiment dict also carries control_timing and design_notes
-    (sparse; null when absent — api/ drops the key).
+    (sparse; null when absent — api/ drops the key), data_caveats and
+    fold_change_provenance (lists; [] when none).
     """
     conditions, params = _differential_expression_where(
         organism_names=organism_names, locus_tags=locus_tags,
         experiment_ids=experiment_ids, direction=direction,
         significant_only=significant_only, growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     where_block = "WHERE " + " AND ".join(conditions) + "\n" if conditions else ""
 
@@ -6630,6 +6750,9 @@ def build_differential_expression_by_gene_summary_by_experiment(
         "              table_scope_detail: e.table_scope_detail,\n"
         "              control_timing: e.control_timing,\n"
         "              design_notes: e.design_notes,\n"
+        "              data_caveats: coalesce(e.data_caveats, []),\n"
+        "              fold_change_provenance:"
+        " coalesce(e.fold_change_provenance, []),\n"
         "              matching_genes: matching_genes,\n"
         "              rows_by_status: rows_by_status,\n"
         "              timepoints: timepoints}) AS experiments,\n"
@@ -6649,6 +6772,7 @@ def build_differential_expression_by_gene_summary_diagnostics(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Top categories + batch diagnostics for differential_expression_by_gene.
 
@@ -6675,6 +6799,7 @@ def build_differential_expression_by_gene_summary_diagnostics(
             significant_only=significant_only, growth_phases=growth_phases,
             treatment_type=treatment_type,
             background_factors=background_factors,
+            exclude_low_signal=exclude_low_signal,
         )
         where_block = (
             "WHERE " + " AND ".join(conditions) + "\n" if conditions else ""
@@ -6708,6 +6833,7 @@ def build_differential_expression_by_gene_summary_diagnostics(
         experiment_ids=experiment_ids, direction=direction,
         significant_only=significant_only, growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["locus_tags"] = locus_tags
     where_block_no_lt = (
@@ -6783,6 +6909,7 @@ def build_differential_expression_by_gene_experiment_diagnostics(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Validate experiment IDs against KG + expression edges for DE-by-gene.
 
@@ -6800,6 +6927,7 @@ def build_differential_expression_by_gene_experiment_diagnostics(
         experiment_ids=None, direction=direction,
         significant_only=significant_only, growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["experiment_ids"] = experiment_ids
 
@@ -6839,16 +6967,18 @@ def build_differential_expression_by_gene(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
     verbose: bool = False,
     limit: int | None = None,
     offset: int = 0,
 ) -> tuple[str, dict]:
     """Build detail Cypher for differential_expression_by_gene.
 
-    RETURN keys (compact — 16): locus_tag, gene_name, product,
+    RETURN keys (compact — 17): locus_tag, gene_name, product,
     experiment_id, treatment_type, timepoint, timepoint_hours, timepoint_order,
     log2fc, padj, rank, rank_up, rank_down, expression_status, growth_phase,
-    control_timing.
+    control_timing, low_signal_reason (sparse; null = passed or not assessed).
+    exclude_low_signal: drop edges carrying low_signal_reason.
     RETURN keys (verbose): adds experiment_name, treatment,
     gene_category, omics_type, coculture_partner, table_scope,
     table_scope_detail, background_factors.
@@ -6858,6 +6988,7 @@ def build_differential_expression_by_gene(
         experiment_ids=experiment_ids, direction=direction,
         significant_only=significant_only, growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     where_block = "WHERE " + " AND ".join(conditions) + "\n" if conditions else ""
 
@@ -6903,12 +7034,286 @@ def build_differential_expression_by_gene(
         "       r.expression_status AS expression_status"
         ",\n       r.growth_phase AS growth_phase"
         ",\n       e.control_timing AS control_timing"
+        ",\n       r.low_signal_reason AS low_signal_reason"
         f"{verbose_cols}\n"
         "ORDER BY ABS(r.log2_fold_change) DESC, g.locus_tag ASC,"
         " e.id ASC, r.time_point_order ASC"
         f"{skip_clause}{limit_clause}"
     )
     return cypher, params
+
+
+# ---------------------------------------------------------------------------
+# de_table_qc builders (DE table quality pre-flight; presence only, never values)
+# ---------------------------------------------------------------------------
+
+
+def _qc_paralog_rank_expr(org_expr: str) -> str:
+    """Paralog group level per organism (spec C6).
+
+    Cyanorak curated groups (specificity_rank 0) when the organism has any
+    rank-0 membership, else the eggNOG family level (rank 1).
+    """
+    return (
+        "CASE WHEN EXISTS { MATCH (:Gene {organism_name: "
+        f"{org_expr}"
+        "})\n"
+        "          -[:Gene_in_ortholog_group]->"
+        "(:OrthologGroup {specificity_rank: 0}) }"
+        " THEN 0 ELSE 1 END"
+    )
+
+
+def build_de_table_qc_targets(
+    *,
+    locus_tags: list[str],
+) -> tuple[str, dict]:
+    """Resolve de_table_qc target tags (always exactly one row).
+
+    RETURN keys: not_found (list[str] — tags with no Gene), found (list of
+    {locus_tag, organism_name}, one per distinct found gene).
+    """
+    cypher = (
+        "UNWIND $locus_tags AS lt\n"
+        "OPTIONAL MATCH (g:Gene {locus_tag: lt})\n"
+        "WITH collect(DISTINCT g) AS genes,"
+        " collect(CASE WHEN g IS NULL THEN lt END) AS not_found\n"
+        "RETURN not_found,\n"
+        "       [g IN genes | {locus_tag: g.locus_tag,"
+        " organism_name: g.organism_name}] AS found"
+    )
+    return cypher, {"locus_tags": locus_tags}
+
+
+def build_de_table_qc(
+    *,
+    locus_tags: list[str],
+    organism_name: str,
+    experiment_ids: list[str] | None = None,
+    treatment_type: list[str] | None = None,
+    background_factors: list[str] | None = None,
+    omics_type: list[str] | None = None,
+    table_scope: list[str] | None = None,
+    publication_dois: list[str] | None = None,
+) -> tuple[str, dict]:
+    """One row per DE experiment x time point of one organism.
+
+    Carries the experiment's caveats, the per-time-point table statistics
+    and which target genes the table reports there. Never returns a
+    target's value, p-value or status (spec D7).
+
+    organism_name is the single organism the api resolved (no inference).
+    Scope = DE experiments (data_caveats IS NOT NULL) of that organism,
+    narrowed by the optional filters (None = no filter). Statistics arrays
+    are read with coalesce(..., []) (absent on non-DE experiments).
+
+    RETURN keys: experiment_id, experiment_name, organism_name,
+    publication_doi, omics_type, table_scope, treatment_type, timepoint,
+    timepoint_order, timepoint_hours (-1.0 -> null), data_caveats,
+    fold_change_provenance, fold_change_type, data_caveats_reviewed_on,
+    low_signal_basis, reported_gene_count, negative_fraction, median_log2fc,
+    max_abs_log2fc, large_fc_not_significant_count, extreme_fc_count,
+    low_signal_count_raw (stored even without a basis — api reads it as
+    None then), target_tags (found targets), reported_targets (targets with
+    an edge at this time point), low_signal_targets (reported targets whose
+    edge has low_signal_reason), data_notes, table_scope_detail.
+    Sort: organism_name, experiment_id, timepoint_order.
+    """
+    params = {
+        "locus_tags": locus_tags,
+        "organism_name": organism_name,
+        "experiment_ids": experiment_ids,
+        "treatment_type": treatment_type,
+        "background_factors": background_factors,
+        "omics_type": omics_type,
+        "table_scope": table_scope,
+        "publication_dois": publication_dois,
+    }
+    cypher = (
+        "MATCH (g:Gene)\n"
+        "WHERE g.locus_tag IN $locus_tags AND g.organism_name = $organism_name\n"
+        "WITH g.organism_name AS org, collect(g) AS targets\n"
+        "MATCH (p:Publication)-[:Has_experiment]->(e:Experiment)\n"
+        "WHERE e.organism_name = org AND e.data_caveats IS NOT NULL\n"
+        "  AND ($experiment_ids IS NULL OR e.id IN $experiment_ids)\n"
+        "  AND ($omics_type IS NULL OR e.omics_type IN $omics_type)\n"
+        "  AND ($table_scope IS NULL OR e.table_scope IN $table_scope)\n"
+        "  AND ($treatment_type IS NULL"
+        " OR any(t IN e.treatment_type WHERE t IN $treatment_type))\n"
+        "  AND ($background_factors IS NULL"
+        " OR any(b IN coalesce(e.background_factors, [])"
+        " WHERE b IN $background_factors))\n"
+        "  AND ($publication_dois IS NULL OR p.doi IN $publication_dois)\n"
+        "OPTIONAL MATCH (e)-[r:Changes_expression_of]->(t:Gene)"
+        " WHERE t IN targets\n"
+        "WITH org, p, e, targets,\n"
+        "     collect(CASE WHEN r IS NOT NULL THEN\n"
+        "       {lt: t.locus_tag, tpo: r.time_point_order,"
+        " ls: r.low_signal_reason} END) AS hits\n"
+        "UNWIND range(0, size(e.time_point_orders) - 1) AS i\n"
+        "WITH org, p, e, targets, i,"
+        " [h IN hits WHERE h.tpo = e.time_point_orders[i]] AS tp_hits\n"
+        "RETURN e.id AS experiment_id, e.name AS experiment_name,"
+        " org AS organism_name,\n"
+        "       p.doi AS publication_doi, e.omics_type AS omics_type,"
+        " e.table_scope AS table_scope,\n"
+        "       e.treatment_type AS treatment_type,\n"
+        "       e.time_point_labels[i] AS timepoint,"
+        " e.time_point_orders[i] AS timepoint_order,\n"
+        "       CASE WHEN e.time_point_hours[i] = -1.0 THEN null"
+        " ELSE e.time_point_hours[i] END AS timepoint_hours,\n"
+        "       e.data_caveats AS data_caveats,"
+        " e.fold_change_provenance AS fold_change_provenance,\n"
+        "       e.fold_change_type AS fold_change_type,\n"
+        "       e.data_caveats_reviewed_on AS data_caveats_reviewed_on,\n"
+        "       e.low_signal_basis AS low_signal_basis,\n"
+        "       e.time_point_totals[i] AS reported_gene_count,\n"
+        "       coalesce(e.time_point_negative_fractions, [])[i]"
+        " AS negative_fraction,\n"
+        "       coalesce(e.time_point_median_log2fc, [])[i] AS median_log2fc,\n"
+        "       coalesce(e.time_point_max_abs_log2fc, [])[i] AS max_abs_log2fc,\n"
+        "       coalesce(e.time_point_large_fc_not_significant, [])[i]"
+        " AS large_fc_not_significant_count,\n"
+        "       coalesce(e.time_point_extreme_fc_count, [])[i]"
+        " AS extreme_fc_count,\n"
+        "       coalesce(e.time_point_low_signal_count, [])[i]"
+        " AS low_signal_count_raw,\n"
+        "       [x IN targets | x.locus_tag] AS target_tags,\n"
+        "       [h IN tp_hits | h.lt] AS reported_targets,\n"
+        "       [h IN tp_hits WHERE h.ls IS NOT NULL | h.lt]"
+        " AS low_signal_targets,\n"
+        "       e.data_notes AS data_notes,"
+        " e.table_scope_detail AS table_scope_detail\n"
+        "ORDER BY organism_name, experiment_id, timepoint_order"
+    )
+    return cypher, params
+
+
+def build_de_table_qc_identical_pairs(
+    *,
+    experiment_ids: list[str],
+) -> tuple[str, dict]:
+    """Paralog pairs with identical values per experiment x time point.
+
+    A pair = two genes of one paralog group (rank per organism, spec C6)
+    whose edges at the same time point carry the same log2_fold_change and
+    the same adjusted_p_value (null = null). Zero-fold-change ties are
+    excluded (spec C3). Rows only where at least one pair exists.
+
+    RETURN keys: experiment_id, timepoint_order, identical_pairs (list of
+    [locus_tag_a, locus_tag_b], a < b).
+    """
+    cypher = (
+        "MATCH (e:Experiment) WHERE e.id IN $experiment_ids\n"
+        f"WITH e, {_qc_paralog_rank_expr('e.organism_name')} AS prank\n"
+        "MATCH (e)-[r1:Changes_expression_of]->(g1:Gene)"
+        "-[:Gene_in_ortholog_group]->\n"
+        "      (og:OrthologGroup {specificity_rank: prank})"
+        "<-[:Gene_in_ortholog_group]-(g2:Gene)\n"
+        "      <-[r2:Changes_expression_of]-(e)\n"
+        "WHERE g1.locus_tag < g2.locus_tag"
+        " AND r1.time_point_order = r2.time_point_order\n"
+        "  AND r1.log2_fold_change = r2.log2_fold_change"
+        " AND r1.log2_fold_change <> 0\n"
+        "  AND coalesce(r1.adjusted_p_value, -1.0) = "
+        "coalesce(r2.adjusted_p_value, -1.0)\n"
+        "RETURN e.id AS experiment_id, r1.time_point_order AS timepoint_order,\n"
+        "       collect(DISTINCT [g1.locus_tag, g2.locus_tag]) AS identical_pairs\n"
+        "ORDER BY experiment_id, timepoint_order"
+    )
+    return cypher, {"experiment_ids": experiment_ids}
+
+
+def build_de_table_qc_target_paralogs(
+    *,
+    locus_tags: list[str],
+    experiment_ids: list[str],
+) -> tuple[str, dict]:
+    """Paralogs of each target and where they are reported in scope.
+
+    Paralogs = same organism, same paralog group (rank per spec C6).
+    One row per found target (empty lists when it has no paralog).
+
+    RETURN keys: locus_tag, paralogs (list[str]), paralog_hits (list of
+    {experiment_id, timepoint_order, paralog}).
+    """
+    cypher = (
+        "MATCH (g:Gene) WHERE g.locus_tag IN $locus_tags\n"
+        f"WITH g, {_qc_paralog_rank_expr('g.organism_name')} AS prank\n"
+        "OPTIONAL MATCH (g)-[:Gene_in_ortholog_group]->"
+        "(og:OrthologGroup {specificity_rank: prank})\n"
+        "               <-[:Gene_in_ortholog_group]-"
+        "(p:Gene {organism_name: g.organism_name})\n"
+        "WHERE p <> g\n"
+        "WITH g, collect(DISTINCT p) AS paralogs\n"
+        "OPTIONAL MATCH (e:Experiment)-[r:Changes_expression_of]->(p)"
+        " WHERE p IN paralogs AND e.id IN $experiment_ids\n"
+        "RETURN g.locus_tag AS locus_tag,"
+        " [x IN paralogs | x.locus_tag] AS paralogs,\n"
+        "       collect(CASE WHEN r IS NOT NULL THEN\n"
+        "         {experiment_id: e.id, timepoint_order: r.time_point_order,"
+        " paralog: p.locus_tag} END) AS paralog_hits\n"
+        "ORDER BY locus_tag"
+    )
+    return cypher, {"locus_tags": locus_tags, "experiment_ids": experiment_ids}
+
+
+def build_de_table_qc_absent_with_paralog(
+    *,
+    experiment_ids: list[str],
+) -> tuple[str, dict]:
+    """Table-wide collapse hint over all_detected_genes experiments only.
+
+    Per experiment x time point: genes with >= 1 paralog (rank per spec C6)
+    that are absent while a paralog is reported. Time points with no edges
+    yield no row (api defaults to 0).
+
+    RETURN keys: experiment_id, timepoint_order,
+    absent_genes_with_reported_paralog.
+    """
+    cypher = (
+        "MATCH (e:Experiment) WHERE e.id IN $experiment_ids"
+        " AND e.table_scope = 'all_detected_genes'\n"
+        "WITH e.organism_name AS org, collect(e) AS exps\n"
+        f"WITH org, exps, {_qc_paralog_rank_expr('org')} AS prank\n"
+        "MATCH (g:Gene {organism_name: org})-[:Gene_in_ortholog_group]->"
+        "(og:OrthologGroup {specificity_rank: prank})\n"
+        "      <-[:Gene_in_ortholog_group]-(p:Gene {organism_name: org})\n"
+        "WHERE p <> g\n"
+        "WITH org, exps, g, collect(DISTINCT p.locus_tag) AS paralogs\n"
+        "WITH org, exps, collect({g: g.locus_tag, ps: paralogs}) AS pmap\n"
+        "UNWIND exps AS e\n"
+        "MATCH (e)-[r:Changes_expression_of]->(x:Gene)\n"
+        "WITH e, pmap, r.time_point_order AS tpo,"
+        " apoc.coll.toSet(collect(x.locus_tag)) AS rep\n"
+        "RETURN e.id AS experiment_id, tpo AS timepoint_order,\n"
+        "       size([m IN pmap WHERE NOT m.g IN rep"
+        " AND any(q IN m.ps WHERE q IN rep)])"
+        " AS absent_genes_with_reported_paralog\n"
+        "ORDER BY experiment_id, timepoint_order"
+    )
+    return cypher, {"experiment_ids": experiment_ids}
+
+
+def build_experiment_caveats(
+    *,
+    experiment_ids: list[str],
+) -> tuple[str, dict]:
+    """Caveated experiments among experiment_ids.
+
+    Shared by the caveat warnings of the DE, profile and enrichment tools.
+    Rows only for experiments with a non-empty data_caveats list.
+
+    RETURN keys: experiment_id, data_caveats.
+    """
+    cypher = (
+        "MATCH (e:Experiment)\n"
+        "WHERE e.id IN $experiment_ids"
+        " AND size(coalesce(e.data_caveats, [])) > 0\n"
+        "RETURN e.id AS experiment_id, e.data_caveats AS data_caveats\n"
+        "ORDER BY experiment_id"
+    )
+    return cypher, {"experiment_ids": experiment_ids}
 
 
 def build_search_homolog_groups_summary(
@@ -7244,6 +7649,7 @@ def _differential_expression_by_ortholog_where(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[list[str], dict]:
     """Build WHERE conditions + params shared by de_by_ortholog builders.
 
@@ -7255,6 +7661,7 @@ def _differential_expression_by_ortholog_where(
     treatment_type / background_factors filter on the experiment's array
     properties (same fragments as _list_experiments_where; case-insensitive,
     background_factors null-safe).
+    exclude_low_signal drops edges carrying low_signal_reason.
     """
     conditions: list[str] = []
     params: dict = {}
@@ -7288,6 +7695,8 @@ def _differential_expression_by_ortholog_where(
             " WHERE toLower(bf) IN $background_factors)"
         )
         params["background_factors"] = [bf.lower() for bf in background_factors]
+    if exclude_low_signal:
+        conditions.append("r.low_signal_reason IS NULL")
     return conditions, params
 
 
@@ -7323,6 +7732,7 @@ def build_differential_expression_by_ortholog_summary_global(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Global aggregate stats for differential_expression_by_ortholog.
 
@@ -7331,17 +7741,46 @@ def build_differential_expression_by_ortholog_summary_global(
     RETURN keys: total_matching, matching_genes, matching_groups,
     experiment_count, by_organism, rows_by_status, rows_by_treatment_type,
     rows_by_background_factors, by_table_scope, rows_by_growth_phase,
-    sig_log2fcs, matched_group_ids.
+    sig_log2fcs, matched_group_ids, experiment_ids (distinct contributing
+    experiments), low_signal_row_count (rows whose edge carries
+    low_signal_reason); + low_signal_excluded_count when exclude_low_signal
+    (rows the other filters match that the exclusion dropped).
     """
     conditions, params = _differential_expression_by_ortholog_where(
         organism_names=organism_names, experiment_ids=experiment_ids,
         direction=direction, significant_only=significant_only,
         growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["group_ids"] = group_ids
 
     where_block = "WHERE " + " AND ".join(conditions) + "\n" if conditions else ""
+
+    if exclude_low_signal:
+        base_conditions, _ = _differential_expression_by_ortholog_where(
+            organism_names=organism_names, experiment_ids=experiment_ids,
+            direction=direction, significant_only=significant_only,
+            growth_phases=growth_phases,
+            treatment_type=treatment_type,
+            background_factors=background_factors,
+        )
+        excl_where = " AND ".join(
+            base_conditions + ["r.low_signal_reason IS NOT NULL"])
+        excluded_call = (
+            "CALL {\n"
+            "  UNWIND $group_ids AS gid\n"
+            "  MATCH (g:Gene)-[:Gene_in_ortholog_group]->"
+            "(:OrthologGroup {id: gid})\n"
+            "  MATCH (e:Experiment)-[r:Changes_expression_of]->(g)\n"
+            f"  WHERE {excl_where}\n"
+            "  RETURN count(*) AS low_signal_excluded_count\n"
+            "}\n"
+        )
+        excluded_col = ",\n       low_signal_excluded_count"
+    else:
+        excluded_call = ""
+        excluded_col = ""
 
     cypher = (
         "UNWIND $group_ids AS gid\n"
@@ -7352,10 +7791,12 @@ def build_differential_expression_by_ortholog_summary_global(
         "WITH gid, g.locus_tag AS lt, e.organism_name AS org,\n"
         "     r.expression_status AS status, e.treatment_type AS tt,\n"
         "     e.background_factors AS bfs, e.table_scope AS ts, e.id AS eid,\n"
-        "     r.log2_fold_change AS log2fc, r.growth_phase AS gp\n"
+        "     r.log2_fold_change AS log2fc, r.growth_phase AS gp,\n"
+        "     r.low_signal_reason AS ls\n"
         "WITH collect({gid: gid, lt: lt, org: org,\n"
         "              status: status, tt: tt, bfs: bfs, ts: ts,\n"
-        "              eid: eid, log2fc: log2fc, gp: gp}) AS rows\n"
+        "              eid: eid, log2fc: log2fc, gp: gp, ls: ls}) AS rows\n"
+        f"{excluded_call}"
         "RETURN size(rows) AS total_matching,\n"
         "       size(apoc.coll.toSet([r IN rows | r.lt])) AS matching_genes,\n"
         "       size(apoc.coll.toSet([r IN rows | r.gid])) AS matching_groups,\n"
@@ -7368,7 +7809,10 @@ def build_differential_expression_by_ortholog_summary_global(
         "       apoc.coll.frequencies([r IN rows | r.gp]) AS rows_by_growth_phase,\n"
         "       apoc.coll.toSet([r IN rows | r.gid]) AS matched_group_ids,\n"
         "       [r IN rows WHERE r.status <> 'not_significant' | abs(r.log2fc)]"
-        " AS sig_log2fcs"
+        " AS sig_log2fcs,\n"
+        "       apoc.coll.toSet([r IN rows | r.eid]) AS experiment_ids,\n"
+        "       size([r IN rows WHERE r.ls IS NOT NULL]) AS low_signal_row_count"
+        f"{excluded_col}"
     )
     return cypher, params
 
@@ -7383,6 +7827,7 @@ def build_differential_expression_by_ortholog_top_groups(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Top ortholog groups by significant gene count.
 
@@ -7394,6 +7839,7 @@ def build_differential_expression_by_ortholog_top_groups(
         direction=direction, significant_only=significant_only,
         growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["group_ids"] = group_ids
 
@@ -7431,17 +7877,20 @@ def build_differential_expression_by_ortholog_top_experiments(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Top experiments by significant gene count across ortholog groups.
 
     RETURN keys: top_experiments (list of dicts with experiment_id,
-    treatment_type, organism_name, significant_genes).
+    treatment_type, background_factors, organism_name, significant_genes,
+    data_caveats, fold_change_provenance — the last two [] when none).
     """
     conditions, params = _differential_expression_by_ortholog_where(
         organism_names=organism_names, experiment_ids=experiment_ids,
         direction=direction, significant_only=significant_only,
         growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["group_ids"] = group_ids
 
@@ -7462,7 +7911,9 @@ def build_differential_expression_by_ortholog_top_experiments(
         "  treatment_type: e.treatment_type,\n"
         "  background_factors: coalesce(e.background_factors, []),\n"
         "  organism_name: e.organism_name,\n"
-        "  significant_genes: significant_genes\n"
+        "  significant_genes: significant_genes,\n"
+        "  data_caveats: coalesce(e.data_caveats, []),\n"
+        "  fold_change_provenance: coalesce(e.fold_change_provenance, [])\n"
         "}) AS top_experiments"
     )
     return cypher, params
@@ -7483,6 +7934,7 @@ def build_differential_expression_by_ortholog_results(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
     verbose: bool = False,
     limit: int | None = None,
     offset: int = 0,
@@ -7496,12 +7948,15 @@ def build_differential_expression_by_ortholog_results(
     not_significant.
     RETURN keys (verbose): adds experiment_name, treatment, omics_type,
     table_scope, table_scope_detail.
+    exclude_low_signal: drop edges carrying low_signal_reason before
+    counting.
     """
     conditions, params = _differential_expression_by_ortholog_where(
         organism_names=organism_names, experiment_ids=experiment_ids,
         direction=direction, significant_only=significant_only,
         growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["group_ids"] = group_ids
 
@@ -7603,6 +8058,7 @@ def _build_de_by_ortholog_organism_diagnostics(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Per-input organism diagnostics for differential_expression_by_ortholog.
 
@@ -7622,6 +8078,7 @@ def _build_de_by_ortholog_organism_diagnostics(
         direction=direction, significant_only=significant_only,
         growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["group_ids"] = group_ids
     params["organism_inputs"] = organism_inputs
@@ -7662,6 +8119,7 @@ def _build_de_by_ortholog_experiment_diagnostics(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Validate experiment IDs against KG + expression in ortholog groups.
 
@@ -7673,6 +8131,7 @@ def _build_de_by_ortholog_experiment_diagnostics(
         direction=direction, significant_only=significant_only,
         growth_phases=growth_phases,
         treatment_type=treatment_type, background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
     params["group_ids"] = group_ids
     params["experiment_ids"] = experiment_ids
@@ -7713,6 +8172,7 @@ def build_differential_expression_by_ortholog_diagnostics(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
 ) -> list[tuple[str, dict]] | None:
     """Build diagnostic queries for differential_expression_by_ortholog.
 
@@ -7744,6 +8204,7 @@ def build_differential_expression_by_ortholog_diagnostics(
             significant_only=significant_only, growth_phases=growth_phases,
             treatment_type=treatment_type,
             background_factors=background_factors,
+            exclude_low_signal=exclude_low_signal,
         ))
     if experiment_ids is not None:
         queries.append(_build_de_by_ortholog_experiment_diagnostics(
@@ -7752,6 +8213,7 @@ def build_differential_expression_by_ortholog_diagnostics(
             significant_only=significant_only, growth_phases=growth_phases,
             treatment_type=treatment_type,
             background_factors=background_factors,
+            exclude_low_signal=exclude_low_signal,
         ))
     return queries
 
@@ -7820,6 +8282,7 @@ def build_gene_response_profile_envelope(
     background_factors: list[str] | None = None,
     experiment_ids: list[str] | None = None,
     group_by: str = "treatment_type",
+    exclude_low_signal: bool = False,
 ) -> tuple[str, dict]:
     """Build envelope query for gene_response_profile.
 
@@ -7835,6 +8298,13 @@ def build_gene_response_profile_envelope(
     vocabulary typo from masquerading as "no expression data at all": a gene
     with edges that a typo'd filter excludes is `filtered_out`, never
     `no_expression`.
+
+    Also returns experiment_ids (distinct experiments with a matching edge on
+    a found gene — the experiments that contribute rows).
+    exclude_low_signal: has_expression / has_significant / experiment_ids
+    skip edges carrying low_signal_reason; adds low_signal_excluded_count
+    (edges on found genes under the filters that the exclusion dropped).
+    has_any_edge and group_totals stay structural.
     """
     _, gk = _group_key_expr(group_by)
     unwind2, gk2 = _group_key_expr(group_by, alias="e2")
@@ -7846,6 +8316,27 @@ def build_gene_response_profile_envelope(
     )
     params["locus_tags"] = locus_tags
     where_e = " AND " + " AND ".join(conditions_e) if conditions_e else ""
+    if exclude_low_signal:
+        where_e_ls = where_e + " AND r.low_signal_reason IS NULL"
+        conditions_e5, _ = _gene_response_profile_where(
+            organism_name=organism_name, treatment_types=treatment_types,
+            background_factors=background_factors,
+            experiment_ids=experiment_ids, experiment_alias="e5",
+        )
+        where_e5 = "".join(" AND " + c for c in conditions_e5)
+        excluded_block = (
+            "OPTIONAL MATCH (e5:Experiment)-[r5:Changes_expression_of]->(g5:Gene)\n"
+            f"WHERE g5.locus_tag IN found_genes{where_e5}"
+            " AND r5.low_signal_reason IS NOT NULL\n"
+            "WITH found_genes, has_expression, has_significant, experiment_ids,\n"
+            "     count(r5) AS low_signal_excluded_count\n"
+            "\n"
+        )
+        excl_carry = ", low_signal_excluded_count"
+    else:
+        where_e_ls = where_e
+        excluded_block = ""
+        excl_carry = ""
 
     conditions_any, params_any = _gene_response_profile_where(
         organism_name=organism_name, treatment_types=None,
@@ -7868,25 +8359,29 @@ def build_gene_response_profile_envelope(
         "WITH collect(g.locus_tag) AS found_genes\n"
         "\n"
         "OPTIONAL MATCH (e:Experiment)-[r:Changes_expression_of]->(g2:Gene)\n"
-        f"WHERE g2.locus_tag IN found_genes{where_e}\n"
+        f"WHERE g2.locus_tag IN found_genes{where_e_ls}\n"
         "WITH found_genes,\n"
         "     collect(DISTINCT g2.locus_tag) AS has_expression,\n"
         "     collect(DISTINCT CASE WHEN r.expression_status IN"
         " ['significant_up', 'significant_down']"
-        " THEN g2.locus_tag END) AS has_significant\n"
+        " THEN g2.locus_tag END) AS has_significant,\n"
+        "     collect(DISTINCT e.id) AS experiment_ids\n"
         "\n"
+        f"{excluded_block}"
         "OPTIONAL MATCH (e3:Experiment)-[:Changes_expression_of]->(g4:Gene)\n"
         f"WHERE g4.locus_tag IN found_genes{where_any}\n"
-        "WITH found_genes, has_expression, has_significant,\n"
+        f"WITH found_genes, has_expression, has_significant, experiment_ids{excl_carry},\n"
         "     collect(DISTINCT g4.locus_tag) AS has_any_edge\n"
         "\n"
         "OPTIONAL MATCH (e2:Experiment)-[:Changes_expression_of]->(:Gene)\n"
         f"{where_e2}\n"
         f"{unwind2}"
         f"WITH found_genes, has_expression, has_significant, has_any_edge,\n"
+        f"     experiment_ids{excl_carry},\n"
         f"     {gk2} AS group_key,\n"
         "     collect(DISTINCT e2) AS group_experiments\n"
         "WITH found_genes, has_expression, has_significant, has_any_edge,\n"
+        f"     experiment_ids{excl_carry},\n"
         "     collect({group_key: group_key,"
         " experiments: size(group_experiments),"
         " timepoints: reduce(s = 0, exp IN group_experiments |"
@@ -7894,7 +8389,8 @@ def build_gene_response_profile_envelope(
         " table_scopes: apoc.coll.toSet([exp IN group_experiments |"
         " exp.table_scope])}) AS group_totals\n"
         "RETURN found_genes,"
-        " has_expression, has_significant, has_any_edge, group_totals"
+        " has_expression, has_significant, has_any_edge, group_totals,"
+        f" experiment_ids{excl_carry}"
     )
     return cypher, params
 
@@ -7907,6 +8403,7 @@ def build_gene_response_profile(
     background_factors: list[str] | None = None,
     experiment_ids: list[str] | None = None,
     group_by: str = "treatment_type",
+    exclude_low_signal: bool = False,
     limit: int | None = None,
     offset: int = 0,
 ) -> tuple[str, dict]:
@@ -7918,7 +8415,10 @@ def build_gene_response_profile(
     RETURN keys: locus_tag, gene_name, product, gene_category, group_key,
     experiments_tested, experiments_up, experiments_down, timepoints_tested,
     timepoints_up, timepoints_down, rank_ups (list), rank_downs (list),
-    log2fcs_up (list), log2fcs_down (list).
+    log2fcs_up (list), log2fcs_down (list), experiment_ids (list — the
+    experiments behind this gene x group row).
+    exclude_low_signal: both passes drop edges carrying low_signal_reason;
+    precomputed ranks are read as stored (not recomputed).
     """
     unwind, gk = _group_key_expr(group_by)
 
@@ -7936,6 +8436,10 @@ def build_gene_response_profile(
         background_factors=background_factors,
         experiment_ids=experiment_ids,
     )
+    if exclude_low_signal:
+        conditions.append("r.low_signal_reason IS NULL")
+        pass2_conditions.append("r.low_signal_reason IS NULL")
+    where_block = "WHERE " + " AND ".join(conditions) + "\n"
     pass2_where = (
         "WHERE " + " AND ".join(pass2_conditions) + "\n"
         if pass2_conditions else ""
@@ -7984,7 +8488,8 @@ def build_gene_response_profile(
         " WHERE x.expression_status = 'significant_down')"
         " THEN 1 END) AS experiments_down,\n"
         "     reduce(acc = [], edges IN collect(exp_edges)"
-        " | acc + edges) AS all_edges\n"
+        " | acc + edges) AS all_edges,\n"
+        "     collect(eid) AS experiment_ids\n"
         "RETURN g.locus_tag AS locus_tag,\n"
         "       g.gene_name AS gene_name,\n"
         "       g.product AS product,\n"
@@ -8011,7 +8516,8 @@ def build_gene_response_profile(
         " | x.log2_fold_change] AS log2fcs_up,\n"
         "       [x IN all_edges"
         " WHERE x.expression_status = 'significant_down'"
-        " | x.log2_fold_change] AS log2fcs_down\n"
+        " | x.log2_fold_change] AS log2fcs_down,\n"
+        "       experiment_ids\n"
         "ORDER BY locus_tag ASC, group_key ASC"
     )
     return cypher, params

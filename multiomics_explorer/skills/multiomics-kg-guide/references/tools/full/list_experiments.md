@@ -27,6 +27,9 @@ docs://tools/list_experiments; summary=True first.
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments by id (exact match). Combines with other filters via AND. `not_found` in the response lists any provided ids that did not match. Mirrors the filter shape on sibling tools (pathway_enrichment, ontology_landscape). |
 | control_timing | list[string] \| None | None | Keep experiments whose control arm timing is one of: 'matched' (same time or growth state), 'baseline' (control sampled at another time), 'mixed'. Experiments without DE never match. Live values: list_filter_values('control_timing'). |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
+| data_caveats | list[string] \| None | None | Keep experiments carrying ANY of these caveats (e.g. ['fold_change_inflated_at_low_counts']). Experiments without DE never match. Values: list_filter_values('data_caveats'). |
+| exclude_data_caveats | list[string] \| None | None | Drop experiments carrying ANY of these caveats (e.g. ['table_may_be_a_different_comparison']). Experiments without DE always pass. Values: list_filter_values('data_caveats'). |
+| fold_change_provenance | list[string] \| None | None | Keep experiments with ANY of these provenance values (e.g. ['sign_reversed_by_kg']). Experiments without DE never match. Values: list_filter_values('fold_change_provenance'). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -39,7 +42,7 @@ docs://tools/list_experiments; summary=True first.
 ### Envelope
 
 ```expected-keys
-total_entries, total_matching, returned, offset, truncated, by_organism, by_treatment_type, by_background_factors, by_omics_type, by_publication, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_compartment, by_coculture_role, time_course_count, score_max, score_median, not_found, warnings, results
+total_entries, total_matching, returned, offset, truncated, by_organism, by_treatment_type, by_background_factors, by_omics_type, by_publication, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_compartment, by_coculture_role, by_data_caveat, by_fold_change_provenance, by_fold_change_type, unreviewed_count, time_course_count, score_max, score_median, not_found, warnings, results
 ```
 
 - **total_entries** (int): Total experiments in the KG (unfiltered).
@@ -65,11 +68,15 @@ total_entries, total_matching, returned, offset, truncated, by_organism, by_trea
 - **by_metric_type_truncated** (bool | None): True when the list was capped at 10 (detail and summary calls alike).
 - **by_compartment** (list[ExpCompartmentBreakdown]): Experiment counts per wet-lab compartment.
 - **by_coculture_role** (list[CocultureRoleBreakdown]): Matching experiments per coculture partner role, sorted desc. An experiment counts once per distinct role among its partners; axenic experiments count in none, so the sum need not equal total_matching.
+- **by_data_caveat** (list[DataCaveatBreakdown]): Matching experiments per data caveat, sorted desc. An experiment counts once per caveat it carries; uncaveated and non-DE experiments count in none.
+- **by_fold_change_provenance** (list[FoldChangeProvenanceBreakdown]): Matching experiments per fold_change_provenance value, sorted desc (what the KG did to the values, not a data problem).
+- **by_fold_change_type** (list[FoldChangeTypeBreakdown]): Matching DE experiments per source fold-change type, sorted desc. Non-DE experiments are not counted.
+- **unreviewed_count** (int): Matching DE experiments with no data_caveats_reviewed_on date (not yet reviewed for caveats).
 - **time_course_count** (int): Number of time-course experiments in matching set.
 - **score_max** (float | None): Max Lucene relevance score, present only when search_text is used.
 - **score_median** (float | None): Median Lucene relevance score, present only when search_text is used.
 - **not_found** (list[string]): Input experiment_ids that did not match any Experiment node (empty unless experiment_ids was provided).
-- **warnings** (list[string]): A closed-vocabulary filter value (treatment_type / background_factors / omics_type / table_scope / control_timing / growth_phases / compartment) not found in the live vocabulary (see list_filter_values), or an organism that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.
+- **warnings** (list[string]): A closed-vocabulary filter value (treatment_type, table_scope, control_timing, data_caveats, fold_change_provenance, ...) not in the live vocabulary (see list_filter_values), or an organism matching no OrganismTaxon. Advisory only.
 
 ### Per-result fields
 
@@ -89,6 +96,10 @@ total_entries, total_matching, returned, offset, truncated, by_organism, by_trea
 | table_scope_detail | string \| None (optional) | Free-text clarification of table_scope (e.g. 'FDR < 0.05 and |logFC| > 0.8'). |
 | control_timing | string \| None (optional) | Whether the control arm was sampled at the same time / growth state as the treatment ('matched'), at another time ('baseline'), or partly ('mixed'). Null when no DE contrast; timepoint / growth_phase describe the treatment arm. |
 | design_notes | string \| None (optional) | Curator note on how treatment and control arms were sampled / matched (names timepoints). Present only when the KG has one; read before comparing timepoints. |
+| data_caveats | list[string] \| None (optional) | KG-curated problems with this DE table (e.g. ['fold_change_inflated_at_low_counts']); [] = none found; null without DE. Meanings: list_filter_values('data_caveats'). |
+| fold_change_provenance | list[string] \| None (optional) | What the KG did to the published values (e.g. ['sign_reversed_by_kg'], ['computed_by_kg']); not a data problem. Null without DE. Meanings: list_filter_values('fold_change_provenance'). |
+| fold_change_type | string \| None (optional) | Fold-change form of the source table ('log2' or 'signed_linear'); log2fc on DE rows is always log2. Null without DE. |
+| data_caveats_reviewed_on | string \| None (optional) | ISO date (YYYY-MM-DD) the KG last reviewed this table for caveats. Null without DE or when not yet reviewed. |
 | gene_count | int | Cumulative row count across timepoints (= sum(time_point_totals) for time-course experiments — a 6-TP experiment with 1697 genes/TP has gene_count=10182). Equals distinct_gene_count for non-time-course experiments. |
 | distinct_gene_count | int | Distinct gene count across the experiment — unique gene IDs with at least one measurement edge, regardless of timepoint. Use for detection-power / pathway-background sizing. distinct_gene_count <= gene_count. |
 | genes_by_status | GeneStatusBreakdown | Gene counts by expression status. |
@@ -122,6 +133,9 @@ total_entries, total_matching, returned, offset, truncated, by_organism, by_trea
 | derived_metric_types | list[string] \| None (optional) | Distinct DerivedMetric metric_type values for this experiment (verbose-only). |
 | reports_derived_metric_types | list[string] \| None (optional) | DerivedMetric types reported by (not just associated with) this experiment (verbose-only). |
 | coculture_partners | list[CoculturePartner] (optional) | Verbose only. One entry per coculture partner with its role (name, role, organism_id, organism_type), sorted by name; [] when axenic. Omitted from compact rows. |
+| data_notes | string \| None (optional) | Verbose only. Curator note on the DE table (how it was read or what to watch for). Present only when the KG has one. |
+| low_signal_basis | string \| None (optional) | Verbose only. How the KG assessed low-signal genes in this table; null = not assessed (low_signal_count is then None). |
+| table_stats | list[ExperimentTableStat] (optional) | Verbose only, DE experiments. Per time point: reported genes, negative fraction, median / max |log2FC|, large-but-not-significant and extreme counts, low_signal_count. |
 
 ## Few-shot examples
 
@@ -317,7 +331,23 @@ list_experiments(control_timing=["baseline", "mixed"], summary=True)
 }
 ```
 
-### Example 7: From publication to expression data
+### Example 7: Experiments whose DE table carries a KG-curated caveat
+
+```example-call
+list_experiments(data_caveats=["fold_change_inflated_at_low_counts"], summary=True)
+```
+
+*by_data_caveat counts experiments per caveat; caveat meanings: list_filter_values(filter_type='data_caveats').*
+
+### Example 8: MED4 all-detected-genes tables without caveats, with per-time-point statistics
+
+```example-call
+list_experiments(organism="MED4", table_scope=["all_detected_genes"], exclude_data_caveats=["fold_change_inflated_at_low_counts", "conditions_not_normalized_to_each_other", "no_biological_replicates", "comparison_direction_unclear", "table_may_be_a_different_comparison"], verbose=True, limit=2)
+```
+
+*Verbose rows carry table_stats (one entry per time point: reported_gene_count, negative_fraction, median_log2fc, max_abs_log2fc, large_fc_not_significant_count, extreme_fc_count, low_signal_count) plus data_notes and low_signal_basis.*
+
+### Example 9: From publication to expression data
 
 ```
 Step 1: list_publications(author="Biller")
@@ -330,7 +360,7 @@ Step 3: differential_expression_by_gene(organism="MED4", experiment_ids=["..."])
         → get gene-level results
 ```
 
-### Example 8: Orient then drill down
+### Example 10: Orient then drill down
 
 ```
 Step 1: list_experiments(summary=True)
@@ -345,7 +375,7 @@ Step 3: differential_expression_by_gene(organism="MED4", experiment_ids=["..."])
         → get gene-level results
 ```
 
-### Example 9: Fetch metadata for a known experiment_id list
+### Example 11: Fetch metadata for a known experiment_id list
 
 ```example-call
 list_experiments(experiment_ids=["10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq", "10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq"], verbose=True)
@@ -353,7 +383,7 @@ list_experiments(experiment_ids=["10.1101/2025.11.24.690089_coculture_prochloroc
 
 *experiment_ids are the KG's Experiment.id strings (DOI-prefixed); copy them from an earlier list_experiments result — unknown ids land in not_found.*
 
-### Example 10: Find vesicle-fraction experiments
+### Example 12: Find vesicle-fraction experiments
 
 ```example-call
 list_experiments(compartment="vesicle", limit=2)
@@ -469,7 +499,7 @@ list_experiments(compartment="vesicle", limit=2)
 }
 ```
 
-### Example 11: Inspect metabolomics-bearing experiments (per-row metabolite rollups)
+### Example 13: Inspect metabolomics-bearing experiments (per-row metabolite rollups)
 
 ```example-call
 list_experiments(experiment_ids=["10.1128/msystems.01261-22_kujawinski_metabolomics_9301_whole_cell", "10.1073/pnas.2213271120_chitosan_addition_mit9313_metabolomics"])
@@ -554,7 +584,7 @@ list_experiments(experiment_ids=["10.1128/msystems.01261-22_kujawinski_metabolom
 }
 ```
 
-### Example 12: gene_count vs distinct_gene_count for time-course experiments
+### Example 14: gene_count vs distinct_gene_count for time-course experiments
 
 ```
 Each result row carries both `gene_count` (cumulative row count
@@ -578,6 +608,8 @@ list_publications → list_experiments
 list_filter_values → list_experiments
 list_experiments(search_text=..., verbose=True) → classify → list_experiments(experiment_ids=[...]) for the picked subset
 list_experiments → differential_expression_by_gene
+list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) — check the chosen tables against your target genes (presence, absent_gene_means, paralog hints) before reading values
+list_filter_values(filter_type='data_caveats') → list_experiments(exclude_data_caveats=[...]) / list_experiments(data_caveats=[...])
 list_experiments → list_clustering_analyses(experiment_ids=[...])
 list_experiments(compartment=...) → use derived_metric_value_kinds per result row to route to genes_by_{boolean,numeric,categorical}_metric (docs://analysis/derived_metrics)
 list_filter_values(filter_type='metric_type') → list_experiments(search_text='<metric_type>') to find experiments with that metric
@@ -599,6 +631,10 @@ list_filter_values(filter_type='partner_role') → list_experiments(coculture_ro
 - `background_factors` containing both `axenic` and `coculture` marks a pooled design (axenic and coculture arms analyzed together) — a background partner on such an experiment was present in some arms, not all.
 
 - timepoints is omitted for non-time-course experiments, not an empty list.
+
+- `data_caveats` are problems visible in the published data that change how its numbers read; `fold_change_provenance` is what the KG did to the table (recomputed, sign reversed, a different significance rule) — values differ from the paper, but it is not a data problem. Don't filter on provenance as if it were a caveat. Both are null on experiments without a DE table; those never match `data_caveats=` / `fold_change_provenance=` and always pass `exclude_data_caveats=`. An empty `data_caveats` with `data_caveats_reviewed_on` = reviewed, nothing found; summary `unreviewed_count` counts DE experiments not yet reviewed. See docs://analysis/expression.
+
+- `table_stats[].low_signal_count` None means the table was not assessed for low signal (no `low_signal_basis`), not zero flagged genes. The statistics describe what the table reports, so read them against `table_scope`: a significant-only table has no near-zero fold changes by construction.
 
 - `table_scope` is sparse: absent on an experiment means the experiment has no differential-expression table at all (a characterization or metabolomics-only experiment), never an empty string. `by_table_scope` has no '' bucket; `table_scope=[...]` filters simply never match those experiments.
 
@@ -644,7 +680,7 @@ list_publications(author='Biller') then list_experiments(publication_dois=['10.1
 from multiomics_explorer import list_experiments
 
 result = list_experiments()
-# returns dict with keys: total_entries, total_matching, returned, offset, truncated, by_organism, by_organism_truncated, by_treatment_type, by_treatment_type_truncated, by_background_factors, by_background_factors_truncated, by_omics_type, by_publication, by_publication_truncated, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_metric_type_truncated, by_compartment, by_coculture_role, time_course_count, score_max, score_median, not_found, warnings, results
+# returns dict with keys: total_entries, total_matching, returned, offset, truncated, by_organism, by_organism_truncated, by_treatment_type, by_treatment_type_truncated, by_background_factors, by_background_factors_truncated, by_omics_type, by_publication, by_publication_truncated, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_metric_type_truncated, by_compartment, by_coculture_role, by_data_caveat, by_fold_change_provenance, by_fold_change_type, unreviewed_count, time_course_count, score_max, score_median, not_found, warnings, results
 ```
 
 Use package import for bulk data extraction in scripts.

@@ -1,0 +1,73 @@
+# Human-authored content for de_table_qc about page.
+# Auto-generated sections (params, response format, expected-keys)
+# come from Pydantic models via scripts/build_about_content.py.
+
+examples:
+  - title: Check every MED4 DE table against a set of hli target genes (envelope only)
+    call: de_table_qc(locus_tags=["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "PMM0958"], summary=True)
+    note: "by_target lists every found target, least-covered first; targets_never_reported names those with no row in any table in scope. Caveat meanings come once, in caveat_descriptions."
+    keep: [by_target, by_data_caveat, by_absent_gene_means, caveat_descriptions]
+
+  - title: Microarray tables only, with per-target paralog flags (verbose)
+    call: de_table_qc(locus_tags=["PMM0815", "PMM1396"], omics_type=["MICROARRAY"], publication_dois=["10.1038/nature06130"], verbose=True, limit=3)
+    note: "In this phage-infection microarray the two hli paralogs carry identical values at each time point: target_paralog_flags marks them `duplicated`, and paralog_identical_group_members lists the table-wide identical groups. A hint that the array may not tell the two genes apart, not a probe map."
+
+  - title: One caveated experiment picked from list_experiments
+    call: de_table_qc(locus_tags=["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "PMM0958"], experiment_ids=["10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"])
+    note: "The row carries the experiment's data_caveats and the table statistics (negative_fraction, max_abs_log2fc, extreme_fc_count) without any target value; caveat_descriptions says how each caveat changes the reading."
+
+  - title: "Plan step: targets → table check → values"
+    steps: |
+      Step 1: genes_by_function(search_text="high light inducible protein", organism="MED4")
+              → locus_tags of the targets
+
+      Step 2: de_table_qc(locus_tags=[...])
+              → per experiment × time point: data_caveats, table statistics,
+                absent_gene_means, targets_reported, paralog flags.
+                Drop or set aside caveated tables; note which tables can say
+                "not detected" and which only "not reported".
+
+      Step 3: differential_expression_by_gene(locus_tags=[...], experiment_ids=[<picked>])
+              → the values, read only after the tables are chosen
+
+  - title: Experiments chosen first, then checked
+    steps: |
+      Step 1: list_experiments(organism="MED4", treatment_type=["light"])
+              → experiment_ids (rows carry data_caveats and fold_change_provenance)
+
+      Step 2: de_table_qc(locus_tags=[...], experiment_ids=[...])
+              → presence of the targets and paralog flags in exactly those tables
+
+verbose_fields:
+  - data_notes
+  - table_scope_detail
+  - low_signal_basis
+  - missing_targets
+  - target_paralog_flags
+  - paralog_identical_group_members
+  - paralog_identical_group_members_truncated
+
+chaining:
+  - "genes_by_function / resolve_gene / genes_by_homolog_group → de_table_qc(locus_tags=[...]) → differential_expression_by_gene(experiment_ids=[...]) — check the tables before reading any value"
+  - "de_table_qc → pathway_enrichment(experiment_ids=[...]) — enrich only over the tables you kept"
+  - "list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) when the experiments are already chosen"
+  - "de_table_qc (caveat names) → list_filter_values(filter_type='data_caveats') for every caveat's meaning, including those not in scope"
+  - "gene_homologs → de_table_qc once per strain — orthologs of the targets in each organism, then one check per organism"
+  - "See docs://analysis/expression for how caveats, table statistics, absent_gene_means and paralog hints combine"
+
+mistakes:
+  - wrong: "Treating `targets_reported` as a neutral presence count on every table."
+    right: "In a table that lists only significant genes (`table_scope` = `significant_only`), a target is reported exactly when it is significant, so `targets_reported` there is the number of significant targets. A stricter, blind analysis can skip the per-target fields for those tables and read only the table-level ones."
+  - wrong: "Reading a target missing from a table as 'not changed'."
+    right: "Absence means a different thing per table — read `absent_gene_means` on the row: not detected, not on the array, below the paper's cutoff, or outside a published gene subset. Only `all_detected_genes` tables can say a gene was measured and did not change. Per-value meanings: docs://analysis/expression."
+  - wrong: "Reading `low_signal_count` = None as zero low-signal genes."
+    right: "None means the table was not assessed for low signal (the experiment has no `low_signal_basis`); 0 means it was assessed and no gene was flagged. The same holds for `targets_low_signal` and `by_target[].tables_low_signal`."
+  - "Paralog hints are an inference from ortholog-group membership and identical values, not a probe map: `duplicated` = a paralog pair with identical log2FC and adjusted p-value at that time point (may be one shared probe, or coincidence in a rounded table); `collapsed` = the target is missing while a paralog is reported (one feature may stand for both). Confirm against the paper's methods before discarding a target."
+  - wrong: "Dropping experiments because `fold_change_provenance` is non-empty."
+    right: "`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`."
+  - wrong: "de_table_qc(locus_tags=['PMM0815', 'ACZ81_09590'])  # MED4 + HOT1A3 tags in one call"
+    right: "One organism per call (a mixed batch raises). For several strains, map the targets with gene_homologs first and call once per strain."
+  - "No thresholds and no verdicts: the tool returns counts and statistics (negative fraction, median and max |log2FC|, large-but-not-significant and extreme fold-change counts) per experiment × time point. What counts as too skewed or too sparse is the analysis's call; read the statistics against `table_scope` — a significant-only table holds no near-zero fold changes, so its statistics describe the significant tail, not the whole transcriptome."
+  - "It never returns a target's log2FC, p-value or expression status — get those from differential_expression_by_gene after picking the tables."
+  - "`experiment_ids` of another organism, or of experiments without a DE table, land in `not_matched_experiments`; unknown ids in `not_found_experiments`. A gene of an organism with no DE experiment in scope lands in `not_matched` (zero rows)."
+  - "`by_target` lists every found target with no cap, and is computed from the full scope regardless of `limit` / `offset`; the rows page."

@@ -762,6 +762,7 @@ DE-anchored ORA: pathway_enrichment tests DE gene sets per experiment × timepoi
 ontology_landscape → genes_by_ontology(level=N) → pathway_enrichment
 pathway_enrichment → gene_overview
 differential_expression_by_gene → pathway_enrichment
+de_table_qc(locus_tags=[...]) → pathway_enrichment(experiment_ids=[<kept tables>]) — choose the DE tables (caveats, table statistics) before testing
 pathway_enrichment(ontology='kegg', ...) → list_metabolites(pathway_ids=[<enriched_pathway_id>]) — inspect the chemistry of an enriched KEGG pathway (compound-anchored membership, distinct from the gene-KO membership the enrichment used). See docs://analysis/metabolites for the pathway-anchor disambiguation.
 pathway_enrichment(ontology='kegg_module', level=3) → kegg_module_completeness(organism=..., module_ids=[enriched term_ids]) — module ORA tests gene sets; this says whether the enriched route is complete in the genome
 See `docs://analysis/enrichment` for the full methodology and the `informative_only` filter semantics.
@@ -784,6 +785,8 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry (which fil
 - BH correction is per-cluster (experiment × timepoint × direction), NOT across clusters. Cross-experiment FDR is biological replication, not statistical.
 
 - Single-organism enforced. Run separate calls per organism.
+
+- A `warnings` entry naming experiments with data caveats means some tested gene sets come from DE tables with a known problem — a table whose conditions were not normalized to each other, for instance, puts most genes in one direction and inflates that direction's gene set. Meanings: list_filter_values(filter_type='data_caveats'); choose tables first with de_table_qc or list_experiments(exclude_data_caveats=[...]). Only experiments that produced tests are named.
 
 - Timepoints aren't comparable across experiments — `T0` in exp1 ≠ `T0` in exp2. That's why there's no `by_timepoint` breakdown.
 

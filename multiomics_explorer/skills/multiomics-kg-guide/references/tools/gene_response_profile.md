@@ -5,7 +5,7 @@
 Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses bucketed per treatment group with timepoints collapsed, broadest first.
 
 Use to see which treatments a gene set responds to; for log2FC per timepoint use `differential_expression_by_gene`.
-Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by.
+Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal.
 Returns: genes_queried, genes_with_response, not_found, no_expression, filtered_out; one row = one gene with response_summary and groups_tested_not_responded.
 docs://tools/gene_response_profile.
 
@@ -19,6 +19,7 @@ docs://tools/gene_response_profile.
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments. Get these from list_experiments. |
 | group_by | string ('treatment_type', 'experiment') | treatment_type | Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment). |
+| exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; precomputed ranks are not recomputed. Absent flag = passed or not assessed (see the experiment's low_signal_basis). |
 | limit | int | 50 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 
@@ -35,7 +36,7 @@ gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
 ## Response sketch
 
 ```expected-keys
-organism_name, genes_queried, genes_with_response, not_found, no_expression, filtered_out, warnings, returned, offset, truncated, results
+organism_name, genes_queried, genes_with_response, not_found, no_expression, filtered_out, warnings, low_signal_excluded_count, returned, offset, truncated, results
 ```
 
 Result row: `locus_tag, gene_name, product, gene_category, groups_responded, groups_not_responded, groups_tested_not_responded, groups_not_known, response_summary`
@@ -60,5 +61,6 @@ groups_not_known means no expression data exists — the gene was not profiled o
 - genes_by_ontology → gene_response_profile
 - gene_overview → gene_response_profile (check expression_edge_count first)
 - gene_response_profile → differential_expression_by_gene (drill into specific experiment)
+- gene_response_profile → de_table_qc(locus_tags=[...]) — check the tables behind a response (caveats, what a missing gene means, paralog hints)
 
 Full reference (all examples, full response format, verbose fields): `docs://tools/gene_response_profile/full`

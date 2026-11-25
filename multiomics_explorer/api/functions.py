@@ -44,6 +44,12 @@ from multiomics_explorer.kg.queries_lib import (
     ontology_row_columns,
     ontology_trust_axes,
     build_evidence_score_signals,
+    build_de_table_qc,
+    build_de_table_qc_absent_with_paralog,
+    build_de_table_qc_identical_pairs,
+    build_de_table_qc_target_paralogs,
+    build_de_table_qc_targets,
+    build_experiment_caveats,
     build_vocab_pivot_values,
     build_vocab_values,
     build_discussed_by_publication,
@@ -755,6 +761,10 @@ _CLOSED_VOCAB_PARAMS: dict[str, tuple[str, str, str] | None] = {
     "compartment": ("Experiment", "compartment", "compartment"),
     "table_scope": ("Experiment", "table_scope", "table_scope"),
     "control_timing": ("Experiment", "control_timing", "control_timing"),
+    "data_caveats": ("Experiment", "data_caveats", "data_caveats"),
+    "exclude_data_caveats": ("Experiment", "data_caveats", "data_caveats"),
+    "fold_change_provenance": (
+        "Experiment", "fold_change_provenance", "fold_change_provenance"),
     # growth_phase has no ControlledVocabulary node (always a pivot read);
     # `growth_phases` is the real Experiment property (list<string>) — the
     # edge-level `Changes_expression_of.growth_phase` singular used by
@@ -2276,6 +2286,12 @@ _MULTI_LABEL_VOCABS: dict[str, tuple[str, tuple[str, ...], str]] = {
                             "ClusteringAnalysis"), "node"),
     "table_scope": ("table_scope", ("Experiment",), "node"),
     "control_timing": ("control_timing", ("Experiment",), "node"),
+    # DE table quality (curated per DE experiment / per DE edge)
+    "data_caveats": ("data_caveats", ("Experiment",), "node"),
+    "fold_change_provenance": ("fold_change_provenance", ("Experiment",), "node"),
+    "fold_change_type": ("fold_change_type", ("Experiment",), "node"),
+    "low_signal_basis": ("low_signal_basis", ("Experiment",), "node"),
+    "low_signal_reason": ("low_signal_reason", ("Changes_expression_of",), "edge"),
     "detection_status": ("detection_status",
                          ("Assay_quantifies_metabolite",), "edge"),
     "expression_status": ("expression_status",
@@ -2355,6 +2371,17 @@ def list_filter_values(
         ``baseline`` / ``mixed``; single label) — when the control arm was
         sampled relative to the treatment arm; the values accepted by
         ``list_experiments(control_timing=...)``.
+      - ``data_caveats``: curated problems with a DE table (Experiment;
+        rows carry value descriptions); the values accepted by
+        ``list_experiments(data_caveats=..., exclude_data_caveats=...)``.
+      - ``fold_change_provenance``: what the KG did to a DE table's fold
+        changes (Experiment); the values accepted by
+        ``list_experiments(fold_change_provenance=...)``.
+      - ``fold_change_type``: the fold-change form of the source table
+        (Experiment).
+      - ``low_signal_basis``: how a DE table's low-signal edges were
+        assessed (Experiment); ``low_signal_reason``: why one edge is flagged
+        low-signal (on the ``Changes_expression_of`` edge).
       - ``detection_status``: values on the ``Assay_quantifies_metabolite``
         edge (``applies_to`` names the relationship type).
       - ``expression_status``: values on the ``Changes_expression_of`` edge
@@ -3009,6 +3036,18 @@ def _cap_list_experiments_breakdowns(envelope: dict, *, summary: bool) -> dict:
     )
 
 
+# list_experiments table_stats: output key -> KG Experiment array property
+# (parallel to time_point_orders; [] or absent on non-DE experiments).
+_TABLE_STATS_ARRAYS: tuple[tuple[str, str], ...] = (
+    ("negative_fraction", "time_point_negative_fractions"),
+    ("median_log2fc", "time_point_median_log2fc"),
+    ("max_abs_log2fc", "time_point_max_abs_log2fc"),
+    ("large_fc_not_significant_count", "time_point_large_fc_not_significant"),
+    ("extreme_fc_count", "time_point_extreme_fc_count"),
+    ("low_signal_count", "time_point_low_signal_count"),
+)
+
+
 @listify_bare_str
 def list_experiments(
     organism: str | None = None,
@@ -3025,6 +3064,9 @@ def list_experiments(
     experiment_ids: list[str] | None = None,
     compartment: str | None = None,
     control_timing: list[str] | None = None,
+    data_caveats: list[str] | None = None,
+    exclude_data_caveats: list[str] | None = None,
+    fold_change_provenance: list[str] | None = None,
     summary: bool = False,
     verbose: bool = False,
     limit: int | None = None,
@@ -3038,8 +3080,16 @@ def list_experiments(
     by_treatment_type, by_background_factors, by_omics_type,
     by_publication, by_table_scope, by_control_timing, by_cluster_type,
     by_growth_phase, by_value_kind, by_metric_type, by_compartment,
-    by_coculture_role, time_course_count, returned, truncated, not_found,
-    warnings, results.
+    by_coculture_role, by_data_caveat, by_fold_change_provenance,
+    by_fold_change_type, unreviewed_count, time_course_count, returned,
+    truncated, not_found, warnings, results.
+
+    by_data_caveat: list of {data_caveat, count};
+    by_fold_change_provenance: list of {fold_change_provenance, count};
+    by_fold_change_type: list of {fold_change_type, count} — matching
+    experiments per value, count desc (experiments without a DE table carry
+    none). unreviewed_count: matching DE experiments without a
+    data_caveats_reviewed_on date.
 
     by_control_timing: list of {control_timing, count} — matching
     experiments per control_timing value, count desc. Experiments with no
@@ -3053,7 +3103,8 @@ def list_experiments(
 
     warnings: a closed-vocabulary filter value (treatment_type /
     background_factors / omics_type / table_scope / control_timing /
-    growth_phases / compartment) not in the live vocabulary, or an organism that matches no
+    growth_phases / compartment / data_caveats / exclude_data_caveats /
+    fold_change_provenance) not in the live vocabulary, or an organism that matches no
     OrganismTaxon. Advisory only — never changes which rows are returned.
 
     summary=True is sugar for limit=0: results is empty list,
@@ -3070,14 +3121,24 @@ def list_experiments(
     clustering_analysis_count, cluster_types, growth_phases,
     timepoints (list, omitted if not time-course),
     derived_metric_count, derived_metric_value_kinds, compartment,
-    metabolite_count, metabolite_assay_count, metabolite_compartments.
+    metabolite_count, metabolite_assay_count, metabolite_compartments,
+    data_caveats, fold_change_provenance, fold_change_type,
+    data_caveats_reviewed_on (the four are None on experiments without a DE
+    table).
     Per timepoint dict: timepoint, timepoint_order, timepoint_hours,
     growth_phase (str | None), gene_count, genes_by_status.
     When verbose=True, also includes: publication_title, treatment,
     control, light_condition, light_intensity, medium, temperature,
     statistical_test, experimental_context,
     derived_metric_gene_count, derived_metric_types,
-    reports_derived_metric_types, coculture_partners.
+    reports_derived_metric_types, coculture_partners, data_notes,
+    low_signal_basis, table_stats.
+    table_stats (DE experiments; [] otherwise): one dict per time point
+    with timepoint, timepoint_order, timepoint_hours, reported_gene_count,
+    negative_fraction, median_log2fc, max_abs_log2fc,
+    large_fc_not_significant_count, extreme_fc_count, low_signal_count
+    (None when the experiment has no low_signal_basis: not assessed, not
+    zero).
     coculture_partners: list of {name, role, organism_id, organism_type},
     one per culture partner, sorted by name ([] when axenic). name matches
     the compact coculture_partner list; role is 'treatment' or
@@ -3133,6 +3194,14 @@ def list_experiments(
     match was made) before comparing timepoints — a 'matched' experiment
     may be matched by growth state rather than by sampling day.
 
+    data_caveats: keeps experiments carrying any of these caveats.
+    exclude_data_caveats: drops experiments carrying any of these caveats.
+    fold_change_provenance: keeps experiments with any of these values.
+    Valid values: list_filter_values(filter_type='data_caveats') /
+    list_filter_values(filter_type='fold_change_provenance'). Experiments
+    without a DE table never match data_caveats / fold_change_provenance and
+    always pass exclude_data_caveats.
+
     Raises ValueError if coculture_role is not 'treatment' or 'background'.
 
     gene_count vs distinct_gene_count
@@ -3161,6 +3230,8 @@ def list_experiments(
         background_factors=background_factors, omics_type=omics_type,
         table_scope=table_scope, growth_phases=growth_phases,
         compartment=compartment, control_timing=control_timing,
+        data_caveats=data_caveats, exclude_data_caveats=exclude_data_caveats,
+        fold_change_provenance=fold_change_provenance,
     )
     organism_names = _resolve_organism_filter(organism, conn)
     warnings += _organism_zero_match_warning(
@@ -3174,6 +3245,8 @@ def list_experiments(
         time_course_only=time_course_only, table_scope=table_scope,
         growth_phases=growth_phases, experiment_ids=experiment_ids,
         compartment=compartment, control_timing=control_timing,
+        data_caveats=data_caveats, exclude_data_caveats=exclude_data_caveats,
+        fold_change_provenance=fold_change_provenance,
     )
 
     def _run_summary(st=search_text, final=False):
@@ -3231,6 +3304,14 @@ def list_experiments(
             raw_summary.get("by_compartment", []), "compartment"),
         "by_coculture_role": _rename_freq(
             raw_summary.get("by_coculture_role", []), "coculture_role"),
+        "by_data_caveat": _rename_freq(
+            raw_summary.get("by_data_caveat") or [], "data_caveat"),
+        "by_fold_change_provenance": _rename_freq(
+            raw_summary.get("by_fold_change_provenance") or [],
+            "fold_change_provenance"),
+        "by_fold_change_type": _rename_freq(
+            raw_summary.get("by_fold_change_type") or [], "fold_change_type"),
+        "unreviewed_count": raw_summary.get("unreviewed_count") or 0,
         "time_course_count": raw_summary["time_course_count"],
     }
 
@@ -3304,6 +3385,36 @@ def list_experiments(
         # Pop (don't get) — strips the experiment-level field from r so it
         # doesn't leak into the response. Per-TP growth_phase below replaces it.
         tp_growth_phases = r.pop("time_point_growth_phases", [])
+        stat_arrays = {
+            out_key: r.pop(kg_key, None) or []
+            for out_key, kg_key in _TABLE_STATS_ARRAYS
+        }
+        low_signal_basis = r.get("low_signal_basis")
+        if verbose and r.get("data_caveats") is not None:
+            r["table_stats"] = [
+                {
+                    "timepoint": (tp_labels[i] or None) if i < len(tp_labels) else None,
+                    "timepoint_order": tp_orders[i],
+                    "timepoint_hours": (
+                        tp_hours[i] if i < len(tp_hours) and tp_hours[i] != -1.0
+                        else None),
+                    "reported_gene_count": (
+                        tp_totals[i] if i < len(tp_totals) else None),
+                    **{
+                        k: (arr[i] if i < len(arr) else None)
+                        for k, arr in stat_arrays.items()
+                        if k != "low_signal_count"
+                    },
+                    "low_signal_count": (
+                        stat_arrays["low_signal_count"][i]
+                        if low_signal_basis
+                        and i < len(stat_arrays["low_signal_count"])
+                        else None),
+                }
+                for i in range(len(tp_orders))
+            ]
+        elif verbose:
+            r["table_stats"] = []
 
         if r["is_time_course"] and tp_count > 0:
             timepoints = []
@@ -3342,6 +3453,8 @@ def list_experiments(
             r.pop("derived_metric_gene_count", None)
             r.pop("derived_metric_types", None)
             r.pop("reports_derived_metric_types", None)
+            r.pop("data_notes", None)
+            r.pop("low_signal_basis", None)
 
         processed.append(r)
 
@@ -5592,6 +5705,65 @@ def run_cypher(
 # Expression: differential_expression_by_gene
 # ---------------------------------------------------------------------------
 
+# What a gene missing from a DE table means, keyed on (table_scope,
+# omics_type). Any other pair (unknown scope, null scope) reads 'unknown'.
+_ABSENT_GENE_MEANS: dict[tuple[str, str], str] = {
+    **{("all_detected_genes", o): m for o, m in (
+        ("RNASEQ", "not_detected"), ("MICROARRAY", "not_on_array"),
+        ("PROTEOMICS", "not_detected"), ("EXOPROTEOMICS", "not_detected"))},
+    **{(s, o): m
+       for s in ("significant_only", "significant_any_timepoint")
+       for o, m in (
+           ("RNASEQ", "not_significant"),
+           ("MICROARRAY", "not_significant_or_not_on_array"),
+           ("PROTEOMICS", "not_significant_or_not_detected"),
+           ("EXOPROTEOMICS", "not_significant_or_not_detected"))},
+    **{("filtered_subset", o): "outside_published_subset"
+       for o in ("RNASEQ", "MICROARRAY", "PROTEOMICS", "EXOPROTEOMICS")},
+}
+
+_CAVEAT_WARNING_MAX = 10
+
+
+def _format_caveat_warning(caveated: list[tuple[str, list[str]]]) -> str | None:
+    """One warning naming the caveated experiments, or None when there are
+    none. `caveated` is [(experiment_id, data_caveats)]; entries with an
+    empty caveat list are ignored, ids are listed in sorted order."""
+    entries = sorted(
+        {eid: list(cv) for eid, cv in caveated if eid and cv}.items())
+    if not entries:
+        return None
+    shown = "; ".join(
+        f"{eid} ({', '.join(cv)})" for eid, cv in entries[:_CAVEAT_WARNING_MAX])
+    more = len(entries) - _CAVEAT_WARNING_MAX
+    if more > 0:
+        shown += f"; … and {more} more"
+    return (
+        f"{len(entries)} experiment(s) in these results carry data caveats: "
+        f"{shown} — see list_filter_values(filter_type='data_caveats') "
+        "or de_table_qc."
+    )
+
+
+def _caveat_warning(conn, experiment_ids: list[str] | None) -> str | None:
+    """The data-caveat warning for the experiments that contributed rows or
+    tests to a result, or None when none of them carries a caveat. No query
+    when `experiment_ids` is empty."""
+    ids = sorted({e for e in (experiment_ids or []) if e})
+    if not ids:
+        return None
+    cypher, params = build_experiment_caveats(experiment_ids=ids)
+    rows = conn.execute_query(cypher, **params) or []
+    return _format_caveat_warning(
+        [(r.get("experiment_id"), r.get("data_caveats") or []) for r in rows])
+
+
+def _append_caveat_warning(warnings: list[str], warning: str | None) -> list[str]:
+    if warning:
+        warnings.append(warning)
+    return warnings
+
+
 _EXPRESSION_STATUS_KEYS = ("significant_up", "significant_down", "not_significant")
 _VALID_DIRECTIONS_BY_GENE = {"up", "down", "both"}
 _VALID_DIRECTIONS_BY_ORTHOLOG = {"up", "down", "both"}
@@ -5602,7 +5774,7 @@ _VALID_DIRECTIONS_BY_ORTHOLOG = {"up", "down", "both"}
 _DE_EXPERIMENT_COMPACT_KEYS = (
     "experiment_id", "treatment_type", "table_scope",
     "is_time_course", "matching_genes", "rows_by_status", "omics_type",
-    "control_timing", "design_notes",
+    "control_timing", "design_notes", "data_caveats", "fold_change_provenance",
 )
 
 
@@ -5800,6 +5972,7 @@ def differential_expression_by_gene(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
     summary: bool = False,
     verbose: bool = False,
     limit: int | None = None,
@@ -5829,12 +6002,15 @@ def differential_expression_by_gene(
         rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count,
         rows_by_treatment_type, rows_by_background_factors,
         by_table_scope, rows_by_growth_phase, top_categories, experiments,
-        returned, truncated, not_found, no_expression, filtered_out,
-        warnings, not_found_experiments, not_matched_experiments, results.
+        low_signal_row_count, low_signal_excluded_count (only when
+        exclude_low_signal=True), returned, truncated, not_found,
+        no_expression, filtered_out, warnings, not_found_experiments,
+        not_matched_experiments, results.
         Per result (compact): locus_tag, gene_name, product, experiment_id,
         treatment_type, timepoint, timepoint_hours, timepoint_order,
         log2fc, padj, rank, rank_up, rank_down, expression_status,
-        growth_phase, control_timing. Per result (verbose): adds
+        growth_phase, control_timing, low_signal_reason (None unless the KG
+        flagged the edge). Per result (verbose): adds
         experiment_name, treatment, gene_category, omics_type,
         coculture_partner, table_scope, table_scope_detail,
         background_factors.
@@ -5856,10 +6032,21 @@ def differential_expression_by_gene(
         when it exceeds that; summary=True returns the full list. Each
         experiment entry is compact by default ({experiment_id,
         treatment_type, table_scope, is_time_course, matching_genes,
-        rows_by_status, omics_type, control_timing, design_notes});
+        rows_by_status, omics_type, control_timing, design_notes,
+        data_caveats, fold_change_provenance});
         design_notes is omitted when the KG has none. verbose=True restores
         experiment_name, background_factors, coculture_partner,
         table_scope_detail, timepoints.
+        low_signal_row_count: matching rows whose edge carries
+        low_signal_reason. low_signal_excluded_count: rows the other filters
+        match that exclude_low_signal dropped.
+        warnings also carries one entry naming the experiments in these
+        results that carry data caveats (see list_filter_values(
+        filter_type='data_caveats') or de_table_qc).
+
+    exclude_low_signal: drop edges the KG flagged with low_signal_reason.
+    An absent flag means the edge passed or was not assessed; check the
+    experiment's low_signal_basis (list_experiments verbose).
 
     control_timing: every result row and experiments[] entry carries the
     experiment's control_timing ('matched' / 'baseline' / 'mixed'). A row's
@@ -5922,11 +6109,13 @@ def differential_expression_by_gene(
         growth_phases=growth_phases,
         treatment_type=treatment_type,
         background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
 
     # --- Summary query 1: global stats ---
     global_cypher, global_params = (
-        build_differential_expression_by_gene_summary_global(**filter_kwargs)
+        build_differential_expression_by_gene_summary_global(
+            **filter_kwargs)
     )
     global_raw = conn.execute_query(global_cypher, **global_params)[0]
 
@@ -5987,6 +6176,10 @@ def differential_expression_by_gene(
     )
 
     experiment_count = len(experiments)
+    # Every experiment that contributed rows (before any cap).
+    caveat_warning = _format_caveat_warning(
+        [(e.get("experiment_id"), e.get("data_caveats") or [])
+         for e in experiments])
     if not verbose:
         experiments = [
             {k: v for k, v in e.items() if k in _DE_EXPERIMENT_COMPACT_KEYS}
@@ -6010,6 +6203,7 @@ def differential_expression_by_gene(
     no_expression = diag_raw["no_expression"]
     filtered_out = diag_raw["filtered_out"]
     warnings = warnings + _case_mismatch_warnings(conn, not_found)
+    _append_caveat_warning(warnings, caveat_warning)
 
     # --- Experiment diagnostics (only when experiment_ids provided) ---
     if experiment_ids:
@@ -6023,6 +6217,7 @@ def differential_expression_by_gene(
                 growth_phases=growth_phases,
                 treatment_type=treatment_type,
                 background_factors=background_factors,
+                exclude_low_signal=exclude_low_signal,
             )
         )
         exp_diag_raw = conn.execute_query(
@@ -6039,7 +6234,8 @@ def differential_expression_by_gene(
         results = []
     else:
         det_cypher, det_params = build_differential_expression_by_gene(
-            **filter_kwargs, verbose=verbose, limit=limit, offset=offset,
+            **filter_kwargs,
+            verbose=verbose, limit=limit, offset=offset,
         )
         results = conn.execute_query(det_cypher, **det_params)
 
@@ -6058,6 +6254,10 @@ def differential_expression_by_gene(
         "rows_by_growth_phase": rows_by_growth_phase,
         "top_categories": top_categories,
         "experiments": experiments,
+        "low_signal_row_count": global_raw.get("low_signal_row_count") or 0,
+        **({"low_signal_excluded_count":
+            global_raw.get("low_signal_excluded_count") or 0}
+           if exclude_low_signal else {}),
         "not_found": not_found,
         "no_expression": no_expression,
         "filtered_out": filtered_out,
@@ -6082,6 +6282,7 @@ def differential_expression_by_ortholog(
     growth_phases: list[str] | None = None,
     treatment_type: list[str] | None = None,
     background_factors: list[str] | None = None,
+    exclude_low_signal: bool = False,
     summary: bool = False,
     verbose: bool = False,
     limit: int | None = None,
@@ -6099,7 +6300,8 @@ def differential_expression_by_ortholog(
     experiment_count, median_abs_log2fc, max_abs_log2fc,
     by_organism, rows_by_status, rows_by_treatment_type,
     rows_by_background_factors, by_table_scope, rows_by_growth_phase,
-    top_groups, top_experiments,
+    top_groups, top_experiments, low_signal_row_count,
+    low_signal_excluded_count (only when exclude_low_signal=True),
     not_found_groups, not_matched_groups,
     not_found_organisms, not_matched_organisms,
     not_found_experiments, not_matched_experiments, resolved_aliases,
@@ -6116,6 +6318,17 @@ def differential_expression_by_ortholog(
     describe the treatment arm; control_timing says when the control was
     sampled. For the per-timepoint detail read design_notes via
     list_experiments(experiment_ids=[...]).
+    top_experiments entries carry the experiment's data_caveats and
+    fold_change_provenance. warnings carries one entry naming every
+    experiment in these results that carries data caveats (see
+    list_filter_values(filter_type='data_caveats') or de_table_qc).
+    low_signal_row_count: matching rows whose edge carries
+    low_signal_reason; low_signal_excluded_count: rows the other filters
+    match that exclude_low_signal dropped.
+
+    exclude_low_signal: drop edges the KG flagged with low_signal_reason.
+    An absent flag means the edge passed or was not assessed; check the
+    experiment's low_signal_basis (list_experiments verbose).
 
     group_ids: Accepts the canonical prefixed form (`cyanorak:CK_00000364`,
         `eggnog:COG0592@2`) or a bare accession (`CK_00000364`,
@@ -6168,6 +6381,7 @@ def differential_expression_by_ortholog(
         growth_phases=growth_phases,
         treatment_type=treatment_type,
         background_factors=background_factors,
+        exclude_low_signal=exclude_low_signal,
     )
 
     # --- Q1a: group existence check ---
@@ -6273,6 +6487,7 @@ def differential_expression_by_ortholog(
             growth_phases=growth_phases,
             treatment_type=treatment_type,
             background_factors=background_factors,
+            exclude_low_signal=exclude_low_signal,
         )
         not_found_organisms = []
         not_matched_organisms = []
@@ -6294,6 +6509,16 @@ def differential_expression_by_ortholog(
         not_matched_experiments = []
 
     by_organism = _rename_freq(global_raw["by_organism"], "organism_name")
+    top_experiments = top_exp_raw[0]["top_experiments"] if top_exp_raw else []
+    # Every experiment that contributed rows; the capped top_experiments
+    # list is the fallback when the summary row carries no id list.
+    if "experiment_ids" in global_raw:
+        caveat_warning = _caveat_warning(conn, global_raw["experiment_ids"])
+    else:
+        caveat_warning = _format_caveat_warning(
+            [(t.get("experiment_id"), t.get("data_caveats") or [])
+             for t in top_experiments])
+    _append_caveat_warning(warnings, caveat_warning)
 
     envelope = {
         "total_matching": global_raw["total_matching"],
@@ -6311,9 +6536,11 @@ def differential_expression_by_ortholog(
         "top_groups": (
             top_groups_raw[0]["top_groups"] if top_groups_raw else []
         ),
-        "top_experiments": (
-            top_exp_raw[0]["top_experiments"] if top_exp_raw else []
-        ),
+        "top_experiments": top_experiments,
+        "low_signal_row_count": global_raw.get("low_signal_row_count") or 0,
+        **({"low_signal_excluded_count":
+            global_raw.get("low_signal_excluded_count") or 0}
+           if exclude_low_signal else {}),
         "not_found_groups": not_found_groups,
         "not_matched_groups": not_matched_groups,
         "not_found_organisms": not_found_organisms,
@@ -6341,6 +6568,7 @@ def gene_response_profile(
     background_factors: list[str] | None = None,
     experiment_ids: list[str] | None = None,
     group_by: str = "treatment_type",
+    exclude_low_signal: bool = False,
     limit: int | None = None,
     offset: int = 0,
     *,
@@ -6357,7 +6585,8 @@ def gene_response_profile(
 
     Returns:
         dict with keys: organism_name, genes_queried, genes_with_response,
-        not_found, no_expression, filtered_out, warnings, returned, offset,
+        not_found, no_expression, filtered_out, low_signal_excluded_count
+        (only when exclude_low_signal=True), warnings, returned, offset,
         truncated, results.
         Each result has: locus_tag, gene_name, product, gene_category,
         groups_responded, groups_not_responded, groups_tested_not_responded,
@@ -6373,7 +6602,16 @@ def gene_response_profile(
         one entry per treatment_type / background_factors value not in the
         live vocabulary, plus one per not_found locus_tag that differs only
         by case from a real Gene.locus_tag (locus_tags are never
-        case-normalised).
+        case-normalised), plus one naming the experiments in these results
+        that carry data caveats (see list_filter_values(
+        filter_type='data_caveats') or de_table_qc).
+        low_signal_excluded_count: edges on the found genes, under the
+        filters, that exclude_low_signal dropped.
+
+    exclude_low_signal: drop edges the KG flagged with low_signal_reason.
+    An absent flag means the edge passed or was not assessed; check the
+    experiment's low_signal_basis (list_experiments verbose). Ranks are the
+    KG's precomputed per-table ranks and are not recomputed after the drop.
     """
     if not locus_tags:
         raise ValueError(
@@ -6408,6 +6646,7 @@ def gene_response_profile(
         background_factors=background_factors,
         experiment_ids=experiment_ids,
         group_by=group_by,
+        exclude_low_signal=exclude_low_signal,
     )
     env_row = conn.execute_query(env_cypher, **env_params)[0]
 
@@ -6444,6 +6683,7 @@ def gene_response_profile(
             background_factors=background_factors,
             experiment_ids=experiment_ids,
             group_by=group_by,
+            exclude_low_signal=exclude_low_signal,
             limit=limit,
             offset=offset,
         )
@@ -6522,6 +6762,14 @@ def gene_response_profile(
         else False
     )
 
+    # Every experiment that contributed an edge (envelope, unpaged); the
+    # page's own rows are the fallback when the envelope carries no list.
+    if "experiment_ids" in env_row:
+        contributing = env_row.get("experiment_ids") or []
+    else:
+        contributing = [e for r in agg_rows for e in (r.get("experiment_ids") or [])]
+    _append_caveat_warning(warnings, _caveat_warning(conn, contributing))
+
     return {
         "organism_name": organism_name,
         "genes_queried": len(locus_tags),
@@ -6529,11 +6777,424 @@ def gene_response_profile(
         "not_found": not_found,
         "no_expression": no_expression,
         "filtered_out": filtered_out,
+        **({"low_signal_excluded_count":
+            env_row.get("low_signal_excluded_count") or 0}
+           if exclude_low_signal else {}),
         "warnings": warnings,
         "returned": len(results),
         "offset": offset,
         "truncated": truncated,
         "results": results,
+    }
+
+
+_DTQ_PARALOG_GROUP_CAP = 20
+
+
+def _union_find_groups(pairs: list[list[str]]) -> list[list[str]]:
+    """Connected components of an undirected pair list, each sorted, the
+    list sorted by first member."""
+    parent: dict[str, str] = {}
+
+    def find(x: str) -> str:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for pair in pairs:
+        if len(pair) != 2:
+            continue
+        a, b = find(pair[0]), find(pair[1])
+        if a != b:
+            parent[max(a, b)] = min(a, b)
+    groups: dict[str, list[str]] = {}
+    for x in parent:
+        groups.setdefault(find(x), []).append(x)
+    return sorted((sorted(g) for g in groups.values()), key=lambda g: g[0])
+
+
+def _dtq_value_counts(values, key: str) -> list[dict]:
+    """[{key: value, count}] for a list of values, count desc then value."""
+    counts: dict = {}
+    for v in values:
+        counts[v] = counts.get(v, 0) + 1
+    return sorted(
+        ({key: v, "count": c} for v, c in counts.items()),
+        key=lambda x: (-x["count"], x[key] is None, str(x[key])),
+    )
+
+
+def _dtq_experiment_diagnostics(
+    conn, experiment_ids: list[str], organism_name: str | None,
+) -> tuple[list[str], list[str]]:
+    """(not_found_experiments, not_matched_experiments) for `experiment_ids`:
+    unknown ids / known ids that are not a DE experiment of the organism."""
+    rows = conn.execute_query(
+        "UNWIND $experiment_ids AS eid\n"
+        "OPTIONAL MATCH (e:Experiment {id: eid})\n"
+        "RETURN collect(CASE WHEN e IS NOT NULL THEN eid END) AS found,\n"
+        "       collect(CASE WHEN e IS NULL THEN eid END) AS not_found_experiments,\n"
+        "       collect(CASE WHEN e IS NOT NULL AND ($organism_name IS NULL\n"
+        "                 OR e.organism_name <> $organism_name\n"
+        "                 OR e.data_caveats IS NULL) THEN eid END)\n"
+        "         AS not_matched_experiments",
+        experiment_ids=experiment_ids, organism_name=organism_name,
+    )
+    row = rows[0] if rows else {}
+    nf = set(row.get("not_found_experiments") or [])
+    nm = set(row.get("not_matched_experiments") or [])
+    return ([e for e in experiment_ids if e in nf],
+            [e for e in experiment_ids if e in nm and e not in nf])
+
+
+@listify_bare_str
+def de_table_qc(
+    locus_tags: list[str],
+    organism: str | None = None,
+    experiment_ids: list[str] | None = None,
+    treatment_type: list[str] | None = None,
+    background_factors: list[str] | None = None,
+    omics_type: list[str] | None = None,
+    table_scope: list[str] | None = None,
+    publication_dois: list[str] | None = None,
+    summary: bool = False,
+    verbose: bool = False,
+    limit: int | None = None,
+    offset: int = 0,
+    *,
+    conn: GraphConnection | None = None,
+) -> dict:
+    """Check DE tables against target genes (presence only, never values).
+
+    One organism per call. Scope = that organism's DE experiments, narrowed
+    by `experiment_ids` and the filters. One row per experiment × time
+    point (a "table"), sorted by experiment_id then timepoint_order. The
+    envelope and `by_target` are computed from the whole scope before
+    `offset` / `limit` page the rows, so `total_matching` is the row count.
+    No row or envelope key carries a target's log2FC, p-value or
+    expression status.
+
+    `organism` is optional. Omitted, it is inferred from the known
+    locus_tags. Given, every known locus_tag must belong to it. Unknown tags
+    go to `not_found`; when every tag is unknown the call returns zero rows
+    with `organism_name` None.
+
+    Returns dict with keys: organism_name, total_matching, experiment_count,
+    targets_found, by_data_caveat, by_fold_change_provenance,
+    by_table_scope, by_omics_type, by_absent_gene_means,
+    unreviewed_experiment_count, caveat_descriptions, by_target,
+    targets_never_reported, not_found, not_matched, not_found_experiments,
+    not_matched_experiments, warnings, returned, truncated, offset, results.
+
+    by_data_caveat: [{data_caveat, count}] and by_fold_change_provenance:
+    [{fold_change_provenance, count}] count experiments; by_table_scope
+    [{table_scope, count}], by_omics_type [{omics_type, count}] and
+    by_absent_gene_means [{absent_gene_means, count}] count rows; all count
+    desc. unreviewed_experiment_count: experiments in scope without a
+    data_caveats_reviewed_on date. caveat_descriptions: {caveat: text} for
+    each caveat present in scope ({} when none).
+    by_target: every found target (no cap), each {locus_tag,
+    tables_in_scope, tables_reported, tables_low_signal,
+    tables_duplicated_with_paralog, tables_missing_with_reported_paralog},
+    sorted by tables_reported asc, then the two paralog counts summed desc,
+    then locus_tag. tables_low_signal is None when no table in scope has a
+    low_signal_basis. targets_never_reported: found targets with no edge in
+    any table in scope. not_found: tags with no Gene. not_matched: every
+    found tag when the scope holds no table. not_found_experiments /
+    not_matched_experiments: `experiment_ids` entries that are unknown /
+    known but not a DE experiment of the organism ([] without
+    experiment_ids). warnings: closed-vocabulary filter values matching
+    nothing, the caveated experiments in scope, tags differing from a real
+    locus_tag only by case.
+
+    Per row (compact): experiment_id, experiment_name, publication_doi,
+    omics_type, table_scope, treatment_type, timepoint, timepoint_order,
+    timepoint_hours, data_caveats, fold_change_provenance, fold_change_type,
+    data_caveats_reviewed_on, reported_gene_count, negative_fraction,
+    median_log2fc, max_abs_log2fc, large_fc_not_significant_count,
+    extreme_fc_count, low_signal_count (None when the experiment has no
+    low_signal_basis: not assessed, not zero), absent_gene_means,
+    targets_total, targets_reported, targets_low_signal (None without
+    low_signal_basis), paralog_identical_groups (connected groups of
+    paralogs with identical log2FC and adjusted p-value at this time point,
+    zero-fold-change ties excluded), absent_genes_with_reported_paralog
+    (all_detected_genes tables only, else None), targets_duplicated_with_paralog,
+    missing_targets_with_reported_paralog.
+    Per row (verbose adds): data_notes, table_scope_detail,
+    low_signal_basis, missing_targets, target_paralog_flags
+    ([{locus_tag, paralog, kind}], kind 'duplicated' or 'collapsed'),
+    paralog_identical_group_members (at most 20 groups),
+    paralog_identical_group_members_truncated.
+
+    absent_gene_means (what a missing gene means in that table):
+    'not_detected', 'not_on_array', 'not_significant',
+    'not_significant_or_not_on_array', 'not_significant_or_not_detected',
+    'outside_published_subset', or 'unknown'.
+
+    summary=True is sugar for limit=0: results is [], returned=0.
+
+    Raises:
+        ValueError: if locus_tags is empty; if `organism` matches no
+            organism, several organisms, or a taxon without genes; if the
+            known locus_tags span more than one organism (`organism`
+            omitted); if a known locus_tag belongs to an organism other than
+            `organism`.
+    """
+    if not locus_tags:
+        raise ValueError(
+            "locus_tags must not be empty. "
+            "Use resolve_gene or genes_by_function to find locus_tags."
+        )
+    if summary:
+        limit = 0
+    conn = _default_conn(conn)
+
+    warnings = _closed_vocab_warnings(
+        conn, treatment_type=treatment_type,
+        background_factors=background_factors, omics_type=omics_type,
+        table_scope=table_scope,
+    )
+
+    # 1. Target resolution + organism gate (one organism per call).
+    t_cypher, t_params = build_de_table_qc_targets(locus_tags=locus_tags)
+    t_rows = conn.execute_query(t_cypher, **t_params)
+    t_row = t_rows[0] if t_rows else {}
+    not_found = list(t_row.get("not_found") or [])
+    org_by_tag: dict[str, str] = {}
+    for f in t_row.get("found") or []:
+        org_by_tag.setdefault(f["locus_tag"], f.get("organism_name"))
+    found = [lt for lt in dict.fromkeys(locus_tags) if lt in org_by_tag]
+
+    if organism:
+        organism_name = _validate_organism_inputs(organism, None, None, conn)
+        foreign = [(lt, org_by_tag[lt]) for lt in found
+                   if org_by_tag[lt] != organism_name]
+        if foreign:
+            raise ValueError(_foreign_locus_tags_message(
+                organism_name, foreign,
+                "de_table_qc checks one organism per call."))
+    else:
+        tags_by_org: dict[str, list[str]] = {}
+        for lt in found:
+            tags_by_org.setdefault(org_by_tag[lt], []).append(lt)
+        if len(tags_by_org) > 1:
+            named = "; ".join(
+                f"{org}: {', '.join(tags)}"
+                for org, tags in sorted(tags_by_org.items()))
+            raise ValueError(
+                f"locus_tags span multiple organisms ({named}) — "
+                "de_table_qc checks one organism per call; call once per "
+                "organism.")
+        organism_name = next(iter(tags_by_org), None)
+
+    warnings += _case_mismatch_warnings(conn, not_found)
+
+    # 2. Scope + statistics + presence (one row per experiment × time point).
+    main_rows: list[dict] = []
+    if organism_name is not None and found:
+        m_cypher, m_params = build_de_table_qc(
+            locus_tags=found, organism_name=organism_name,
+            experiment_ids=experiment_ids, treatment_type=treatment_type,
+            background_factors=background_factors, omics_type=omics_type,
+            table_scope=table_scope, publication_dois=publication_dois,
+        )
+        main_rows = [dict(r) for r in conn.execute_query(m_cypher, **m_params)]
+    main_rows.sort(key=lambda r: (str(r.get("experiment_id")),
+                                  r.get("timepoint_order") or 0))
+
+    if experiment_ids:
+        not_found_experiments, not_matched_experiments = (
+            _dtq_experiment_diagnostics(conn, experiment_ids, organism_name))
+    else:
+        not_found_experiments, not_matched_experiments = [], []
+
+    scoped_ids = list(dict.fromkeys(r["experiment_id"] for r in main_rows))
+
+    # 3-5. Paralog hints over the scoped experiments (skipped on empty scope).
+    pairs_by_key: dict[tuple, list[list[str]]] = {}
+    paralog_hits: dict[str, dict[tuple, list[str]]] = {}
+    absent_by_key: dict[tuple, int] = {}
+    if scoped_ids:
+        p_cypher, p_params = build_de_table_qc_identical_pairs(
+            experiment_ids=scoped_ids)
+        for r in conn.execute_query(p_cypher, **p_params):
+            pairs_by_key[(r["experiment_id"], r["timepoint_order"])] = [
+                list(p) for p in (r.get("identical_pairs") or [])]
+        tp_cypher, tp_params = build_de_table_qc_target_paralogs(
+            locus_tags=found, experiment_ids=scoped_ids)
+        for r in conn.execute_query(tp_cypher, **tp_params):
+            hits = paralog_hits.setdefault(r["locus_tag"], {})
+            for h in r.get("paralog_hits") or []:
+                if not h:
+                    continue
+                key = (h.get("experiment_id"), h.get("timepoint_order"))
+                plist = hits.setdefault(key, [])
+                if h.get("paralog") not in plist:
+                    plist.append(h.get("paralog"))
+        a_cypher, a_params = build_de_table_qc_absent_with_paralog(
+            experiment_ids=scoped_ids)
+        for r in conn.execute_query(a_cypher, **a_params):
+            absent_by_key[(r["experiment_id"], r["timepoint_order"])] = (
+                r.get("absent_genes_with_reported_paralog") or 0)
+
+    found_set = set(found)
+    any_basis = any(r.get("low_signal_basis") for r in main_rows)
+    per_target = {lt: {
+        "locus_tag": lt, "tables_in_scope": len(main_rows),
+        "tables_reported": 0,
+        "tables_low_signal": 0 if any_basis else None,
+        "tables_duplicated_with_paralog": 0,
+        "tables_missing_with_reported_paralog": 0,
+    } for lt in found}
+
+    results: list[dict] = []
+    for raw in main_rows:
+        key = (raw["experiment_id"], raw["timepoint_order"])
+        reported = [lt for lt in dict.fromkeys(raw.get("reported_targets") or [])
+                    if lt in found_set]
+        reported_set = set(reported)
+        missing = [lt for lt in found if lt not in reported_set]
+        has_basis = bool(raw.get("low_signal_basis"))
+        low_signal_set = set(raw.get("low_signal_targets") or []) & found_set
+        pairs = pairs_by_key.get(key, [])
+        groups = _union_find_groups(pairs)
+        paired_partners: dict[str, list[str]] = {}
+        for a, b in (p for p in pairs if len(p) == 2):
+            paired_partners.setdefault(a, []).append(b)
+            paired_partners.setdefault(b, []).append(a)
+        duplicated = [lt for lt in reported if lt in paired_partners]
+        collapsed = {
+            lt: paralog_hits.get(lt, {}).get(key, []) for lt in missing
+        }
+        collapsed = {lt: ps for lt, ps in collapsed.items() if ps}
+
+        for lt in reported:
+            per_target[lt]["tables_reported"] += 1
+        if any_basis:
+            for lt in low_signal_set:
+                per_target[lt]["tables_low_signal"] += 1
+        for lt in duplicated:
+            per_target[lt]["tables_duplicated_with_paralog"] += 1
+        for lt in collapsed:
+            per_target[lt]["tables_missing_with_reported_paralog"] += 1
+
+        row = {
+            "experiment_id": raw.get("experiment_id"),
+            "experiment_name": raw.get("experiment_name"),
+            "publication_doi": raw.get("publication_doi"),
+            "omics_type": raw.get("omics_type"),
+            "table_scope": raw.get("table_scope"),
+            "treatment_type": raw.get("treatment_type"),
+            "timepoint": raw.get("timepoint"),
+            "timepoint_order": raw.get("timepoint_order"),
+            "timepoint_hours": raw.get("timepoint_hours"),
+            "data_caveats": raw.get("data_caveats"),
+            "fold_change_provenance": raw.get("fold_change_provenance"),
+            "fold_change_type": raw.get("fold_change_type"),
+            "data_caveats_reviewed_on": raw.get("data_caveats_reviewed_on"),
+            "reported_gene_count": raw.get("reported_gene_count"),
+            "negative_fraction": raw.get("negative_fraction"),
+            "median_log2fc": raw.get("median_log2fc"),
+            "max_abs_log2fc": raw.get("max_abs_log2fc"),
+            "large_fc_not_significant_count": raw.get(
+                "large_fc_not_significant_count"),
+            "extreme_fc_count": raw.get("extreme_fc_count"),
+            "low_signal_count": (raw.get("low_signal_count_raw")
+                                 if has_basis else None),
+            "absent_gene_means": _ABSENT_GENE_MEANS.get(
+                (raw.get("table_scope"), raw.get("omics_type")), "unknown"),
+            "targets_total": len(found),
+            "targets_reported": len(reported),
+            "targets_low_signal": len(low_signal_set) if has_basis else None,
+            "paralog_identical_groups": len(groups),
+            "absent_genes_with_reported_paralog": (
+                absent_by_key.get(key, 0)
+                if raw.get("table_scope") == "all_detected_genes" else None),
+            "targets_duplicated_with_paralog": len(duplicated),
+            "missing_targets_with_reported_paralog": len(collapsed),
+        }
+        if verbose:
+            flags = [
+                {"locus_tag": lt, "paralog": p, "kind": "duplicated"}
+                for lt in duplicated for p in paired_partners[lt]
+            ] + [
+                {"locus_tag": lt, "paralog": p, "kind": "collapsed"}
+                for lt, ps in collapsed.items() for p in ps
+            ]
+            row.update({
+                "data_notes": raw.get("data_notes"),
+                "table_scope_detail": raw.get("table_scope_detail"),
+                "low_signal_basis": raw.get("low_signal_basis"),
+                "missing_targets": missing,
+                "target_paralog_flags": flags,
+                "paralog_identical_group_members": groups[:_DTQ_PARALOG_GROUP_CAP],
+                "paralog_identical_group_members_truncated": (
+                    len(groups) > _DTQ_PARALOG_GROUP_CAP),
+            })
+        results.append(row)
+
+    # Envelope from the full scope (C7), then page.
+    first_by_exp: dict[str, dict] = {}
+    for r in results:
+        first_by_exp.setdefault(r["experiment_id"], r)
+    exps = list(first_by_exp.values())
+    caveats_present = list(dict.fromkeys(
+        c for e in exps for c in (e.get("data_caveats") or [])))
+    caveat_descriptions: dict[str, str] = {}
+    if caveats_present:
+        descs = _read_vocab_values(
+            conn, "Experiment", "data_caveats", "node")["value_descriptions"]
+        caveat_descriptions = {
+            c: descs[c] for c in sorted(caveats_present) if c in descs}
+    _append_caveat_warning(warnings, _format_caveat_warning(
+        [(e["experiment_id"], e.get("data_caveats") or []) for e in exps]))
+
+    by_target = sorted(
+        per_target.values() if results else [],
+        key=lambda t: (
+            t["tables_reported"],
+            -(t["tables_missing_with_reported_paralog"]
+              + t["tables_duplicated_with_paralog"]),
+            t["locus_tag"],
+        ),
+    )
+    total = len(results)
+    page = results[offset:] if limit is None else results[offset:offset + limit]
+    return {
+        "organism_name": organism_name,
+        "total_matching": total,
+        "experiment_count": len(exps),
+        "targets_found": len(found),
+        "by_data_caveat": _dtq_value_counts(
+            [c for e in exps for c in (e.get("data_caveats") or [])],
+            "data_caveat"),
+        "by_fold_change_provenance": _dtq_value_counts(
+            [v for e in exps for v in (e.get("fold_change_provenance") or [])],
+            "fold_change_provenance"),
+        "by_table_scope": _dtq_value_counts(
+            [r["table_scope"] for r in results], "table_scope"),
+        "by_omics_type": _dtq_value_counts(
+            [r["omics_type"] for r in results], "omics_type"),
+        "by_absent_gene_means": _dtq_value_counts(
+            [r["absent_gene_means"] for r in results], "absent_gene_means"),
+        "unreviewed_experiment_count": sum(
+            1 for e in exps if not e.get("data_caveats_reviewed_on")),
+        "caveat_descriptions": caveat_descriptions,
+        "by_target": by_target,
+        "targets_never_reported": [
+            lt for lt in found if results
+            and per_target[lt]["tables_reported"] == 0],
+        "not_found": not_found,
+        "not_matched": list(found) if not results else [],
+        "not_found_experiments": not_found_experiments,
+        "not_matched_experiments": not_matched_experiments,
+        "warnings": warnings,
+        "returned": len(page),
+        "truncated": total > offset + len(page),
+        "offset": offset,
+        "results": page,
     }
 
 
@@ -8749,6 +9410,10 @@ def pathway_enrichment(
     Returns an EnrichmentResult. Callers who need the MCP-dict envelope
     should call result.to_envelope(...).
 
+    The envelope's ``warnings`` names the tested experiments that carry
+    data caveats (see list_filter_values(filter_type='data_caveats') or
+    de_table_qc); experiments that produced no test are not checked.
+
     Raises ValueError when the ontology cannot carry a filter you set, when
     an InterPro run omits interpro_type, when a BRITE run omits tree, when
     every requested experiment_id is unknown, or when level is out of
@@ -8911,6 +9576,11 @@ def pathway_enrichment(
     skipped.sort(key=lambda s: (s["cluster"], s["reason"]))
     result.clusters_skipped = skipped
 
+    tested_experiments = sorted({
+        (inputs.cluster_metadata.get(c) or {}).get("experiment_id")
+        for c in produced} - {None})
+    _add_inputs_warning(inputs, _caveat_warning(conn, tested_experiments))
+
     result.params = {
         "organism": organism, "ontology": ontology,
         "level": level, "term_ids": term_ids, "tree": tree,
@@ -9003,7 +9673,12 @@ def cluster_enrichment(
     range for ontology. An analysis_id that EXISTS and matches `organism`
     but yields zero cluster→gene rows does NOT raise — it returns a
     well-formed empty result (``total_matching=0``) with a `warnings`
-    entry naming the analysis (llm-review 2b.3 Task 5 carried-over item).
+    entry naming the analysis.
+
+    The envelope's ``warnings`` names the DE experiments the analysis was
+    built from that carry data caveats (see list_filter_values(
+    filter_type='data_caveats') or de_table_qc). An analysis with no linked
+    experiment (e.g. a genomic-island analysis) is not checked.
     """
     if ontology not in ALL_ONTOLOGIES:
         raise ValueError(f"Invalid ontology '{ontology}'. Valid: {ALL_ONTOLOGIES}")
@@ -9065,6 +9740,7 @@ def cluster_enrichment(
             f"analysis_id not found: '{analysis_id}'. "
             f"Get ids from list_clustering_analyses(organism='{organism_name}')."
         )
+    _add_inputs_warning(inputs, _analysis_caveat_warning(conn, analysis_id))
 
     default_bg = inputs.background
     if background == "cluster_union":
@@ -9208,6 +9884,25 @@ def cluster_enrichment(
         _enrichment_trust_params(ontology, trust_filters, interpro_type)
     )
     return result
+
+
+def _add_inputs_warning(inputs, warning: str | None) -> None:
+    """Append `warning` to the enrichment inputs' warnings (threaded into
+    the envelope by EnrichmentResult.to_envelope)."""
+    if warning:
+        inputs.warnings = [*(getattr(inputs, "warnings", None) or []), warning]
+
+
+def _analysis_caveat_warning(conn, analysis_id: str) -> str | None:
+    """Caveat warning for the experiments a clustering analysis was built
+    from (ExperimentHasClusteringAnalysis); None when none is linked."""
+    rows = conn.execute_query(
+        "MATCH (e:Experiment)-[:ExperimentHasClusteringAnalysis]->"
+        "(:ClusteringAnalysis {id: $analysis_id})\n"
+        "RETURN e.id AS experiment_id ORDER BY experiment_id",
+        analysis_id=analysis_id,
+    ) or []
+    return _caveat_warning(conn, [r.get("experiment_id") for r in rows])
 
 
 def _cluster_enrichment_params_dict(

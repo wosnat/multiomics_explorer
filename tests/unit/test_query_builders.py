@@ -4184,7 +4184,8 @@ class TestBuildDifferentialExpressionByGeneCompactProduct:
         cypher, _ = build_differential_expression_by_gene(verbose=True)
         assert cypher.count("g.product AS product") == 1
 
-    def test_compact_has_16_return_keys(self):
+    def test_compact_has_17_return_keys(self):
+        # 16 -> 17: low_signal_reason (DE table quality surface)
         cypher, _ = build_differential_expression_by_gene(verbose=False)
         ret = cypher.split("RETURN", 1)[1].split("ORDER BY", 1)[0]
         aliases = re.findall(r"\bAS (\w+)", ret)
@@ -4193,7 +4194,7 @@ class TestBuildDifferentialExpressionByGeneCompactProduct:
             "treatment_type", "timepoint", "timepoint_hours",
             "timepoint_order", "log2fc", "padj", "rank", "rank_up",
             "rank_down", "expression_status", "growth_phase",
-            "control_timing",
+            "control_timing", "low_signal_reason",
         ]
 
 

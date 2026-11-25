@@ -21,6 +21,7 @@ docs://tools/differential_expression_by_ortholog; summary=True first.
 | growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
+| exclude_low_signal | bool | False | If true, drop rows the KG flags low signal (row low_signal_reason set). Absent flag = passed or not assessed; check the experiment's low_signal_basis (list_experiments verbose). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -33,7 +34,7 @@ docs://tools/differential_expression_by_ortholog; summary=True first.
 ### Envelope
 
 ```expected-keys
-total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, warnings, results
+total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, low_signal_row_count, low_signal_excluded_count, warnings, results
 ```
 
 - **total_matching** (int): Gene x experiment x timepoint rows matching all filters
@@ -60,7 +61,9 @@ total_matching, matching_genes, matching_groups, experiment_count, median_abs_lo
 - **not_found_experiments** (list[string]): Experiment IDs not found in KG
 - **not_matched_experiments** (list[string]): Experiments that exist but have 0 expression edges to group members
 - **resolved_aliases** (object): Bare group_ids (e.g. 'CK_00000570', 'COG0592@2') coerced to canonical prefixed form, {input: [canonical]}. Empty when none were coerced.
-- **warnings** (list[string]): Advisory diagnostics; empty when clean. Never changes which rows are returned.
+- **low_signal_row_count** (int): Matching gene rows the KG flags low signal (e.g. 0). Tables without a low_signal_basis are never flagged.
+- **low_signal_excluded_count** (int | None): Gene rows dropped by exclude_low_signal=True (e.g. 0). Present only when exclude_low_signal is on.
+- **warnings** (list[string]): Advisory diagnostics (incl. one naming result experiments that carry data caveats); empty when clean. Never changes which rows are returned.
 
 ### Per-result fields
 
@@ -131,6 +134,7 @@ Step 3 (if detail needed): genes_by_homolog_group(group_ids=[...], organisms=["M
 ```
 search_homolog_groups → differential_expression_by_ortholog
 gene_homologs → differential_expression_by_ortholog
+differential_expression_by_ortholog (top_experiments[].data_caveats) → de_table_qc(locus_tags=[...], experiment_ids=[...]) once per organism — check the caveated tables against the member genes
 genes_by_homolog_group (triage) → differential_expression_by_ortholog
 differential_expression_by_ortholog → list_experiments(experiment_ids=[...], verbose=True) for partner roles — the row's `coculture_partner` is a flat list of every organism sharing the culture (treatment and background partners); `coculture_partners[].role` tells them apart
 differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) → differential_expression_by_gene per organism (per-gene detail behind a group × experiment row; loop it in Python per docs://guide/python_api)
@@ -145,6 +149,10 @@ differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) 
 - MCP: pass `organisms` as a list (['MED4']) — a bare string is rejected by the schema (the Python API accepts it as one element).
 
 - This tool does NOT enforce single organism — that is the point
+
+- A `warnings` entry naming experiments with data caveats means some group × experiment rows come from tables with a known problem; `top_experiments[].data_caveats` / `fold_change_provenance` carry the curation per experiment (meanings: list_filter_values(filter_type='data_caveats')). Provenance is not a warning.
+
+- `exclude_low_signal=True` drops edges carrying `low_signal_reason` before the per-status gene counts are made (`low_signal_excluded_count` says how many). An unflagged edge passed the check or sits in an experiment with no `low_signal_basis` (never assessed); `low_signal_row_count` counts flagged edges in scope.
 
 - Results are group × experiment × timepoint (gene counts), not individual genes. For per-gene detail take the group's members from genes_by_homolog_group and call differential_expression_by_gene once per organism (docs://guide/python_api shows the loop).
 
@@ -164,7 +172,7 @@ differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) 
 from multiomics_explorer import differential_expression_by_ortholog
 
 result = differential_expression_by_ortholog(group_ids=...)
-# returns dict with keys: total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, warnings, results
+# returns dict with keys: total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, low_signal_row_count, low_signal_excluded_count, warnings, results
 ```
 
 Use package import for bulk data extraction in scripts.
