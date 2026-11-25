@@ -1,9 +1,9 @@
 by_cluster_type:
 - cluster_type: genomic_island
   count: 11
-- cluster_type: time_course
-  count: 3
 - cluster_type: condition_comparison
+  count: 3
+- cluster_type: time_course
   count: 3
 - cluster_type: diel
   count: 2
@@ -39,7 +39,7 @@ by_metric_type:
 - count: 2
   metric_type: antisense_tss_count
 - count: 2
-  metric_type: has_primary_tss
+  metric_type: cell_abundance_biovolume_normalized
 by_metric_type_truncated: true
 by_organism_type:
 - count: 116

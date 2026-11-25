@@ -2,27 +2,27 @@ by_annotation_state:
 - annotation_state: informative_multi
   count: 2
 by_annotation_type:
+- annotation_type: brite
+  count: 2
+- annotation_type: cog_category
+  count: 2
+- annotation_type: cyanorak_role
+  count: 2
 - annotation_type: go_bp
   count: 2
 - annotation_type: go_cc
   count: 2
-- annotation_type: pfam
-  count: 2
-- annotation_type: cog_category
+- annotation_type: interpro
   count: 2
 - annotation_type: kegg
   count: 2
-- annotation_type: brite
-  count: 2
-- annotation_type: cyanorak_role
+- annotation_type: pfam
   count: 2
 - annotation_type: tigr_role
   count: 2
-- annotation_type: interpro
-  count: 2
-- annotation_type: go_mf
-  count: 1
 - annotation_type: ec
+  count: 1
+- annotation_type: go_mf
   count: 1
 - annotation_type: ncbifam
   count: 1

@@ -1,19 +1,19 @@
 by_analysis:
+- analysis_id: clustering_analysis:gb-2010-11-5-r54:decay_clusters
+  count: 1
+- analysis_id: clustering_analysis:ismej.2011.49:med4_iron_response_clusters
+  count: 1
+- analysis_id: clustering_analysis:ismej.2011.49:mit9313_iron_response_clusters
+  count: 1
 - analysis_id: clustering_analysis:j.cell.2022.12.006:med4_genomic_islands
   count: 1
-- analysis_id: clustering_analysis:gb-2010-11-5-r54:decay_clusters
+- analysis_id: clustering_analysis:j.cell.2022.12.006:mit9313_genomic_islands
   count: 1
 - analysis_id: clustering_analysis:journal.pone.0005135:med4_diel_clusters
   count: 1
 - analysis_id: clustering_analysis:msb4100087:med4_kmeans_nstarvation
   count: 1
-- analysis_id: clustering_analysis:ismej.2011.49:med4_iron_response_clusters
-  count: 1
-- analysis_id: clustering_analysis:j.cell.2022.12.006:mit9313_genomic_islands
-  count: 1
 - analysis_id: clustering_analysis:msb4100087:mit9313_kmeans_nstarvation
-  count: 1
-- analysis_id: clustering_analysis:ismej.2011.49:mit9313_iron_response_clusters
   count: 1
 by_background_factors:
 - background_factor: axenic
@@ -42,13 +42,13 @@ by_treatment_type:
 - count: 2
   treatment_type: genomic_analysis
 - count: 2
-  treatment_type: nitrogen
-- count: 2
   treatment_type: iron
-- count: 1
-  treatment_type: rna_decay
+- count: 2
+  treatment_type: nitrogen
 - count: 1
   treatment_type: diel
+- count: 1
+  treatment_type: rna_decay
 case_id: gene_clusters_by_gene_mixed_organisms
 genes_with_clusters: 2
 genes_without_clusters: 0

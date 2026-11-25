@@ -209,9 +209,9 @@ top_categories:
 - count: 48
   gene_category: Stress response and adaptation
 - count: 31
-  gene_category: Unknown
-- count: 31
   gene_category: Photosynthesis
+- count: 31
+  gene_category: Unknown
 - count: 30
   gene_category: Translation
 - count: 28

@@ -49,9 +49,9 @@ by_metric:
   - Extracellular
   - Unknown
   by_category:
-  - category: Periplasmic
-    count: 3
   - category: Outer Membrane
+    count: 3
+  - category: Periplasmic
     count: 3
   count: 6
   derived_metric_id: derived_metric:science.1243457:s3_mit9313_vesicle_proteome:predicted_subcellular_localization

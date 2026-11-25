@@ -65,13 +65,13 @@ by_metric:
   by_category:
   - category: Unknown
     count: 15
-  - category: Extracellular
-    count: 3
-  - category: Periplasmic
-    count: 3
   - category: Cytoplasmic
     count: 3
+  - category: Extracellular
+    count: 3
   - category: Outer Membrane
+    count: 3
+  - category: Periplasmic
     count: 3
   count: 27
   derived_metric_id: derived_metric:science.1243457:s3_mit9313_vesicle_proteome:predicted_subcellular_localization
@@ -115,9 +115,9 @@ top_categories:
 - count: 12
   gene_category: Unknown
 - count: 9
-  gene_category: Stress response and adaptation
-- count: 9
   gene_category: Cell wall and membrane
+- count: 9
+  gene_category: Stress response and adaptation
 - count: 6
   gene_category: Translation
 - count: 4

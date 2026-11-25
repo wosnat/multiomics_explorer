@@ -1,9 +1,9 @@
 by_cluster_type:
-- cluster_type: genomic_island
-  count: 1
 - cluster_type: decay_pattern
   count: 1
 - cluster_type: diel
+  count: 1
+- cluster_type: genomic_island
   count: 1
 - cluster_type: time_course
   count: 1

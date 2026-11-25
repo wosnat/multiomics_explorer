@@ -21658,9 +21658,10 @@ class TestListExperimentsControlTiming:
             self._summary_result(), self._summary_result(),
         ]
         out = api.list_experiments(summary=True, conn=mock_conn)
+        # equal counts sort by value (_rename_freq tie-break)
         assert out["by_control_timing"] == [
-            {"control_timing": "matched", "count": 1},
             {"control_timing": "baseline", "count": 1},
+            {"control_timing": "matched", "count": 1},
         ]
 
     def test_by_control_timing_empty_when_absent(self, mock_conn, monkeypatch):
@@ -27617,3 +27618,25 @@ class TestListOrganismInputsDiagnostics28:
             {"input": "AltDE", "names": [_ALTDE]},
             {"input": "Bogus", "names": []},
         ]
+
+
+class TestRenameFreqTieBreak:
+    """_rename_freq: count desc, ties by value (None last) — stable across rebuilds."""
+
+    def test_ties_sorted_by_value(self):
+        rows = [{"item": "matched", "count": 1}, {"item": "baseline", "count": 1},
+                {"item": "mixed", "count": 3}]
+        assert api._rename_freq(rows, "control_timing") == [
+            {"control_timing": "mixed", "count": 3},
+            {"control_timing": "baseline", "count": 1},
+            {"control_timing": "matched", "count": 1},
+        ]
+
+    def test_none_sorts_last_among_ties(self):
+        rows = [{"item": None, "count": 2}, {"item": "b", "count": 2},
+                {"item": "a", "count": 2}]
+        assert [r["k"] for r in api._rename_freq(rows, "k")] == ["a", "b", None]
+
+    def test_input_order_does_not_matter(self):
+        rows = [{"item": x, "count": 1} for x in ("c", "a", "b")]
+        assert api._rename_freq(rows, "k") == api._rename_freq(list(reversed(rows)), "k")

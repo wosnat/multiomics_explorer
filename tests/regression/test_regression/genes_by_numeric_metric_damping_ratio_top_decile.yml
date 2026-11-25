@@ -340,7 +340,7 @@ top_categories:
 - count: 3
   gene_category: Unknown
 - count: 2
-  gene_category: Stress response and adaptation
+  gene_category: Nucleotide metabolism
 total_derived_metrics: 1
 total_genes: 32
 total_matching: 32

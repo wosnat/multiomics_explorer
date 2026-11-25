@@ -199,11 +199,14 @@ def _chunk_locus_tags(locus_tags: list[str]) -> list[list[str]]:
 
 
 def _rename_freq(freq_list: list[dict], key_name: str) -> list[dict]:
-    """Rename APOC ``{item, count}`` rows to ``{<key_name>, count}``, sorted desc by count."""
+    """Rename APOC ``{item, count}`` rows to ``{<key_name>, count}``, sorted desc by count.
+
+    Ties sort by the value (``None`` last), so the order does not depend on
+    storage order and stays stable across KG rebuilds.
+    """
     return sorted(
         [{key_name: f["item"], "count": f["count"]} for f in freq_list],
-        key=lambda x: x["count"],
-        reverse=True,
+        key=lambda x: (-x["count"], x[key_name] is None, str(x[key_name])),
     )
 
 
