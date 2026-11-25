@@ -148,6 +148,7 @@ def _substitute_params(cypher: str, params: dict) -> str:
 # Also includes sparse/future-proofed properties that exist in the schema
 # but are not yet populated on all nodes (e.g. p_value on Gene_in_gene_cluster).
 _KNOWN_MAP_KEYS = {
+    "ls",  # low_signal_reason alias in DE-by-ortholog summary rows
     "org", "cat", "lt", "cnt", "terms", "srcs", "gid",
     "org_input", "tt", "bfs", "ts", "gp", "eid", "status", "log2fc", "m",
     "tpo", "tph", "tp", "nf_raw", "ng_raw", "nm_raw",

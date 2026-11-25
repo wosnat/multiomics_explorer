@@ -2003,8 +2003,10 @@ def de_table_qc_scenarios():
             dict(locus_tags=_QC_MED4_TAGS, offset=fx.OFFSET_PAST_END),
             input_ids=_QC_MED4_TAGS),
         Scenario(
-            "summary_only",
-            dict(locus_tags=_QC_MED4_TAGS, summary=True),
+            # small detail page, not summary=True: the harness reads empty
+            # results as an empty match (summary coverage: TestDeTableQcLive)
+            "small_page",
+            dict(locus_tags=_QC_MED4_TAGS, limit=5),
             input_ids=_QC_MED4_TAGS),
         Scenario(
             "organism_mismatch",

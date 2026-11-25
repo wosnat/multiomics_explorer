@@ -6004,7 +6004,7 @@ def differential_expression_by_gene(
         rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count,
         rows_by_treatment_type, rows_by_background_factors,
         by_table_scope, rows_by_growth_phase, top_categories, experiments,
-        low_signal_row_count, low_signal_excluded_count (only when
+        low_signal_row_count, low_signal_excluded_count (None unless
         exclude_low_signal=True), returned, truncated, not_found,
         no_expression, filtered_out, warnings, not_found_experiments,
         not_matched_experiments, results.
@@ -6261,9 +6261,9 @@ def differential_expression_by_gene(
         "top_categories": top_categories,
         "experiments": experiments,
         "low_signal_row_count": global_raw.get("low_signal_row_count") or 0,
-        **({"low_signal_excluded_count":
-            global_raw.get("low_signal_excluded_count") or 0}
-           if exclude_low_signal else {}),
+        "low_signal_excluded_count": (
+            (global_raw.get("low_signal_excluded_count") or 0)
+            if exclude_low_signal else None),
         "not_found": not_found,
         "no_expression": no_expression,
         "filtered_out": filtered_out,
@@ -6307,7 +6307,7 @@ def differential_expression_by_ortholog(
     by_organism, rows_by_status, rows_by_treatment_type,
     rows_by_background_factors, by_table_scope, rows_by_growth_phase,
     top_groups, top_experiments, low_signal_row_count,
-    low_signal_excluded_count (only when exclude_low_signal=True),
+    low_signal_excluded_count (None unless exclude_low_signal=True),
     not_found_groups, not_matched_groups,
     not_found_organisms, not_matched_organisms,
     not_found_experiments, not_matched_experiments, resolved_aliases,
@@ -6538,9 +6538,9 @@ def differential_expression_by_ortholog(
         ),
         "top_experiments": top_experiments,
         "low_signal_row_count": global_raw.get("low_signal_row_count") or 0,
-        **({"low_signal_excluded_count":
-            global_raw.get("low_signal_excluded_count") or 0}
-           if exclude_low_signal else {}),
+        "low_signal_excluded_count": (
+            (global_raw.get("low_signal_excluded_count") or 0)
+            if exclude_low_signal else None),
         "not_found_groups": not_found_groups,
         "not_matched_groups": not_matched_groups,
         "not_found_organisms": not_found_organisms,
@@ -6773,9 +6773,9 @@ def gene_response_profile(
         "not_found": not_found,
         "no_expression": no_expression,
         "filtered_out": filtered_out,
-        **({"low_signal_excluded_count":
-            env_row.get("low_signal_excluded_count") or 0}
-           if exclude_low_signal else {}),
+        "low_signal_excluded_count": (
+            (env_row.get("low_signal_excluded_count") or 0)
+            if exclude_low_signal else None),
         "warnings": warnings,
         "returned": len(results),
         "offset": offset,

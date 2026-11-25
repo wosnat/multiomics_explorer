@@ -6376,5 +6376,7 @@ class TestDeTableQualityExtensionsLive:
             conn=conn)
         assert any("carry data caveats" in w and _DTQ_AHARONOVICH in w
                    for w in out["warnings"])
+        # low_signal_reason is sparse: present only on flagged rows
         for r in out["results"]:
-            assert "low_signal_reason" in r
+            assert r.get("low_signal_reason") in (
+                None, "condition_at_column_minimum", "mean_in_bottom_decile")

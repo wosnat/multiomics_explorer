@@ -464,6 +464,7 @@ class TestDifferentialExpressionByGeneContract:
             "top_categories", "experiments", "not_found", "no_expression",
             "filtered_out", "warnings",
             "not_found_experiments", "not_matched_experiments",
+            "low_signal_row_count", "low_signal_excluded_count",
             "returned", "truncated", "offset", "results",
         }
         assert set(result.keys()) == expected_keys
@@ -535,6 +536,7 @@ class TestDifferentialExpressionByOrthologContract:
             "not_found_organisms", "not_matched_organisms",
             "not_found_experiments", "not_matched_experiments",
             "resolved_aliases", "warnings",
+            "low_signal_row_count", "low_signal_excluded_count",
         }
         assert set(result.keys()) == expected_keys
 
@@ -592,6 +594,7 @@ class TestDifferentialExpressionByOrthologContract:
             assert set(te.keys()) == {
                 "experiment_id", "treatment_type", "organism_name",
                 "significant_genes", "background_factors",
+                "data_caveats", "fold_change_provenance",
             }
 
     def test_by_organism_shape(self, conn):
@@ -851,6 +854,7 @@ class TestGeneResponseProfileContract:
         expected_keys = {
             "organism_name", "genes_queried", "genes_with_response",
             "not_found", "no_expression", "filtered_out", "warnings",
+            "low_signal_excluded_count",
             "returned", "offset", "truncated", "results",
         }
         assert set(result.keys()) == expected_keys

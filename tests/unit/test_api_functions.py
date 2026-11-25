@@ -28490,7 +28490,7 @@ class TestDeTableQualityDifferentialExpressionByGene:
         kg = _DeByGeneKG()
         out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
         assert not any("r.low_signal_reason IS NULL" in c for c, _ in kg.calls)
-        assert "low_signal_excluded_count" not in out
+        assert out["low_signal_excluded_count"] is None
 
 
 class _DeByOrthologKG:
