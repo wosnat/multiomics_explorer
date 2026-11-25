@@ -27640,3 +27640,1297 @@ class TestRenameFreqTieBreak:
     def test_input_order_does_not_matter(self):
         rows = [{"item": x, "count": 1} for x in ("c", "a", "b")]
         assert api._rename_freq(rows, "k") == api._rename_freq(list(reversed(rows)), "k")
+
+# ===========================================================================
+# de_table_qc + DE table quality surface (RED)
+# docs/tool-specs/de-table-quality-surface.md
+#
+# The fake KG below dispatches on the spec's verified Cypher (pinned by the
+# builder tests in test_query_builders.py) rather than on call order, so the
+# api may add / reorder queries freely.
+# ===========================================================================
+
+_QC_MED4 = "Prochlorococcus MED4"
+_QC_HOT = "Alteromonas macleodii HOT1A3"
+_QC_E_RNA = "10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"
+_QC_E_MICRO = "10.1038/nature06130_viral_phage_infected_med4_microarray"
+_QC_E_PROT = "10.1101/qc.test_light_med4_proteomics"
+_QC_E_HOT = "10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq"
+_QC_AHARONOVICH_CAVEATS = [
+    "fold_change_inflated_at_low_counts",
+    "conditions_not_normalized_to_each_other",
+    "comparison_direction_unclear",
+]
+_QC_ALL_CAVEATS = _QC_AHARONOVICH_CAVEATS + [
+    "table_may_be_a_different_comparison", "no_biological_replicates"]
+_QC_CAVEAT_TEXT = {c: f"{c.replace('_', ' ')} (text)" for c in _QC_ALL_CAVEATS}
+
+_QC_GENES = {
+    "PMM0815": _QC_MED4, "PMM1396": _QC_MED4, "PMM1404": _QC_MED4,
+    "PMM0817": _QC_MED4, "PMM0958": _QC_MED4,
+    "ACZ81_09590": _QC_HOT, "ACZ81_17130": _QC_HOT,
+    "SOI86_RS00005": "Prochlorococcus MIT1314",
+}
+_QC_TARGETS = ["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM0958"]
+_QC_EXPERIMENTS = {  # id -> (organism, is_de)
+    _QC_E_RNA: (_QC_MED4, True), _QC_E_MICRO: (_QC_MED4, True),
+    _QC_E_PROT: (_QC_MED4, True), _QC_E_HOT: (_QC_HOT, True),
+}
+_QC_VALUE_KEYS = {
+    "log2fc", "log2_fold_change", "padj", "adjusted_p_value",
+    "expression_status", "rank", "rank_up", "rank_down", "p_value",
+}
+_QC_VERBOSE_KEYS = {
+    "data_notes", "table_scope_detail", "low_signal_basis", "missing_targets",
+    "target_paralog_flags", "paralog_identical_group_members",
+    "paralog_identical_group_members_truncated",
+}
+
+
+def _qc_row(exp_id, tpo, *, omics, scope, caveats, provenance, reported,
+            basis=None, ls_raw=0, ls_targets=(), reviewed="2026-11-19",
+            tp=None, hours=None, targets=None):
+    return {
+        "experiment_id": exp_id, "experiment_name": f"name {exp_id}",
+        "organism_name": _QC_MED4, "publication_doi": exp_id.split("_")[0],
+        "omics_type": omics, "table_scope": scope,
+        "treatment_type": ["light"], "timepoint": tp or f"t{tpo}",
+        "timepoint_order": tpo, "timepoint_hours": hours,
+        "data_caveats": list(caveats),
+        "fold_change_provenance": list(provenance),
+        "fold_change_type": "log2", "data_caveats_reviewed_on": reviewed,
+        "low_signal_basis": basis, "reported_gene_count": 1000 + tpo,
+        "negative_fraction": 0.5, "median_log2fc": -0.1,
+        "max_abs_log2fc": 4.2, "large_fc_not_significant_count": 3,
+        "extreme_fc_count": 1, "low_signal_count_raw": ls_raw,
+        "target_tags": list(targets if targets is not None else _QC_TARGETS),
+        "reported_targets": list(reported),
+        "low_signal_targets": list(ls_targets),
+        "data_notes": f"notes {exp_id}", "table_scope_detail": "detail",
+    }
+
+
+def _qc_main_rows():
+    """Sorted by (experiment_id, timepoint_order), as the builder returns."""
+    return [
+        _qc_row(_QC_E_RNA, 1, omics="RNASEQ", scope="all_detected_genes",
+                caveats=_QC_AHARONOVICH_CAVEATS, provenance=[],
+                reported=["PMM0815", "PMM0817"]),
+        _qc_row(_QC_E_MICRO, 1, omics="MICROARRAY", scope="significant_only",
+                caveats=[], provenance=["computed_by_kg"],
+                reported=["PMM0815", "PMM1396"], hours=1.0),
+        _qc_row(_QC_E_MICRO, 2, omics="MICROARRAY", scope="significant_only",
+                caveats=[], provenance=["computed_by_kg"],
+                reported=["PMM0815"], hours=2.0),
+        _qc_row(_QC_E_PROT, 1, omics="PROTEOMICS", scope="all_detected_genes",
+                caveats=[],
+                provenance=["computed_by_kg", "significance_rule_differs_from_paper"],
+                reported=["PMM0817", "PMM0958"], basis="detection_level",
+                ls_raw=5, ls_targets=["PMM0817"], reviewed=None),
+    ]
+
+
+def _qc_pair_rows():
+    return [
+        # 3 pairs, all connected -> ONE group of 4 (union-find)
+        {"experiment_id": _QC_E_MICRO, "timepoint_order": 1,
+         "identical_pairs": [["PMM0815", "PMM1396"], ["PMM1396", "PMM9999"],
+                             ["PMM8888", "PMM9999"]]},
+        # 2 disjoint pairs -> 2 groups
+        {"experiment_id": _QC_E_MICRO, "timepoint_order": 2,
+         "identical_pairs": [["PMM0816", "PMM1397"], ["PMM0818", "PMM1399"]]},
+    ]
+
+
+def _qc_paralog_rows():
+    return [
+        {"locus_tag": "PMM0815", "paralogs": ["PMM1396"], "paralog_hits": [
+            {"experiment_id": _QC_E_MICRO, "timepoint_order": 1, "paralog": "PMM1396"}]},
+        {"locus_tag": "PMM0817", "paralogs": ["PMM1398"], "paralog_hits": [
+            {"experiment_id": _QC_E_MICRO, "timepoint_order": 2, "paralog": "PMM1398"}]},
+        {"locus_tag": "PMM0958", "paralogs": [], "paralog_hits": []},
+        {"locus_tag": "PMM1396", "paralogs": ["PMM0815"], "paralog_hits": [
+            {"experiment_id": _QC_E_MICRO, "timepoint_order": 1, "paralog": "PMM0815"},
+            {"experiment_id": _QC_E_MICRO, "timepoint_order": 2, "paralog": "PMM0815"},
+            {"experiment_id": _QC_E_RNA, "timepoint_order": 1, "paralog": "PMM0815"}]},
+        {"locus_tag": "PMM1404", "paralogs": [], "paralog_hits": []},
+    ]
+
+
+def _qc_absent_rows():
+    # E_PROT tp1 yields no row -> api defaults to 0
+    return [{"experiment_id": _QC_E_RNA, "timepoint_order": 1,
+             "absent_genes_with_reported_paralog": 12}]
+
+
+class _QcKG:
+    """Fake GraphConnection for de_table_qc (cypher-signature dispatch)."""
+
+    def __init__(self, main_rows=None, pair_rows=None, paralog_rows=None,
+                 absent_rows=None, caveats=None):
+        self.main_rows = _qc_main_rows() if main_rows is None else main_rows
+        self.pair_rows = _qc_pair_rows() if pair_rows is None else pair_rows
+        self.paralog_rows = (_qc_paralog_rows() if paralog_rows is None
+                             else paralog_rows)
+        self.absent_rows = _qc_absent_rows() if absent_rows is None else absent_rows
+        self.caveats = caveats if caveats is not None else {
+            _QC_E_RNA: list(_QC_AHARONOVICH_CAVEATS)}
+        self.calls: list[tuple[str, dict]] = []
+
+    def _kinds(self):
+        return [k for k, _ in self.calls]
+
+    def execute_query(self, cypher, *args, **params):
+        kind, rows = self._dispatch(cypher, params)
+        self.calls.append((kind, params))
+        return rows
+
+    def _dispatch(self, cypher, params):
+        lts = params.get("locus_tags") or []
+        eids = params.get("experiment_ids")
+        if "low_signal_count_raw" in cypher:
+            rows = [r for r in self.main_rows
+                    if r["organism_name"] == params.get("organism_name", _QC_MED4)]
+            if eids is not None:
+                rows = [r for r in rows if r["experiment_id"] in eids]
+            if params.get("omics_type") is not None:
+                rows = [r for r in rows if r["omics_type"] in params["omics_type"]]
+            if params.get("table_scope") is not None:
+                rows = [r for r in rows if r["table_scope"] in params["table_scope"]]
+            return "main", rows
+        if "identical_pairs" in cypher:
+            return "pairs", [r for r in self.pair_rows
+                             if eids is None or r["experiment_id"] in eids]
+        if "paralog_hits" in cypher:
+            return "paralogs", [r for r in self.paralog_rows
+                                if r["locus_tag"] in lts]
+        if "absent_genes_with_reported_paralog" in cypher:
+            return "absent", [r for r in self.absent_rows
+                              if eids is None or r["experiment_id"] in eids]
+        if "size(coalesce(e.data_caveats, [])) > 0" in cypher:
+            return "caveats", [
+                {"experiment_id": e, "data_caveats": c}
+                for e, c in sorted(self.caveats.items())
+                if eids is None or e in eids]
+        if "AS not_found" in cypher and "UNWIND $locus_tags" in cypher:
+            seen, found = set(), []
+            for lt in lts:
+                if lt in _QC_GENES and lt not in seen:
+                    seen.add(lt)
+                    found.append({"locus_tag": lt, "organism_name": _QC_GENES[lt]})
+            return "targets", [{
+                "not_found": [lt for lt in lts if lt not in _QC_GENES],
+                "found": found}]
+        if "g IS NOT NULL AS found" in cypher:
+            return "exists", [{"lt": lt, "found": lt in _QC_GENES,
+                               "organism_name": _QC_GENES.get(lt)} for lt in lts]
+        if "collect(DISTINCT g.organism_name) AS organisms" in cypher:
+            return "resolve_tags", [{"organisms": sorted(
+                {_QC_GENES[lt] for lt in lts if lt in _QC_GENES})}]
+        if "collect(DISTINCT e.organism_name) AS organisms" in cypher:
+            return "resolve_exps", [{"organisms": sorted(
+                {_QC_EXPERIMENTS[e][0] for e in (eids or [])
+                 if e in _QC_EXPERIMENTS})}]
+        if _is_org_resolve(cypher, params):
+            text = params["organism"].lower()
+            hits = sorted({o for o in _QC_GENES.values()
+                           if text in o.lower()})
+            return "resolve_org", _org_resolve_rows(hits)
+        if "toUpper" in cypher:
+            return "case", []
+        if "ControlledVocabulary" in cypher:
+            if params.get("prop") == "data_caveats":
+                return "vocab", [{
+                    "values": list(_QC_ALL_CAVEATS),
+                    "value_descriptions": [f"{c}: {_QC_CAVEAT_TEXT[c]}"
+                                           for c in _QC_ALL_CAVEATS],
+                    "description": "caveats", "value_type": "str[]",
+                    "sparse": False, "min_value": None, "max_value": None}]
+            return "vocab", []
+        if eids is not None:
+            # experiment existence / diagnostics (any shape the api picks)
+            known = [e for e in eids if e in _QC_EXPERIMENTS]
+            return "exp_diag", [{
+                "found": known,
+                "not_found_experiments": [e for e in eids if e not in _QC_EXPERIMENTS],
+                "not_matched_experiments": [
+                    e for e in known if _QC_EXPERIMENTS[e][0] != _QC_MED4
+                    or not _QC_EXPERIMENTS[e][1]],
+            }]
+        return "other", []
+
+
+def _qc_fake_vocab(conn, applies_to, prop, kind, *, cache=True):
+    if (applies_to, prop) == ("Experiment", "data_caveats"):
+        return {"values": list(_QC_ALL_CAVEATS),
+                "value_descriptions": dict(_QC_CAVEAT_TEXT),
+                "description": "caveats", "source": "vocabulary",
+                "warning": None}
+    return {"values": [], "value_descriptions": {}, "description": None,
+            "source": "vocabulary", "warning": None}
+
+
+def _qc_run(monkeypatch, kg=None, locus_tags=None, **kw):
+    monkeypatch.setattr(api, "_read_vocab_values", _qc_fake_vocab)
+    monkeypatch.setattr(api, "_closed_vocab_warnings", lambda *a, **k: [])
+    kg = kg or _QcKG()
+    out = api.de_table_qc(
+        locus_tags=list(locus_tags if locus_tags is not None
+                        else _QC_TARGETS + ["NOPE_1"]),
+        conn=kg, **kw)
+    return out, kg
+
+
+def _qc_rows_by_key(out):
+    return {(r["experiment_id"], r["timepoint_order"]): r for r in out["results"]}
+
+
+def _qc_freq(entries):
+    """{value: count} for a breakdown list, whatever its value key is named."""
+    out = {}
+    for e in entries:
+        vals = [v for k, v in e.items() if k != "count"]
+        assert len(vals) == 1, e
+        out[vals[0]] = e["count"]
+    return out
+
+
+class TestDeTableQc:
+    def test_returns_dict(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        assert isinstance(out, dict)
+        for key in (
+            "organism_name", "total_matching", "experiment_count",
+            "targets_found", "by_data_caveat", "by_fold_change_provenance",
+            "by_table_scope", "by_omics_type", "by_absent_gene_means",
+            "unreviewed_experiment_count", "caveat_descriptions", "by_target",
+            "targets_never_reported", "not_found", "not_matched",
+            "not_found_experiments", "not_matched_experiments", "warnings",
+            "returned", "truncated", "offset", "results",
+        ):
+            assert key in out, key
+        assert out["organism_name"] == _QC_MED4
+        assert out["total_matching"] == 4
+        assert out["experiment_count"] == 3
+        assert out["targets_found"] == 5
+        assert out["returned"] == 4
+        assert out["truncated"] is False
+        assert out["offset"] == 0
+        assert out["not_found"] == ["NOPE_1"]
+        assert out["not_matched"] == []
+
+    def test_passes_params(self, monkeypatch):
+        _, kg = _qc_run(
+            monkeypatch, experiment_ids=[_QC_E_RNA, _QC_E_MICRO],
+            treatment_type=["light"], background_factors=["axenic"],
+            omics_type=["RNASEQ", "MICROARRAY"],
+            table_scope=["all_detected_genes", "significant_only"],
+            publication_dois=["10.1038/ismej.2016.70"])
+        (main_params,) = [p for k, p in kg.calls if k == "main"]
+        assert main_params["organism_name"] == _QC_MED4
+        assert set(main_params["locus_tags"]) >= set(_QC_TARGETS)
+        assert main_params["experiment_ids"] == [_QC_E_RNA, _QC_E_MICRO]
+        assert main_params["treatment_type"] == ["light"]
+        assert main_params["background_factors"] == ["axenic"]
+        assert main_params["omics_type"] == ["RNASEQ", "MICROARRAY"]
+        assert main_params["table_scope"] == ["all_detected_genes", "significant_only"]
+        assert main_params["publication_dois"] == ["10.1038/ismej.2016.70"]
+
+    def test_follow_up_queries_scoped_to_rows(self, monkeypatch):
+        _, kg = _qc_run(monkeypatch)
+        scoped = {_QC_E_RNA, _QC_E_MICRO, _QC_E_PROT}
+        for kind in ("pairs", "absent"):
+            (params,) = [p for k, p in kg.calls if k == kind]
+            assert set(params["experiment_ids"]) == scoped
+        (pp,) = [p for k, p in kg.calls if k == "paralogs"]
+        assert set(pp["locus_tags"]) == set(_QC_TARGETS)
+        assert set(pp["experiment_ids"]) == scoped
+
+    def test_creates_conn_when_none(self, monkeypatch):
+        monkeypatch.setattr(api, "_read_vocab_values", _qc_fake_vocab)
+        kg = _QcKG()
+        with patch("multiomics_explorer.api.functions.GraphConnection") as MockConn:
+            MockConn.return_value = kg
+            out = api.de_table_qc(locus_tags=["PMM0815"])
+        MockConn.assert_called_once()
+        assert out["organism_name"] == _QC_MED4
+
+    def test_importable_from_package(self):
+        from multiomics_explorer import de_table_qc as top
+        from multiomics_explorer.api import de_table_qc as from_api
+        assert top is from_api is api.de_table_qc
+
+    def test_empty_locus_tags_raises(self, monkeypatch):
+        with pytest.raises(ValueError):
+            api.de_table_qc(locus_tags=[], conn=_QcKG())
+
+    def test_absent_gene_means_table(self):
+        """Pins every cell of the spec table (keyed on (table_scope, omics_type))."""
+        expected = {
+            ("all_detected_genes", "RNASEQ"): "not_detected",
+            ("all_detected_genes", "MICROARRAY"): "not_on_array",
+            ("all_detected_genes", "PROTEOMICS"): "not_detected",
+            ("all_detected_genes", "EXOPROTEOMICS"): "not_detected",
+            ("significant_only", "RNASEQ"): "not_significant",
+            ("significant_only", "MICROARRAY"): "not_significant_or_not_on_array",
+            ("significant_only", "PROTEOMICS"): "not_significant_or_not_detected",
+            ("significant_only", "EXOPROTEOMICS"): "not_significant_or_not_detected",
+            ("significant_any_timepoint", "RNASEQ"): "not_significant",
+            ("significant_any_timepoint", "MICROARRAY"): "not_significant_or_not_on_array",
+            ("significant_any_timepoint", "PROTEOMICS"): "not_significant_or_not_detected",
+            ("significant_any_timepoint", "EXOPROTEOMICS"): "not_significant_or_not_detected",
+            ("filtered_subset", "RNASEQ"): "outside_published_subset",
+            ("filtered_subset", "MICROARRAY"): "outside_published_subset",
+            ("filtered_subset", "PROTEOMICS"): "outside_published_subset",
+            ("filtered_subset", "EXOPROTEOMICS"): "outside_published_subset",
+        }
+        table = api._ABSENT_GENE_MEANS
+        for key, value in expected.items():
+            assert table[key] == value, key
+        # other / null table_scope never maps to a real meaning
+        for key in [("other_scope", "RNASEQ"), (None, "MICROARRAY")]:
+            assert table.get(key, "unknown") == "unknown"
+        assert set(table.values()) <= {
+            "not_detected", "not_on_array", "not_significant",
+            "not_significant_or_not_on_array", "not_significant_or_not_detected",
+            "outside_published_subset", "unknown"}
+
+    def test_absent_gene_means_on_rows_and_envelope(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        rows = _qc_rows_by_key(out)
+        assert rows[(_QC_E_RNA, 1)]["absent_gene_means"] == "not_detected"
+        assert rows[(_QC_E_MICRO, 1)]["absent_gene_means"] == (
+            "not_significant_or_not_on_array")
+        assert rows[(_QC_E_PROT, 1)]["absent_gene_means"] == "not_detected"
+        assert _qc_freq(out["by_absent_gene_means"]) == {
+            "not_detected": 2, "not_significant_or_not_on_array": 2}
+
+    def test_unknown_scope_maps_to_unknown(self, monkeypatch):
+        rows = [_qc_row(_QC_E_RNA, 1, omics="RNASEQ", scope=None, caveats=[],
+                        provenance=[], reported=["PMM0815"])]
+        out, _ = _qc_run(monkeypatch, kg=_QcKG(main_rows=rows))
+        assert out["results"][0]["absent_gene_means"] == "unknown"
+
+    def test_low_signal_none_without_basis(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        rows = _qc_rows_by_key(out)
+        for key in [(_QC_E_RNA, 1), (_QC_E_MICRO, 1), (_QC_E_MICRO, 2)]:
+            # raw arrays read [0, ...] when not assessed -> None, not 0
+            assert rows[key]["low_signal_count"] is None, key
+            assert rows[key]["targets_low_signal"] is None, key
+        assert rows[(_QC_E_PROT, 1)]["low_signal_count"] == 5
+        assert rows[(_QC_E_PROT, 1)]["targets_low_signal"] == 1
+        for r in out["results"]:
+            assert "low_signal_count_raw" not in r
+            assert "low_signal_targets" not in r
+
+    def test_by_target_low_signal_none_when_no_basis_in_scope(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch, omics_type=["RNASEQ", "MICROARRAY"])
+        assert out["total_matching"] == 3
+        for t in out["by_target"]:
+            assert t["tables_low_signal"] is None, t
+        out2, _ = _qc_run(monkeypatch)
+        by_lt = {t["locus_tag"]: t for t in out2["by_target"]}
+        assert by_lt["PMM0817"]["tables_low_signal"] == 1
+        assert by_lt["PMM0815"]["tables_low_signal"] == 0
+
+    def test_identical_groups_union_find(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        rows = _qc_rows_by_key(out)
+        assert rows[(_QC_E_MICRO, 1)]["paralog_identical_groups"] == 1  # 3 pairs -> 1
+        assert rows[(_QC_E_MICRO, 2)]["paralog_identical_groups"] == 2
+        assert rows[(_QC_E_RNA, 1)]["paralog_identical_groups"] == 0
+        assert rows[(_QC_E_PROT, 1)]["paralog_identical_groups"] == 0
+        assert rows[(_QC_E_MICRO, 1)]["targets_duplicated_with_paralog"] == 2
+        assert rows[(_QC_E_MICRO, 2)]["targets_duplicated_with_paralog"] == 0
+
+    def test_identical_group_members_verbose(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch, verbose=True)
+        rows = _qc_rows_by_key(out)
+        groups = rows[(_QC_E_MICRO, 1)]["paralog_identical_group_members"]
+        assert [sorted(g) for g in groups] == [
+            ["PMM0815", "PMM1396", "PMM8888", "PMM9999"]]
+        assert rows[(_QC_E_MICRO, 1)]["paralog_identical_group_members_truncated"] is False
+        assert sorted(sorted(g) for g in
+                      rows[(_QC_E_MICRO, 2)]["paralog_identical_group_members"]) == [
+            ["PMM0816", "PMM1397"], ["PMM0818", "PMM1399"]]
+
+    def test_identical_group_members_capped_at_20(self, monkeypatch):
+        pairs = [{"experiment_id": _QC_E_MICRO, "timepoint_order": 1,
+                  "identical_pairs": [[f"A{i:03d}", f"B{i:03d}"] for i in range(25)]}]
+        out, _ = _qc_run(monkeypatch, kg=_QcKG(pair_rows=pairs), verbose=True)
+        row = _qc_rows_by_key(out)[(_QC_E_MICRO, 1)]
+        assert row["paralog_identical_groups"] == 25
+        assert len(row["paralog_identical_group_members"]) == 20
+        assert row["paralog_identical_group_members_truncated"] is True
+
+    def test_missing_targets_with_reported_paralog(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        rows = _qc_rows_by_key(out)
+        assert rows[(_QC_E_MICRO, 1)]["missing_targets_with_reported_paralog"] == 0
+        # PMM1396 (paralog PMM0815 reported) + PMM0817 (paralog PMM1398 reported)
+        assert rows[(_QC_E_MICRO, 2)]["missing_targets_with_reported_paralog"] == 2
+        assert rows[(_QC_E_RNA, 1)]["missing_targets_with_reported_paralog"] == 1
+        assert rows[(_QC_E_PROT, 1)]["missing_targets_with_reported_paralog"] == 0
+
+    def test_absent_with_paralog_all_detected_only(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        rows = _qc_rows_by_key(out)
+        assert rows[(_QC_E_RNA, 1)]["absent_genes_with_reported_paralog"] == 12
+        assert rows[(_QC_E_PROT, 1)]["absent_genes_with_reported_paralog"] == 0
+        assert rows[(_QC_E_MICRO, 1)]["absent_genes_with_reported_paralog"] is None
+        assert rows[(_QC_E_MICRO, 2)]["absent_genes_with_reported_paralog"] is None
+
+    def test_row_presence_counts_and_statistics(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        rows = _qc_rows_by_key(out)
+        r = rows[(_QC_E_MICRO, 2)]
+        assert r["targets_total"] == 5
+        assert r["targets_reported"] == 1
+        assert r["reported_gene_count"] == 1002
+        assert r["negative_fraction"] == 0.5
+        assert r["median_log2fc"] == -0.1
+        assert r["max_abs_log2fc"] == 4.2
+        assert r["large_fc_not_significant_count"] == 3
+        assert r["extreme_fc_count"] == 1
+        assert r["timepoint"] == "t2"
+        assert r["timepoint_hours"] == 2.0
+        assert r["data_caveats"] == []
+        assert r["fold_change_provenance"] == ["computed_by_kg"]
+        assert r["fold_change_type"] == "log2"
+        assert r["data_caveats_reviewed_on"] == "2026-11-19"
+        assert rows[(_QC_E_RNA, 1)]["data_caveats"] == _QC_AHARONOVICH_CAVEATS
+        for row in out["results"]:
+            assert "target_tags" not in row
+            assert "reported_targets" not in row
+
+    def test_rows_sorted_by_experiment_and_timepoint(self, monkeypatch):
+        kg = _QcKG(main_rows=list(reversed(_qc_main_rows())))
+        out, _ = _qc_run(monkeypatch, kg=kg)
+        keys = [(r["experiment_id"], r["timepoint_order"]) for r in out["results"]]
+        assert keys == sorted(keys)
+
+    def test_by_target_sort_and_all_targets(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        by_target = out["by_target"]
+        assert [t["locus_tag"] for t in by_target] == [
+            "PMM1404", "PMM1396", "PMM0958", "PMM0817", "PMM0815"]
+        by_lt = {t["locus_tag"]: t for t in by_target}
+        assert by_lt["PMM0815"] == {
+            "locus_tag": "PMM0815", "tables_in_scope": 4, "tables_reported": 3,
+            "tables_low_signal": 0, "tables_duplicated_with_paralog": 1,
+            "tables_missing_with_reported_paralog": 0}
+        assert by_lt["PMM1396"]["tables_reported"] == 1
+        assert by_lt["PMM1396"]["tables_duplicated_with_paralog"] == 1
+        assert by_lt["PMM1396"]["tables_missing_with_reported_paralog"] == 2
+        assert by_lt["PMM0817"]["tables_reported"] == 2
+        assert by_lt["PMM0817"]["tables_missing_with_reported_paralog"] == 1
+        assert by_lt["PMM1404"]["tables_reported"] == 0
+
+    def test_by_target_not_capped(self, monkeypatch):
+        tags = [f"PMM{i:04d}" for i in range(2000, 2060)]
+        for t in tags:
+            monkeypatch.setitem(_QC_GENES, t, _QC_MED4)
+        rows = [_qc_row(_QC_E_RNA, 1, omics="RNASEQ", scope="all_detected_genes",
+                        caveats=[], provenance=[], reported=tags[:3], targets=tags)]
+        kg = _QcKG(main_rows=rows, pair_rows=[], paralog_rows=[], absent_rows=[])
+        out, _ = _qc_run(monkeypatch, kg=kg, locus_tags=tags)
+        assert len(out["by_target"]) == 60
+        assert len(out["targets_never_reported"]) == 57
+
+    def test_targets_never_reported(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        assert out["targets_never_reported"] == ["PMM1404"]
+
+    def test_not_found_vs_not_matched(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        assert out["not_found"] == ["NOPE_1"]
+        assert out["not_matched"] == []
+        # genome-only organism: gene exists, organism has no DE experiment
+        out2, _ = _qc_run(monkeypatch, kg=_QcKG(main_rows=[]),
+                          locus_tags=["SOI86_RS00005"])
+        assert out2["not_found"] == []
+        assert out2["not_matched"] == ["SOI86_RS00005"]
+        assert out2["results"] == []
+        assert out2["total_matching"] == 0
+        assert out2["organism_name"] == "Prochlorococcus MIT1314"
+        assert out2["targets_found"] == 1
+
+    def test_organism_gate_raises(self, monkeypatch):
+        """organism given: a known tag of another organism raises."""
+        with pytest.raises(ValueError) as ei:
+            _qc_run(monkeypatch, locus_tags=["PMM0815", "ACZ81_09590"],
+                    organism="MED4")
+        assert "ACZ81_09590" in str(ei.value)
+
+    def test_organism_given_resolves(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch, organism="MED4")
+        assert out["organism_name"] == _QC_MED4
+        assert out["total_matching"] == 4
+
+    def test_mixed_batch_raises(self, monkeypatch):
+        with pytest.raises(ValueError) as ei:
+            _qc_run(monkeypatch, locus_tags=["PMM0815", "PMM1396", "ACZ81_09590"])
+        msg = str(ei.value)
+        assert _QC_MED4 in msg and _QC_HOT in msg
+        assert "ACZ81_09590" in msg and "PMM0815" in msg
+
+    def test_all_unknown_no_raise(self, monkeypatch):
+        out, kg = _qc_run(monkeypatch, locus_tags=["NOPE_1", "NOPE_2"])
+        assert out["organism_name"] is None
+        assert out["not_found"] == ["NOPE_1", "NOPE_2"]
+        assert out["not_matched"] == []
+        assert out["results"] == []
+        assert out["total_matching"] == 0
+        assert out["targets_found"] == 0
+        assert out["by_target"] == []
+
+    def test_other_organism_experiment_ids_not_matched(self, monkeypatch):
+        out, _ = _qc_run(
+            monkeypatch, experiment_ids=[_QC_E_RNA, _QC_E_HOT, "nope_exp"])
+        assert out["not_matched_experiments"] == [_QC_E_HOT]
+        assert out["not_found_experiments"] == ["nope_exp"]
+        assert {r["experiment_id"] for r in out["results"]} == {_QC_E_RNA}
+
+    def test_no_experiment_ids_empty_experiment_buckets(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        assert out["not_found_experiments"] == []
+        assert out["not_matched_experiments"] == []
+
+    def test_paging_after_envelope(self, monkeypatch):
+        full, _ = _qc_run(monkeypatch)
+        out, _ = _qc_run(monkeypatch, limit=2, offset=1)
+        assert out["total_matching"] == 4
+        assert out["returned"] == 2
+        assert out["offset"] == 1
+        assert out["truncated"] is True
+        assert out["results"] == full["results"][1:3]
+        for key in ("by_target", "by_data_caveat", "by_table_scope",
+                    "experiment_count", "targets_never_reported"):
+            assert out[key] == full[key], key
+        last, _ = _qc_run(monkeypatch, limit=2, offset=2)
+        assert last["truncated"] is False
+
+    def test_summary_true_limit_zero(self, monkeypatch):
+        full, _ = _qc_run(monkeypatch)
+        out, kg = _qc_run(monkeypatch, summary=True)
+        assert out["results"] == []
+        assert out["returned"] == 0
+        assert out["truncated"] is True
+        assert out["total_matching"] == 4
+        assert out["by_target"] == full["by_target"]
+        assert "main" in kg._kinds()
+
+    def test_no_values_in_rows(self, monkeypatch):
+        """D7: no target log2FC / p-value / status anywhere in the output."""
+        for verbose in (False, True):
+            out, _ = _qc_run(monkeypatch, verbose=verbose)
+            for r in out["results"]:
+                assert not (_QC_VALUE_KEYS & set(r)), set(r) & _QC_VALUE_KEYS
+            for t in out["by_target"]:
+                assert not (_QC_VALUE_KEYS & set(t))
+
+    def test_verbose_fields_absent_in_compact(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        for r in out["results"]:
+            assert not (_QC_VERBOSE_KEYS & set(r)), set(r) & _QC_VERBOSE_KEYS
+
+    def test_verbose_adds_fields(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch, verbose=True)
+        rows = _qc_rows_by_key(out)
+        r = rows[(_QC_E_MICRO, 2)]
+        assert r["data_notes"] == f"notes {_QC_E_MICRO}"
+        assert r["table_scope_detail"] == "detail"
+        assert r["low_signal_basis"] is None
+        assert set(r["missing_targets"]) == {"PMM1396", "PMM1404", "PMM0817", "PMM0958"}
+        flags = {(f["locus_tag"], f["paralog"], f["kind"]) for f in r["target_paralog_flags"]}
+        assert flags == {("PMM1396", "PMM0815", "collapsed"),
+                         ("PMM0817", "PMM1398", "collapsed")}
+        dup = {(f["locus_tag"], f["paralog"], f["kind"])
+               for f in rows[(_QC_E_MICRO, 1)]["target_paralog_flags"]}
+        assert ("PMM0815", "PMM1396", "duplicated") in dup
+        assert ("PMM1396", "PMM0815", "duplicated") in dup
+        assert rows[(_QC_E_PROT, 1)]["low_signal_basis"] == "detection_level"
+
+    def test_envelope_breakdowns(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        # experiments per caveat (ties in any order)
+        assert sorted((e["data_caveat"], e["count"])
+                      for e in out["by_data_caveat"]) == sorted(
+            (c, 1) for c in _QC_AHARONOVICH_CAVEATS)
+        assert {e["fold_change_provenance"]: e["count"]
+                for e in out["by_fold_change_provenance"]} == {
+            "computed_by_kg": 2, "significance_rule_differs_from_paper": 1}
+        # count desc
+        assert out["by_fold_change_provenance"][0]["fold_change_provenance"] == "computed_by_kg"
+        assert _qc_freq(out["by_table_scope"]) == {
+            "all_detected_genes": 2, "significant_only": 2}
+        assert _qc_freq(out["by_omics_type"]) == {
+            "RNASEQ": 1, "MICROARRAY": 2, "PROTEOMICS": 1}
+        assert out["unreviewed_experiment_count"] == 1
+
+    def test_caveat_descriptions_only_present(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        assert set(out["caveat_descriptions"]) == set(_QC_AHARONOVICH_CAVEATS)
+        for c in _QC_AHARONOVICH_CAVEATS:
+            assert out["caveat_descriptions"][c] == _QC_CAVEAT_TEXT[c]
+
+    def test_caveat_descriptions_empty_without_caveats(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch, omics_type=["MICROARRAY"])
+        assert out["caveat_descriptions"] == {}
+        assert out["by_data_caveat"] == []
+
+    def test_caveat_warning_for_caveated_experiments_in_scope(self, monkeypatch):
+        out, _ = _qc_run(monkeypatch)
+        hits = [w for w in out["warnings"] if _QC_E_RNA in w]
+        assert hits, out["warnings"]
+        out2, _ = _qc_run(monkeypatch, omics_type=["MICROARRAY"])
+        assert not [w for w in out2["warnings"] if "caveat" in w]
+
+    def test_case_mismatch_tag_warns(self, monkeypatch):
+        class _CaseKG(_QcKG):
+            def _dispatch(self, cypher, params):
+                if "toUpper" in cypher:
+                    return "case", [{"locus_tag": "PMM0815", "input": "pmm0815",
+                                     "not_found": "pmm0815"}]
+                return super()._dispatch(cypher, params)
+        out, _ = _qc_run(monkeypatch, kg=_CaseKG(),
+                         locus_tags=["PMM1396", "pmm0815"])
+        assert "pmm0815" in out["not_found"]
+        assert any("PMM0815" in w for w in out["warnings"]), out["warnings"]
+
+    def test_empty_scope_skips_paralog_queries(self, monkeypatch):
+        out, kg = _qc_run(monkeypatch, omics_type=["EXOPROTEOMICS"])
+        assert out["results"] == []
+        assert out["total_matching"] == 0
+        kinds = kg._kinds()
+        assert "main" in kinds
+        for kind in ("pairs", "paralogs", "absent"):
+            assert kind not in kinds, kinds
+        assert out["not_matched"] == sorted(_QC_TARGETS) or set(
+            out["not_matched"]) == set(_QC_TARGETS)
+        assert out["by_target"] == [] or all(
+            t["tables_in_scope"] == 0 for t in out["by_target"])
+
+    def test_single_organism_hot1a3(self, monkeypatch):
+        rows = [dict(_qc_row(_QC_E_HOT, 1, omics="RNASEQ",
+                             scope="all_detected_genes", caveats=[],
+                             provenance=[], reported=["ACZ81_09590"],
+                             targets=["ACZ81_09590", "ACZ81_17130"]),
+                     organism_name=_QC_HOT)]
+        out, kg = _qc_run(monkeypatch, kg=_QcKG(main_rows=rows, pair_rows=[],
+                                                paralog_rows=[], absent_rows=[]),
+                          locus_tags=["ACZ81_09590", "ACZ81_17130"])
+        assert out["organism_name"] == _QC_HOT
+        (main_params,) = [p for k, p in kg.calls if k == "main"]
+        assert main_params["organism_name"] == _QC_HOT
+        assert out["targets_never_reported"] == ["ACZ81_17130"]
+
+
+# ---------------------------------------------------------------------------
+# Shared caveat warning (5 value tools)
+# ---------------------------------------------------------------------------
+
+_CW_TAIL = "— see list_filter_values(filter_type='data_caveats') or de_table_qc."
+
+
+def _cw_conn(caveats):
+    """conn whose caveat query answers from {experiment_id: [caveats]}."""
+    conn = MagicMock()
+
+    def run(cypher, *a, **params):
+        if "size(coalesce(e.data_caveats, [])) > 0" in cypher:
+            ids = params.get("experiment_ids") or []
+            return [{"experiment_id": e, "data_caveats": caveats[e]}
+                    for e in sorted(caveats) if e in ids]
+        return []
+    conn.execute_query.side_effect = run
+    return conn
+
+
+class TestCaveatWarning:
+    def test_none_when_no_caveated_experiment(self):
+        conn = _cw_conn({})
+        assert api._caveat_warning(conn, ["e1", "e2"]) is None
+
+    def test_none_for_empty_ids(self):
+        assert api._caveat_warning(_cw_conn({"e1": ["x"]}), []) is None
+
+    def test_format_up_to_ten(self):
+        conn = _cw_conn({"e1": ["no_biological_replicates"],
+                         "e2": ["fold_change_inflated_at_low_counts",
+                                "comparison_direction_unclear"]})
+        w = api._caveat_warning(conn, ["e1", "e2", "e3"])
+        assert w.startswith(
+            "2 experiment(s) in these results carry data caveats: ")
+        assert "e1 (no_biological_replicates)" in w
+        assert "e2 (fold_change_inflated_at_low_counts, comparison_direction_unclear)" in w
+        assert "; " in w
+        assert "more" not in w
+        assert w.endswith(_CW_TAIL)
+        assert "e3" not in w
+
+    def test_more_than_ten_truncated(self):
+        caveats = {f"e{i:02d}": ["no_biological_replicates"] for i in range(12)}
+        w = api._caveat_warning(_cw_conn(caveats), sorted(caveats))
+        assert w.startswith("12 experiment(s) in these results carry data caveats: ")
+        listed = [e for e in caveats if f"{e} (" in w]
+        assert len(listed) == 10
+        assert "and 2 more" in w
+        assert w.endswith(_CW_TAIL)
+
+    def test_only_requested_experiments(self):
+        conn = _cw_conn({"e1": ["no_biological_replicates"],
+                         "other": ["no_biological_replicates"]})
+        w = api._caveat_warning(conn, ["e1"])
+        assert "e1 (" in w and "other" not in w
+        assert w.startswith("1 experiment(s)")
+
+
+_CW_CAVEATS = {
+    "exp_matched": ["no_biological_replicates"],
+    "exp_not_contrib": ["comparison_direction_unclear"],
+}
+
+
+def _cw_warnings(out):
+    return [w for w in out["warnings"] if "carry data caveats" in w]
+
+
+class _DeByGeneKG:
+    """Cypher-signature dispatch for differential_expression_by_gene."""
+
+    def __init__(self, caveats=None, experiments=None):
+        tc = TestDifferentialExpressionByGeneControlTiming()
+        self.caveats = _CW_CAVEATS if caveats is None else caveats
+        exp_summary = tc._experiment_summary()
+        for e in exp_summary[0]["experiments"]:
+            e["data_caveats"] = list(self.caveats.get(e["experiment_id"], []))
+            e["fold_change_provenance"] = ["computed_by_kg"]
+        if experiments is not None:
+            exp_summary[0]["experiments"] = experiments
+        self.exp_summary = exp_summary
+        g = tc._global_summary()[0]
+        g.update(low_signal_row_count=0, low_signal_excluded_count=0)
+        self.global_summary = [g]
+        self.diag = tc._diagnostics_summary()
+        self.detail = tc._detail_rows()
+        for r in self.detail:
+            r["low_signal_reason"] = None
+        self.organism = tc._organism_result()
+        self.calls = []
+
+    def execute_query(self, cypher, *a, **params):
+        self.calls.append((cypher, params))
+        if "size(coalesce(e.data_caveats, [])) > 0" in cypher:
+            ids = params.get("experiment_ids") or []
+            return [{"experiment_id": e, "data_caveats": c}
+                    for e, c in sorted(self.caveats.items()) if e in ids]
+        if "collect(DISTINCT g.organism_name) AS organisms" in cypher:
+            return self.organism
+        if "AS experiments" in cypher and "RETURN organism_name, experiments" in cypher:
+            return self.exp_summary
+        if "top_categories" in cypher:
+            return self.diag
+        if "AS log2fc" in cypher:
+            return self.detail
+        if "AS median_abs_log2fc" in cypher:
+            return self.global_summary
+        if "toUpper" in cypher:
+            return []
+        return [{"low_signal_row_count": 0, "low_signal_excluded_count": 0}]
+
+
+class TestDeTableQualityDifferentialExpressionByGene:
+    def test_caveat_warning_contributing_only(self):
+        kg = _DeByGeneKG()
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        (w,) = _cw_warnings(out)
+        assert w.startswith("1 experiment(s) in these results carry data caveats")
+        assert "exp_matched (no_biological_replicates)" in w
+        assert "exp_not_contrib" not in w
+
+    def test_no_caveat_warning_when_clean(self):
+        kg = _DeByGeneKG(caveats={})
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        assert _cw_warnings(out) == []
+
+    def test_experiments_carry_caveat_fields(self):
+        kg = _DeByGeneKG()
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        by_id = {e["experiment_id"]: e for e in out["experiments"]}
+        assert by_id["exp_matched"]["data_caveats"] == ["no_biological_replicates"]
+        assert by_id["exp_baseline"]["data_caveats"] == []
+        assert by_id["exp_matched"]["fold_change_provenance"] == ["computed_by_kg"]
+
+    def test_caveat_fields_in_compact_keys(self):
+        assert "data_caveats" in api._DE_EXPERIMENT_COMPACT_KEYS
+        assert "fold_change_provenance" in api._DE_EXPERIMENT_COMPACT_KEYS
+
+    def test_rows_carry_low_signal_reason(self):
+        kg = _DeByGeneKG()
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        for r in out["results"]:
+            assert "low_signal_reason" in r
+        assert isinstance(out["low_signal_row_count"], int)
+
+    def test_exclude_low_signal_forwarded(self):
+        kg = _DeByGeneKG()
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0001"], exclude_low_signal=True, conn=kg)
+        de_calls = [c for c, _ in kg.calls
+                    if "Changes_expression_of" in c and "AS log2fc" in c]
+        assert de_calls and all("r.low_signal_reason IS NULL" in c for c in de_calls)
+        assert isinstance(out["low_signal_excluded_count"], int)
+
+    def test_exclude_low_signal_default_off(self):
+        kg = _DeByGeneKG()
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        assert not any("r.low_signal_reason IS NULL" in c for c, _ in kg.calls)
+        assert "low_signal_excluded_count" not in out
+
+
+class _DeByOrthologKG:
+    def __init__(self, caveats=None):
+        self.caveats = (
+            {"exp_cav": ["no_biological_replicates"],
+             "exp_not_contrib": ["comparison_direction_unclear"]}
+            if caveats is None else caveats)
+        self.calls = []
+
+    def execute_query(self, cypher, *a, **params):
+        self.calls.append((cypher, params))
+        if "size(coalesce(e.data_caveats, [])) > 0" in cypher:
+            ids = params.get("experiment_ids") or []
+            return [{"experiment_id": e, "data_caveats": c}
+                    for e, c in sorted(self.caveats.items()) if e in ids]
+        if "nf_raw" in cypher:
+            return [{"not_found": []}]
+        if "sig_log2fcs" in cypher:
+            return [{"total_matching": 2, "matching_genes": 2,
+                     "matching_groups": 1, "experiment_count": 1,
+                     "by_organism": [], "rows_by_status": [],
+                     "rows_by_treatment_type": [],
+                     "rows_by_background_factors": [], "by_table_scope": [],
+                     "sig_log2fcs": [1.5], "matched_group_ids": ["g1"],
+                     "experiment_ids": ["exp_cav"],
+                     "low_signal_row_count": 0,
+                     "low_signal_excluded_count": 0}]
+        if "AS top_groups" in cypher:
+            return [{"top_groups": []}]
+        if "AS top_experiments" in cypher:
+            return [{"top_experiments": [{
+                "experiment_id": "exp_cav", "treatment_type": ["light"],
+                "background_factors": [], "organism_name": _QC_MED4,
+                "significant_genes": 1,
+                "data_caveats": list(self.caveats.get("exp_cav", [])),
+                "fold_change_provenance": []}]}]
+        if "genes_with_expression" in cypher:
+            return [{"group_id": "g1", "consensus_gene_name": "hli",
+                     "consensus_product": "p", "experiment_id": "exp_cav",
+                     "treatment_type": ["light"], "organism_name": _QC_MED4,
+                     "coculture_partner": None, "control_timing": "matched",
+                     "timepoint": None, "timepoint_hours": None,
+                     "timepoint_order": 1, "growth_phase": None,
+                     "genes_with_expression": 2, "significant_up": 1,
+                     "significant_down": 0, "not_significant": 1}]
+        if "AS total_genes" in cypher:
+            return [{"group_id": "g1", "organism_name": _QC_MED4, "total_genes": 2}]
+        if "Experiment" in cypher:
+            return [{"experiment_ids": ["exp_cav"], "experiment_id": "exp_cav",
+                     "low_signal_excluded_count": 0}]
+        return []
+
+
+class TestDeTableQualityDifferentialExpressionByOrtholog:
+    def test_caveat_warning(self):
+        out = api.differential_expression_by_ortholog(
+            group_ids=["g1"], conn=_DeByOrthologKG())
+        (w,) = _cw_warnings(out)
+        assert "exp_cav (no_biological_replicates)" in w
+        assert "exp_not_contrib" not in w
+
+    def test_no_caveat_warning_when_clean(self):
+        out = api.differential_expression_by_ortholog(
+            group_ids=["g1"], conn=_DeByOrthologKG(caveats={}))
+        assert _cw_warnings(out) == []
+
+    def test_top_experiments_carry_caveat_fields(self):
+        out = api.differential_expression_by_ortholog(
+            group_ids=["g1"], conn=_DeByOrthologKG())
+        te = out["top_experiments"][0]
+        assert te["data_caveats"] == ["no_biological_replicates"]
+        assert te["fold_change_provenance"] == []
+        assert isinstance(out["low_signal_row_count"], int)
+
+    def test_exclude_low_signal_forwarded(self):
+        kg = _DeByOrthologKG()
+        out = api.differential_expression_by_ortholog(
+            group_ids=["g1"], exclude_low_signal=True, conn=kg)
+        res = [c for c, _ in kg.calls if "genes_with_expression" in c]
+        assert res and all("r.low_signal_reason IS NULL" in c for c in res)
+        assert isinstance(out["low_signal_excluded_count"], int)
+
+
+class _ProfileKG:
+    def __init__(self, caveats=None):
+        self.caveats = (
+            {"exp_cav": ["no_biological_replicates"],
+             "exp_not_contrib": ["comparison_direction_unclear"]}
+            if caveats is None else caveats)
+        self.calls = []
+
+    def execute_query(self, cypher, *a, **params):
+        self.calls.append((cypher, params))
+        if "size(coalesce(e.data_caveats, [])) > 0" in cypher:
+            ids = params.get("experiment_ids") or []
+            return [{"experiment_id": e, "data_caveats": c}
+                    for e, c in sorted(self.caveats.items()) if e in ids]
+        if "collect(DISTINCT g.organism_name) AS organisms" in cypher:
+            return [{"organisms": [_QC_MED4]}]
+        if "group_totals" in cypher:
+            return [{"found_genes": ["PMM0815"], "has_expression": ["PMM0815"],
+                     "has_significant": ["PMM0815"], "has_any_edge": ["PMM0815"],
+                     "group_totals": [{"group_key": "light", "experiments": 1,
+                                       "timepoints": 1,
+                                       "table_scopes": ["all_detected_genes"]}],
+                     "experiment_ids": ["exp_cav"]}]
+        if "rank_ups" in cypher:
+            return [{"locus_tag": "PMM0815", "gene_name": "hli", "product": "p",
+                     "gene_category": "c", "group_key": "light",
+                     "experiments_tested": 1, "experiments_up": 1,
+                     "experiments_down": 0, "timepoints_tested": 1,
+                     "timepoints_up": 1, "timepoints_down": 0,
+                     "rank_ups": [3], "rank_downs": [], "log2fcs_up": [2.0],
+                     "log2fcs_down": [], "experiment_ids": ["exp_cav"]}]
+        if "toUpper" in cypher:
+            return []
+        if "Experiment" in cypher:
+            return [{"experiment_ids": ["exp_cav"], "experiment_id": "exp_cav"}]
+        return []
+
+
+class TestDeTableQualityGeneResponseProfile:
+    def test_caveat_warning(self):
+        out = api.gene_response_profile(locus_tags=["PMM0815"], conn=_ProfileKG())
+        (w,) = _cw_warnings(out)
+        assert "exp_cav (no_biological_replicates)" in w
+        assert "exp_not_contrib" not in w
+
+    def test_no_caveat_warning_when_clean(self):
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], conn=_ProfileKG(caveats={}))
+        assert _cw_warnings(out) == []
+
+    def test_exclude_low_signal_forwarded(self):
+        kg = _ProfileKG()
+        api.gene_response_profile(
+            locus_tags=["PMM0815"], exclude_low_signal=True, conn=kg)
+        agg = [c for c, _ in kg.calls if "rank_ups" in c]
+        assert agg and all("r.low_signal_reason IS NULL" in c for c in agg)
+
+    def test_exclude_low_signal_default_off(self):
+        kg = _ProfileKG()
+        api.gene_response_profile(locus_tags=["PMM0815"], conn=kg)
+        assert not any("low_signal_reason IS NULL" in c for c, _ in kg.calls)
+
+
+class _EnrichmentCaveatKG:
+    def __init__(self, caveats, analysis_experiments=()):
+        self.caveats = caveats
+        self.analysis_experiments = list(analysis_experiments)
+
+    def execute_query(self, cypher, *a, **params):
+        if "size(coalesce(e.data_caveats, [])) > 0" in cypher:
+            ids = params.get("experiment_ids")
+            return [{"experiment_id": e, "data_caveats": c}
+                    for e, c in sorted(self.caveats.items())
+                    if ids is None or e in ids
+                    or (ids is None and e in self.analysis_experiments)]
+        if "ExperimentHasClusteringAnalysis" in cypher:
+            return [{"experiment_id": e, "experiment_ids": self.analysis_experiments,
+                     "data_caveats": self.caveats.get(e, [])}
+                    for e in self.analysis_experiments]
+        return []
+
+
+class TestDeTableQualityPathwayEnrichment:
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def _run(self, monkeypatch, caveats):
+        from multiomics_explorer.api import pathway_enrichment
+        import multiomics_explorer.api.functions as f
+        import multiomics_explorer.analysis.enrichment as enr
+        monkeypatch.setattr(
+            f, "differential_expression_by_gene",
+            lambda **_: TestPathwayEnrichmentInformativeOnly._stub_de_result())
+        monkeypatch.setattr(
+            f, "genes_by_ontology",
+            lambda **_: TestPathwayEnrichment._stub_gbo_result(rows=[
+                {"term_id": "T1", "term_name": "Term1", "locus_tag": "PMM0001"}]))
+        monkeypatch.setattr(enr, "fisher_ora", _fake_fisher_ora_three_rows("exp1|T0|up"))
+        result = pathway_enrichment(
+            organism="MED4", experiment_ids=["exp1", "exp_not_contrib"],
+            ontology="cyanorak_role", level=1, min_gene_set_size=0,
+            conn=_EnrichmentCaveatKG(caveats))
+        return result.to_envelope()
+
+    def test_caveat_warning_tested_experiments_only(self, monkeypatch):
+        out = self._run(monkeypatch, {
+            "exp1": ["no_biological_replicates"],
+            "exp_not_contrib": ["comparison_direction_unclear"]})
+        (w,) = _cw_warnings(out)
+        assert "exp1 (no_biological_replicates)" in w
+        assert "exp_not_contrib" not in w
+
+    def test_no_caveat_warning_when_clean(self, monkeypatch):
+        out = self._run(monkeypatch, {})
+        assert _cw_warnings(out) == []
+
+
+class TestDeTableQualityClusterEnrichment:
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def _run(self, monkeypatch, kg):
+        from multiomics_explorer.api import cluster_enrichment
+        import multiomics_explorer.api.functions as f
+        import multiomics_explorer.analysis.enrichment as enr
+        monkeypatch.setattr(enr, "cluster_enrichment_inputs",
+                            lambda **_: TestClusterEnrichment._stub_inputs())
+        monkeypatch.setattr(
+            f, "genes_by_ontology",
+            lambda **_: TestClusterEnrichment._stub_gbo_result([
+                {"term_id": "T1", "term_name": "Term1", "locus_tag": "PMM0001",
+                 "level": 1}]))
+        monkeypatch.setattr(enr, "fisher_ora", _fake_fisher_ora_three_rows("Cluster A"))
+        result = cluster_enrichment(
+            analysis_id="ca:test", organism="MED4", ontology="cyanorak_role",
+            level=1, min_gene_set_size=0, conn=kg)
+        return result.to_envelope()
+
+    def test_caveat_warning_from_linked_experiments(self, monkeypatch):
+        kg = _EnrichmentCaveatKG({"exp_ca": ["no_biological_replicates"]},
+                                 analysis_experiments=["exp_ca"])
+        out = self._run(monkeypatch, kg)
+        (w,) = _cw_warnings(out)
+        assert "exp_ca (no_biological_replicates)" in w
+
+    def test_unlinked_analysis_no_warning(self, monkeypatch):
+        kg = _EnrichmentCaveatKG({"exp_ca": ["no_biological_replicates"]},
+                                 analysis_experiments=[])
+        out = self._run(monkeypatch, kg)
+        assert _cw_warnings(out) == []
+
+
+# ---------------------------------------------------------------------------
+# list_filter_values: new DE-quality vocabularies
+# ---------------------------------------------------------------------------
+
+_DTQ_VOCABS = {
+    "data_caveats": ("data_caveats", ("Experiment",), "node"),
+    "fold_change_provenance": ("fold_change_provenance", ("Experiment",), "node"),
+    "fold_change_type": ("fold_change_type", ("Experiment",), "node"),
+    "low_signal_basis": ("low_signal_basis", ("Experiment",), "node"),
+    "low_signal_reason": ("low_signal_reason", ("Changes_expression_of",), "edge"),
+}
+
+
+class TestListFilterValuesDeTableQuality:
+    @pytest.mark.parametrize("filter_type", sorted(_DTQ_VOCABS))
+    def test_registered(self, filter_type):
+        prop, labels, kind = api._MULTI_LABEL_VOCABS[filter_type]
+        exp_prop, exp_labels, exp_kind = _DTQ_VOCABS[filter_type]
+        assert prop == exp_prop
+        assert tuple(labels) == exp_labels
+        assert kind == exp_kind
+
+    @pytest.mark.parametrize("filter_type", sorted(_DTQ_VOCABS))
+    def test_reads_vocab_with_descriptions(self, monkeypatch, filter_type):
+        calls = []
+        prop, (label,), kind = _DTQ_VOCABS[filter_type]
+
+        def fake_read(conn, applies_to, p, k, *, cache=True):
+            calls.append((applies_to, p, k))
+            return {"values": ["v_a", "v_b"],
+                    "value_descriptions": {"v_a": "text a", "v_b": "text b"},
+                    "description": "d", "source": "vocabulary", "warning": None}
+        monkeypatch.setattr(api, "_read_vocab_values", fake_read)
+        out = api.list_filter_values(filter_type=filter_type, conn=MagicMock())
+        assert out["filter_type"] == filter_type
+        by_value = {r["value"]: r for r in out["results"]}
+        assert set(by_value) == {"v_a", "v_b"}
+        assert by_value["v_a"]["description"] == "text a"
+        for r in out["results"]:
+            assert r["applies_to"] == [label]
+        assert calls == [(label, prop, kind)]
+
+    def test_unknown_filter_type_error_lists_new_types(self, mock_conn):
+        with pytest.raises(ValueError) as ei:
+            api.list_filter_values(filter_type="bogus", conn=mock_conn)
+        for ft in _DTQ_VOCABS:
+            assert ft in str(ei.value), ft
+
+
+# ---------------------------------------------------------------------------
+# list_experiments: caveat filters, fields, table_stats
+# ---------------------------------------------------------------------------
+
+class TestListExperimentsDeTableQuality:
+    _tc = TestListExperimentsControlTiming()
+
+    def _summary(self, **over):
+        row = self._tc._summary_result()[0]
+        row.update({
+            "by_data_caveat": [
+                {"item": "fold_change_inflated_at_low_counts", "count": 12},
+                {"item": "no_biological_replicates", "count": 1}],
+            "by_fold_change_provenance": [{"item": "computed_by_kg", "count": 11}],
+            "by_fold_change_type": [{"item": "log2", "count": 177},
+                                    {"item": "signed_linear", "count": 16}],
+            "unreviewed_count": 0,
+        })
+        row.update(over)
+        return [row]
+
+    def _row(self, **over):
+        row = self._tc._row(
+            data_caveats=["fold_change_inflated_at_low_counts"],
+            fold_change_provenance=["sign_reversed_by_kg"],
+            fold_change_type="log2", data_caveats_reviewed_on="2026-11-19",
+        )
+        row.update(over)
+        return row
+
+    def _verbose_row(self, basis=None):
+        return self._row(
+            time_point_labels=["t1", "t2"], time_point_orders=[1, 2],
+            time_point_hours=[1.0, -1.0], time_point_totals=[10, 12],
+            time_point_significant_up=[1, 2], time_point_significant_down=[1, 0],
+            time_point_count=2, is_time_course="time_course",
+            time_point_negative_fractions=[0.4, 0.82],
+            time_point_median_log2fc=[-0.1, -1.2],
+            time_point_max_abs_log2fc=[3.0, 15.4],
+            time_point_large_fc_not_significant=[2, 291],
+            time_point_extreme_fc_count=[0, 265],
+            time_point_low_signal_count=[0, 0] if basis is None else [4, 7],
+            data_notes="note", low_signal_basis=basis,
+        )
+
+    def _patch(self, monkeypatch):
+        monkeypatch.setattr(api, "_closed_vocab_warnings", lambda *a, **k: [])
+        monkeypatch.setattr(api, "_organism_zero_match_warning", lambda *a, **k: [])
+
+    def test_filters_forwarded_to_summary_and_detail(self, mock_conn, monkeypatch):
+        self._patch(monkeypatch)
+        mock_conn.execute_query.side_effect = [
+            self._summary(), self._summary(), [self._row()]]
+        api.list_experiments(
+            data_caveats=["no_biological_replicates"],
+            exclude_data_caveats=["comparison_direction_unclear"],
+            fold_change_provenance=["computed_by_kg"], conn=mock_conn)
+        calls = mock_conn.execute_query.call_args_list
+        for idx in (0, 2):
+            assert calls[idx][1]["data_caveats"] == ["no_biological_replicates"]
+            assert calls[idx][1]["exclude_data_caveats"] == [
+                "comparison_direction_unclear"]
+            assert calls[idx][1]["fold_change_provenance"] == ["computed_by_kg"]
+        assert "data_caveats" not in calls[1][1]  # total_entries unfiltered
+
+    def test_filters_passed_to_closed_vocab_warnings(self, mock_conn, monkeypatch):
+        seen = {}
+
+        def fake_warn(conn, **kw):
+            seen.update(kw)
+            return []
+        monkeypatch.setattr(api, "_closed_vocab_warnings", fake_warn)
+        monkeypatch.setattr(api, "_organism_zero_match_warning", lambda *a, **k: [])
+        mock_conn.execute_query.side_effect = [self._summary(), self._summary()]
+        api.list_experiments(
+            data_caveats=["a"], exclude_data_caveats=["b"],
+            fold_change_provenance=["c"], summary=True, conn=mock_conn)
+        assert seen.get("data_caveats") == ["a"]
+        assert seen.get("exclude_data_caveats") == ["b"]
+        assert seen.get("fold_change_provenance") == ["c"]
+
+    def test_closed_vocab_registry_entries(self):
+        reg = api._CLOSED_VOCAB_PARAMS
+        assert reg["data_caveats"] == ("Experiment", "data_caveats", "data_caveats")
+        assert reg["exclude_data_caveats"] == (
+            "Experiment", "data_caveats", "data_caveats")
+        assert reg["fold_change_provenance"] == (
+            "Experiment", "fold_change_provenance", "fold_change_provenance")
+
+    def test_summary_breakdowns_renamed(self, mock_conn, monkeypatch):
+        self._patch(monkeypatch)
+        mock_conn.execute_query.side_effect = [self._summary(), self._summary()]
+        out = api.list_experiments(summary=True, conn=mock_conn)
+        assert out["by_data_caveat"] == [
+            {"data_caveat": "fold_change_inflated_at_low_counts", "count": 12},
+            {"data_caveat": "no_biological_replicates", "count": 1}]
+        assert out["by_fold_change_provenance"] == [
+            {"fold_change_provenance": "computed_by_kg", "count": 11}]
+        assert out["by_fold_change_type"] == [
+            {"fold_change_type": "log2", "count": 177},
+            {"fold_change_type": "signed_linear", "count": 16}]
+        assert out["unreviewed_count"] == 0
+
+    def test_compact_row_carries_caveat_fields(self, mock_conn, monkeypatch):
+        self._patch(monkeypatch)
+        mock_conn.execute_query.side_effect = [
+            self._summary(), self._summary(),
+            [self._row(), self._row(experiment_id="no_de", data_caveats=None,
+                                    fold_change_provenance=None,
+                                    fold_change_type=None,
+                                    data_caveats_reviewed_on=None)]]
+        out = api.list_experiments(conn=mock_conn)
+        de, no_de = out["results"]
+        assert de["data_caveats"] == ["fold_change_inflated_at_low_counts"]
+        assert de["fold_change_provenance"] == ["sign_reversed_by_kg"]
+        assert de["fold_change_type"] == "log2"
+        assert de["data_caveats_reviewed_on"] == "2026-11-19"
+        assert no_de["data_caveats"] is None
+        assert "table_stats" not in de
+
+    def test_verbose_table_stats(self, mock_conn, monkeypatch):
+        self._patch(monkeypatch)
+        mock_conn.execute_query.side_effect = [
+            self._summary(), self._summary(), [self._verbose_row()]]
+        out = api.list_experiments(verbose=True, conn=mock_conn)
+        row = out["results"][0]
+        stats = row["table_stats"]
+        assert [s["timepoint_order"] for s in stats] == [1, 2]
+        assert stats[1] == {
+            "timepoint": "t2", "timepoint_order": 2, "timepoint_hours": None,
+            "reported_gene_count": 12, "negative_fraction": 0.82,
+            "median_log2fc": -1.2, "max_abs_log2fc": 15.4,
+            "large_fc_not_significant_count": 291, "extreme_fc_count": 265,
+            "low_signal_count": None}
+        assert stats[0]["timepoint_hours"] == 1.0
+        for raw in ("time_point_negative_fractions", "time_point_median_log2fc",
+                    "time_point_max_abs_log2fc",
+                    "time_point_large_fc_not_significant",
+                    "time_point_extreme_fc_count", "time_point_low_signal_count"):
+            assert raw not in row
+        assert row["data_notes"] == "note"
+
+    def test_low_signal_count_none_without_basis(self, mock_conn, monkeypatch):
+        self._patch(monkeypatch)
+        mock_conn.execute_query.side_effect = [
+            self._summary(), self._summary(), [self._verbose_row(basis=None)]]
+        out = api.list_experiments(verbose=True, conn=mock_conn)
+        assert [s["low_signal_count"] for s in out["results"][0]["table_stats"]] == [
+            None, None]
+
+    def test_low_signal_count_with_basis(self, mock_conn, monkeypatch):
+        self._patch(monkeypatch)
+        mock_conn.execute_query.side_effect = [
+            self._summary(), self._summary(),
+            [self._verbose_row(basis="detection_level")]]
+        out = api.list_experiments(verbose=True, conn=mock_conn)
+        row = out["results"][0]
+        assert [s["low_signal_count"] for s in row["table_stats"]] == [4, 7]
+        assert row["low_signal_basis"] == "detection_level"

@@ -18673,3 +18673,443 @@ class TestOrganismDiagnosticsPerInput28:
         _, exp_p = queries[1]
         assert exp_p["organism_names"] == [
             "Alteromonas macleodii EZ55", "Alteromonas mediterranea AltDE"]
+
+
+# ===========================================================================
+# de_table_qc + DE table quality surface (RED)
+# docs/tool-specs/de-table-quality-surface.md
+# ===========================================================================
+
+import multiomics_explorer.kg.queries_lib as _qlqc  # noqa: E402
+
+_QC_MED4 = "Prochlorococcus MED4"
+_QC_HLI = ["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "PMM0958"]
+_QC_AHARONOVICH = "10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"
+
+
+def _qc_builder(name):
+    fn = getattr(_qlqc, name, None)
+    assert fn is not None, f"queries_lib.{name} missing"
+    return fn
+
+
+def _qc_norm(cypher):
+    return " ".join(cypher.split())
+
+
+def _qc_main(**kw):
+    kw.setdefault("locus_tags", _QC_HLI)
+    kw.setdefault("organism_name", _QC_MED4)
+    for k in ("experiment_ids", "treatment_type", "background_factors",
+              "omics_type", "table_scope", "publication_dois"):
+        kw.setdefault(k, None)
+    return _qc_builder("build_de_table_qc")(**kw)
+
+
+_QC_MAIN_COLUMNS = [
+    "experiment_id", "experiment_name", "organism_name", "publication_doi",
+    "omics_type", "table_scope", "treatment_type", "timepoint",
+    "timepoint_order", "timepoint_hours", "data_caveats",
+    "fold_change_provenance", "fold_change_type", "data_caveats_reviewed_on",
+    "low_signal_basis", "reported_gene_count", "negative_fraction",
+    "median_log2fc", "max_abs_log2fc", "large_fc_not_significant_count",
+    "extreme_fc_count", "low_signal_count_raw", "target_tags",
+    "reported_targets", "low_signal_targets", "data_notes",
+    "table_scope_detail",
+]
+
+
+class TestBuildDeTableQcTargets:
+    def test_unwinds_locus_tags(self):
+        cypher, params = _qc_builder("build_de_table_qc_targets")(
+            locus_tags=["PMM0815", "NOPE_1"])
+        assert "UNWIND $locus_tags AS lt" in cypher
+        assert params["locus_tags"] == ["PMM0815", "NOPE_1"]
+        assert "OPTIONAL MATCH (g:Gene {locus_tag: lt})" in cypher
+
+    def test_returns_found_and_not_found(self):
+        cypher, _ = _qc_builder("build_de_table_qc_targets")(
+            locus_tags=["PMM0815"])
+        n = _qc_norm(cypher)
+        assert "AS not_found" in n
+        assert "AS found" in n
+        assert "organism_name" in n
+        assert "locus_tag" in n
+
+
+class TestBuildDeTableQc:
+    def test_no_filters(self):
+        cypher, params = _qc_main()
+        assert params["locus_tags"] == _QC_HLI
+        assert params["organism_name"] == _QC_MED4
+        for k in ("experiment_ids", "omics_type", "table_scope",
+                  "treatment_type", "background_factors", "publication_dois"):
+            assert params[k] is None
+        assert "Changes_expression_of" in cypher
+        assert "Has_experiment" in cypher
+
+    def test_organism_name_equality(self):
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        assert "g.organism_name = $organism_name" in n
+        assert "g.locus_tag IN $locus_tags" in n
+        # the builder never infers / word-matches the organism
+        assert "CONTAINS" not in n
+
+    def test_experiment_ids_filter(self):
+        cypher, params = _qc_main(experiment_ids=[_QC_AHARONOVICH])
+        assert params["experiment_ids"] == [_QC_AHARONOVICH]
+        assert "e.id IN $experiment_ids" in _qc_norm(cypher)
+
+    def test_omics_type_filter(self):
+        cypher, params = _qc_main(omics_type=["MICROARRAY"])
+        assert params["omics_type"] == ["MICROARRAY"]
+        assert "e.omics_type IN $omics_type" in _qc_norm(cypher)
+
+    def test_table_scope_filter(self):
+        cypher, params = _qc_main(table_scope=["significant_only"])
+        assert params["table_scope"] == ["significant_only"]
+        assert "e.table_scope IN $table_scope" in _qc_norm(cypher)
+
+    def test_treatment_type_filter(self):
+        cypher, params = _qc_main(treatment_type=["light"])
+        assert params["treatment_type"] == ["light"]
+        n = _qc_norm(cypher)
+        assert "e.treatment_type" in n and "$treatment_type" in n
+
+    def test_background_factors_filter(self):
+        cypher, params = _qc_main(background_factors=["axenic"])
+        assert params["background_factors"] == ["axenic"]
+        n = _qc_norm(cypher)
+        assert "coalesce(e.background_factors, [])" in n
+        assert "$background_factors" in n
+
+    def test_publication_dois_filter(self):
+        cypher, params = _qc_main(publication_dois=["10.1038/ismej.2016.70"])
+        assert params["publication_dois"] == ["10.1038/ismej.2016.70"]
+        assert "p.doi IN $publication_dois" in _qc_norm(cypher)
+
+    def test_combined_filters(self):
+        cypher, params = _qc_main(
+            experiment_ids=[_QC_AHARONOVICH], omics_type=["RNASEQ"],
+            table_scope=["all_detected_genes"], treatment_type=["coculture"],
+            background_factors=["axenic"],
+            publication_dois=["10.1038/ismej.2016.70"])
+        n = _qc_norm(cypher)
+        for frag in ("$experiment_ids", "$omics_type", "$table_scope",
+                     "$treatment_type", "$background_factors",
+                     "$publication_dois"):
+            assert frag in n
+        # no double WHERE
+        for part in n.split("WHERE")[1:]:
+            assert not part.strip().startswith("WHERE")
+
+    def test_returns_expected_columns(self):
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        for col in _QC_MAIN_COLUMNS:
+            assert f"AS {col}" in n, col
+
+    def test_order_by(self):
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        assert "ORDER BY" in n
+        order = n[n.rindex("ORDER BY"):]
+        assert order.index("experiment_id") < order.index("timepoint_order")
+
+    def test_restricts_to_de_experiments(self):
+        cypher, _ = _qc_main()
+        assert "e.data_caveats IS NOT NULL" in _qc_norm(cypher)
+
+    def test_hours_minus_one_to_null(self):
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        assert "-1.0" in n
+        assert "null" in n.lower()
+        assert "AS timepoint_hours" in n
+
+    def test_one_row_per_timepoint(self):
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        assert "UNWIND range(0, size(e.time_point_orders) - 1) AS i" in n
+
+    def test_no_target_values_returned(self):
+        """D7: the builder never returns a target's log2FC / p-value / status."""
+        cypher, _ = _qc_main()
+        n = _qc_norm(cypher)
+        assert "r.log2_fold_change" not in n
+        assert "r.adjusted_p_value" not in n
+        assert "expression_status" not in n
+
+
+class TestBuildDeTableQcIdenticalPairs:
+    def _b(self, **kw):
+        kw.setdefault("experiment_ids", [_QC_AHARONOVICH])
+        return _qc_builder("build_de_table_qc_identical_pairs")(**kw)
+
+    def test_rank_fallback_clause(self):
+        cypher, params = self._b()
+        n = _qc_norm(cypher)
+        assert params["experiment_ids"] == [_QC_AHARONOVICH]
+        assert "specificity_rank: 0" in n
+        assert "THEN 0 ELSE 1 END" in n
+
+    def test_excludes_zero_ties(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        assert "r1.log2_fold_change = r2.log2_fold_change" in n
+        assert "r1.log2_fold_change <> 0" in n
+
+    def test_null_p_equality(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        assert ("coalesce(r1.adjusted_p_value, -1.0) = "
+                "coalesce(r2.adjusted_p_value, -1.0)") in n
+
+    def test_same_timepoint_and_ordered_pair(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        assert "r1.time_point_order = r2.time_point_order" in n
+        assert "g1.locus_tag < g2.locus_tag" in n
+
+    def test_returns_expected_columns(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        for col in ("experiment_id", "timepoint_order", "identical_pairs"):
+            assert f"AS {col}" in n
+
+
+class TestBuildDeTableQcTargetParalogs:
+    def _b(self, **kw):
+        kw.setdefault("locus_tags", ["PMM0815"])
+        kw.setdefault("experiment_ids", [_QC_AHARONOVICH])
+        return _qc_builder("build_de_table_qc_target_paralogs")(**kw)
+
+    def test_rank_fallback_clause(self):
+        cypher, params = self._b()
+        n = _qc_norm(cypher)
+        assert params["locus_tags"] == ["PMM0815"]
+        assert params["experiment_ids"] == [_QC_AHARONOVICH]
+        assert "specificity_rank: 0" in n
+        assert "THEN 0 ELSE 1 END" in n
+        # paralogs stay within the target's organism
+        assert "organism_name: g.organism_name" in n
+
+    def test_returns_expected_columns(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        for col in ("locus_tag", "paralogs", "paralog_hits"):
+            assert f"AS {col}" in n
+        assert "OPTIONAL MATCH" in n  # one row per found target, empty lists safe
+
+
+class TestBuildDeTableQcAbsentWithParalog:
+    def _b(self, **kw):
+        kw.setdefault("experiment_ids", [_QC_AHARONOVICH])
+        return _qc_builder("build_de_table_qc_absent_with_paralog")(**kw)
+
+    def test_all_detected_only(self):
+        cypher, params = self._b()
+        assert params["experiment_ids"] == [_QC_AHARONOVICH]
+        assert "e.table_scope = 'all_detected_genes'" in _qc_norm(cypher)
+
+    def test_rank_fallback_clause(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        assert "specificity_rank: 0" in n
+        assert "THEN 0 ELSE 1 END" in n
+
+    def test_returns_expected_columns(self):
+        cypher, _ = self._b()
+        n = _qc_norm(cypher)
+        for col in ("experiment_id", "timepoint_order",
+                    "absent_genes_with_reported_paralog"):
+            assert f"AS {col}" in n
+
+
+class TestBuildExperimentCaveats:
+    def test_filters_caveated_experiments(self):
+        cypher, params = _qc_builder("build_experiment_caveats")(
+            experiment_ids=["e1", "e2"])
+        n = _qc_norm(cypher)
+        assert params["experiment_ids"] == ["e1", "e2"]
+        assert "e.id IN $experiment_ids" in n
+        assert "size(coalesce(e.data_caveats, [])) > 0" in n
+
+    def test_returns_expected_columns(self):
+        cypher, _ = _qc_builder("build_experiment_caveats")(experiment_ids=["e1"])
+        n = _qc_norm(cypher)
+        assert "AS experiment_id" in n
+        assert "AS data_caveats" in n
+        assert "ORDER BY experiment_id" in n
+
+
+class TestBuildListExperimentsDataCaveats:
+    """list_experiments: caveat filters, compact caveat columns, verbose
+    table_stats arrays, summary breakdowns."""
+
+    def test_compact_caveat_columns(self):
+        cypher, _ = build_list_experiments()
+        n = _qc_norm(cypher)
+        for col in ("data_caveats", "fold_change_provenance",
+                    "fold_change_type", "data_caveats_reviewed_on"):
+            assert f"AS {col}" in n, col
+
+    def test_search_branch_also_returns_caveat_columns(self):
+        cypher, _ = build_list_experiments(search_text="coculture")
+        assert "AS data_caveats" in _qc_norm(cypher)
+
+    def test_data_caveats_any_of_filter(self):
+        cypher, params = build_list_experiments(
+            data_caveats=["fold_change_inflated_at_low_counts"])
+        n = _qc_norm(cypher)
+        assert params["data_caveats"] == ["fold_change_inflated_at_low_counts"]
+        assert ("any(c IN coalesce(e.data_caveats, []) "
+                "WHERE c IN $data_caveats)") in n
+
+    def test_exclude_data_caveats_none_of_filter(self):
+        cypher, params = build_list_experiments(
+            exclude_data_caveats=["no_biological_replicates"])
+        n = _qc_norm(cypher)
+        assert params["exclude_data_caveats"] == ["no_biological_replicates"]
+        assert ("none(c IN coalesce(e.data_caveats, []) "
+                "WHERE c IN $exclude_data_caveats)") in n
+
+    def test_fold_change_provenance_any_of_filter(self):
+        cypher, params = build_list_experiments(
+            fold_change_provenance=["computed_by_kg"])
+        n = _qc_norm(cypher)
+        assert params["fold_change_provenance"] == ["computed_by_kg"]
+        assert "coalesce(e.fold_change_provenance, [])" in n
+        assert "$fold_change_provenance" in n
+
+    def test_no_caveat_filters_by_default(self):
+        cypher, params = build_list_experiments()
+        for k in ("data_caveats", "exclude_data_caveats",
+                  "fold_change_provenance"):
+            assert k not in params
+        assert "$exclude_data_caveats" not in cypher
+
+    def test_caveat_filters_combined_with_organism(self):
+        cypher, params = build_list_experiments(
+            organism_names=[_QC_MED4], data_caveats=["no_biological_replicates"],
+            exclude_data_caveats=["comparison_direction_unclear"])
+        n = _qc_norm(cypher)
+        assert "IN $organism_names" in n
+        assert "$data_caveats" in n and "$exclude_data_caveats" in n
+        for part in n.split("WHERE")[1:]:
+            assert not part.strip().startswith("WHERE")
+
+    def test_verbose_table_stats_arrays(self):
+        cypher_v, _ = build_list_experiments(verbose=True)
+        cypher_c, _ = build_list_experiments(verbose=False)
+        for prop in ("time_point_negative_fractions", "time_point_median_log2fc",
+                     "time_point_max_abs_log2fc",
+                     "time_point_large_fc_not_significant",
+                     "time_point_extreme_fc_count",
+                     "time_point_low_signal_count", "data_notes",
+                     "low_signal_basis"):
+            assert f"e.{prop}" in cypher_v, prop
+            assert f"AS {prop}" in _qc_norm(cypher_v), prop
+            assert f"e.{prop}" not in cypher_c, prop
+
+    def test_summary_caveat_filters(self):
+        cypher, params = build_list_experiments_summary(
+            data_caveats=["no_biological_replicates"],
+            exclude_data_caveats=["comparison_direction_unclear"],
+            fold_change_provenance=["sign_reversed_by_kg"])
+        n = _qc_norm(cypher)
+        assert params["data_caveats"] == ["no_biological_replicates"]
+        assert params["exclude_data_caveats"] == ["comparison_direction_unclear"]
+        assert params["fold_change_provenance"] == ["sign_reversed_by_kg"]
+        assert "$data_caveats" in n and "$exclude_data_caveats" in n
+
+    def test_summary_returns_caveat_breakdowns(self):
+        cypher, _ = build_list_experiments_summary()
+        n = _qc_norm(cypher)
+        for key in ("by_data_caveat", "by_fold_change_provenance",
+                    "by_fold_change_type", "unreviewed_count"):
+            assert f"AS {key}" in n, key
+
+    def test_summary_breakdowns_with_search_text(self):
+        cypher, _ = build_list_experiments_summary(search_text="coculture")
+        assert "AS by_data_caveat" in _qc_norm(cypher)
+
+
+class TestBuildDifferentialExpressionByGeneLowSignal:
+    def test_detail_returns_low_signal_reason_compact(self):
+        cypher, _ = build_differential_expression_by_gene(organism_names=[_QC_MED4])
+        assert "r.low_signal_reason AS low_signal_reason" in cypher
+
+    def test_detail_low_signal_reason_once_in_verbose(self):
+        cypher, _ = build_differential_expression_by_gene(
+            organism_names=[_QC_MED4], verbose=True)
+        assert cypher.count("AS low_signal_reason") == 1
+
+    def test_exclude_low_signal_clause(self):
+        cypher, _ = build_differential_expression_by_gene(
+            organism_names=[_QC_MED4], exclude_low_signal=True)
+        assert "r.low_signal_reason IS NULL" in cypher
+
+    def test_exclude_low_signal_default_off(self):
+        cypher, _ = build_differential_expression_by_gene(organism_names=[_QC_MED4])
+        assert "r.low_signal_reason IS NULL" not in cypher
+
+    def test_summary_global_exclude_low_signal_clause(self):
+        cypher, _ = build_differential_expression_by_gene_summary_global(
+            organism_names=[_QC_MED4], exclude_low_signal=True)
+        assert "r.low_signal_reason IS NULL" in cypher
+
+    def test_summary_by_experiment_exclude_low_signal_clause(self):
+        cypher, _ = build_differential_expression_by_gene_summary_by_experiment(
+            organism_names=[_QC_MED4], exclude_low_signal=True)
+        assert "r.low_signal_reason IS NULL" in cypher
+
+    def test_experiments_breakdown_carries_caveat_fields(self):
+        cypher, _ = build_differential_expression_by_gene_summary_by_experiment(
+            organism_names=[_QC_MED4])
+        assert "data_caveats" in cypher
+        assert "fold_change_provenance" in cypher
+
+
+class TestBuildDifferentialExpressionByOrthologLowSignal:
+    def test_results_exclude_low_signal_clause(self):
+        cypher, _ = build_differential_expression_by_ortholog_results(
+            group_ids=["g1"], exclude_low_signal=True)
+        assert "r.low_signal_reason IS NULL" in cypher
+
+    def test_summary_global_exclude_low_signal_clause(self):
+        cypher, _ = build_differential_expression_by_ortholog_summary_global(
+            group_ids=["g1"], exclude_low_signal=True)
+        assert "r.low_signal_reason IS NULL" in cypher
+
+    def test_exclude_low_signal_default_off(self):
+        cypher, _ = build_differential_expression_by_ortholog_results(
+            group_ids=["g1"])
+        assert "r.low_signal_reason IS NULL" not in cypher
+
+    def test_top_experiments_carry_caveat_fields(self):
+        cypher, _ = build_differential_expression_by_ortholog_top_experiments(
+            group_ids=["g1"])
+        assert "data_caveats" in cypher
+        assert "fold_change_provenance" in cypher
+
+
+class TestBuildGeneResponseProfileLowSignal:
+    def test_profile_exclude_low_signal_clause(self):
+        cypher, _ = build_gene_response_profile(
+            locus_tags=["PMM0815"], organism_name=_QC_MED4,
+            exclude_low_signal=True)
+        # both passes drop flagged edges
+        assert cypher.count("r.low_signal_reason IS NULL") >= 2
+
+    def test_envelope_exclude_low_signal_clause(self):
+        cypher, _ = build_gene_response_profile_envelope(
+            locus_tags=["PMM0815"], organism_name=_QC_MED4,
+            exclude_low_signal=True)
+        assert "low_signal_reason IS NULL" in cypher
+
+    def test_exclude_low_signal_default_off(self):
+        cypher, _ = build_gene_response_profile(
+            locus_tags=["PMM0815"], organism_name=_QC_MED4)
+        assert "low_signal_reason IS NULL" not in cypher

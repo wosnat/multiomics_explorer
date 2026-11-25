@@ -1957,6 +1957,67 @@ def kegg_module_completeness_scenarios():
     ]
 
 
+# de_table_qc (docs/tool-specs/de-table-quality-surface.md). Pinned on the
+# KG build 2026-11-25T07:39Z:
+#   MATCH (g:Gene {locus_tag:$lt}) RETURN g.organism_name
+#   PMM0815 / PMM1396 -> Prochlorococcus MED4 (hli; 37 MED4 DE experiments);
+#   ACZ81_09590 -> Alteromonas macleodii HOT1A3;
+#   SOI86_RS00005 -> Prochlorococcus MIT1314 (genome-only, no DE experiment).
+#   MED4 has no EXOPROTEOMICS DE experiment (filter empties scope).
+_QC_MED4_TAGS = ["PMM0815", "PMM1396"]
+_QC_HOT1A3_TAG = "ACZ81_09590"
+_QC_GENOME_ONLY_TAG = "SOI86_RS00005"
+_QC_HOT1A3_EXPERIMENT = (
+    "10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq")
+
+
+def de_table_qc_scenarios():
+    # One organism per call (D9); flat not_found / not_matched of locus tags.
+    return [
+        Scenario(
+            "all_tags_not_found",
+            dict(locus_tags=[fx.UNKNOWN_LOCUS, "NOPE_QC_2"]),
+            input_ids=[fx.UNKNOWN_LOCUS, "NOPE_QC_2"]),
+        Scenario(
+            # genome-only organism: gene exists, no DE experiment -> not_matched
+            "genome_only_organism_tag",
+            dict(locus_tags=[_QC_GENOME_ONLY_TAG]),
+            input_ids=[_QC_GENOME_ONLY_TAG]),
+        Scenario(
+            "mixed_found_not_found",
+            dict(locus_tags=fx.MIXED_LOCUS_BATCH),
+            input_ids=fx.MIXED_LOCUS_BATCH),
+        Scenario(
+            # experiment_ids all not matched (other organism + unknown id)
+            "experiment_ids_all_not_matched",
+            dict(locus_tags=_QC_MED4_TAGS,
+                 experiment_ids=[_QC_HOT1A3_EXPERIMENT,
+                                 fx.UNKNOWN_EXPERIMENT_ID]),
+            input_ids=_QC_MED4_TAGS),
+        Scenario(
+            "filter_empties_scope",
+            dict(locus_tags=_QC_MED4_TAGS, omics_type=["EXOPROTEOMICS"]),
+            input_ids=_QC_MED4_TAGS),
+        Scenario(
+            "offset_past_end",
+            dict(locus_tags=_QC_MED4_TAGS, offset=fx.OFFSET_PAST_END),
+            input_ids=_QC_MED4_TAGS),
+        Scenario(
+            "summary_only",
+            dict(locus_tags=_QC_MED4_TAGS, summary=True),
+            input_ids=_QC_MED4_TAGS),
+        Scenario(
+            "organism_mismatch",
+            dict(locus_tags=_QC_MED4_TAGS,
+                 organism="Alteromonas macleodii HOT1A3"),
+            expects_error=ToolError),
+        Scenario(
+            "mixed_organism_batch",
+            dict(locus_tags=[_QC_MED4_TAGS[0], _QC_HOT1A3_TAG]),
+            expects_error=ToolError),
+    ]
+
+
 SCENARIO_BUILDERS = {
     "genes_by_ontology": genes_by_ontology_scenarios,
     "gene_overview": gene_overview_scenarios,
@@ -2009,4 +2070,6 @@ SCENARIO_BUILDERS = {
     "ontology_term_details": ontology_term_details_scenarios,
     # KEGG module completeness (Build B).
     "kegg_module_completeness": kegg_module_completeness_scenarios,
+    # DE table quality surface: pre-flight check against target genes.
+    "de_table_qc": de_table_qc_scenarios,
 }

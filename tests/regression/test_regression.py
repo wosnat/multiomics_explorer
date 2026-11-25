@@ -15,6 +15,7 @@ import yaml
 
 import multiomics_explorer.api.functions as api
 from multiomics_explorer.kg.queries_lib import (
+    build_de_table_qc,
     build_differential_expression_by_gene,
     build_differential_expression_by_ortholog_results,
     build_gene_aa_sequence,
@@ -150,6 +151,10 @@ TOOL_BUILDERS = {
     # top_modules[*].organisms_without_edge) is the contract; the detail
     # builder rows alone would hide it.
     "kegg_module_completeness": None,
+    # de_table_qc (docs/tool-specs/de-table-quality-surface.md): the builder
+    # takes the api-resolved organism_name, so every case uses
+    # `dispatch: api` (envelope incl. by_target is the contract).
+    "de_table_qc": build_de_table_qc,
 }
 
 

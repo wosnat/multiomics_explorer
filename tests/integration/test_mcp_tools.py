@@ -6192,3 +6192,180 @@ class TestKeggModuleCompletenessLive:
             ctx, module_ids=["M00531"], organism=[_KMC_WH8102, _KMC_MIT9313])
         assert resp.total_matching == 2
         assert resp.top_modules[0].organisms_without_edge == []
+
+
+# ---------------------------------------------------------------------------
+# de_table_qc + DE table quality surface (RED)
+# docs/tool-specs/de-table-quality-surface.md — KG build 2026-11-25T07:39Z.
+# Low-signal assertions are keyed on low_signal_basis (None exactly when the
+# experiment has no basis), so they hold before and after the level-column
+# build.
+# ---------------------------------------------------------------------------
+
+_DTQ_MED4 = "Prochlorococcus MED4"
+_DTQ_HLI = ["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "PMM0958"]
+_DTQ_HOT1A3_TAGS = ["ACZ81_09590", "ACZ81_17130"]
+_DTQ_LINDELL = "10.1038/nature06130_viral_phage_infected_med4_microarray"
+_DTQ_AHARONOVICH = "10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"
+_DTQ_HOT1A3_EXP = (
+    "10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq")
+_DTQ_CAVEATS = [
+    "fold_change_inflated_at_low_counts", "table_may_be_a_different_comparison",
+    "conditions_not_normalized_to_each_other", "comparison_direction_unclear",
+    "no_biological_replicates",
+]
+_DTQ_VALUE_KEYS = {"log2fc", "padj", "expression_status", "log2_fold_change",
+                   "adjusted_p_value", "rank"}
+
+
+def _dtq_basis(conn, experiment_ids):
+    rows = conn.execute_query(
+        "MATCH (e:Experiment) WHERE e.id IN $ids "
+        "RETURN e.id AS id, e.low_signal_basis AS basis", ids=experiment_ids)
+    return {r["id"]: r["basis"] for r in rows}
+
+
+@pytest.mark.kg
+class TestDeTableQcLive:
+    def test_med4_hli_scope(self, conn):
+        out = api.de_table_qc(locus_tags=_DTQ_HLI, conn=conn)
+        assert out["organism_name"] == _DTQ_MED4
+        assert out["total_matching"] == 83
+        assert out["experiment_count"] == 37
+        assert out["returned"] == 83
+        assert out["targets_found"] == 6
+        assert len(out["by_target"]) == 6
+        assert out["not_found"] == []
+        assert out["not_matched"] == []
+
+    def test_lindell_phage_paralog_duplication(self, conn):
+        out = api.de_table_qc(
+            locus_tags=_DTQ_HLI, experiment_ids=[_DTQ_LINDELL], conn=conn)
+        rows = out["results"]
+        assert len(rows) == 8
+        for r in rows:
+            assert r["paralog_identical_groups"] >= 1
+            assert r["targets_duplicated_with_paralog"] >= 2
+            assert r["absent_gene_means"] == "not_significant_or_not_on_array"
+
+    def test_aharonovich_caveats(self, conn):
+        out = api.de_table_qc(
+            locus_tags=_DTQ_HLI, experiment_ids=[_DTQ_AHARONOVICH], conn=conn)
+        (row,) = out["results"]
+        assert len(row["data_caveats"]) == 3
+        assert row["extreme_fc_count"] == 265
+        assert row["large_fc_not_significant_count"] == 291
+        assert round(row["negative_fraction"], 2) == 0.82
+        assert set(out["caveat_descriptions"]) == set(row["data_caveats"])
+        assert any(_DTQ_AHARONOVICH in w for w in out["warnings"])
+
+    def test_no_values_in_rows(self, conn):
+        out = api.de_table_qc(locus_tags=_DTQ_HLI, verbose=True, conn=conn)
+        for r in out["results"]:
+            assert not (_DTQ_VALUE_KEYS & set(r))
+
+    def test_no_live_de_experiment_maps_to_unknown(self, conn):
+        rows = conn.execute_query(
+            "MATCH (e:Experiment) WHERE e.data_caveats IS NOT NULL "
+            "RETURN DISTINCT e.table_scope AS scope, e.omics_type AS omics")
+        assert rows
+        for r in rows:
+            meaning = api._ABSENT_GENE_MEANS.get((r["scope"], r["omics"]), "unknown")
+            assert meaning != "unknown", r
+
+    def test_low_signal_keyed_on_basis(self, conn):
+        out = api.de_table_qc(locus_tags=_DTQ_HLI, verbose=True, conn=conn)
+        basis = _dtq_basis(conn, sorted({r["experiment_id"] for r in out["results"]}))
+        for r in out["results"]:
+            if basis[r["experiment_id"]] is None:
+                assert r["low_signal_count"] is None, r["experiment_id"]
+                assert r["targets_low_signal"] is None, r["experiment_id"]
+            else:
+                assert isinstance(r["low_signal_count"], int), r["experiment_id"]
+                assert isinstance(r["targets_low_signal"], int), r["experiment_id"]
+            assert r["low_signal_basis"] == basis[r["experiment_id"]]
+        any_basis = any(b is not None for b in basis.values())
+        for t in out["by_target"]:
+            if any_basis:
+                assert isinstance(t["tables_low_signal"], int)
+            else:
+                assert t["tables_low_signal"] is None
+
+    def test_hot1a3_single_organism(self, conn):
+        out = api.de_table_qc(locus_tags=_DTQ_HOT1A3_TAGS, conn=conn)
+        assert out["organism_name"] == "Alteromonas macleodii HOT1A3"
+        assert out["total_matching"] == 20
+
+    def test_genome_only_tag_not_matched(self, conn):
+        out = api.de_table_qc(locus_tags=["SOI86_RS00005"], conn=conn)
+        assert out["not_matched"] == ["SOI86_RS00005"]
+        assert out["results"] == []
+        assert out["total_matching"] == 0
+
+    def test_other_organism_experiment_not_matched(self, conn):
+        out = api.de_table_qc(
+            locus_tags=_DTQ_HLI, experiment_ids=[_DTQ_AHARONOVICH, _DTQ_HOT1A3_EXP],
+            conn=conn)
+        assert out["not_matched_experiments"] == [_DTQ_HOT1A3_EXP]
+        assert {r["experiment_id"] for r in out["results"]} == {_DTQ_AHARONOVICH}
+
+    @pytest.mark.asyncio
+    async def test_mixed_batch_tool_error(self, conn, tool_fns):
+        from fastmcp.exceptions import ToolError
+        with pytest.raises(ToolError):
+            await tool_fns["de_table_qc"](
+                _ctx_with_conn(conn), locus_tags=["PMM0815", "ACZ81_09590"])
+
+    @pytest.mark.asyncio
+    async def test_wrapper_round_trip(self, conn, tool_fns):
+        resp = await tool_fns["de_table_qc"](
+            _ctx_with_conn(conn), locus_tags=_DTQ_HLI)
+        assert resp.total_matching == 83
+        assert resp.returned == 50  # MCP default limit
+        assert resp.truncated is True
+
+
+@pytest.mark.kg
+class TestDeTableQualityExtensionsLive:
+    def test_list_experiments_all_caveats(self, conn):
+        out = api.list_experiments(data_caveats=_DTQ_CAVEATS, summary=True,
+                                   conn=conn)
+        assert out["total_matching"] == 17
+        assert out["warnings"] == []
+
+    def test_list_experiments_exclude_complement(self, conn):
+        total = api.list_experiments(summary=True, conn=conn)["total_matching"]
+        excl = api.list_experiments(exclude_data_caveats=_DTQ_CAVEATS,
+                                    summary=True, conn=conn)
+        assert excl["total_matching"] == total - 17
+
+    def test_list_experiments_caveat_fields_and_table_stats(self, conn):
+        out = api.list_experiments(experiment_ids=[_DTQ_AHARONOVICH],
+                                   verbose=True, conn=conn)
+        (row,) = out["results"]
+        assert len(row["data_caveats"]) == 3
+        assert row["data_caveats_reviewed_on"] == "2026-11-19"
+        (stat,) = row["table_stats"]
+        assert stat["extreme_fc_count"] == 265
+        if row.get("low_signal_basis") is None:
+            assert stat["low_signal_count"] is None
+
+    @pytest.mark.parametrize("filter_type", [
+        "data_caveats", "fold_change_provenance", "fold_change_type",
+        "low_signal_basis", "low_signal_reason"])
+    def test_controlled_vocabulary_coverage(self, conn, filter_type):
+        out = api.list_filter_values(filter_type=filter_type, conn=conn)
+        assert out["warnings"] == [], out["warnings"]
+        for r in out["results"]:
+            assert r["source"] == "vocabulary"
+        if filter_type == "data_caveats":
+            assert {r["value"] for r in out["results"]} == set(_DTQ_CAVEATS)
+
+    def test_de_by_gene_caveat_warning(self, conn):
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0815"], experiment_ids=[_DTQ_AHARONOVICH],
+            conn=conn)
+        assert any("carry data caveats" in w and _DTQ_AHARONOVICH in w
+                   for w in out["warnings"])
+        for r in out["results"]:
+            assert "low_signal_reason" in r

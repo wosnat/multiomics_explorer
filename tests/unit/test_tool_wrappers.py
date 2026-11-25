@@ -79,6 +79,7 @@ EXPECTED_TOOLS = [
     "discussed_by_publication",
     "ontology_term_details",
     "kegg_module_completeness",
+    "de_table_qc",
 ]
 
 
@@ -7841,7 +7842,7 @@ class TestExpectedToolsUnchangedForTcdbCazy:
         # PR 3b — term-side drill-down, legitimate new MCP tool).
         # Bumped 42 → 43 by kegg_module_completeness (KEGG module
         # completeness per organism, legitimate new MCP tool).
-        assert len(EXPECTED_TOOLS) == 43, (
+        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "tcdb/cazy adds NO new tools (it's a Mode-B ontology surface "
             "refresh); MBG legitimately adds one; "
@@ -8481,7 +8482,7 @@ class TestExpectedToolsUnchangedForPhase1Plumbing:
         # PR 3b — term-side drill-down, legitimate new MCP tool).
         # Bumped 42 → 43 by kegg_module_completeness (KEGG module
         # completeness per organism, legitimate new MCP tool).
-        assert len(EXPECTED_TOOLS) == 43, (
+        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "Phase 1 plumbing adds no new tools — only field additions; "
             "Phase 5 list_metabolite_assays legitimately adds one; "
@@ -10328,7 +10329,7 @@ class TestExpectedToolsUnchangedForPsortbSignalp:
         # PR 3b — term-side drill-down, legitimate new MCP tool).
         # Bumped 42 → 43 by kegg_module_completeness (KEGG module
         # completeness per organism, legitimate new MCP tool).
-        assert len(EXPECTED_TOOLS) == 43, (
+        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "psortb/signalp adds NO new tools (Mode-B ontology surface refresh); "
             "kg_release_info legitimately adds one."
@@ -11215,7 +11216,7 @@ class TestExpectedToolsUnchangedForAnnotationTrust:
     PR 3b adds exactly one: `ontology_term_details` (41 → 42)."""
 
     def test_expected_tools_size_is_42(self):
-        assert len(EXPECTED_TOOLS) == 43, (
+        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "the annotation-trust surface adds exactly one tool "
             "(ontology_term_details, PR 3b)"
@@ -12287,7 +12288,7 @@ class TestSlice4NoNewTool:
     """Slice 4 is Mode B — no new tool; EXPECTED_TOOLS stays at 42."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 43
+        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
 
@@ -12322,7 +12323,7 @@ class TestMetaboliteIdCoercionWrappers:
     `resolved_aliases` + `warnings` and its two ID params document bare IDs."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 43
+        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.parametrize("name", _METABOLITE_ID_TOOLS)
@@ -12376,7 +12377,7 @@ class TestBareTermGroupIdCoercionWrappers:
     """`resolved_aliases: dict[str, list[str]]` on the term/group-ID tools."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 43
+        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.parametrize("name", _TERM_ID_TOOLS + _GROUP_ID_TOOLS)
@@ -12436,7 +12437,7 @@ class TestLocusTagCaseMismatchWarningWrappers:
     the 2b.3 Task 2 brief (append-only; never a second key)."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 43
+        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.parametrize("name", _LOCUS_TAG_WARNING_TOOLS)
@@ -13192,7 +13193,7 @@ class TestListMetabolitesIdentitySurfaceWrapper:
     """§B/§C/§C2 at the MCP boundary."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 43
+        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.asyncio
@@ -16202,3 +16203,400 @@ class TestOrganismGenelessMessageWrapper28:
                    side_effect=ValueError(self._MSG)):
             with pytest.raises(ToolError, match="taxon without genes"):
                 await tool_fns[tool](mock_ctx, **kwargs)
+
+
+# ===========================================================================
+# de_table_qc + DE table quality surface (RED)
+# docs/tool-specs/de-table-quality-surface.md
+# ===========================================================================
+
+import inspect as _inspect_qc  # noqa: E402
+import typing as _typing_qc  # noqa: E402
+
+_QCW_TOOL = "de_table_qc"
+_QCW_E_RNA = "10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"
+_QCW_E_MICRO = "10.1038/nature06130_viral_phage_infected_med4_microarray"
+_QCW_CAVEATS = ["fold_change_inflated_at_low_counts",
+                "conditions_not_normalized_to_each_other",
+                "comparison_direction_unclear"]
+_QCW_COMPACT = [
+    "experiment_id", "experiment_name", "publication_doi", "omics_type",
+    "table_scope", "treatment_type", "timepoint", "timepoint_order",
+    "timepoint_hours", "data_caveats", "fold_change_provenance",
+    "fold_change_type", "data_caveats_reviewed_on", "reported_gene_count",
+    "negative_fraction", "median_log2fc", "max_abs_log2fc",
+    "large_fc_not_significant_count", "extreme_fc_count", "low_signal_count",
+    "absent_gene_means", "targets_total", "targets_reported",
+    "targets_low_signal", "paralog_identical_groups",
+    "absent_genes_with_reported_paralog", "targets_duplicated_with_paralog",
+    "missing_targets_with_reported_paralog",
+]
+_QCW_VERBOSE = [
+    "data_notes", "table_scope_detail", "low_signal_basis", "missing_targets",
+    "target_paralog_flags", "paralog_identical_group_members",
+    "paralog_identical_group_members_truncated",
+]
+_QCW_BY_TARGET = [
+    "locus_tag", "tables_in_scope", "tables_reported", "tables_low_signal",
+    "tables_duplicated_with_paralog", "tables_missing_with_reported_paralog",
+]
+_QCW_ENVELOPE = [
+    "organism_name", "total_matching", "experiment_count", "targets_found",
+    "by_data_caveat", "by_fold_change_provenance", "by_table_scope",
+    "by_omics_type", "by_absent_gene_means", "unreviewed_experiment_count",
+    "caveat_descriptions", "by_target", "targets_never_reported", "not_found",
+    "not_matched", "not_found_experiments", "not_matched_experiments",
+    "warnings", "returned", "truncated", "offset", "results",
+]
+
+
+def _qcw_row(exp_id=_QCW_E_RNA, tpo=1, **over):
+    row = {
+        "experiment_id": exp_id, "experiment_name": "Aharonovich 2016 MED4",
+        "publication_doi": "10.1038/ismej.2016.70", "omics_type": "RNASEQ",
+        "table_scope": "all_detected_genes", "treatment_type": ["coculture"],
+        "timepoint": None, "timepoint_order": tpo, "timepoint_hours": None,
+        "data_caveats": list(_QCW_CAVEATS), "fold_change_provenance": [],
+        "fold_change_type": "log2", "data_caveats_reviewed_on": "2026-11-19",
+        "reported_gene_count": 1700, "negative_fraction": 0.82,
+        "median_log2fc": -1.1, "max_abs_log2fc": 15.4,
+        "large_fc_not_significant_count": 291, "extreme_fc_count": 265,
+        "low_signal_count": None, "absent_gene_means": "not_detected",
+        "targets_total": 6, "targets_reported": 5, "targets_low_signal": None,
+        "paralog_identical_groups": 0,
+        "absent_genes_with_reported_paralog": 12,
+        "targets_duplicated_with_paralog": 0,
+        "missing_targets_with_reported_paralog": 1,
+    }
+    row.update(over)
+    return row
+
+
+def _qcw_api_return(**over):
+    out = {
+        "organism_name": "Prochlorococcus MED4", "total_matching": 2,
+        "experiment_count": 2, "targets_found": 6,
+        "by_data_caveat": [{"data_caveat": c, "count": 1} for c in _QCW_CAVEATS],
+        "by_fold_change_provenance": [
+            {"fold_change_provenance": "computed_by_kg", "count": 1}],
+        "by_table_scope": [{"table_scope": "all_detected_genes", "count": 1},
+                           {"table_scope": "significant_only", "count": 1}],
+        "by_omics_type": [{"omics_type": "RNASEQ", "count": 1},
+                          {"omics_type": "MICROARRAY", "count": 1}],
+        "by_absent_gene_means": [
+            {"absent_gene_means": "not_detected", "count": 1},
+            {"absent_gene_means": "not_significant_or_not_on_array", "count": 1}],
+        "unreviewed_experiment_count": 0,
+        "caveat_descriptions": {c: f"{c} text" for c in _QCW_CAVEATS},
+        "by_target": [
+            {"locus_tag": "PMM0958", "tables_in_scope": 2, "tables_reported": 0,
+             "tables_low_signal": None, "tables_duplicated_with_paralog": 0,
+             "tables_missing_with_reported_paralog": 0},
+            {"locus_tag": "PMM0815", "tables_in_scope": 2, "tables_reported": 2,
+             "tables_low_signal": None, "tables_duplicated_with_paralog": 1,
+             "tables_missing_with_reported_paralog": 0},
+        ],
+        "targets_never_reported": ["PMM0958"],
+        "not_found": ["NOPE_1"], "not_matched": [],
+        "not_found_experiments": [], "not_matched_experiments": [],
+        "warnings": ["1 experiment(s) in these results carry data caveats: ..."],
+        "returned": 2, "truncated": False, "offset": 0,
+        "results": [
+            _qcw_row(),
+            _qcw_row(_QCW_E_MICRO, 1, omics_type="MICROARRAY",
+                     table_scope="significant_only", data_caveats=[],
+                     fold_change_provenance=["computed_by_kg"],
+                     absent_gene_means="not_significant_or_not_on_array",
+                     absent_genes_with_reported_paralog=None,
+                     paralog_identical_groups=4,
+                     targets_duplicated_with_paralog=2),
+        ],
+    }
+    out.update(over)
+    return out
+
+
+def _qcw_resp_model(tool_fns, name=_QCW_TOOL):
+    return _typing_qc.get_type_hints(tool_fns[name])["return"]
+
+
+def _qcw_item_model(model, field):
+    return _typing_qc.get_args(model.model_fields[field].annotation)[0]
+
+
+async def _qcw_call(tool_fns, mock_ctx, api_return=None, **kwargs):
+    kwargs.setdefault("locus_tags", ["PMM0815", "PMM0958", "NOPE_1"])
+    with patch("multiomics_explorer.api.functions.de_table_qc",
+               return_value=api_return or _qcw_api_return()) as m:
+        resp = await tool_fns[_QCW_TOOL](mock_ctx, **kwargs)
+    return resp, m
+
+
+class TestDeTableQcWrapper:
+    def test_registered(self, tool_fns):
+        assert _QCW_TOOL in tool_fns
+        assert _QCW_TOOL in EXPECTED_TOOLS
+
+    @pytest.mark.parametrize("param,default", [
+        ("organism", None), ("experiment_ids", None), ("treatment_type", None),
+        ("background_factors", None), ("omics_type", None),
+        ("table_scope", None), ("publication_dois", None),
+        ("summary", False), ("verbose", False), ("limit", 50), ("offset", 0),
+    ])
+    def test_signature_defaults(self, tool_fns, param, default):
+        sig = _inspect_qc.signature(tool_fns[_QCW_TOOL])
+        assert sig.parameters[param].default == default
+
+    def test_locus_tags_required(self, tool_fns):
+        sig = _inspect_qc.signature(tool_fns[_QCW_TOOL])
+        assert sig.parameters["locus_tags"].default is _inspect_qc.Parameter.empty
+
+    def test_docstring_routes(self, tool_fns):
+        doc = _inspect_qc.getdoc(tool_fns[_QCW_TOOL]) or ""
+        assert "Routing:" in doc
+        assert "differential_expression_by_gene" in doc
+        assert "list_filter_values" in doc
+
+    def test_models_declared(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns)
+        for f in _QCW_ENVELOPE:
+            assert f in resp.model_fields, f
+        row = _qcw_item_model(resp, "results")
+        for f in _QCW_COMPACT + _QCW_VERBOSE:
+            assert f in row.model_fields, f
+        bt = _qcw_item_model(resp, "by_target")
+        assert set(_QCW_BY_TARGET) <= set(bt.model_fields)
+        flag = _qcw_item_model(row, "target_paralog_flags")
+        assert {"locus_tag", "paralog", "kind"} <= set(flag.model_fields)
+        assert "Literal" in str(flag.model_fields["kind"].annotation)
+
+    def test_no_value_fields_on_row(self, tool_fns):
+        """D7: the row model has no target value / p-value / status field."""
+        row = _qcw_item_model(_qcw_resp_model(tool_fns), "results")
+        for f in ("log2fc", "padj", "expression_status", "log2_fold_change",
+                  "adjusted_p_value", "rank"):
+            assert f not in row.model_fields, f
+
+    def test_field_descriptions_short(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns)
+        row = _qcw_item_model(resp, "results")
+        for model in (resp, row, _qcw_item_model(resp, "by_target")):
+            for name, fld in model.model_fields.items():
+                assert fld.description, (model.__name__, name)
+                assert len(fld.description) <= 250, (model.__name__, name)
+
+    @pytest.mark.asyncio
+    async def test_returns_dict_envelope(self, tool_fns, mock_ctx):
+        resp, _ = await _qcw_call(tool_fns, mock_ctx)
+        assert resp.organism_name == "Prochlorococcus MED4"
+        assert resp.total_matching == 2
+        assert resp.experiment_count == 2
+        assert resp.targets_found == 6
+        assert resp.targets_never_reported == ["PMM0958"]
+        assert resp.not_found == ["NOPE_1"]
+        assert resp.caveat_descriptions["comparison_direction_unclear"] == (
+            "comparison_direction_unclear text")
+        assert [t.locus_tag for t in resp.by_target] == ["PMM0958", "PMM0815"]
+        assert resp.by_target[0].tables_low_signal is None
+        assert resp.results[0].data_caveats == _QCW_CAVEATS
+        assert resp.results[1].absent_gene_means == "not_significant_or_not_on_array"
+        assert resp.results[1].absent_genes_with_reported_paralog is None
+        dumped = resp.model_dump()
+        assert dumped["by_data_caveat"][0]["count"] == 1
+        assert len(dumped["results"]) == 2
+
+    @pytest.mark.asyncio
+    async def test_empty_results(self, tool_fns, mock_ctx):
+        ret = _qcw_api_return(
+            organism_name=None, total_matching=0, experiment_count=0,
+            targets_found=0, by_data_caveat=[], by_fold_change_provenance=[],
+            by_table_scope=[], by_omics_type=[], by_absent_gene_means=[],
+            caveat_descriptions={}, by_target=[], targets_never_reported=[],
+            not_found=["NOPE_1"], warnings=[], returned=0, results=[])
+        resp, _ = await _qcw_call(tool_fns, mock_ctx, api_return=ret,
+                                  locus_tags=["NOPE_1"])
+        assert resp.results == []
+        assert resp.returned == 0
+        assert resp.organism_name is None
+        assert resp.by_target == []
+
+    @pytest.mark.asyncio
+    async def test_params_forwarded(self, tool_fns, mock_ctx):
+        _, m = await _qcw_call(
+            tool_fns, mock_ctx, locus_tags=["PMM0815", "PMM1396"],
+            organism="MED4", experiment_ids=[_QCW_E_RNA],
+            treatment_type=["coculture"], background_factors=["axenic"],
+            omics_type=["RNASEQ"], table_scope=["all_detected_genes"],
+            publication_dois=["10.1038/ismej.2016.70"], verbose=True,
+            limit=7, offset=3)
+        kw = m.call_args.kwargs
+        assert kw["locus_tags"] == ["PMM0815", "PMM1396"]
+        assert kw["organism"] == "MED4"
+        assert kw["experiment_ids"] == [_QCW_E_RNA]
+        assert kw["treatment_type"] == ["coculture"]
+        assert kw["background_factors"] == ["axenic"]
+        assert kw["omics_type"] == ["RNASEQ"]
+        assert kw["table_scope"] == ["all_detected_genes"]
+        assert kw["publication_dois"] == ["10.1038/ismej.2016.70"]
+        assert kw["verbose"] is True
+        assert kw["limit"] == 7
+        assert kw["offset"] == 3
+        assert "conn" in kw
+
+    @pytest.mark.asyncio
+    async def test_default_limit_forwarded(self, tool_fns, mock_ctx):
+        _, m = await _qcw_call(tool_fns, mock_ctx)
+        assert m.call_args.kwargs["limit"] == 50
+
+    @pytest.mark.asyncio
+    async def test_truncation_metadata(self, tool_fns, mock_ctx):
+        ret = _qcw_api_return(total_matching=83, returned=2, truncated=True,
+                              offset=10)
+        resp, _ = await _qcw_call(tool_fns, mock_ctx, api_return=ret,
+                                  limit=2, offset=10)
+        assert resp.total_matching == 83
+        assert resp.returned == 2
+        assert resp.truncated is True
+        assert resp.offset == 10
+
+    @pytest.mark.asyncio
+    async def test_value_error_to_tool_error(self, tool_fns, mock_ctx):
+        with patch("multiomics_explorer.api.functions.de_table_qc",
+                   side_effect=ValueError("locus_tags span multiple organisms")):
+            with pytest.raises(ToolError, match="multiple organisms"):
+                await tool_fns[_QCW_TOOL](
+                    mock_ctx, locus_tags=["PMM0815", "ACZ81_09590"])
+
+    @pytest.mark.asyncio
+    async def test_verbose_fields_absent_in_compact(self, tool_fns, mock_ctx):
+        resp, _ = await _qcw_call(tool_fns, mock_ctx)
+        for row in resp.model_dump()["results"]:
+            for f in _QCW_VERBOSE:
+                assert f not in row, f
+
+    @pytest.mark.asyncio
+    async def test_verbose_fields_on_wire(self, tool_fns, mock_ctx):
+        row = _qcw_row(
+            _QCW_E_MICRO, 2, data_notes="note", table_scope_detail="detail",
+            low_signal_basis=None, missing_targets=["PMM1396"],
+            target_paralog_flags=[{"locus_tag": "PMM1396", "paralog": "PMM0815",
+                                   "kind": "collapsed"}],
+            paralog_identical_group_members=[["PMM0816", "PMM1397"]],
+            paralog_identical_group_members_truncated=False)
+        ret = _qcw_api_return(results=[row], returned=1)
+        resp, _ = await _qcw_call(tool_fns, mock_ctx, api_return=ret, verbose=True)
+        r = resp.results[0]
+        assert r.missing_targets == ["PMM1396"]
+        assert r.target_paralog_flags[0].kind == "collapsed"
+        dumped = resp.model_dump()["results"][0]
+        assert dumped["paralog_identical_group_members"] == [["PMM0816", "PMM1397"]]
+        assert dumped["low_signal_basis"] is None
+
+    @pytest.mark.asyncio
+    async def test_ctx_info_logged(self, tool_fns, mock_ctx):
+        await _qcw_call(tool_fns, mock_ctx)
+        assert mock_ctx.info.await_count >= 1
+
+
+class TestDeTableQualityExtendedModelsWrapper:
+    """New fields on the 7 extended tools' response models."""
+
+    def test_list_experiments_fields(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns, "list_experiments")
+        for f in ("by_data_caveat", "by_fold_change_provenance",
+                  "by_fold_change_type", "unreviewed_count"):
+            assert f in resp.model_fields, f
+        row = _qcw_item_model(resp, "results")
+        for f in ("data_caveats", "fold_change_provenance", "fold_change_type",
+                  "data_caveats_reviewed_on", "data_notes", "low_signal_basis",
+                  "table_stats"):
+            assert f in row.model_fields, f
+        stat = _qcw_item_model(row, "table_stats")
+        assert {"timepoint", "timepoint_order", "timepoint_hours",
+                "reported_gene_count", "negative_fraction", "median_log2fc",
+                "max_abs_log2fc", "large_fc_not_significant_count",
+                "extreme_fc_count", "low_signal_count"} <= set(stat.model_fields)
+
+    @pytest.mark.parametrize("param", [
+        "data_caveats", "exclude_data_caveats", "fold_change_provenance"])
+    def test_list_experiments_params_default_none(self, tool_fns, param):
+        sig = _inspect_qc.signature(tool_fns["list_experiments"])
+        assert sig.parameters[param].default is None
+
+    @pytest.mark.asyncio
+    async def test_list_experiments_params_forwarded(self, tool_fns, mock_ctx):
+        with patch("multiomics_explorer.api.functions.list_experiments",
+                   return_value=TestListExperimentsWrapper._SAMPLE_SUMMARY) as m:
+            await tool_fns["list_experiments"](
+                mock_ctx, summary=True,
+                data_caveats=["no_biological_replicates"],
+                exclude_data_caveats=["comparison_direction_unclear"],
+                fold_change_provenance=["computed_by_kg"])
+        kw = m.call_args.kwargs
+        assert kw["data_caveats"] == ["no_biological_replicates"]
+        assert kw["exclude_data_caveats"] == ["comparison_direction_unclear"]
+        assert kw["fold_change_provenance"] == ["computed_by_kg"]
+
+    @pytest.mark.parametrize("ft", [
+        "data_caveats", "fold_change_provenance", "fold_change_type",
+        "low_signal_basis", "low_signal_reason"])
+    def test_list_filter_values_literal(self, tool_fns, ft):
+        hints = _typing_qc.get_type_hints(
+            tool_fns["list_filter_values"], include_extras=True)
+        assert f"'{ft}'" in str(hints["filter_type"])
+
+    def test_de_by_gene_fields(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns, "differential_expression_by_gene")
+        assert "low_signal_row_count" in resp.model_fields
+        assert "low_signal_excluded_count" in resp.model_fields
+        row = _qcw_item_model(resp, "results")
+        assert "low_signal_reason" in row.model_fields
+        exp = _qcw_item_model(resp, "experiments")
+        assert "data_caveats" in exp.model_fields
+        assert "fold_change_provenance" in exp.model_fields
+
+    def test_de_by_ortholog_fields(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns, "differential_expression_by_ortholog")
+        assert "low_signal_row_count" in resp.model_fields
+        assert "low_signal_excluded_count" in resp.model_fields
+        te = _qcw_item_model(resp, "top_experiments")
+        assert "data_caveats" in te.model_fields
+        assert "fold_change_provenance" in te.model_fields
+
+    def test_gene_response_profile_fields(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns, "gene_response_profile")
+        assert "low_signal_excluded_count" in resp.model_fields
+
+    @pytest.mark.parametrize("tool", [
+        "differential_expression_by_gene", "differential_expression_by_ortholog",
+        "gene_response_profile"])
+    def test_exclude_low_signal_param(self, tool_fns, tool):
+        sig = _inspect_qc.signature(tool_fns[tool])
+        assert sig.parameters["exclude_low_signal"].default is False
+
+    @pytest.mark.parametrize("tool,api_name,kwargs", [
+        ("differential_expression_by_gene", "differential_expression_by_gene",
+         {"organism": "MED4"}),
+        ("differential_expression_by_ortholog", "differential_expression_by_ortholog",
+         {"group_ids": ["g1"]}),
+    ])
+    @pytest.mark.asyncio
+    async def test_exclude_low_signal_forwarded(self, tool_fns, mock_ctx, tool,
+                                                api_name, kwargs):
+        import copy
+        sample = {
+            "differential_expression_by_gene":
+                TestDifferentialExpressionByGeneWrapper._SAMPLE_API_RETURN,
+            "differential_expression_by_ortholog":
+                TestDifferentialExpressionByOrthologWrapper._SAMPLE_API_RETURN,
+        }[tool]
+        with patch(f"multiomics_explorer.api.functions.{api_name}",
+                   return_value=copy.deepcopy(sample)) as m:
+            await tool_fns[tool](mock_ctx, exclude_low_signal=True, **kwargs)
+        assert m.call_args.kwargs["exclude_low_signal"] is True
+
+    @pytest.mark.parametrize("tool", ["pathway_enrichment", "cluster_enrichment"])
+    def test_enrichment_has_no_exclude_low_signal(self, tool_fns, tool):
+        """Out of scope: exclude_low_signal changes the background."""
+        sig = _inspect_qc.signature(tool_fns[tool])
+        assert "exclude_low_signal" not in sig.parameters

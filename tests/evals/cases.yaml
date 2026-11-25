@@ -2485,3 +2485,24 @@
       organism_name: Synechococcus WH8102
       module_id: kegg.module:M00531
       status: complete
+
+# de_table_qc + DE table quality surface
+# (docs/tool-specs/de-table-quality-surface.md). The builder takes the
+# api-resolved organism_name, so de_table_qc cases dispatch via the api.
+- id: de_table_qc_med4_hli
+  tool: de_table_qc
+  dispatch: api
+  desc: MED4 hli targets across all MED4 DE tables
+  params: {locus_tags: [PMM0815, PMM1396, PMM1404, PMM0817, PMM1384, PMM0958]}
+  expect: {min_rows: 50, columns: [experiment_id, timepoint_order, data_caveats, targets_reported, absent_gene_means]}
+
+- id: de_table_qc_microarray_only
+  tool: de_table_qc
+  dispatch: api
+  params: {locus_tags: [PMM0815, PMM1396], omics_type: [MICROARRAY]}
+  expect: {min_rows: 1}
+
+- id: list_experiments_caveated
+  tool: list_experiments
+  params: {data_caveats: [fold_change_inflated_at_low_counts]}
+  expect: {min_rows: 10}
