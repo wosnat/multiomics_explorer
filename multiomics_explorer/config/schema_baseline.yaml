@@ -224,6 +224,9 @@ schema:
         compartment: string
         control: string
         control_timing: string
+        data_caveats: list
+        data_caveats_reviewed_on: string
+        data_notes: string
         derived_metric_count: int
         derived_metric_gene_count: int
         derived_metric_search_text: string
@@ -231,12 +234,15 @@ schema:
         design_notes: string
         distinct_gene_count: int
         experimental_context: string
+        fold_change_provenance: list
+        fold_change_type: string
         gene_count: int
         growth_phases: list
         id: string
         is_time_course: string
         light_condition: string
         light_intensity: string
+        low_signal_basis: string
         medium: string
         metabolite_assay_count: int
         metabolite_compartments: list
@@ -254,9 +260,15 @@ schema:
         table_scope_detail: string
         temperature: string
         time_point_count: int
+        time_point_extreme_fc_count: list
         time_point_growth_phases: list
         time_point_hours: list
         time_point_labels: list
+        time_point_large_fc_not_significant: list
+        time_point_low_signal_count: list
+        time_point_max_abs_log2fc: list
+        time_point_median_log2fc: list
+        time_point_negative_fractions: list
         time_point_orders: list
         time_point_significant_down: list
         time_point_significant_up: list
@@ -1060,6 +1072,7 @@ schema:
         growth_phase: string
         id: string
         log2_fold_change: float
+        low_signal_reason: string
         rank_by_effect: int
         rank_up: int
         significant: string

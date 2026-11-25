@@ -13,7 +13,10 @@ Empty.
 
 ## 2. Next — small, concrete
 
-Empty.
+| # | Item | Size | Origin |
+|---|---|---|---|
+| 2e.1 | `tests/evals` red since 2.8 (1391c9f6): 10 cases call builders with `organism=` / `organisms=` the builders no longer take (`resolve_gene`, `genes_by_function`, `list_publications`, `list_experiments`(+summary), `genes_by_homolog_group`(+summary), `differential_expression_by_gene`, `differential_expression_by_ortholog`). Fix the eval runner / cases to the new resolver path. | S | absorb 2026-11-25 |
+| 2e.2 | `gene_derived_metrics` `by_metric` has no tiebreak on equal `count` — order follows storage, so a rebuild reorders the golden. Add `derived_metric_id` as secondary sort key. | S | absorb 2026-11-25 |
 
 ## 3. Larger — needs a spec / design
 
@@ -54,7 +57,7 @@ Empty.
 - E5. Genomics survey: 46/110 KEGG-valid KOs in one catalogue have no KG node (KO nodes exist only when a gene carries them).
 
 **F — DE value provenance (2026-11-18, not filed KG-side)** — `docs/superpowers/specs/2026-11-18-kg-side-de-value-provenance-ask.md`
-- KG spec `second_multiomics/docs/superpowers/specs/2026-11-18-de-table-quality-design.md` **Decided** 2026-11-19 (frozen; amendments dated). Delivers F1 `fold_change_type`, per-time-point table statistics, `data_caveats` + note + `data_caveats_reviewed_on` (incl. `fold_change_sign_reversed_by_kg`), edge flag `low_signal_reason`. §10 removed `array_design` / `shares_probe_with`: key arrays on `omics_type`; twins stay an explorer inference (2d.6). First delivery has no level columns, so the low-signal fields are absent (= not assessed). F2–F6 deferred. Explorer: build the surface in spec §6.7 when the first KG build with `data_caveats` lands; feeds 2d.5 / 2d.6.
+- KG spec `second_multiomics/docs/superpowers/specs/2026-11-18-de-table-quality-design.md` **Decided** 2026-11-19 (frozen; amendments dated). Delivers F1 `fold_change_type`, per-time-point table statistics, `data_caveats` + note + `data_caveats_reviewed_on` (incl. `fold_change_sign_reversed_by_kg`), edge flag `low_signal_reason`. §10 removed `array_design` / `shares_probe_with`: key arrays on `omics_type`; twins stay an explorer inference (2d.6). First delivery has no level columns, so the low-signal fields are absent (= not assessed). F2–F6 deferred. **Delivered** in build 2026-11-25T07:39Z (absorbed): final names split `fold_change_provenance` (`computed_by_kg`, `sign_reversed_by_kg`, `significance_rule_differs_from_paper`) out of `data_caveats` (5 values), and the note is `data_notes`; `low_signal_basis` / `low_signal_reason` absent (not assessed). Explorer surface: `docs/tool-specs/de-table-quality-surface.md` (draft); feeds 2d.5 / 2d.6.
 
 **C — notes, no action**: `expression_bin` declared but unused (drift test checks in-use ⊆ declared); `direct_gene_count` absent on PfamClan / BriteCategory (documented); 4 publications without `discusses` edges (extraction gaps); no KEGG reactions on di-/tripeptides and KO gaps on transporters (`amt1`, `focA`) — annotation limits.
 

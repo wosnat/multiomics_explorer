@@ -12,6 +12,21 @@ by_compartment:
   count: 4
 by_metric:
 - count: 1
+  derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:pangenome_membership
+  metric_type: pangenome_membership
+  name: MED4 core vs flexible genome assignment (Wang 2014)
+  value_kind: categorical
+- count: 1
+  derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:expression_level_class
+  metric_type: expression_level_class
+  name: MED4 RPKM expression-level class (Wang 2014)
+  value_kind: categorical
+- count: 1
+  derived_metric_id: derived_metric:science.1243457:s2_med4_vesicle_proteome:predicted_subcellular_localization
+  metric_type: predicted_subcellular_localization
+  name: MED4 vesicle protein PSORTb predicted localization (Biller 2014 Table S2)
+  value_kind: categorical
+- count: 1
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:internal_tss_count
   metric_type: internal_tss_count
   name: Internal TSS count
@@ -88,21 +103,6 @@ by_metric:
   name: MED4 protein detected in vesicle proteome (Biller 2014 Table S2)
   value_kind: boolean
 - count: 1
-  derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:pangenome_membership
-  metric_type: pangenome_membership
-  name: MED4 core vs flexible genome assignment (Wang 2014)
-  value_kind: categorical
-- count: 1
-  derived_metric_id: derived_metric:1471-2180-14-11:med4_expression_level:expression_level_class
-  metric_type: expression_level_class
-  name: MED4 RPKM expression-level class (Wang 2014)
-  value_kind: categorical
-- count: 1
-  derived_metric_id: derived_metric:science.1243457:s2_med4_vesicle_proteome:predicted_subcellular_localization
-  metric_type: predicted_subcellular_localization
-  name: MED4 vesicle protein PSORTb predicted localization (Biller 2014 Table S2)
-  value_kind: categorical
-- count: 1
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:has_primary_tss
   metric_type: has_primary_tss
   name: Has mapped primary TSS (gTSS)
@@ -140,6 +140,12 @@ by_metric_type:
 - count: 2
   metric_type: has_primary_tss
 - count: 1
+  metric_type: pangenome_membership
+- count: 1
+  metric_type: expression_level_class
+- count: 1
+  metric_type: predicted_subcellular_localization
+- count: 1
   metric_type: expression_at_t0_log2
 - count: 1
   metric_type: rna_decay_time_min
@@ -163,12 +169,6 @@ by_metric_type:
   metric_type: expressed_above_background
 - count: 1
   metric_type: vesicle_proteome_member
-- count: 1
-  metric_type: pangenome_membership
-- count: 1
-  metric_type: expression_level_class
-- count: 1
-  metric_type: predicted_subcellular_localization
 - count: 1
   metric_type: tss_distance_to_cds
 - count: 1
@@ -199,9 +199,9 @@ by_treatment_type:
 - count: 6
   treatment_type: diel
 - count: 4
-  treatment_type: rna_decay
-- count: 4
   treatment_type: compartment
+- count: 4
+  treatment_type: rna_decay
 - count: 2
   treatment_type: growth_phase
 by_value_kind:

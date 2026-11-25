@@ -93,12 +93,16 @@ VALID_OMICS_TYPES: set[str] = {
 # Organism_has_kegg_module.{status, steps_total, steps_present,
 # steps_present_via_ec}) and OrganismTaxon assembly quality (assembly_level,
 # assembly_status, checkm_*, contig_*, gc_percent, genome_length) — additions
-# only, no existing value set changed, built 2026-11-18T22:37Z). The recipe lives KG-side (docs/kg-changes/
+# only, no existing value set changed, built 2026-11-18T22:37Z; + DE table
+# quality: new Experiment.{data_caveats, fold_change_provenance,
+# fold_change_type, low_signal_basis} and Changes_expression_of.
+# low_signal_reason vocabularies — additions only, built 2026-11-25T07:39Z).
+# The recipe lives KG-side (docs/kg-changes/
 # vocabulary-contract.md). A mismatch means baked docs / parameter descriptions
 # may list stale values — filters still validate live. Must equal the live
 # KG's value at release cut.
 EXPECTED_CONTROLLED_VOCABULARIES_HASH: str = (
-    "sha256:b48434f909c60665bcbad25a47b90be0f4ddb0dd364103b5f609c7450dea454e"
+    "sha256:f6d8ebccd4653f9511bcc162fff5704de9b7a54afd55fb397db631198ea48fe9"
 )
 
 EXPECTED_KG_SHAPE: dict[str, tuple[str, ...] | str] = {
