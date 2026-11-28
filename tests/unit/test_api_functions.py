@@ -28284,6 +28284,9 @@ class TestDeTableQc:
         out, _ = _qc_run(monkeypatch)
         hits = [w for w in out["warnings"] if _QC_E_RNA in w]
         assert hits, out["warnings"]
+        # points at its own envelope, not at itself
+        assert all(w.endswith("— see caveat_descriptions.") for w in hits)
+        assert not [w for w in hits if "de_table_qc" in w]
         out2, _ = _qc_run(monkeypatch, omics_type=["MICROARRAY"])
         assert not [w for w in out2["warnings"] if "caveat" in w]
 

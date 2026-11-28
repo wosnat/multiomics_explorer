@@ -2567,4 +2567,4 @@ unreviewed_experiment_count: 0
 warnings:
 - '1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
   (fold_change_inflated_at_low_counts, conditions_not_normalized_to_each_other, comparison_direction_unclear)
-  — see list_filter_values(filter_type=''data_caveats'') or de_table_qc.'
+  — see caveat_descriptions.'

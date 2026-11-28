@@ -5727,10 +5727,15 @@ _ABSENT_GENE_MEANS: dict[tuple[str, str], str] = {
 _CAVEAT_WARNING_MAX = 10
 
 
-def _format_caveat_warning(caveated: list[tuple[str, list[str]]]) -> str | None:
+def _format_caveat_warning(
+    caveated: list[tuple[str, list[str]]],
+    pointer: str = ("list_filter_values(filter_type='data_caveats') "
+                    "or de_table_qc"),
+) -> str | None:
     """One warning naming the caveated experiments, or None when there are
     none. `caveated` is [(experiment_id, data_caveats)]; entries with an
-    empty caveat list are ignored, ids are listed in sorted order."""
+    empty caveat list are ignored, ids are listed in sorted order.
+    `pointer` is where the warning sends the reader for the meanings."""
     entries = sorted(
         {eid: list(cv) for eid, cv in caveated if eid and cv}.items())
     if not entries:
@@ -5742,8 +5747,7 @@ def _format_caveat_warning(caveated: list[tuple[str, list[str]]]) -> str | None:
         shown += f"; … and {more} more"
     return (
         f"{len(entries)} experiment(s) in these results carry data caveats: "
-        f"{shown} — see list_filter_values(filter_type='data_caveats') "
-        "or de_table_qc."
+        f"{shown} — see {pointer}."
     )
 
 
@@ -7143,8 +7147,10 @@ def de_table_qc(
             conn, "Experiment", "data_caveats", "node")["value_descriptions"]
         caveat_descriptions = {
             c: descs[c] for c in sorted(caveats_present) if c in descs}
+    # Own envelope already carries the meanings: point there, not at itself.
     _append_caveat_warning(warnings, _format_caveat_warning(
-        [(e["experiment_id"], e.get("data_caveats") or []) for e in exps]))
+        [(e["experiment_id"], e.get("data_caveats") or []) for e in exps],
+        pointer="caveat_descriptions"))
 
     by_target = sorted(
         per_target.values() if results else [],
