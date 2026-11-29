@@ -35,7 +35,7 @@ rows:
   study_type: Physiology|Transcriptomics|Metagenomics|Ecology
   title: Biofilm formation and dynamics in the marine cyanobacterium Prochlorococcus
   treatment_types:
-  - growth_phase
+  - lifestyle
   year: 2026
 - authors:
   - Aldo Arellano
@@ -362,7 +362,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 16
+  discussed_gene_count: 19
   discussed_pathway_count: 3
   doi: 10.1371/journal.pone.0165375
   experiment_count: 4
@@ -376,8 +376,8 @@ rows:
   omics_types:
   - RNASEQ
   organisms:
-  - Phage
   - Prochlorococcus MED4
+  - Prochlorococcus phage P-HM2
   study_type: Transcriptomics (RNA-seq)
   title: Gene Expression Patterns during Light and Dark Infection of Prochlorococcus
     by Cyanophage
@@ -666,7 +666,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 14
+  discussed_gene_count: 15
   discussed_pathway_count: 1
   doi: 10.1038/nature06130
   experiment_count: 1
@@ -679,8 +679,8 @@ rows:
   omics_types:
   - MICROARRAY
   organisms:
-  - Phage
   - Prochlorococcus MED4
+  - Prochlorococcus phage P-SSP7
   study_type: Transcriptomics
   title: Genome-wide expression dynamics of a marine virus and host reveal features
     of co-evolution

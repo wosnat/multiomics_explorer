@@ -440,8 +440,8 @@ examples:
       {
         "filter_type": "treatment_type",
         "description": "The manipulated variable(s) of the experiment — nitrogen, phosphorus, iron, carbon, salt, light, ...",
-        "total_entries": 21,
-        "returned": 21,
+        "total_entries": 22,
+        "returned": 22,
         "truncated": false,
         "warnings": [],
         "results": [

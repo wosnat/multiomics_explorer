@@ -109,8 +109,8 @@ list_organisms()
 
 ```example-response
 {
-  "total_entries": 123,
-  "total_matching": 123,
+  "total_entries": 128,
+  "total_matching": 128,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 11},
     {"cluster_type": "condition_comparison", "count": 3},
@@ -119,7 +119,7 @@ list_organisms()
   ],
   "by_organism_type": [
     {"organism_type": "genome_strain", "count": 116},
-    {"organism_type": "treatment", "count": 5},
+    {"organism_type": "treatment", "count": 10},
     {"organism_type": "reference_proteome_match", "count": 2}
   ],
   "by_value_kind": [
@@ -192,7 +192,7 @@ list_organisms()
     ...
   ],
   "top_annotation_capability_truncated": true,
-  "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 118},
+  "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 123},
   "returned": 5,
   "offset": 0,
   "truncated": true,
@@ -308,8 +308,8 @@ list_organisms(summary=True)
 
 ```example-response
 {
-  "total_entries": 123,
-  "total_matching": 123,
+  "total_entries": 128,
+  "total_matching": 128,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 11},
     {"cluster_type": "condition_comparison", "count": 3},
@@ -318,7 +318,7 @@ list_organisms(summary=True)
   ],
   "by_organism_type": [
     {"organism_type": "genome_strain", "count": 116},
-    {"organism_type": "treatment", "count": 5},
+    {"organism_type": "treatment", "count": 10},
     {"organism_type": "reference_proteome_match", "count": 2}
   ],
   "by_value_kind": [
@@ -391,7 +391,7 @@ list_organisms(summary=True)
     ...
   ],
   "top_annotation_capability_truncated": true,
-  "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 118},
+  "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 123},
   "returned": 0,
   "offset": 0,
   "truncated": true,
@@ -409,7 +409,7 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Alteromonas macleodii MI
 
 ```example-response
 {
-  "total_entries": 123,
+  "total_entries": 128,
   "total_matching": 2,
   "by_cluster_type": [
     {"cluster_type": "decay_pattern", "count": 1},
@@ -554,7 +554,7 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Prochlorococcus MIT9301"
 
 ```example-response
 {
-  "total_entries": 123,
+  "total_entries": 128,
   "total_matching": 2,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 2},
@@ -661,7 +661,7 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Prochlorococcus MIT9301"
       "publication_count": 4,
       "experiment_count": 5,
       "partner_experiment_count": 0,
-      "treatment_types": ["genomic_analysis", "growth_phase", "phosphorus", ...],
+      "treatment_types": ["genomic_analysis", "lifestyle", "phosphorus", ...],
       "background_factors": ["axenic", "diel", "light"],
       "omics_types": ["BIOINFORMATIC", "METABOLOMICS", "RNASEQ"],
       "clustering_analysis_count": 2,
@@ -706,7 +706,7 @@ list_organisms(compartment="vesicle")
 
 ```example-response
 {
-  "total_entries": 123,
+  "total_entries": 128,
   "total_matching": 9,
   "by_cluster_type": [
     {"cluster_type": "genomic_island", "count": 3},
@@ -913,7 +913,7 @@ list_organisms(organism_names=["Prochlorococcus MED4", "Pseudomonas putida KT244
 
 ```example-response
 {
-  "total_entries": 123,
+  "total_entries": 128,
   "total_matching": 2,
   "by_cluster_type": [
     {"cluster_type": "decay_pattern", "count": 1},

@@ -96,13 +96,15 @@ VALID_OMICS_TYPES: set[str] = {
 # only, no existing value set changed, built 2026-11-18T22:37Z; + DE table
 # quality: new Experiment.{data_caveats, fold_change_provenance,
 # fold_change_type, low_signal_basis} and Changes_expression_of.
-# low_signal_reason vocabularies — additions only, built 2026-11-25T07:39Z).
+# low_signal_reason vocabularies — additions only, built 2026-11-25T07:39Z;
+# + control-timing leftovers: new treatment_type value lifestyle on all four
+# treatment_type vocabularies (Anjur-Dietrich 2026), built 2026-11-29T07:02Z).
 # The recipe lives KG-side (docs/kg-changes/
 # vocabulary-contract.md). A mismatch means baked docs / parameter descriptions
 # may list stale values — filters still validate live. Must equal the live
 # KG's value at release cut.
 EXPECTED_CONTROLLED_VOCABULARIES_HASH: str = (
-    "sha256:f6d8ebccd4653f9511bcc162fff5704de9b7a54afd55fb397db631198ea48fe9"
+    "sha256:a288520fc97bba4f344e0d7e6cbb0cfe481ff875ec4427f8ab511a5fc86635a7"
 )
 
 EXPECTED_KG_SHAPE: dict[str, tuple[str, ...] | str] = {

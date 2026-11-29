@@ -35,7 +35,7 @@ rows:
   study_type: Physiology|Transcriptomics|Metagenomics|Ecology
   title: Biofilm formation and dynamics in the marine cyanobacterium Prochlorococcus
   treatment_types:
-  - growth_phase
+  - lifestyle
   year: 2026
 - authors:
   - Adam W. E. Stewart
@@ -842,7 +842,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 12
+  discussed_gene_count: 13
   discussed_pathway_count: 5
   doi: 10.1002/mbo3.1150
   experiment_count: 1
@@ -855,8 +855,8 @@ rows:
   omics_types:
   - RNASEQ
   organisms:
-  - Phage
   - Synechococcus WH7803
+  - Synechococcus phage S-SBP1
   study_type: RNA-seq, Transcriptomics
   title: Temporal transcriptomes of a marine cyanopodovirus and its Synechococcus
     host during infection
@@ -1395,7 +1395,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 16
+  discussed_gene_count: 19
   discussed_pathway_count: 3
   doi: 10.1371/journal.pone.0165375
   experiment_count: 4
@@ -1409,8 +1409,8 @@ rows:
   omics_types:
   - RNASEQ
   organisms:
-  - Phage
   - Prochlorococcus MED4
+  - Prochlorococcus phage P-HM2
   study_type: Transcriptomics (RNA-seq)
   title: Gene Expression Patterns during Light and Dark Infection of Prochlorococcus
     by Cyanophage
@@ -1507,7 +1507,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 15
+  discussed_gene_count: 35
   discussed_pathway_count: 9
   doi: 10.1038/ismej.2015.210
   experiment_count: 3
@@ -1520,10 +1520,10 @@ rows:
   omics_types:
   - MICROARRAY
   organisms:
-  - Phage
   - Synechococcus WH7803
   - Synechococcus WH8102
   - Synechococcus WH8109
+  - Synechococcus phage syn9
   study_type: Transcriptomics (RNA-seq and Microarray)
   title: Transcriptome dynamics of a broad host-range cyanophage and its hosts
   treatment_types:
@@ -1602,7 +1602,6 @@ rows:
   omics_types:
   - EXOPROTEOMICS
   organisms:
-  - Phage
   - Ruegeria pomeroyi DSS-3
   - Synechococcus CC9311
   - Synechococcus RS9916
@@ -1611,6 +1610,7 @@ rows:
   - Synechococcus WH7803
   - Synechococcus WH7805
   - Synechococcus WH8102
+  - Synechococcus phage S-RSM4
   - Synechococcus sp. BL107
   study_type: Proteomics
   title: Functional distinctness in the exoproteomes of marine Synechococcus
@@ -1756,6 +1756,7 @@ rows:
   - RNASEQ
   organisms:
   - Prochlorococcus NATL2A
+  - Prochlorococcus phage P-SSM2
   study_type: RNA-seq, Transcriptomics
   title: Transcriptomic response during phage infection of a marine cyanobacterium
     under phosphorus-limited conditions
@@ -2310,7 +2311,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 14
+  discussed_gene_count: 15
   discussed_pathway_count: 1
   doi: 10.1038/nature06130
   experiment_count: 1
@@ -2323,8 +2324,8 @@ rows:
   omics_types:
   - MICROARRAY
   organisms:
-  - Phage
   - Prochlorococcus MED4
+  - Prochlorococcus phage P-SSP7
   study_type: Transcriptomics
   title: Genome-wide expression dynamics of a marine virus and host reveal features
     of co-evolution

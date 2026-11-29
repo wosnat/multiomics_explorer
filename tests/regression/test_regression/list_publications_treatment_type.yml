@@ -409,7 +409,6 @@ rows:
   omics_types:
   - EXOPROTEOMICS
   organisms:
-  - Phage
   - Ruegeria pomeroyi DSS-3
   - Synechococcus CC9311
   - Synechococcus RS9916
@@ -418,6 +417,7 @@ rows:
   - Synechococcus WH7803
   - Synechococcus WH7805
   - Synechococcus WH8102
+  - Synechococcus phage S-RSM4
   - Synechococcus sp. BL107
   study_type: Proteomics
   title: Functional distinctness in the exoproteomes of marine Synechococcus

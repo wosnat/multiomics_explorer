@@ -526,7 +526,7 @@ List forms: `organisms=[...]` (`genes_by_homolog_group`,
 `list_metabolites(organism_names=[...])` is exact, case-insensitive on
 `preferred_name` only.
 
-Enumerate with `list_organisms()` (123 `OrganismTaxon` nodes, 123 distinct
+Enumerate with `list_organisms()` (128 `OrganismTaxon` nodes, 128 distinct
 names, 118 with genes). In `run_cypher`, join genes to organisms via
 `Gene_belongs_to_organism`.
 

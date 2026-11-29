@@ -15,6 +15,7 @@ Empty.
 
 | # | Item | Size | Origin |
 |---|---|---|---|
+| 2d.13 | `mcp_server/tools.py` `organism_id` Field description quotes `'ncbitaxon:10239'` (the generic `Phage` taxon, retired in KG build 2026-11-29T07:02Z); swap for a live id, e.g. a named cyanophage. Code edit, so out of the absorb allowlist. | S | absorb 2026-11-29 |
 | 2d.12 | Lint: extend `LINT_PATTERN` to catch internal review/backlog ids (`llm-review`, `carried-over`, `backlog 2b.x`) in rendered docs and public docstrings; private comments in api/functions.py and tools.py carry them today, so scope the scan or move them first. | S | de_table_qc code review 2026-11-25 |
 
 ## 3. Larger — needs a spec / design

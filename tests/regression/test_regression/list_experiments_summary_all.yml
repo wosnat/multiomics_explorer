@@ -16,7 +16,7 @@ rows:
   - '{''count'': 8, ''item'': ''time_course''}'
   by_coculture_role:
   - '{''count'': 47, ''item'': ''treatment''}'
-  - '{''count'': 77, ''item'': ''background''}'
+  - '{''count'': 79, ''item'': ''background''}'
   by_compartment:
   - '{''count'': 13, ''item'': ''vesicle''}'
   - '{''count'': 19, ''item'': ''exoproteome''}'
@@ -29,9 +29,9 @@ rows:
   by_data_caveat:
   - '{''count'': 1, ''item'': ''comparison_direction_unclear''}'
   - '{''count'': 1, ''item'': ''no_biological_replicates''}'
+  - '{''count'': 1, ''item'': ''table_may_be_a_different_comparison''}'
   - '{''count'': 13, ''item'': ''fold_change_inflated_at_low_counts''}'
   - '{''count'': 2, ''item'': ''conditions_not_normalized_to_each_other''}'
-  - '{''count'': 4, ''item'': ''table_may_be_a_different_comparison''}'
   by_fold_change_provenance:
   - '{''count'': 11, ''item'': ''computed_by_kg''}'
   - '{''count'': 12, ''item'': ''significance_rule_differs_from_paper''}'
@@ -310,12 +310,13 @@ rows:
   - '{''count'': 9, ''item'': ''significant_any_timepoint''}'
   by_treatment_type:
   - '{''count'': 1, ''item'': ''essentiality''}'
+  - '{''count'': 1, ''item'': ''lifestyle''}'
   - '{''count'': 1, ''item'': ''oxygen''}'
   - '{''count'': 1, ''item'': ''rna_decay''}'
   - '{''count'': 1, ''item'': ''temperature''}'
+  - '{''count'': 10, ''item'': ''growth_phase''}'
   - '{''count'': 10, ''item'': ''phosphorus''}'
   - '{''count'': 102, ''item'': ''genomic_analysis''}'
-  - '{''count'': 11, ''item'': ''growth_phase''}'
   - '{''count'': 13, ''item'': ''light''}'
   - '{''count'': 16, ''item'': ''nitrogen''}'
   - '{''count'': 2, ''item'': ''chemical''}'
@@ -329,7 +330,7 @@ rows:
   - '{''count'': 5, ''item'': ''iron''}'
   - '{''count'': 7, ''item'': ''darkness''}'
   - '{''count'': 8, ''item'': ''viral''}'
-  - '{''count'': 88, ''item'': ''carbon''}'
+  - '{''count'': 91, ''item'': ''carbon''}'
   by_value_kind:
   - '{''count'': 113, ''item'': ''categorical''}'
   - '{''count'': 20, ''item'': ''boolean''}'

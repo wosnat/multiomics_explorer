@@ -1,5 +1,5 @@
 case_id: list_organisms_raw
-row_count: 123
+row_count: 128
 rows:
 - clade: null
   experiment_count: 0
@@ -252,17 +252,6 @@ rows:
   publication_count: 1
   species: null
   strain: MruberA
-  treatment_types: []
-- clade: null
-  experiment_count: 0
-  gene_count: 0
-  genus: null
-  ncbi_taxon_id: 10239
-  omics_types: []
-  organism_name: Phage
-  publication_count: 5
-  species: null
-  strain: null
   treatment_types: []
 - clade: HLII
   experiment_count: 2
@@ -614,7 +603,7 @@ rows:
   strain: MIT9301
   treatment_types:
   - genomic_analysis
-  - growth_phase
+  - lifestyle
   - phosphorus
   - temperature
 - clade: HLII
@@ -910,6 +899,39 @@ rows:
   - genomic_analysis
   - nitrogen
   - phosphorus
+- clade: null
+  experiment_count: 0
+  gene_count: 0
+  genus: Eurybiavirus
+  ncbi_taxon_id: 445696
+  omics_types: []
+  organism_name: Prochlorococcus phage P-HM2
+  publication_count: 1
+  species: Eurybiavirus PHM2
+  strain: null
+  treatment_types: []
+- clade: null
+  experiment_count: 0
+  gene_count: 0
+  genus: Salacisavirus
+  ncbi_taxon_id: 268746
+  omics_types: []
+  organism_name: Prochlorococcus phage P-SSM2
+  publication_count: 1
+  species: Salacisavirus pssm2
+  strain: null
+  treatment_types: []
+- clade: null
+  experiment_count: 0
+  gene_count: 0
+  genus: Tiamatvirus
+  ncbi_taxon_id: 2908095
+  omics_types: []
+  organism_name: Prochlorococcus phage P-SSP7
+  publication_count: 1
+  species: Tiamatvirus PSSP7
+  strain: null
+  treatment_types: []
 - clade: null
   experiment_count: 2
   gene_count: 5487
@@ -1669,6 +1691,39 @@ rows:
   strain: UTEX2973
   treatment_types:
   - coculture
+- clade: null
+  experiment_count: 0
+  gene_count: 0
+  genus: Gibbetvirus
+  ncbi_taxon_id: 555387
+  omics_types: []
+  organism_name: Synechococcus phage S-RSM4
+  publication_count: 1
+  species: Gibbetvirus rsm4
+  strain: null
+  treatment_types: []
+- clade: null
+  experiment_count: 0
+  gene_count: 0
+  genus: Spiovirus
+  ncbi_taxon_id: 2735125
+  omics_types: []
+  organism_name: Synechococcus phage S-SBP1
+  publication_count: 1
+  species: Spiovirus sbp1
+  strain: null
+  treatment_types: []
+- clade: null
+  experiment_count: 0
+  gene_count: 0
+  genus: Ormenosvirus
+  ncbi_taxon_id: 382359
+  omics_types: []
+  organism_name: Synechococcus phage syn9
+  publication_count: 1
+  species: Ormenosvirus syn9
+  strain: null
+  treatment_types: []
 - clade: IV
   experiment_count: 6
   gene_count: 2567

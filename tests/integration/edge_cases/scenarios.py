@@ -343,7 +343,9 @@ def differential_expression_by_gene_scenarios():
 #   AND coalesce(o.nonpeptidase_homolog_gene_count,0)=0
 #   AND coalesce(o.interpro_gene_count,0)=0 AND coalesce(o.ncbifam_gene_count,0)=0
 #   RETURN o.preferred_name
-_ALL_ZERO_ROLLUP_ORGANISM = "Phage"
+# Was "Phage" until the 2026-11-29T07:02Z rebuild named the cyanophages
+# (all six are gene-less treatment taxa with zero rollups).
+_ALL_ZERO_ROLLUP_ORGANISM = "Prochlorococcus phage P-SSP7"
 # The Steglich 2010 mRNA-decay analysis: a characterization experiment with
 # `treatment_type == ['rna_decay']` (KG contract v2: dense, non-empty) — must be a
 # well-formed row on both cluster tools, never a ToolError.
@@ -1888,12 +1890,12 @@ def ontology_term_details_scenarios():
 #   OPTIONAL MATCH (o)-[r:Organism_has_kegg_module]->
 #     (:KeggModule {id:'kegg.module:M00161'}) RETURN r  -> null (no edge:
 #     psbD K02706 unannotated)
-#   'Phage' is a gene-less OrganismTaxon: the resolver (gene_count > 0)
+#   'Prochlorococcus phage P-SSP7' (was 'Phage' before 2026-11-29) is a gene-less OrganismTaxon: the resolver (gene_count > 0)
 #     matches nothing -> not_found_organisms.
 #   M00531 x MED4: no edge (no nitrate / nitrite reductase).
 _KMC_PCC7942 = "Synechococcus elongatus PCC 7942"
 _KMC_PSII = "kegg.module:M00161"
-_KMC_GENELESS_ORGANISM = "Phage"
+_KMC_GENELESS_ORGANISM = "Prochlorococcus phage P-SSP7"
 _KMC_UNKNOWN_MODULE = "kegg.module:M99999"
 
 

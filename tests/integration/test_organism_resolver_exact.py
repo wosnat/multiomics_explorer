@@ -26,7 +26,8 @@ Exemplars (discovery Cypher, dev KG 2026-11-19):
                                                    PAC1 4, EQPAC1 4
   eggnog:46530@72275 has members in AltDE and AltDE1
   MADE_1000015 (dnaN) is an AltDE gene
-  MATCH (p:Publication) WHERE 'Phage' IN p.organisms RETURN count(p) -> 5
+  MATCH (p:Publication) WHERE 'Prochlorococcus phage P-SSP7' IN p.organisms
+    RETURN count(p) -> 1  (was 'Phage' -> 5 before the 2026-11-29 rebuild)
   'Escherichia coli' is an OrganismTaxon with gene_count 0.
   No Changes_expression_of edges for PAC1 / AltDE (DE by gene → 0 rows).
 
@@ -255,8 +256,8 @@ class TestBackCompat:
         assert _row_orgs(r) == {"Prochlorococcus MIT9312"}
 
     def test_list_publications_phage(self, conn):
-        r = api.list_publications(organism="Phage", conn=conn)
-        assert r["total_matching"] == 5
+        r = api.list_publications(organism="Prochlorococcus phage P-SSP7", conn=conn)
+        assert r["total_matching"] == 1
 
     def test_list_publications_exact_strain(self, conn):
         r = api.list_publications(organism=PAC1, conn=conn)

@@ -2358,13 +2358,14 @@
   dispatch: api
   desc: |
     list_organisms over a 3-organism subset (MarRef v6 148 peptidase genes,
-    MED4 50, the all-zero treatment taxon 'Phage') — pins the four per-row
+    MED4 50, the all-zero treatment taxon 'Prochlorococcus phage P-SSP7';
+    was 'Phage', retired 2026-11-29 when the KG named its cyanophages) — pins the four per-row
     annotation rollups (peptidase / nonpeptidase_homolog / interpro / ncbifam
     gene counts, spec §3.3) and the top_annotation_capability envelope
     (sorted by peptidase_gene_count desc then preferred_name; the all-zero
     row is excluded, so exactly 2 entries).
   params:
-    organism_names: ["Alteromonas (MarRef v6)", "Prochlorococcus MED4", "Phage"]
+    organism_names: ["Alteromonas (MarRef v6)", "Prochlorococcus MED4", "Prochlorococcus phage P-SSP7"]
     limit: 10
   expect:
     min_rows: 3

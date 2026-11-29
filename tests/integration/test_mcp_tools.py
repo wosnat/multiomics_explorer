@@ -4310,7 +4310,8 @@ _SLICE4_DECAY_ANALYSIS = "clustering_analysis:gb-2010-11-5-r54:decay_clusters"
 # A MED4 gene inside that analysis' clusters (verified live 2026-08-27).
 _SLICE4_DECAY_GENE = "PMM2072"
 # OrganismTaxon with all four annotation rollups = 0 (treatment taxon, 0 genes).
-_SLICE4_ALL_ZERO_ORGANISM = "Phage"
+# Was "Phage" until the 2026-11-29T07:02Z rebuild named the cyanophages.
+_SLICE4_ALL_ZERO_ORGANISM = "Prochlorococcus phage P-SSP7"
 _SLICE4_ANNOT_COLS = (
     "peptidase_gene_count", "nonpeptidase_homolog_gene_count",
     "interpro_gene_count", "ncbifam_gene_count",

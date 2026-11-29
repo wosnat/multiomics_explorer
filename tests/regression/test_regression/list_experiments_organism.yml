@@ -981,7 +981,8 @@ rows:
   - viral
   cluster_types: []
   clustering_analysis_count: 0
-  coculture_partner: []
+  coculture_partner:
+  - Prochlorococcus phage P-HM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -1141,7 +1142,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Prochlorococcus phage P-HM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -1209,7 +1210,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Prochlorococcus phage P-HM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -2028,7 +2029,7 @@ rows:
   - time_course
   clustering_analysis_count: 1
   coculture_partner:
-  - Phage
+  - Prochlorococcus phage P-SSP7
   compartment: whole_cell
   control_timing: mixed
   data_caveats: []

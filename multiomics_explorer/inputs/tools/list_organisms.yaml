@@ -7,8 +7,8 @@ examples:
     call: list_organisms()
     response: |
       {
-        "total_entries": 123,
-        "total_matching": 123,
+        "total_entries": 128,
+        "total_matching": 128,
         "by_cluster_type": [
           {"cluster_type": "genomic_island", "count": 11},
           {"cluster_type": "condition_comparison", "count": 3},
@@ -17,7 +17,7 @@ examples:
         ],
         "by_organism_type": [
           {"organism_type": "genome_strain", "count": 116},
-          {"organism_type": "treatment", "count": 5},
+          {"organism_type": "treatment", "count": 10},
           {"organism_type": "reference_proteome_match", "count": 2}
         ],
         "by_value_kind": [
@@ -90,7 +90,7 @@ examples:
           ...
         ],
         "top_annotation_capability_truncated": true,
-        "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 118},
+        "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 123},
         "returned": 5,
         "offset": 0,
         "truncated": true,
@@ -201,8 +201,8 @@ examples:
     call: list_organisms(summary=True)
     response: |
       {
-        "total_entries": 123,
-        "total_matching": 123,
+        "total_entries": 128,
+        "total_matching": 128,
         "by_cluster_type": [
           {"cluster_type": "genomic_island", "count": 11},
           {"cluster_type": "condition_comparison", "count": 3},
@@ -211,7 +211,7 @@ examples:
         ],
         "by_organism_type": [
           {"organism_type": "genome_strain", "count": 116},
-          {"organism_type": "treatment", "count": 5},
+          {"organism_type": "treatment", "count": 10},
           {"organism_type": "reference_proteome_match", "count": 2}
         ],
         "by_value_kind": [
@@ -284,7 +284,7 @@ examples:
           ...
         ],
         "top_annotation_capability_truncated": true,
-        "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 118},
+        "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 123},
         "returned": 0,
         "offset": 0,
         "truncated": true,
@@ -297,7 +297,7 @@ examples:
     call: list_organisms(organism_names=["Prochlorococcus MED4", "Alteromonas macleodii MIT1002"])
     response: |
       {
-        "total_entries": 123,
+        "total_entries": 128,
         "total_matching": 2,
         "by_cluster_type": [
           {"cluster_type": "decay_pattern", "count": 1},
@@ -434,7 +434,7 @@ examples:
     call: list_organisms(organism_names=["Prochlorococcus MED4", "Prochlorococcus MIT9301", "Bogus organism"])
     response: |
       {
-        "total_entries": 123,
+        "total_entries": 128,
         "total_matching": 2,
         "by_cluster_type": [
           {"cluster_type": "genomic_island", "count": 2},
@@ -541,7 +541,7 @@ examples:
             "publication_count": 4,
             "experiment_count": 5,
             "partner_experiment_count": 0,
-            "treatment_types": ["genomic_analysis", "growth_phase", "phosphorus", ...],
+            "treatment_types": ["genomic_analysis", "lifestyle", "phosphorus", ...],
             "background_factors": ["axenic", "diel", "light"],
             "omics_types": ["BIOINFORMATIC", "METABOLOMICS", "RNASEQ"],
             "clustering_analysis_count": 2,
@@ -579,7 +579,7 @@ examples:
     call: list_organisms(compartment="vesicle")
     response: |
       {
-        "total_entries": 123,
+        "total_entries": 128,
         "total_matching": 9,
         "by_cluster_type": [
           {"cluster_type": "genomic_island", "count": 3},
@@ -772,7 +772,7 @@ examples:
     note: "`go_transport_metabolite_count` = metabolites reached by the organism's genes through direct GO transport terms (the same set as `list_metabolites` `go_transport_organism_names`). It rides along in `top_metabolic_capability`, which still ranks by `catalyzed_metabolite_count`."
     response: |
       {
-        "total_entries": 123,
+        "total_entries": 128,
         "total_matching": 2,
         "by_cluster_type": [
           {"cluster_type": "decay_pattern", "count": 1},

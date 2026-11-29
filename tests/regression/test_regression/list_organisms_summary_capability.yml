@@ -18,7 +18,7 @@ by_compartment:
   count: 9
 by_measurement_capability:
   has_metabolomics: 5
-  no_metabolomics: 118
+  no_metabolomics: 123
 by_metric_type:
 - count: 95
   metric_type: sbp_nutrient_class
@@ -44,7 +44,7 @@ by_metric_type_truncated: true
 by_organism_type:
 - count: 116
   organism_type: genome_strain
-- count: 5
+- count: 10
   organism_type: treatment
 - count: 2
   organism_type: reference_proteome_match
@@ -175,7 +175,7 @@ top_metabolic_capability:
   reaction_count: 1227
   transported_metabolite_count: 144
 top_metabolic_capability_truncated: true
-total_entries: 123
-total_matching: 123
+total_entries: 128
+total_matching: 128
 truncated: true
 warnings: []

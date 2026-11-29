@@ -124,6 +124,6 @@ rows:
   transported_metabolite_count: 36
   treatment_types:
   - genomic_analysis
-  - growth_phase
+  - lifestyle
   - phosphorus
   - temperature

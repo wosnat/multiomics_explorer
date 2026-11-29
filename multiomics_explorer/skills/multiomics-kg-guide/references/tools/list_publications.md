@@ -46,7 +46,7 @@ Result row: `doi, title, authors, year, journal, study_type, organisms, experime
 
 ## Common mistakes
 
-- organism also matches taxa without genes that papers name (Phage, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them.
+- organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them.
 
 - Use the dedicated author param for author filtering (e.g. author='Biller'), not search_text — search_text searches title, abstract, and description only.
 

@@ -116,14 +116,14 @@
     WITH o, count(g) AS n
     RETURN count(o) AS nodes, count(DISTINCT o.preferred_name) AS distinct_names,
            sum(CASE WHEN n > 0 THEN 1 ELSE 0 END) AS with_genes
-  expect: {nodes: 123, distinct_names: 123, with_genes: 118}
+  expect: {nodes: 128, distinct_names: 128, with_genes: 118}
   quoted:
-    - '123 `OrganismTaxon` nodes'
-    - '"total_entries": 123'
+    - '128 `OrganismTaxon` nodes'
+    - '"total_entries": 128'
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
     - multiomics_explorer/inputs/tools/list_organisms.yaml
-  note: "123 OrganismTaxon rows / 123 distinct preferred_name (74 Ford 2021 Cyanorak strains 2026-10-28; A. macleodii 83-1 + T. pseudonana 2026-10-31) / 118 carry genes"
+  note: "128 OrganismTaxon rows / 128 distinct preferred_name (74 Ford 2021 Cyanorak strains 2026-10-28; A. macleodii 83-1 + T. pseudonana 2026-10-31; generic Phage -> 6 named cyanophages 2026-11-29) / 118 carry genes"
 
 - id: ontology_count
   source: ontology_config

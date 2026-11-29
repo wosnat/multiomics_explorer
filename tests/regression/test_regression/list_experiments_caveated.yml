@@ -234,7 +234,7 @@ rows:
   time_point_totals:
   - '234'
   treatment_type:
-  - growth_phase
+  - lifestyle
 - authors:
   - Alessandro Mongero
   - Alexis Yelton
@@ -684,7 +684,7 @@ rows:
   - time_course
   clustering_analysis_count: 1
   coculture_partner:
-  - Phage
+  - Synechococcus phage S-SBP1
   compartment: whole_cell
   control_timing: baseline
   data_caveats:

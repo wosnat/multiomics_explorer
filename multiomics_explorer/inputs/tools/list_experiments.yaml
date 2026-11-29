@@ -21,7 +21,7 @@ examples:
         "by_organism_truncated": true,
         "by_treatment_type": [
           {"treatment_type": "genomic_analysis", "count": 102},
-          {"treatment_type": "carbon", "count": 88},
+          {"treatment_type": "carbon", "count": 91},
           {"treatment_type": "coculture", "count": 39},
           ...
         ],
@@ -86,11 +86,11 @@ examples:
           {"compartment": "vesicle", "count": 13},
           ...
         ],
-        "by_coculture_role": [{"coculture_role": "background", "count": 77}, {"coculture_role": "treatment", "count": 47}],
+        "by_coculture_role": [{"coculture_role": "background", "count": 79}, {"coculture_role": "treatment", "count": 47}],
         "by_data_caveat": [
           {"data_caveat": "fold_change_inflated_at_low_counts", "count": 13},
-          {"data_caveat": "table_may_be_a_different_comparison", "count": 4},
           {"data_caveat": "conditions_not_normalized_to_each_other", "count": 2},
+          {"data_caveat": "comparison_direction_unclear", "count": 1},
           ...
         ],
         "by_fold_change_provenance": [

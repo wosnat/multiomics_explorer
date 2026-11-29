@@ -115,7 +115,7 @@ list_publications()
   "by_treatment_type": [
     {"treatment_type": "coculture", "count": 14},
     {"treatment_type": "carbon", "count": 10},
-    {"treatment_type": "growth_phase", "count": 6},
+    {"treatment_type": "light", "count": 6},
     ...
   ],
   "by_background_factors": [
@@ -170,7 +170,7 @@ list_publications()
       "study_type": "Physiology|Transcriptomics|Metagenomics|Ecology",
       "organisms": ["Prochlorococcus MIT9301"],
       "experiment_count": 1,
-      "treatment_types": ["growth_phase"],
+      "treatment_types": ["lifestyle"],
       "background_factors": ["axenic", "light"],
       "omics_types": ["RNASEQ"],
       "clustering_analysis_count": 0,
@@ -527,7 +527,7 @@ list_publications()
   "by_treatment_type": [
     {"treatment_type": "coculture", "count": 14},
     {"treatment_type": "carbon", "count": 10},
-    {"treatment_type": "growth_phase", "count": 6},
+    {"treatment_type": "light", "count": 6},
     ...
   ],
   "by_background_factors": [
@@ -582,7 +582,7 @@ list_publications()
       "study_type": "Physiology|Transcriptomics|Metagenomics|Ecology",
       "organisms": ["Prochlorococcus MIT9301"],
       "experiment_count": 1,
-      "treatment_types": ["growth_phase"],
+      "treatment_types": ["lifestyle"],
       "background_factors": ["axenic", "light"],
       "omics_types": ["RNASEQ"],
       "clustering_analysis_count": 0,
@@ -666,7 +666,7 @@ list_publications → list_derived_metrics(publication_dois=[doi]) for the paper
 
 ## Common mistakes
 
-- organism also matches taxa without genes that papers name (Phage, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them.
+- organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them.
 
 - Use the dedicated author param for author filtering (e.g. author='Biller'), not search_text — search_text searches title, abstract, and description only.
 

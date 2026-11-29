@@ -2,7 +2,7 @@
 # Live ControlledVocabulary values for the properties the docs quote.
 # tests/unit/test_docs_lint.py reads this offline; the -m kg test in
 # tests/integration/test_docs_kg_claims.py asserts it matches the live KG.
-kg_built_at: '2026-11-25T08:55:37.619Z'
+kg_built_at: '2026-11-29T07:02:55.383Z'
 vocabularies:
   background_factors:
     ClusteringAnalysis:
@@ -383,6 +383,7 @@ vocabularies:
       - genomic_analysis
       - growth_phase
       - iron
+      - lifestyle
       - light
       - mutant
       - nitrogen
@@ -407,6 +408,7 @@ vocabularies:
       - genomic_analysis
       - growth_phase
       - iron
+      - lifestyle
       - light
       - mutant
       - nitrogen
@@ -431,6 +433,7 @@ vocabularies:
       - genomic_analysis
       - growth_phase
       - iron
+      - lifestyle
       - light
       - mutant
       - nitrogen
@@ -455,6 +458,7 @@ vocabularies:
       - genomic_analysis
       - growth_phase
       - iron
+      - lifestyle
       - light
       - mutant
       - nitrogen

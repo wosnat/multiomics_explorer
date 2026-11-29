@@ -94,36 +94,6 @@ results:
   transported_metabolite_count: 128
   treatment_types:
   - carbon
-- background_factors: []
-  catalyzed_metabolite_count: 0
-  clade: null
-  cluster_types: []
-  clustering_analysis_count: 0
-  compartments: []
-  complete_pathway_module_count: 0
-  derived_metric_count: 0
-  derived_metric_value_kinds: []
-  experiment_count: 0
-  gene_count: 0
-  genus: null
-  go_transport_metabolite_count: 0
-  growth_phases: []
-  interpro_gene_count: 0
-  measured_metabolite_count: 0
-  ncbi_taxon_id: 10239
-  ncbifam_gene_count: 0
-  nonpeptidase_homolog_gene_count: 0
-  omics_types: []
-  organism_name: Phage
-  organism_type: treatment
-  partner_experiment_count: 8
-  peptidase_gene_count: 0
-  publication_count: 5
-  reaction_count: 0
-  species: null
-  strain: null
-  transported_metabolite_count: 0
-  treatment_types: []
 - background_factors:
   - axenic
   - chemical
@@ -201,6 +171,36 @@ results:
   - salt
   - tss_mapping
   - viral
+- background_factors: []
+  catalyzed_metabolite_count: 0
+  clade: null
+  cluster_types: []
+  clustering_analysis_count: 0
+  compartments: []
+  complete_pathway_module_count: 0
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  experiment_count: 0
+  gene_count: 0
+  genus: Tiamatvirus
+  go_transport_metabolite_count: 0
+  growth_phases: []
+  interpro_gene_count: 0
+  measured_metabolite_count: 0
+  ncbi_taxon_id: 2908095
+  ncbifam_gene_count: 0
+  nonpeptidase_homolog_gene_count: 0
+  omics_types: []
+  organism_name: Prochlorococcus phage P-SSP7
+  organism_type: treatment
+  partner_experiment_count: 1
+  peptidase_gene_count: 0
+  publication_count: 1
+  reaction_count: 0
+  species: Tiamatvirus PSSP7
+  strain: null
+  transported_metabolite_count: 0
+  treatment_types: []
 returned: 3
 row_count: 3
 top_annotation_capability:
@@ -227,7 +227,7 @@ top_metabolic_capability:
   organism_name: Prochlorococcus MED4
   reaction_count: 915
   transported_metabolite_count: 39
-total_entries: 123
+total_entries: 128
 total_matching: 3
 truncated: false
 warnings: []

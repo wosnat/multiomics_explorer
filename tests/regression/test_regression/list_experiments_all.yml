@@ -2187,73 +2187,6 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Prochlorococcus MIT9312
-  compartment: whole_cell
-  control_timing: matched
-  data_caveats:
-  - table_may_be_a_different_comparison
-  data_caveats_reviewed_on: '2026-11-19'
-  derived_metric_count: 0
-  derived_metric_value_kinds: []
-  design_notes: 'The paper presents logFC as the partner deviation from the partner-averaged
-    coculture response at 800 ppm (Fig. 2, Table S5), not partner vs axenic (adding
-    the general coculture logFC of Table S5 recovers the vs-axenic value); the three
-    partner tables at 800 ppm sum to zero per gene. Matched by growth state, not by
-    sampling day: arms are acclimated cultures harvested in exponential growth; the
-    axenic EZ55 and MIT9312 coculture libraries are from Hennon 2017, the Synechococcus
-    cocultures were grown later. Caveat: the author script has no contrast for that
-    quantity; Tables S12 to S14 more likely are its contrasts 7 to 9 (partner-specific
-    pCO2 interaction minus the mean of the three, Methods item v). Their logFC runs
-    opposite to the matching 400 ppm table on shared genes (r = -0.61, -0.83, -0.97
-    for MIT9312, CC9311, WH8102). adjusted_p_value on these edges is the unadjusted
-    p-value reported by the paper (no multiple-testing correction).'
-  distinct_gene_count: 188
-  experiment_id: 10.1038/s43705-022-00197-2_coculture_prochlorococcus_mit9312_at_800_ez55_rnaseq
-  experiment_name: EZ55 Coculture with Prochlorococcus MIT9312 vs Mean Coculture Response
-    across Three Partners at 800 ppm pCO2 (RNASEQ)
-  fold_change_provenance: []
-  fold_change_type: log2
-  gene_count: 188
-  growth_phases:
-  - exponential
-  is_time_course: single_time_point
-  metabolite_assay_count: 0
-  metabolite_compartments: []
-  metabolite_count: 0
-  omics_type: RNASEQ
-  organism_name: Alteromonas macleodii EZ55
-  publication_doi: 10.1038/s43705-022-00197-2
-  significant_down_count: 84
-  significant_up_count: 104
-  table_scope: significant_only
-  table_scope_detail: ''
-  time_point_count: 1
-  time_point_growth_phases:
-  - exponential
-  time_point_hours:
-  - '-1.0'
-  time_point_labels:
-  - mid-exponential
-  time_point_orders:
-  - '1'
-  time_point_significant_down:
-  - '84'
-  time_point_significant_up:
-  - '104'
-  time_point_totals:
-  - '188'
-  treatment_type:
-  - coculture
-- authors:
-  - J. Jeffrey Morris
-  - Marcelo Malisano Barreto Filho
-  - Melissa Walker
-  - Zhiying Lu
-  background_factors:
-  - diel
-  cluster_types: []
-  clustering_analysis_count: 0
-  coculture_partner:
   - Synechococcus CC9311
   compartment: whole_cell
   control_timing: matched
@@ -2316,73 +2249,6 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Synechococcus CC9311
-  compartment: whole_cell
-  control_timing: matched
-  data_caveats:
-  - table_may_be_a_different_comparison
-  data_caveats_reviewed_on: '2026-11-19'
-  derived_metric_count: 0
-  derived_metric_value_kinds: []
-  design_notes: 'The paper presents logFC as the partner deviation from the partner-averaged
-    coculture response at 800 ppm (Fig. 2, Table S5), not partner vs axenic (adding
-    the general coculture logFC of Table S5 recovers the vs-axenic value); the three
-    partner tables at 800 ppm sum to zero per gene. Matched by growth state, not by
-    sampling day: arms are acclimated cultures harvested in exponential growth; the
-    axenic EZ55 and MIT9312 coculture libraries are from Hennon 2017, the Synechococcus
-    cocultures were grown later. Caveat: the author script has no contrast for that
-    quantity; Tables S12 to S14 more likely are its contrasts 7 to 9 (partner-specific
-    pCO2 interaction minus the mean of the three, Methods item v). Their logFC runs
-    opposite to the matching 400 ppm table on shared genes (r = -0.61, -0.83, -0.97
-    for MIT9312, CC9311, WH8102). adjusted_p_value on these edges is the unadjusted
-    p-value reported by the paper (no multiple-testing correction).'
-  distinct_gene_count: 83
-  experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_cc9311_at_800_ez55_rnaseq
-  experiment_name: EZ55 Coculture with Synechococcus CC9311 vs Mean Coculture Response
-    across Three Partners at 800 ppm pCO2 (RNASEQ)
-  fold_change_provenance: []
-  fold_change_type: log2
-  gene_count: 83
-  growth_phases:
-  - exponential
-  is_time_course: single_time_point
-  metabolite_assay_count: 0
-  metabolite_compartments: []
-  metabolite_count: 0
-  omics_type: RNASEQ
-  organism_name: Alteromonas macleodii EZ55
-  publication_doi: 10.1038/s43705-022-00197-2
-  significant_down_count: 52
-  significant_up_count: 31
-  table_scope: significant_only
-  table_scope_detail: ''
-  time_point_count: 1
-  time_point_growth_phases:
-  - exponential
-  time_point_hours:
-  - '-1.0'
-  time_point_labels:
-  - mid-exponential
-  time_point_orders:
-  - '1'
-  time_point_significant_down:
-  - '52'
-  time_point_significant_up:
-  - '31'
-  time_point_totals:
-  - '83'
-  treatment_type:
-  - coculture
-- authors:
-  - J. Jeffrey Morris
-  - Marcelo Malisano Barreto Filho
-  - Melissa Walker
-  - Zhiying Lu
-  background_factors:
-  - diel
-  cluster_types: []
-  clustering_analysis_count: 0
-  coculture_partner:
   - Synechococcus WH8102
   compartment: whole_cell
   control_timing: matched
@@ -2433,73 +2299,6 @@ rows:
   - '26'
   time_point_totals:
   - '136'
-  treatment_type:
-  - coculture
-- authors:
-  - J. Jeffrey Morris
-  - Marcelo Malisano Barreto Filho
-  - Melissa Walker
-  - Zhiying Lu
-  background_factors:
-  - diel
-  cluster_types: []
-  clustering_analysis_count: 0
-  coculture_partner:
-  - Synechococcus WH8102
-  compartment: whole_cell
-  control_timing: matched
-  data_caveats:
-  - table_may_be_a_different_comparison
-  data_caveats_reviewed_on: '2026-11-19'
-  derived_metric_count: 0
-  derived_metric_value_kinds: []
-  design_notes: 'The paper presents logFC as the partner deviation from the partner-averaged
-    coculture response at 800 ppm (Fig. 2, Table S5), not partner vs axenic (adding
-    the general coculture logFC of Table S5 recovers the vs-axenic value); the three
-    partner tables at 800 ppm sum to zero per gene. Matched by growth state, not by
-    sampling day: arms are acclimated cultures harvested in exponential growth; the
-    axenic EZ55 and MIT9312 coculture libraries are from Hennon 2017, the Synechococcus
-    cocultures were grown later. Caveat: the author script has no contrast for that
-    quantity; Tables S12 to S14 more likely are its contrasts 7 to 9 (partner-specific
-    pCO2 interaction minus the mean of the three, Methods item v). Their logFC runs
-    opposite to the matching 400 ppm table on shared genes (r = -0.61, -0.83, -0.97
-    for MIT9312, CC9311, WH8102). adjusted_p_value on these edges is the unadjusted
-    p-value reported by the paper (no multiple-testing correction).'
-  distinct_gene_count: 58
-  experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_wh8102_at_800_ez55_rnaseq
-  experiment_name: EZ55 Coculture with Synechococcus WH8102 vs Mean Coculture Response
-    across Three Partners at 800 ppm pCO2 (RNASEQ)
-  fold_change_provenance: []
-  fold_change_type: log2
-  gene_count: 58
-  growth_phases:
-  - exponential
-  is_time_course: single_time_point
-  metabolite_assay_count: 0
-  metabolite_compartments: []
-  metabolite_count: 0
-  omics_type: RNASEQ
-  organism_name: Alteromonas macleodii EZ55
-  publication_doi: 10.1038/s43705-022-00197-2
-  significant_down_count: 31
-  significant_up_count: 27
-  table_scope: significant_only
-  table_scope_detail: ''
-  time_point_count: 1
-  time_point_growth_phases:
-  - exponential
-  time_point_hours:
-  - '-1.0'
-  time_point_labels:
-  - mid-exponential
-  time_point_orders:
-  - '1'
-  time_point_significant_down:
-  - '31'
-  time_point_significant_up:
-  - '27'
-  time_point_totals:
-  - '58'
   treatment_type:
   - coculture
 - authors:
@@ -2631,6 +2430,192 @@ rows:
   - '437'
   treatment_type:
   - carbon
+- authors:
+  - J. Jeffrey Morris
+  - Marcelo Malisano Barreto Filho
+  - Melissa Walker
+  - Zhiying Lu
+  background_factors:
+  - diel
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Prochlorococcus MIT9312
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-25'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: 'Partner x pCO2 interaction (author script contrast 7): (MIT9312 at
+    800 minus MIT9312 at 400 ppm) minus the mean of that difference over the three
+    partners; the three partner tables sum to zero per gene. Both pCO2 arms are acclimated
+    cocultures harvested in exponential growth, matched by growth state, not by sampling
+    day; the MIT9312 coculture libraries are from Hennon 2017, the Synechococcus cocultures
+    were grown later. adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction).'
+  distinct_gene_count: 188
+  experiment_id: 10.1038/s43705-022-00197-2_coculture_prochlorococcus_mit9312_at_800_ez55_rnaseq
+  experiment_name: EZ55 pCO2 response in coculture with Prochlorococcus MIT9312 vs
+    mean pCO2 response across three partners (partner x pCO2 interaction, RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 188
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Alteromonas macleodii EZ55
+  publication_doi: 10.1038/s43705-022-00197-2
+  significant_down_count: 84
+  significant_up_count: 104
+  table_scope: significant_only
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '-1.0'
+  time_point_labels:
+  - mid-exponential
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '84'
+  time_point_significant_up:
+  - '104'
+  time_point_totals:
+  - '188'
+  treatment_type:
+  - carbon
+  - coculture
+- authors:
+  - J. Jeffrey Morris
+  - Marcelo Malisano Barreto Filho
+  - Melissa Walker
+  - Zhiying Lu
+  background_factors:
+  - diel
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Synechococcus CC9311
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-25'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: 'Partner x pCO2 interaction (author script contrast 8): (CC9311 at
+    800 minus CC9311 at 400 ppm) minus the mean of that difference over the three
+    partners; the three partner tables sum to zero per gene. Both pCO2 arms are acclimated
+    cocultures harvested in exponential growth, matched by growth state, not by sampling
+    day; the MIT9312 coculture libraries are from Hennon 2017, the Synechococcus cocultures
+    were grown later. adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction).'
+  distinct_gene_count: 83
+  experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_cc9311_at_800_ez55_rnaseq
+  experiment_name: EZ55 pCO2 response in coculture with Synechococcus CC9311 vs mean
+    pCO2 response across three partners (partner x pCO2 interaction, RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 83
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Alteromonas macleodii EZ55
+  publication_doi: 10.1038/s43705-022-00197-2
+  significant_down_count: 52
+  significant_up_count: 31
+  table_scope: significant_only
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '-1.0'
+  time_point_labels:
+  - mid-exponential
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '52'
+  time_point_significant_up:
+  - '31'
+  time_point_totals:
+  - '83'
+  treatment_type:
+  - carbon
+  - coculture
+- authors:
+  - J. Jeffrey Morris
+  - Marcelo Malisano Barreto Filho
+  - Melissa Walker
+  - Zhiying Lu
+  background_factors:
+  - diel
+  cluster_types: []
+  clustering_analysis_count: 0
+  coculture_partner:
+  - Synechococcus WH8102
+  compartment: whole_cell
+  control_timing: matched
+  data_caveats: []
+  data_caveats_reviewed_on: '2026-11-25'
+  derived_metric_count: 0
+  derived_metric_value_kinds: []
+  design_notes: 'Partner x pCO2 interaction (author script contrast 9): (WH8102 at
+    800 minus WH8102 at 400 ppm) minus the mean of that difference over the three
+    partners; the three partner tables sum to zero per gene. Both pCO2 arms are acclimated
+    cocultures harvested in exponential growth, matched by growth state, not by sampling
+    day; the MIT9312 coculture libraries are from Hennon 2017, the Synechococcus cocultures
+    were grown later. adjusted_p_value on these edges is the unadjusted p-value reported
+    by the paper (no multiple-testing correction).'
+  distinct_gene_count: 58
+  experiment_id: 10.1038/s43705-022-00197-2_coculture_synechococcus_wh8102_at_800_ez55_rnaseq
+  experiment_name: EZ55 pCO2 response in coculture with Synechococcus WH8102 vs mean
+    pCO2 response across three partners (partner x pCO2 interaction, RNASEQ)
+  fold_change_provenance: []
+  fold_change_type: log2
+  gene_count: 58
+  growth_phases:
+  - exponential
+  is_time_course: single_time_point
+  metabolite_assay_count: 0
+  metabolite_compartments: []
+  metabolite_count: 0
+  omics_type: RNASEQ
+  organism_name: Alteromonas macleodii EZ55
+  publication_doi: 10.1038/s43705-022-00197-2
+  significant_down_count: 31
+  significant_up_count: 27
+  table_scope: significant_only
+  table_scope_detail: ''
+  time_point_count: 1
+  time_point_growth_phases:
+  - exponential
+  time_point_hours:
+  - '-1.0'
+  time_point_labels:
+  - mid-exponential
+  time_point_orders:
+  - '1'
+  time_point_significant_down:
+  - '31'
+  time_point_significant_up:
+  - '27'
+  time_point_totals:
+  - '58'
+  treatment_type:
+  - carbon
+  - coculture
 - authors:
   - Alexandra H. Campbell
   - Beatriz Noriega-Ortega
@@ -6486,7 +6471,8 @@ rows:
   - viral
   cluster_types: []
   clustering_analysis_count: 0
-  coculture_partner: []
+  coculture_partner:
+  - Prochlorococcus phage P-HM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -6646,7 +6632,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Prochlorococcus phage P-HM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -6714,7 +6700,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Prochlorococcus phage P-HM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -7533,7 +7519,7 @@ rows:
   - time_course
   clustering_analysis_count: 1
   coculture_partner:
-  - Phage
+  - Prochlorococcus phage P-SSP7
   compartment: whole_cell
   control_timing: mixed
   data_caveats: []
@@ -9530,7 +9516,7 @@ rows:
   time_point_totals:
   - '234'
   treatment_type:
-  - growth_phase
+  - lifestyle
 - authors:
   - ' Ana M. Cabello'
   - ' Antonio S. Palacio'
@@ -12732,7 +12718,8 @@ rows:
   - viral
   cluster_types: []
   clustering_analysis_count: 0
-  coculture_partner: []
+  coculture_partner:
+  - Prochlorococcus phage P-SSM2
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -17558,7 +17545,7 @@ rows:
   - time_course
   clustering_analysis_count: 1
   coculture_partner:
-  - Phage
+  - Synechococcus phage S-SBP1
   compartment: whole_cell
   control_timing: baseline
   data_caveats:
@@ -17987,7 +17974,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Synechococcus phage syn9
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -18696,7 +18683,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Synechococcus phage syn9
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
@@ -18802,7 +18789,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Synechococcus phage S-RSM4
   compartment: exoproteome
   control_timing: matched
   data_caveats: []
@@ -19501,7 +19488,7 @@ rows:
   cluster_types: []
   clustering_analysis_count: 0
   coculture_partner:
-  - Phage
+  - Synechococcus phage syn9
   compartment: whole_cell
   control_timing: matched
   data_caveats: []

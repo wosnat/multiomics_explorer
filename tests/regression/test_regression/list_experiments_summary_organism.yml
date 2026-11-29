@@ -15,7 +15,7 @@ rows:
   - '{''count'': 4, ''item'': ''time_course''}'
   by_coculture_role:
   - '{''count'': 5, ''item'': ''treatment''}'
-  - '{''count'': 6, ''item'': ''background''}'
+  - '{''count'': 7, ''item'': ''background''}'
   by_compartment:
   - '{''count'': 2, ''item'': ''vesicle''}'
   - '{''count'': 43, ''item'': ''whole_cell''}'
