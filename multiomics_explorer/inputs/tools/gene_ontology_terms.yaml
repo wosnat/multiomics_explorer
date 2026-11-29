@@ -535,7 +535,7 @@ mistakes:
 
   - "`organism` is optional: pass it only to scope or as a check. A tag from another organism then raises `ValueError`. Mixed-organism batches are fine without it; read `by_organism` for genes per organism."
   - "ontology=None returns ALL ontology types — use ontology filter when you only need one type"
-  - "mode='rollup' requires `level` (and optionally `ontology`). It walks UP the hierarchy from leaf annotations to the requested level, returning rolled-up (gene x ancestor-term) pairs."
+  - "mode='rollup' requires `level` (and optionally `ontology`); without it the call raises `ValueError: level is required when mode='rollup'` — there is no default level. Pick one from `ontology_landscape` or `docs://ontologies/{key}`. It walks UP the hierarchy from leaf annotations to the requested level, returning rolled-up (gene x ancestor-term) pairs."
   - "to check if a gene is connected to a broad term (e.g. 'DNA repair'), use genes_by_ontology(term_ids=[...], ontology=..., organism=...) which expands down the hierarchy — gene_ontology_terms only returns the leaf annotations"
   - "For brite: leaf annotations are KO-level terms (same leaf as kegg). Use ontology='brite' to filter; the returned term_ids are KO IDs shared with the kegg ontology."
   - "Use `tree` to scope BRITE rollup to a single tree (e.g. 'transporters'). Without it, rollup mixes all BRITE trees."

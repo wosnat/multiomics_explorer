@@ -70,7 +70,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_details/full` — ~2258 tok
 - `docs://tools/gene_homologs/full` — ~2068 tok
 - `docs://tools/gene_neighbors/full` — ~3354 tok
-- `docs://tools/gene_ontology_terms/full` — ~9558 tok
+- `docs://tools/gene_ontology_terms/full` — ~9602 tok
 - `docs://tools/gene_overview/full` — ~9799 tok
 - `docs://tools/gene_response_profile/full` — ~6095 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok

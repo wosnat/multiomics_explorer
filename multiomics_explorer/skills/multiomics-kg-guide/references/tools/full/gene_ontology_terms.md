@@ -699,7 +699,7 @@ See docs://analysis/annotation_evidence for the full trust-axis reference and ra
 
 - ontology=None returns ALL ontology types — use ontology filter when you only need one type
 
-- mode='rollup' requires `level` (and optionally `ontology`). It walks UP the hierarchy from leaf annotations to the requested level, returning rolled-up (gene x ancestor-term) pairs.
+- mode='rollup' requires `level` (and optionally `ontology`); without it the call raises `ValueError: level is required when mode='rollup'` — there is no default level. Pick one from `ontology_landscape` or `docs://ontologies/{key}`. It walks UP the hierarchy from leaf annotations to the requested level, returning rolled-up (gene x ancestor-term) pairs.
 
 - to check if a gene is connected to a broad term (e.g. 'DNA repair'), use genes_by_ontology(term_ids=[...], ontology=..., organism=...) which expands down the hierarchy — gene_ontology_terms only returns the leaf annotations
 
