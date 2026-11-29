@@ -5100,9 +5100,10 @@ def register_tools(mcp: FastMCP):
         filtered_out: list[str] = Field(
             default_factory=list,
             description="Locus tags that DO have expression edges but none"
-            " survive the active direction / significant_only /"
-            " growth_phases / treatment_type / background_factors filters"
-            " — e.g. a growth_phases vocabulary typo."
+            " survive the active experiment_ids / direction /"
+            " significant_only / growth_phases / treatment_type /"
+            " background_factors filters — e.g. a growth_phases vocabulary"
+            " typo, or requested experiments that don't report the gene."
             " Never confuse with no_expression.",
         )
         warnings: list[str] = Field(
@@ -6026,7 +6027,7 @@ def register_tools(mcp: FastMCP):
         genes_with_response: int = Field(description="Genes with at least one significant expression edge (e.g. 15)")
         not_found: list[str] = Field(default_factory=list, description="Input locus_tags not found in KG")
         no_expression: list[str] = Field(default_factory=list, description="Gene exists but has NO Changes_expression_of edge at all in the organism")
-        filtered_out: list[str] = Field(default_factory=list, description="Gene has expression edges but none survive the active treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo. Never confuse with no_expression.")
+        filtered_out: list[str] = Field(default_factory=list, description="Gene has expression edges but none survive the active experiment_ids / treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression. These genes (and no_expression genes) still get a result row, with empty response_summary and groups triaged by table scope.")
         warnings: list[str] = Field(default_factory=list, description="One entry per treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming contributing experiments that carry data caveats. Empty when clean.")
         low_signal_excluded_count: int | None = Field(default=None, description="Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.")
         returned: int = Field(description="Genes in results after pagination (e.g. 15)")

@@ -4958,6 +4958,62 @@ class TestGeneResponseProfile:
         assert result["truncated"] is True
         assert result["genes_queried"] == 3
 
+    def _zero_edge_envelope(self):
+        env = self._make_envelope_result(
+            found=["PMM0370", "PMM0064", "PMM9999"],
+            has_expression=["PMM0370"],
+            has_any_edge=["PMM0370", "PMM0064"],
+        )
+        env[0]["found_gene_meta"] = [
+            {"locus_tag": "PMM0370", "gene_name": "cynA",
+             "product": "cyanate transporter", "gene_category": "Inorganic ion transport"},
+            {"locus_tag": "PMM0064", "gene_name": "g64",
+             "product": "p64", "gene_category": "c64"},
+            {"locus_tag": "PMM9999", "gene_name": None,
+             "product": "p9999", "gene_category": None},
+        ]
+        return env
+
+    def test_genes_without_surviving_edges_get_triage_rows(self, mock_conn):
+        """Every found gene gets a result row; a gene with no edge under the
+        filters (incl. experiment_ids) has an empty response_summary and its
+        groups triaged by table scope (spock hli_light_stress 2026-11-29)."""
+        mock_conn.execute_query.side_effect = [
+            [{"organisms": [self._ORGANISM]}],
+            self._zero_edge_envelope(),
+            self._make_agg_rows(),
+        ]
+        result = api.gene_response_profile(
+            locus_tags=["PMM0370", "PMM0064", "PMM9999"], conn=mock_conn,
+        )
+        assert result["filtered_out"] == ["PMM0064"]
+        assert result["no_expression"] == ["PMM9999"]
+        assert [r["locus_tag"] for r in result["results"]] == [
+            "PMM0370", "PMM0064", "PMM9999"]
+        assert result["returned"] == 3
+        assert result["truncated"] is False
+        row = result["results"][1]
+        assert row["gene_name"] == "g64"
+        assert row["product"] == "p64"
+        assert row["response_summary"] == {}
+        assert row["groups_responded"] == []
+        assert row["groups_not_responded"] == []
+        assert row["groups_tested_not_responded"] == ["coculture"]
+        assert row["groups_not_known"] == ["nitrogen_stress"]
+
+    def test_zero_edge_rows_paginate_after_edge_rows(self, mock_conn):
+        mock_conn.execute_query.side_effect = [
+            [{"organisms": [self._ORGANISM]}],
+            self._zero_edge_envelope(),
+            [],  # offset=1 skips the only edge gene
+        ]
+        result = api.gene_response_profile(
+            locus_tags=["PMM0370", "PMM0064", "PMM9999"],
+            limit=1, offset=1, conn=mock_conn,
+        )
+        assert [r["locus_tag"] for r in result["results"]] == ["PMM0064"]
+        assert result["truncated"] is True
+
     def test_empty_locus_tags_raises(self, mock_conn):
         with pytest.raises(ValueError, match="locus_tags"):
             api.gene_response_profile(locus_tags=[], conn=mock_conn)

@@ -263,3 +263,43 @@ class TestEnrichmentIncludeNonsignificantIntegration:
         assert env_full["by_experiment"] == env_sig["by_experiment"]
         assert env_full["by_omics_type"] == env_sig["by_omics_type"]
         assert env_full["clusters_skipped"] == env_sig["clusters_skipped"]
+
+
+# spock hli_light_stress re-check 2026-11-29: PMM0064 / PMM1390 have MED4
+# DE edges, none in these three tables.
+_HLI_P = "10.1073/pnas.0601301103_phosphorus_phosphate_starvation_med4_microarray"  # filtered_subset
+_HLI_L = "10.1038/nature06130_viral_phage_infected_med4_microarray"  # significant_only
+_HLI_S = "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray"  # filtered_subset
+_HLI_GENES = ["PMM0815", "PMM1396", "PMM0817", "PMM1398", "PMM1390", "PMM0064"]
+
+
+@pytest.mark.kg
+class TestExperimentIdsKeepEveryGene:
+    def test_profile_routes_unreported_genes_to_filtered_out(self, conn):
+        r = api.gene_response_profile(
+            locus_tags=_HLI_GENES, organism="MED4", group_by="experiment",
+            experiment_ids=[_HLI_P, _HLI_L, _HLI_S], conn=conn)
+        assert sorted(r["filtered_out"]) == ["PMM0064", "PMM1390"]
+        assert r["no_expression"] == []
+        assert {row["locus_tag"] for row in r["results"]} == set(_HLI_GENES)
+        row = next(x for x in r["results"] if x["locus_tag"] == "PMM0064")
+        assert row["groups_tested_not_responded"] == [_HLI_L]
+        assert sorted(row["groups_not_known"]) == sorted([_HLI_P, _HLI_S])
+
+    def test_response_matrix_one_row_per_gene(self, conn):
+        df = response_matrix(
+            _HLI_GENES, organism="MED4",
+            group_map={_HLI_P: "phosphate", _HLI_L: "phage", _HLI_S: "highlight"},
+            conn=conn)
+        assert set(df.index) == set(_HLI_GENES)
+        for lt in ("PMM0064", "PMM1390"):
+            assert df.loc[lt, "phage"] == "not_responded"
+            assert df.loc[lt, "phosphate"] == "not_known"
+            assert df.loc[lt, "highlight"] == "not_known"
+
+    def test_de_by_gene_routes_unreported_genes_to_filtered_out(self, conn):
+        d = api.differential_expression_by_gene(
+            locus_tags=_HLI_GENES, organism="MED4",
+            experiment_ids=[_HLI_P, _HLI_L, _HLI_S], summary=True, conn=conn)
+        assert sorted(d["filtered_out"]) == ["PMM0064", "PMM1390"]
+        assert d["no_expression"] == []

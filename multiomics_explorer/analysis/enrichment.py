@@ -1264,6 +1264,12 @@ class EnrichmentResult:
     clusters_skipped: list[dict] = field(default_factory=list)
     params: dict = field(default_factory=dict)
 
+    @property
+    def warnings(self) -> list[str]:
+        """Diagnostic strings (data-caveat notes, empty-analysis notes, ...);
+        the same list as ``to_envelope()["warnings"]``, ``[]`` when clean."""
+        return list(getattr(self.inputs, "warnings", []) or [])
+
     def _term_row(self, term_id: str) -> dict | None:
         rows = self.term2gene[self.term2gene["term_id"] == term_id]
         if rows.empty:
@@ -1455,7 +1461,7 @@ class EnrichmentResult:
             "n_significant": n_significant,
             "not_found": list(self.inputs.not_found),
             "not_matched": list(self.inputs.not_matched),
-            "warnings": list(getattr(self.inputs, "warnings", []) or []),
+            "warnings": self.warnings,
             "term_validation": self.missing_terms(),
             "clusters_skipped": list(self.clusters_skipped),
             "enrichment_params": dict(self.params),

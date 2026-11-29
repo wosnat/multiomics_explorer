@@ -247,6 +247,8 @@ def to_dataframe(result: dict[str, Any]) -> pd.DataFrame:
     -------
     pd.DataFrame
         Shape depends on the tool that produced the result; see above.
+        ``df.attrs["warnings"]`` carries the result's ``warnings`` list
+        (``[]`` when absent or clean).
 
     Raises
     ------
@@ -260,6 +262,12 @@ def to_dataframe(result: dict[str, Any]) -> pd.DataFrame:
             "gene_response_profile())."
         )
 
+    df = _to_dataframe(result)
+    df.attrs["warnings"] = list(result.get("warnings") or [])
+    return df
+
+
+def _to_dataframe(result: dict[str, Any]) -> pd.DataFrame:
     rows = result["results"]
     if rows and isinstance(rows[0], dict):
         first_keys = rows[0].keys()
@@ -271,8 +279,7 @@ def to_dataframe(result: dict[str, Any]) -> pd.DataFrame:
     if df.empty:
         return df
 
-    df = _flatten_columns(df)
-    return df
+    return _flatten_columns(df)
 
 
 # ---------------------------------------------------------------------------

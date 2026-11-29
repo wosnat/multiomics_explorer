@@ -686,3 +686,16 @@ class TestToDataFrameEnrichmentOutput:
         row = df.iloc[0]
         assert "PMM0001" in str(row["foreground_gene_ids"])
         assert "PMM0003" in str(row["background_gene_ids"])
+
+
+class TestToDataframeCarriesWarnings:
+    def test_flat_result_warnings_in_attrs(self):
+        df = to_dataframe({"results": [{"a": 1}], "warnings": ["w1"]})
+        assert df.attrs["warnings"] == ["w1"]
+
+    def test_dispatched_result_warnings_in_attrs(self):
+        df = to_dataframe({**_PROFILE_RESULT, "warnings": ["w2"]})
+        assert df.attrs["warnings"] == ["w2"]
+
+    def test_missing_warnings_reads_empty(self):
+        assert to_dataframe({"results": []}).attrs["warnings"] == []

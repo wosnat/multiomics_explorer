@@ -68,7 +68,16 @@ def response_matrix(
         Re-aggregates per-experiment stats by summing experiments_up/experiments_down
         for experiments that share the same label in group_map.
         Experiment IDs not in group_map are ignored.
-        Groups (labels) with no matching experiments in the result get "not_known".
+        A label with no edge for the gene gets "not_responded" when every
+        one of its experiments is a significant-only table (absence = missed
+        the cutoff or not detected), else "not_known" (filtered subset,
+        all-detected, top_n, or an experiment not in the organism).
+
+    Every found gene gets a row, including genes with no edge under the
+    filters (gene_response_profile's filtered_out / no_expression);
+    not_found locus tags are dropped and listed in ``df.attrs["not_found"]``;
+    the profile's ``warnings`` (e.g. data-caveat notes) are in
+    ``df.attrs["warnings"]``.
 
     Args:
         genes:          Locus tags to query.
@@ -105,6 +114,7 @@ def response_matrix(
     if not rows:
         df = pd.DataFrame()
         df.index.name = "locus_tag"
+        _set_result_attrs(df, result)
         return df
 
     records = []
@@ -129,11 +139,21 @@ def response_matrix(
                 label_up[label] = label_up.get(label, 0) + (entry.get("experiments_up", 0) or 0)
                 label_down[label] = label_down.get(label, 0) + (entry.get("experiments_down", 0) or 0)
 
-            # All unique labels from group_map
-            all_labels = set(group_map.values())
-            for label in all_labels:
+            # A label with no edge for this gene is not_responded only when
+            # every one of its experiments is a significant-only table (the
+            # profile's groups_tested_not_responded); otherwise not_known.
+            tested_absent = set(gene.get("groups_tested_not_responded", []))
+            label_exps: dict[str, list[str]] = {}
+            for exp_id, label in group_map.items():
+                label_exps.setdefault(label, []).append(exp_id)
+
+            for label, exp_ids in label_exps.items():
                 if label not in label_up and label not in label_down:
-                    record[label] = "not_known"
+                    record[label] = (
+                        "not_responded"
+                        if all(e in tested_absent for e in exp_ids)
+                        else "not_known"
+                    )
                 else:
                     record[label] = _classify_direction({
                         "experiments_up": label_up.get(label, 0),
@@ -173,7 +193,14 @@ def response_matrix(
 
     df = pd.DataFrame(records).set_index("locus_tag")
     df.index.name = "locus_tag"
+    _set_result_attrs(df, result)
     return df
+
+
+def _set_result_attrs(df: pd.DataFrame, result: dict) -> None:
+    """Carry the profile envelope's warnings + not_found onto the frame."""
+    df.attrs["warnings"] = list(result.get("warnings") or [])
+    df.attrs["not_found"] = list(result.get("not_found") or [])
 
 
 # ---------------------------------------------------------------------------
@@ -218,6 +245,7 @@ def gene_set_compare(
             divergent_groups — list[str] of group names where exactly one set responds
             summary_per_group — DataFrame indexed by group with columns:
                                 {set_a_name}, {set_b_name}, overlap, shared
+            warnings        — list[str], the profile envelope's warnings
     """
     set_a_set = set(set_a)
     set_b_set = set(set_b)
@@ -278,4 +306,5 @@ def gene_set_compare(
         "shared_groups": shared_groups,
         "divergent_groups": divergent_groups,
         "summary_per_group": summary_df,
+        "warnings": list(matrix.attrs.get("warnings", [])),
     }

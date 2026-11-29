@@ -6024,8 +6024,8 @@ def differential_expression_by_gene(
         when experiment_ids is provided (empty lists otherwise).
         no_expression: gene has NO Changes_expression_of edge at all in the
         organism. filtered_out: gene has edges but none survive the active
-        direction / significant_only / growth_phases / treatment_type /
-        background_factors filters (e.g. a
+        experiment_ids / direction / significant_only / growth_phases /
+        treatment_type / background_factors filters (e.g. a
         growth_phases vocabulary typo) — never confuse this with
         no_expression. warnings: one entry per growth_phases /
         treatment_type / background_factors value not in
@@ -6599,10 +6599,15 @@ def gene_response_profile(
         edges and every experiment in the group is a significant-only table
         (significant_only or significant_any_timepoint): the gene missed the
         cutoff or was not detected — not a tested negative.
+        Every found gene gets a row: genes with no surviving edge (listed in
+        filtered_out / no_expression) come after the others with an empty
+        response_summary, every group in groups_tested_not_responded or
+        groups_not_known.
         no_expression: gene has NO Changes_expression_of edge at all in the
         organism. filtered_out: gene has edges but none survive the active
-        treatment_type / background_factors filters (e.g. a treatment_type
-        vocabulary typo) — never confuse this with no_expression. warnings:
+        experiment_ids / treatment_type / background_factors filters (e.g. a
+        treatment_type vocabulary typo, or requested experiments that don't
+        report the gene) — never confuse this with no_expression. warnings:
         one entry per treatment_type / background_factors value not in the
         live vocabulary, plus one per not_found locus_tag that differs only
         by case from a real Gene.locus_tag (locus_tags are never
@@ -6736,6 +6741,25 @@ def gene_response_profile(
 
         genes_dict[lt]["response_summary"][group_key] = entry
 
+    # Genes with no surviving edge (filtered_out / no_expression) still get
+    # a row — empty response_summary, groups triaged by table scope — placed
+    # after the edge genes (breadth 0) and paged on the same offset/limit.
+    meta = {m["locus_tag"]: m for m in env_row.get("found_gene_meta") or []}
+    zero_edge = [lt for lt in found_genes if lt not in has_expression]
+    tail_start = max(0, offset - len(genes_with_expr))
+    tail_take = None if limit is None else max(0, limit - len(genes_dict))
+    tail = zero_edge[tail_start:] if tail_take is None else (
+        zero_edge[tail_start:tail_start + tail_take])
+    for lt in tail:
+        m = meta.get(lt, {})
+        genes_dict[lt] = {
+            "locus_tag": lt,
+            "gene_name": m.get("gene_name"),
+            "product": m.get("product"),
+            "gene_category": m.get("gene_category"),
+            "response_summary": {},
+        }
+
     # Build triage lists per gene
     results = []
     for gene in genes_dict.values():
@@ -6761,7 +6785,7 @@ def gene_response_profile(
 
     # Determine truncation
     truncated = (
-        len(results) + offset < len(genes_with_expr)
+        len(results) + offset < len(found_genes)
         if limit is not None
         else False
     )

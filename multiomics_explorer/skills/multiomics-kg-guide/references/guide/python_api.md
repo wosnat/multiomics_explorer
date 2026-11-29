@@ -150,6 +150,8 @@ result = pathway_enrichment(
 #   result.term2gene        ← DataFrame used for overlap
 #   result.params           ← dict of ORA parameters for reproducibility
 #   result.kind             ← "pathway" or "cluster"
+#   result.warnings         ← list[str], same as to_envelope()["warnings"]
+#                             (data-caveat notes etc.; [] when clean)
 # Accessors (compute non-trivially):
 #   result.explain(cluster, term_id)         → EnrichmentExplanation (Jupyter-rendered)
 #   result.overlap_genes(cluster, term_id)   → list[GeneRef]
@@ -168,8 +170,10 @@ full accessor reference.
 
 ### 3. `pandas.DataFrame` (2 analysis utilities: `response_matrix`, `gene_set_compare`)
 
-Both wrap `gene_response_profile` and reshape its result. They are the
-right entry points when you need a matrix view across treatments
+Both wrap `gene_response_profile` and reshape its result. The profile's
+`warnings` travel along: `df.attrs["warnings"]` on `response_matrix`
+(plus `df.attrs["not_found"]`), a `"warnings"` key in `gene_set_compare`'s
+dict. They are the right entry points when you need a matrix view across treatments
 rather than per-gene response stats. Full reference, including the
 DE-family tools these utilities build on: `docs://analysis/expression`.
 
@@ -177,7 +181,8 @@ DE-family tools these utilities build on: `docs://analysis/expression`.
 
 ## Result → pandas DataFrame
 
-`to_dataframe(result)` is the single entry point. It auto-dispatches
+`to_dataframe(result)` is the single entry point (the result's `warnings`
+land in `df.attrs["warnings"]`). It auto-dispatches
 based on the result shape:
 
 ```python

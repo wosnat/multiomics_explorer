@@ -55,7 +55,7 @@ organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc
 - **low_signal_excluded_count** (int | None): Rows dropped by exclude_low_signal=True (e.g. 0). Present only when exclude_low_signal is on.
 - **not_found** (list[string]): Input locus_tags not found in KG
 - **no_expression** (list[string]): Locus tags in KG with NO Changes_expression_of edge at all in the organism
-- **filtered_out** (list[string]): Locus tags that DO have expression edges but none survive the active direction / significant_only / growth_phases / treatment_type / background_factors filters — e.g. a growth_phases vocabulary typo. Never confuse with no_expression.
+- **filtered_out** (list[string]): Locus tags that DO have expression edges but none survive the active experiment_ids / direction / significant_only / growth_phases / treatment_type / background_factors filters — e.g. a growth_phases vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression.
 - **warnings** (list[string]): One entry per growth_phases / treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming result experiments that carry data caveats. Empty when clean.
 - **not_found_experiments** (list[string]): Input experiment_ids not found in KG (empty unless experiment_ids was provided)
 - **not_matched_experiments** (list[string]): experiment_ids in KG but with no Changes_expression_of edges satisfying the active filters (e.g. vesicle proteomics / metabolomics experiments that never wire up DE edges; or experiments where no row passes direction / significant_only / growth_phases / treatment_type / background_factors). Empty unless experiment_ids was provided.
@@ -379,7 +379,7 @@ Assuming no_expression means 'not differentially expressed'
 ```
 
 ```correction
-no_expression means no data available — gene may not have been profiled in those experiments
+no_expression means the gene has no expression edge in any experiment of the organism. A gene with edges elsewhere but none in the requested experiment_ids lands in `filtered_out`; read each experiment's `table_scope` before treating that absence as 'not responding'.
 ```
 
 ```mistake
@@ -416,7 +416,7 @@ Assuming a growth_phases typo silently returns 0 rows with no signal
 A growth_phases / treatment_type / background_factors value not in the live vocabulary lands in the envelope `warnings` (one entry per bad value), and any gene whose expression edges exist but fail to match direction / significant_only / growth_phases / treatment_type / background_factors lands in `filtered_out` — never in `no_expression`, which is reserved for a gene with NO Changes_expression_of edge at all in the organism. Live value sets: list_filter_values; semantics: docs://guide/conventions.
 ```
 
-- `no_expression` is this tool's name for the not_matched bucket — a gene exists but has NO Changes_expression_of edge at all in the organism; `filtered_out` is the DIFFERENT bucket for a gene that DOES have edges but none survive direction / significant_only / growth_phases / treatment_type / background_factors (including a vocabulary typo); `not_found` = locus_tag absent; experiment ids get their own `not_found_experiments` / `not_matched_experiments` pair. See docs://guide/conventions for the shared not_found / not_matched semantics.
+- `no_expression` is this tool's name for the not_matched bucket — a gene exists but has NO Changes_expression_of edge at all in the organism; `filtered_out` is the DIFFERENT bucket for a gene that DOES have edges but none survive experiment_ids / direction / significant_only / growth_phases / treatment_type / background_factors (including a vocabulary typo); `not_found` = locus_tag absent; experiment ids get their own `not_found_experiments` / `not_matched_experiments` pair. See docs://guide/conventions for the shared not_found / not_matched semantics.
 
 ```mistake
 Treating `rank_up` / `rank_down` as genome-wide directional ranks (e.g. as the ranked list for a GSEA-style test or a genome-wide null)

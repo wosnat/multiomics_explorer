@@ -6787,9 +6787,10 @@ def build_differential_expression_by_gene_summary_diagnostics(
     `direction` / `significant_only` / `growth_phases` /
     `treatment_type` / `background_factors` filters (e.g. a
     growth_phases vocabulary typo) — those genes must never land in
-    `no_expression`. The edge-existence check (`edge_count_any`) therefore
-    applies only organism / experiment_ids (structural scope); the
-    edge_count check keeps the full filter set.
+    `no_expression`; so does a gene whose edges all sit outside
+    `experiment_ids`. The edge-existence check (`edge_count_any`) therefore
+    applies only the organism; the edge_count check keeps the full filter
+    set.
     """
     if locus_tags is None:
         # Simple: no batch diagnostics needed
@@ -6841,13 +6842,13 @@ def build_differential_expression_by_gene_summary_diagnostics(
         if conditions_no_lt else ""
     )
 
-    # Unfiltered edge-existence check: organism/experiment_ids only, so a
+    # Unfiltered edge-existence check: organism only, so an experiment_ids /
     # direction / significant_only / growth_phases / treatment_type /
     # background_factors mismatch never masquerades
     # as "no expression data at all" (see docstring).
     conditions_any, params_any = _differential_expression_where(
         organism_names=organism_names, locus_tags=None,
-        experiment_ids=experiment_ids, direction=None,
+        experiment_ids=None, direction=None,
         significant_only=False, growth_phases=None,
     )
     params.update(params_any)
@@ -8332,11 +8333,13 @@ def build_gene_response_profile_envelope(
     table_scopes}).
 
     `has_any_edge` reports Changes_expression_of edge existence scoped only to
-    organism_name / experiment_ids (structural scope) — NOT treatment_types /
-    background_factors. This keeps a treatment_types/background_factors
-    vocabulary typo from masquerading as "no expression data at all": a gene
-    with edges that a typo'd filter excludes is `filtered_out`, never
-    `no_expression`.
+    organism_name — NOT experiment_ids / treatment_types /
+    background_factors. A gene with edges that the filters exclude (a
+    vocabulary typo, or experiments that don't report it) is `filtered_out`,
+    never `no_expression` ("no edge at all in the organism").
+
+    found_gene_meta: one {locus_tag, gene_name, product, gene_category} per
+    found gene, so genes without surviving edges still get a result row.
 
     Also returns experiment_ids (distinct experiments with a matching edge on
     a found gene — the experiments that contribute rows).
@@ -8367,7 +8370,7 @@ def build_gene_response_profile_envelope(
             "OPTIONAL MATCH (e5:Experiment)-[r5:Changes_expression_of]->(g5:Gene)\n"
             f"WHERE g5.locus_tag IN found_genes{where_e5}"
             " AND r5.low_signal_reason IS NOT NULL\n"
-            "WITH found_genes, has_expression, has_significant, experiment_ids,\n"
+            "WITH found_genes, found_gene_meta, has_expression, has_significant, experiment_ids,\n"
             "     count(r5) AS low_signal_excluded_count\n"
             "\n"
         )
@@ -8380,7 +8383,7 @@ def build_gene_response_profile_envelope(
     conditions_any, params_any = _gene_response_profile_where(
         organism_name=organism_name, treatment_types=None,
         background_factors=None,
-        experiment_ids=experiment_ids, experiment_alias="e3",
+        experiment_ids=None, experiment_alias="e3",
     )
     params.update(params_any)
     where_any = " AND " + " AND ".join(conditions_any) if conditions_any else ""
@@ -8395,11 +8398,14 @@ def build_gene_response_profile_envelope(
     cypher = (
         "MATCH (g:Gene)\n"
         "WHERE g.locus_tag IN $locus_tags\n"
-        "WITH collect(g.locus_tag) AS found_genes\n"
+        "WITH collect(g.locus_tag) AS found_genes,\n"
+        "     collect({locus_tag: g.locus_tag, gene_name: g.gene_name,"
+        " product: g.product, gene_category: g.gene_category})"
+        " AS found_gene_meta\n"
         "\n"
         "OPTIONAL MATCH (e:Experiment)-[r:Changes_expression_of]->(g2:Gene)\n"
         f"WHERE g2.locus_tag IN found_genes{where_e_ls}\n"
-        "WITH found_genes,\n"
+        "WITH found_genes, found_gene_meta,\n"
         "     collect(DISTINCT g2.locus_tag) AS has_expression,\n"
         "     collect(DISTINCT CASE WHEN r.expression_status IN"
         " ['significant_up', 'significant_down']"
@@ -8409,17 +8415,17 @@ def build_gene_response_profile_envelope(
         f"{excluded_block}"
         "OPTIONAL MATCH (e3:Experiment)-[:Changes_expression_of]->(g4:Gene)\n"
         f"WHERE g4.locus_tag IN found_genes{where_any}\n"
-        f"WITH found_genes, has_expression, has_significant, experiment_ids{excl_carry},\n"
+        f"WITH found_genes, found_gene_meta, has_expression, has_significant, experiment_ids{excl_carry},\n"
         "     collect(DISTINCT g4.locus_tag) AS has_any_edge\n"
         "\n"
         "OPTIONAL MATCH (e2:Experiment)-[:Changes_expression_of]->(:Gene)\n"
         f"{where_e2}\n"
         f"{unwind2}"
-        f"WITH found_genes, has_expression, has_significant, has_any_edge,\n"
+        f"WITH found_genes, found_gene_meta, has_expression, has_significant, has_any_edge,\n"
         f"     experiment_ids{excl_carry},\n"
         f"     {gk2} AS group_key,\n"
         "     collect(DISTINCT e2) AS group_experiments\n"
-        "WITH found_genes, has_expression, has_significant, has_any_edge,\n"
+        "WITH found_genes, found_gene_meta, has_expression, has_significant, has_any_edge,\n"
         f"     experiment_ids{excl_carry},\n"
         "     collect({group_key: group_key,"
         " experiments: size(group_experiments),"
@@ -8427,7 +8433,7 @@ def build_gene_response_profile_envelope(
         " s + COALESCE(exp.time_point_count, 1)),"
         " table_scopes: apoc.coll.toSet([exp IN group_experiments |"
         " exp.table_scope])}) AS group_totals\n"
-        "RETURN found_genes,"
+        "RETURN found_genes, found_gene_meta,"
         " has_expression, has_significant, has_any_edge, group_totals,"
         f" experiment_ids{excl_carry}"
     )

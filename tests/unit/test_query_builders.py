@@ -19210,3 +19210,37 @@ class TestBuildClusteringAnalysisExperiments:
         ret = n[n.rindex("RETURN"):]
         assert "collect(" in ret
         assert "AS experiment_ids" in ret
+
+
+class TestExpressionEdgeExistenceIgnoresExperimentIds:
+    """no_expression means NO edge at all in the organism; experiment_ids is
+    a filter like any other, so a gene with edges only outside the requested
+    experiments is filtered_out (spock hli_light_stress re-check 2026-11-29)."""
+
+    def test_profile_envelope_has_any_edge_not_scoped_by_experiment_ids(self):
+        cypher, params = build_gene_response_profile_envelope(
+            locus_tags=["PMM0064"], organism_name="Prochlorococcus MED4",
+            experiment_ids=["exp1"],
+        )
+        assert "e3.organism_name = $organism_name" in cypher
+        assert "e3.id IN $experiment_ids" not in cypher
+        # Still applied to the filtered edge check and the group totals.
+        assert "e.id IN $experiment_ids" in cypher
+        assert "e2.id IN $experiment_ids" in cypher
+
+    def test_profile_envelope_returns_gene_metadata(self):
+        cypher, _ = build_gene_response_profile_envelope(
+            locus_tags=["PMM0064"], organism_name="Prochlorococcus MED4",
+        )
+        assert "found_gene_meta" in cypher
+
+    def test_de_by_gene_edge_count_any_not_scoped_by_experiment_ids(self):
+        cypher, params = (
+            build_differential_expression_by_gene_summary_diagnostics(
+                locus_tags=["PMM0064"], experiment_ids=["exp1"],
+            )
+        )
+        any_block = cypher.split("count(r) AS edge_count\n", 1)[1].split(
+            "AS edge_count_any", 1)[0]
+        assert "$experiment_ids" not in any_block
+        assert params["experiment_ids"] == ["exp1"]

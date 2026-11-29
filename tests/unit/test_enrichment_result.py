@@ -875,3 +875,31 @@ class TestToEnvelopeBreakdownCaps:
         assert len(env["top_pathways_by_padj"]) == 5
         assert "by_experiment_truncated" not in env
         assert "top_pathways_by_padj_truncated" not in env
+
+
+class TestEnrichmentResultWarnings:
+    """`warnings` is the envelope convention (always present, [] when
+    clean); EnrichmentResult exposes it as an attribute too."""
+
+    def _build(self, warnings=None):
+        from multiomics_explorer.analysis.enrichment import (
+            EnrichmentInputs, EnrichmentResult,
+        )
+        inputs = EnrichmentInputs(
+            organism_name="MED4", gene_sets={"c1": ["g1"]},
+            background={"c1": ["g1", "g2"]},
+            cluster_metadata={"c1": {}},
+            warnings=warnings or [],
+        )
+        return EnrichmentResult(
+            kind="cluster", organism_name="MED4", ontology="go", level=1,
+            results=pd.DataFrame(), inputs=inputs, term2gene=pd.DataFrame(),
+        )
+
+    def test_warnings_attribute_matches_envelope(self):
+        r = self._build(["caveat: exp1 has data caveats"])
+        assert r.warnings == ["caveat: exp1 has data caveats"]
+        assert r.to_envelope()["warnings"] == r.warnings
+
+    def test_warnings_empty_when_clean(self):
+        assert self._build().warnings == []

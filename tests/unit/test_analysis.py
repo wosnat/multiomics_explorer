@@ -241,6 +241,84 @@ class TestResponseMatrix:
         # iron_stress is in groups_not_known → "not_known"
         assert df.loc["GENE_A", "iron_stress"] == "not_known"
 
+    def test_group_map_uses_table_scope_triage(self):
+        """With group_map, a label whose experiments are all missing for the
+        gene follows the profile's triage: every experiment significant-only
+        -> not_responded; any filtered / all-detected / top_n -> not_known.
+        Genes with no surviving edge keep a row (spock 2026-11-29)."""
+        gene_resp = {
+            "locus_tag": "GENE_R", "gene_name": "r", "product": "pr",
+            "gene_category": "c",
+            "groups_responded": ["L"], "groups_not_responded": [],
+            "groups_tested_not_responded": [], "groups_not_known": ["P", "S"],
+            "response_summary": {"L": {"experiments_up": 1, "experiments_down": 0}},
+        }
+        gene_absent = {
+            "locus_tag": "GENE_Z", "gene_name": "z", "product": "pz",
+            "gene_category": "c",
+            "groups_responded": [], "groups_not_responded": [],
+            "groups_tested_not_responded": ["L"], "groups_not_known": ["P", "S"],
+            "response_summary": {},
+        }
+        api_result = _make_api_result([gene_resp, gene_absent])
+        group_map = {"P": "phosphate", "L": "phage", "S": "highlight"}
+        with patch(
+            "multiomics_explorer.analysis.expression.api.gene_response_profile",
+            return_value=api_result,
+        ):
+            df = response_matrix(genes=["GENE_R", "GENE_Z"], group_map=group_map)
+        assert list(df.index) == ["GENE_R", "GENE_Z"]
+        assert df.loc["GENE_R", "phage"] == "up"
+        assert df.loc["GENE_Z", "phage"] == "not_responded"
+        assert df.loc["GENE_Z", "phosphate"] == "not_known"
+        assert df.loc["GENE_Z", "highlight"] == "not_known"
+
+    def test_group_map_label_mixing_scopes_is_not_known(self):
+        gene = {
+            "locus_tag": "GENE_Z", "gene_name": "z", "product": "pz",
+            "gene_category": "c",
+            "groups_responded": [], "groups_not_responded": [],
+            "groups_tested_not_responded": ["L"], "groups_not_known": ["S"],
+            "response_summary": {},
+        }
+        with patch(
+            "multiomics_explorer.analysis.expression.api.gene_response_profile",
+            return_value=_make_api_result([gene]),
+        ):
+            df = response_matrix(genes=["GENE_Z"], group_map={"L": "x", "S": "x"})
+        assert df.loc["GENE_Z", "x"] == "not_known"
+
+    def test_warnings_and_not_found_in_attrs(self):
+        api_result = {**_make_api_result([GENE_UP_ONLY], not_found=["NOPE"]),
+                      "warnings": ["caveat w"]}
+        with patch(
+            "multiomics_explorer.analysis.expression.api.gene_response_profile",
+            return_value=api_result,
+        ):
+            df = response_matrix(genes=["GENE_A", "NOPE"])
+        assert df.attrs["warnings"] == ["caveat w"]
+        assert df.attrs["not_found"] == ["NOPE"]
+
+    def test_empty_result_still_carries_attrs(self):
+        api_result = {**_make_api_result([], not_found=["NOPE"]), "warnings": []}
+        with patch(
+            "multiomics_explorer.analysis.expression.api.gene_response_profile",
+            return_value=api_result,
+        ):
+            df = response_matrix(genes=["NOPE"])
+        assert df.attrs["warnings"] == []
+        assert df.attrs["not_found"] == ["NOPE"]
+
+    def test_gene_set_compare_returns_warnings(self):
+        api_result = {**_make_api_result([GENE_UP_ONLY, GENE_DOWN_ONLY]),
+                      "warnings": ["caveat w"]}
+        with patch(
+            "multiomics_explorer.analysis.expression.api.gene_response_profile",
+            return_value=api_result,
+        ):
+            out = gene_set_compare(["GENE_A"], ["GENE_B"])
+        assert out["warnings"] == ["caveat w"]
+
     def test_empty_result(self):
         """Verify empty DataFrame returned when no genes found."""
         api_result = _make_api_result([], not_found=["FAKE_GENE"])

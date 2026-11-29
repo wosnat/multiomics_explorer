@@ -38,7 +38,7 @@ organism_name, genes_queried, genes_with_response, not_found, no_expression, fil
 - **genes_with_response** (int): Genes with at least one significant expression edge (e.g. 15)
 - **not_found** (list[string]): Input locus_tags not found in KG
 - **no_expression** (list[string]): Gene exists but has NO Changes_expression_of edge at all in the organism
-- **filtered_out** (list[string]): Gene has expression edges but none survive the active treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo. Never confuse with no_expression.
+- **filtered_out** (list[string]): Gene has expression edges but none survive the active experiment_ids / treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression. These genes (and no_expression genes) still get a result row, with empty response_summary and groups triaged by table scope.
 - **warnings** (list[string]): One entry per treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming contributing experiments that carry data caveats. Empty when clean.
 - **low_signal_excluded_count** (int | None): Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.
 - **returned** (int): Genes in results after pagination (e.g. 15)
@@ -517,10 +517,10 @@ Assuming a treatment_type typo silently returns 0 rows with no signal
 ```
 
 ```correction
-A treatment_type value not in the live vocabulary lands in the envelope `warnings` (one entry per bad value), and any gene whose expression edges exist but fail to match treatment_type / background_factors lands in `filtered_out` — never in `no_expression`, which is reserved for a gene with NO Changes_expression_of edge at all in the organism. Live value sets: list_filter_values; semantics: docs://guide/conventions.
+A treatment_type value not in the live vocabulary lands in the envelope `warnings` (one entry per bad value), and any gene whose expression edges exist but fail to match experiment_ids / treatment_type / background_factors lands in `filtered_out` — never in `no_expression`, which is reserved for a gene with NO Changes_expression_of edge at all in the organism. Live value sets: list_filter_values; semantics: docs://guide/conventions.
 ```
 
-- `no_expression` is this tool's name for the not_matched bucket — a gene exists but has NO Changes_expression_of edge at all in the organism; `filtered_out` is the DIFFERENT bucket for a gene that DOES have edges but none survive treatment_type / background_factors (including a vocabulary typo); `not_found` = locus_tag absent. See docs://guide/conventions for the shared not_found / not_matched semantics.
+- `no_expression` is this tool's name for the not_matched bucket — a gene exists but has NO Changes_expression_of edge at all in the organism; `filtered_out` is the DIFFERENT bucket for a gene that DOES have edges but none survive experiment_ids / treatment_type / background_factors (including a vocabulary typo, or requested experiments that don't report the gene); `not_found` = locus_tag absent. Both filtered_out and no_expression genes still get a result row (after the others): empty `response_summary`, each group in `groups_tested_not_responded` (every experiment significant-only) or `groups_not_known`. See docs://guide/conventions for the shared not_found / not_matched semantics.
 
 ```mistake
 Comparing up_max_log2fc across different organisms or platforms

@@ -26,7 +26,8 @@ group's response across strains — per-gene detail still comes from
 `differential_expression_by_gene`, membership from `genes_by_homolog_group`.
 Both DE tools take `treatment_type=` / `background_factors=` /
 `growth_phases=` directly (case-insensitive; a gene whose edges all fail
-the filters lands in `filtered_out`, never `no_expression`), so a
+the filters — `experiment_ids` included — lands in `filtered_out`, never
+`no_expression`), so a
 treatment-shaped question does not need a `list_experiments` hop.
 
 `significant` / `expression_status` follow each paper's own DE criterion
@@ -213,8 +214,14 @@ before reading a group's direction as one contrast.
 
 Returns a `pandas.DataFrame` indexed by `locus_tag` with one column per
 group. Metadata columns `gene_name`, `product`, `gene_category` are
-appended. Empty DataFrame (with `index.name="locus_tag"`) when no
-results found.
+appended. One row per found gene, including genes with no edge in the
+selected experiments (their cells follow the table scope: absent from an
+all-significant-only group → `not_responded`, otherwise `not_known`);
+locus tags not in the KG are dropped and listed in `df.attrs["not_found"]`;
+the profile's `warnings` are in `df.attrs["warnings"]`.
+With `group_map`, a label reads `not_responded` for an absent gene only when
+every experiment under it is significant-only. Empty DataFrame (with
+`index.name="locus_tag"`) when no gene is found.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -300,6 +307,7 @@ Returns a `dict`:
 | `shared_groups` | `list[str]` | Groups where both sets have ≥1 responding gene |
 | `divergent_groups` | `list[str]` | Groups where exactly one set has responding genes |
 | `summary_per_group` | `DataFrame` | Indexed by group, columns: `{set_a_name}`, `{set_b_name}`, `overlap`, `shared` |
+| `warnings` | `list[str]` | The profile envelope's `warnings` (e.g. data-caveat notes); `[]` when clean |
 
 `summary_per_group` columns:
 
