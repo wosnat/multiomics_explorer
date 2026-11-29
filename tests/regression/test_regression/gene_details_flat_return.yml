@@ -94,7 +94,7 @@ rows:
   - signalp
   - uniprot
   coordinate_source: ncbi
-  discussed_in_publication_count: 1
+  discussed_in_publication_count: 0
   end: 1331
   expression_edge_count: 37
   function_description: Confers DNA tethering and processivity to DNA polymerases

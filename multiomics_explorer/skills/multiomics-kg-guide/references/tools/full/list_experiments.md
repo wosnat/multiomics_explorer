@@ -187,8 +187,8 @@ list_experiments(summary=True)
   "by_publication_truncated": true,
   "by_table_scope": [
     {"table_scope": "all_detected_genes", "count": 129},
-    {"table_scope": "significant_only", "count": 41},
-    {"table_scope": "filtered_subset", "count": 34},
+    {"table_scope": "significant_only", "count": 40},
+    {"table_scope": "filtered_subset", "count": 35},
     ...
   ],
   "by_control_timing": [

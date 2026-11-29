@@ -80,14 +80,14 @@
     RETURN count(p) AS publications,
            sum(CASE WHEN n > 0 THEN 1 ELSE 0 END) AS has_discusses,
            sum(CASE WHEN n = 0 THEN 1 ELSE 0 END) AS no_discusses
-  expect: {publications: 60, has_discusses: 56, no_discusses: 4}
+  expect: {publications: 60, has_discusses: 59, no_discusses: 1}
   quoted:
-    - '"no_discusses": 4'
-    - '4 such publications'
+    - '"no_discusses": 1'
+    - '1 such publication'
   used_in:
     - multiomics_explorer/inputs/tools/list_publications.yaml
     - multiomics_explorer/inputs/tools/discussed_by_publication.yaml
-  note: "by_discusses_coverage split 56 vs 4 of 60; 'not_matched' pubs = 4"
+  note: "by_discusses_coverage split 59 vs 1 of 60 (gpt-6.2 re-extraction, build 2026-11-29T10:31Z); 'not_matched' pubs = 1 (10.1126/science.1243457)"
 
 - id: metabolomics_layer_counts
   cypher: >
@@ -660,14 +660,17 @@
     WITH count(DISTINCT g) AS discussed
     MATCH (g:Gene)
     WITH discussed, count(g) AS genes
-    RETURN discussed >= 300 AND discussed <= 3000 AS order_of_a_thousand,
+    RETURN discussed >= 1000 AND discussed <= 4000 AS about_two_thousand,
            discussed < 0.01 * genes AS under_one_percent
-  expect: {order_of_a_thousand: true, under_one_percent: true}
+  expect: {about_two_thousand: true, under_one_percent: true}
   quoted:
     - "under 1% of all genes"
+    - "about two thousand distinct genes"
+    - "Only ~2,000 genes"
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/concepts.md
-  note: "discusses edges name on the order of a thousand distinct genes, under 1% of all genes"
+    - multiomics_explorer/inputs/tools/discussed_by_publication.yaml
+  note: "discusses edges name about two thousand distinct genes (2,006 at build 2026-11-29T10:31Z), under 1% of all genes"
 
 - id: pep_tested_absent
   cypher: >

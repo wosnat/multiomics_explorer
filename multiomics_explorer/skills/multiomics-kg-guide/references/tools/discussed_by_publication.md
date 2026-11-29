@@ -41,9 +41,9 @@ Result row: `doi, entity_kind, entity_id, entity_name, organism, prominence`
 
 - This is a recall-biased narrative literature index — the genes and pathways a paper names in prose, NOT exhaustive coverage and NOT the supplementary DE-table expression data. Only ~2,000 genes (well under 1% of the KG's genes) are named anywhere in the corpus. For expression, use differential_expression_by_gene.
 
-- It returns the KEGG pathway terms the paper discusses verbatim — it does NOT expand a pathway to its member genes. To get genes in a discussed pathway, chain into genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...).
+- A gene is linked only when the prose names it: genes that appear only in a table or figure, and members of a gene family the paper names only collectively, are not linked. Phage-encoded genes are attributed to the phage, which carries no genes in the KG, so a phage psbA or hli is never linked to the host gene of the same name.
 
-- entity_id is the raw node id: gene rows carry the bare locus_tag (e.g. PMT2118); kegg_pathway rows carry the prefixed id (e.g. kegg.pathway:ko00710). Feed gene ids to gene_overview, pathway ids to genes_by_ontology(ontology='kegg').
+- It returns the KEGG pathway terms the paper discusses verbatim — it does NOT expand a pathway to its member genes. To get genes in a discussed pathway, chain into genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...).
 
 ## Chaining patterns
 

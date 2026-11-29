@@ -107,7 +107,7 @@ gene_details(locus_tags=["PMM0001"])
       "protein_family": "Beta sliding clamp family",
       "sequence": "MEIVCNQNEFNYAIQLVSKAVASRPTHPILANLLLTADQGTNKISLTGFDLNLGIQTSFDATVNKSGAITIPSKLLSEIVNKLPSETPVSLDVDESS...",
       "seed_ortholog": "59919.PMM0001",
-      "discussed_in_publication_count": 1
+      "discussed_in_publication_count": 0
     }
   ]
 }

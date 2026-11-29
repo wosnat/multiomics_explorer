@@ -68,24 +68,24 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"])
 
 ```example-response
 {
-  "total_entries": 37,
-  "total_matching": 37,
-  "returned": 37,
+  "total_entries": 43,
+  "total_matching": 43,
+  "returned": 43,
   "offset": 0,
   "truncated": false,
-  "by_entity_kind": [{"entity_kind": "gene", "count": 29}, {"entity_kind": "kegg_pathway", "count": 8}],
-  "by_prominence": [{"prominence": "peripheral", "count": 20}, {"prominence": "central", "count": 17}],
+  "by_entity_kind": [{"entity_kind": "gene", "count": 29}, {"entity_kind": "kegg_pathway", "count": 14}],
+  "by_prominence": [{"prominence": "central", "count": 25}, {"prominence": "peripheral", "count": 18}],
   "top_kegg_pathways": [
-    {"id": "kegg.pathway:ko00010", "name": "Glycolysis / Gluconeogenesis", "n": 1},
-    {"id": "kegg.pathway:ko00710", "name": "Carbon fixation by Calvin cycle", "n": 1},
-    {"id": "kegg.pathway:ko00030", "name": "Pentose phosphate pathway", "n": 1},
+    {"id": "kegg.pathway:ko02010", "name": "ABC transporters", "n": 1},
+    {"id": "kegg.pathway:ko00540", "name": "Lipopolysaccharide biosynthesis", "n": 1},
+    {"id": "kegg.pathway:ko00550", "name": "Peptidoglycan biosynthesis", "n": 1},
     ...
   ],
   "top_publications": [
     {
       "doi": "10.1038/ismej.2016.70",
       "title": "Transcriptional response of Prochlorococcus to co-culture with a marine Alteromonas: differences ...",
-      "n": 37
+      "n": 43
     }
   ],
   "not_found": [],
@@ -112,8 +112,8 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"])
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "gene",
-      "entity_id": "PMT0925",
-      "entity_name": "conserved hypothetical protein",
+      "entity_id": "PMT0250",
+      "entity_name": "lanM",
       "organism": "Prochlorococcus MIT9313",
       "prominence": "central",
       "evidence": null
@@ -131,24 +131,24 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
 
 ```example-response
 {
-  "total_entries": 37,
-  "total_matching": 8,
-  "returned": 8,
+  "total_entries": 43,
+  "total_matching": 14,
+  "returned": 14,
   "offset": 0,
   "truncated": false,
-  "by_entity_kind": [{"entity_kind": "kegg_pathway", "count": 8}],
-  "by_prominence": [{"prominence": "peripheral", "count": 6}, {"prominence": "central", "count": 2}],
+  "by_entity_kind": [{"entity_kind": "kegg_pathway", "count": 14}],
+  "by_prominence": [{"prominence": "peripheral", "count": 8}, {"prominence": "central", "count": 6}],
   "top_kegg_pathways": [
-    {"id": "kegg.pathway:ko00010", "name": "Glycolysis / Gluconeogenesis", "n": 1},
-    {"id": "kegg.pathway:ko00710", "name": "Carbon fixation by Calvin cycle", "n": 1},
-    {"id": "kegg.pathway:ko00030", "name": "Pentose phosphate pathway", "n": 1},
+    {"id": "kegg.pathway:ko02010", "name": "ABC transporters", "n": 1},
+    {"id": "kegg.pathway:ko00540", "name": "Lipopolysaccharide biosynthesis", "n": 1},
+    {"id": "kegg.pathway:ko00550", "name": "Peptidoglycan biosynthesis", "n": 1},
     ...
   ],
   "top_publications": [
     {
       "doi": "10.1038/ismej.2016.70",
       "title": "Transcriptional response of Prochlorococcus to co-culture with a marine Alteromonas: differences ...",
-      "n": 8
+      "n": 14
     }
   ],
   "not_found": [],
@@ -166,8 +166,8 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "kegg_pathway",
-      "entity_id": "kegg.pathway:ko01230",
-      "entity_name": "Biosynthesis of amino acids",
+      "entity_id": "kegg.pathway:ko00270",
+      "entity_name": "Cysteine and methionine metabolism",
       "organism": null,
       "prominence": "central",
       "evidence": null
@@ -175,10 +175,10 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "kegg_pathway",
-      "entity_id": "kegg.pathway:ko00010",
-      "entity_name": "Glycolysis / Gluconeogenesis",
+      "entity_id": "kegg.pathway:ko00540",
+      "entity_name": "Lipopolysaccharide biosynthesis",
       "organism": null,
-      "prominence": "peripheral",
+      "prominence": "central",
       "evidence": null
     },
     ...
@@ -206,24 +206,24 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
 
 ```example-response
 {
-  "total_entries": 37,
-  "total_matching": 8,
-  "returned": 8,
+  "total_entries": 43,
+  "total_matching": 14,
+  "returned": 14,
   "offset": 0,
   "truncated": false,
-  "by_entity_kind": [{"entity_kind": "kegg_pathway", "count": 8}],
-  "by_prominence": [{"prominence": "peripheral", "count": 6}, {"prominence": "central", "count": 2}],
+  "by_entity_kind": [{"entity_kind": "kegg_pathway", "count": 14}],
+  "by_prominence": [{"prominence": "peripheral", "count": 8}, {"prominence": "central", "count": 6}],
   "top_kegg_pathways": [
-    {"id": "kegg.pathway:ko00010", "name": "Glycolysis / Gluconeogenesis", "n": 1},
-    {"id": "kegg.pathway:ko00710", "name": "Carbon fixation by Calvin cycle", "n": 1},
-    {"id": "kegg.pathway:ko00030", "name": "Pentose phosphate pathway", "n": 1},
+    {"id": "kegg.pathway:ko02010", "name": "ABC transporters", "n": 1},
+    {"id": "kegg.pathway:ko00540", "name": "Lipopolysaccharide biosynthesis", "n": 1},
+    {"id": "kegg.pathway:ko00550", "name": "Peptidoglycan biosynthesis", "n": 1},
     ...
   ],
   "top_publications": [
     {
       "doi": "10.1038/ismej.2016.70",
       "title": "Transcriptional response of Prochlorococcus to co-culture with a marine Alteromonas: differences ...",
-      "n": 8
+      "n": 14
     }
   ],
   "not_found": [],
@@ -236,25 +236,25 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
       "entity_name": "Photosynthesis",
       "organism": null,
       "prominence": "central",
-      "evidence": "expression of genes involved in photosynthesis ... decreased in MED4 and increased in MIT9313 (Ab..."
+      "evidence": "“the expression of genes involved in photosynthesis, protein synthesis and stress responses typic..."
     },
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "kegg_pathway",
-      "entity_id": "kegg.pathway:ko01230",
-      "entity_name": "Biosynthesis of amino acids",
+      "entity_id": "kegg.pathway:ko00270",
+      "entity_name": "Cysteine and methionine metabolism",
       "organism": null,
       "prominence": "central",
-      "evidence": "genes involved in the biosynthesis of amino acids ... less abundantly expressed in MED4+1A3 (p6, ..."
+      "evidence": "“the increase in the relative abundance of genes involved in cysteine and methionine biosynthesis..."
     },
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "kegg_pathway",
-      "entity_id": "kegg.pathway:ko00010",
-      "entity_name": "Glycolysis / Gluconeogenesis",
+      "entity_id": "kegg.pathway:ko00540",
+      "entity_name": "Lipopolysaccharide biosynthesis",
       "organism": null,
-      "prominence": "peripheral",
-      "evidence": "Glycolysis (0596, 0185*) (Table 2, p7)"
+      "prominence": "central",
+      "evidence": "“changes were observed in the expression of genes involved in the biosynthesis or modification of..."
     },
     ...
   ]
@@ -292,6 +292,8 @@ discussed_by_publication(entity_kind='kegg_pathway') → genes_by_ontology(ontol
 
 - This is a recall-biased narrative literature index — the genes and pathways a paper names in prose, NOT exhaustive coverage and NOT the supplementary DE-table expression data. Only ~2,000 genes (well under 1% of the KG's genes) are named anywhere in the corpus. For expression, use differential_expression_by_gene.
 
+- A gene is linked only when the prose names it: genes that appear only in a table or figure, and members of a gene family the paper names only collectively, are not linked. Phage-encoded genes are attributed to the phage, which carries no genes in the KG, so a phage psbA or hli is never linked to the host gene of the same name.
+
 - It returns the KEGG pathway terms the paper discusses verbatim — it does NOT expand a pathway to its member genes. To get genes in a discussed pathway, chain into genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...).
 
 - entity_id is the raw node id: gene rows carry the bare locus_tag (e.g. PMT2118); kegg_pathway rows carry the prefixed id (e.g. kegg.pathway:ko00710). Feed gene ids to gene_overview, pathway ids to genes_by_ontology(ontology='kegg').
@@ -300,7 +302,7 @@ discussed_by_publication(entity_kind='kegg_pathway') → genes_by_ontology(ontol
 
 - total_entries counts all discusses edges from the matched DOIs before any entity_kind / prominence filter; total_matching reflects the filtered set. A small total_matching with a large total_entries means your filter is narrow, not that the paper is sparse.
 
-- not_found means the DOI is absent from the KG; not_matched means the DOI exists but has no discusses edge (4 such publications exist — the `no_discusses` bucket of list_publications). Both buckets are flat lists of DOIs — see docs://guide/conventions for the not_found / not_matched semantics. DOI matching is case-insensitive.
+- not_found means the DOI is absent from the KG; not_matched means the DOI exists but has no discusses edge (1 such publication exists — the `no_discusses` bucket of list_publications). Both buckets are flat lists of DOIs — see docs://guide/conventions for the not_found / not_matched semantics. DOI matching is case-insensitive.
 
 ```mistake
 discussed_by_publication(publication_dois=['10.1038/ismej.2016.70'])  # to get DE results for the paper

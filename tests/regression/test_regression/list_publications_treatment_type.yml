@@ -15,8 +15,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 16
-  discussed_pathway_count: 9
+  discussed_gene_count: 5
+  discussed_pathway_count: 12
   doi: 10.1101/2025.11.24.690089
   experiment_count: 10
   growth_phases:
@@ -57,8 +57,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 54
-  discussed_pathway_count: 16
+  discussed_gene_count: 55
+  discussed_pathway_count: 20
   doi: 10.1038/s42003-024-06098-5
   experiment_count: 4
   growth_phases:
@@ -94,8 +94,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 6
-  discussed_pathway_count: 7
+  discussed_gene_count: 21
+  discussed_pathway_count: 17
   doi: 10.1038/s43705-022-00197-2
   experiment_count: 11
   growth_phases:
@@ -133,8 +133,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 37
-  discussed_pathway_count: 8
+  discussed_gene_count: 46
+  discussed_pathway_count: 17
   doi: 10.1186/s13068-022-02163-5
   experiment_count: 2
   growth_phases:
@@ -172,8 +172,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 3
-  discussed_pathway_count: 0
+  discussed_gene_count: 2
+  discussed_pathway_count: 2
   doi: 10.1038/s41396-020-00811-y
   experiment_count: 1
   growth_phases:
@@ -208,7 +208,7 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   discussed_gene_count: 21
-  discussed_pathway_count: 2
+  discussed_pathway_count: 5
   doi: 10.1111/1462-2920.14012
   experiment_count: 4
   growth_phases:
@@ -245,8 +245,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 11
-  discussed_pathway_count: 4
+  discussed_gene_count: 13
+  discussed_pathway_count: 12
   doi: 10.1038/nmicrobiol.2017.100
   experiment_count: 3
   growth_phases:
@@ -280,8 +280,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 37
-  discussed_pathway_count: 1
+  discussed_gene_count: 52
+  discussed_pathway_count: 21
   doi: 10.1038/ismej.2016.82
   experiment_count: 3
   growth_phases:
@@ -315,7 +315,7 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   discussed_gene_count: 29
-  discussed_pathway_count: 8
+  discussed_pathway_count: 14
   doi: 10.1038/ismej.2016.70
   experiment_count: 5
   growth_phases:
@@ -357,7 +357,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 6
+  discussed_gene_count: 9
   discussed_pathway_count: 2
   doi: 10.1073/pnas.1413137112
   experiment_count: 1
@@ -393,8 +393,8 @@ rows:
   derived_metric_value_kinds:
   - categorical
   - numeric
-  discussed_gene_count: 44
-  discussed_pathway_count: 4
+  discussed_gene_count: 30
+  discussed_pathway_count: 7
   doi: 10.1111/1462-2920.12822
   experiment_count: 12
   growth_phases:
@@ -442,8 +442,8 @@ rows:
   derived_metric_value_kinds:
   - categorical
   - numeric
-  discussed_gene_count: 7
-  discussed_pathway_count: 0
+  discussed_gene_count: 6
+  discussed_pathway_count: 1
   doi: 10.1002/pmic.201400562
   experiment_count: 2
   growth_phases: []
@@ -487,8 +487,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 84
-  discussed_pathway_count: 7
+  discussed_gene_count: 54
+  discussed_pathway_count: 21
   doi: 10.1038/ismej.2014.69
   experiment_count: 6
   growth_phases:
@@ -523,8 +523,8 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 47
-  discussed_pathway_count: 2
+  discussed_gene_count: 27
+  discussed_pathway_count: 9
   doi: 10.1111/j.1462-2920.2009.01997.x
   experiment_count: 1
   growth_phases:

@@ -20,7 +20,7 @@ rows:
   derived_metric_value_kinds:
   - numeric
   discussed_gene_count: 22
-  discussed_pathway_count: 0
+  discussed_pathway_count: 2
   doi: 10.1093/femsml/uqac025
   experiment_count: 6
   growth_phases: []
@@ -66,8 +66,8 @@ rows:
   derived_metric_count: 6
   derived_metric_value_kinds:
   - numeric
-  discussed_gene_count: 11
-  discussed_pathway_count: 0
+  discussed_gene_count: 15
+  discussed_pathway_count: 2
   doi: 10.1111/1462-2920.15834
   experiment_count: 6
   growth_phases: []

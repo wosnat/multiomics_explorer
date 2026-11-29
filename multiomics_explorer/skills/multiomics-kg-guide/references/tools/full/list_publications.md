@@ -154,7 +154,7 @@ list_publications()
     {"compartment": "vesicle", "count": 3},
     ...
   ],
-  "by_discusses_coverage": {"has_discusses": 56, "no_discusses": 4},
+  "by_discusses_coverage": {"has_discusses": 59, "no_discusses": 1},
   "returned": 5,
   "offset": 0,
   "truncated": true,
@@ -182,8 +182,8 @@ list_publications()
       "metabolite_count": 0,
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
-      "discussed_gene_count": 5,
-      "discussed_pathway_count": 3
+      "discussed_gene_count": 4,
+      "discussed_pathway_count": 4
     },
     {
       "doi": "10.1039/d6sc02372j",
@@ -206,8 +206,8 @@ list_publications()
       "metabolite_count": 0,
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
-      "discussed_gene_count": 13,
-      "discussed_pathway_count": 2
+      "discussed_gene_count": 16,
+      "discussed_pathway_count": 4
     },
     {
       "doi": "10.64898/2026.04.15.718746",
@@ -230,8 +230,8 @@ list_publications()
       "metabolite_count": 0,
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
-      "discussed_gene_count": 75,
-      "discussed_pathway_count": 11
+      "discussed_gene_count": 61,
+      "discussed_pathway_count": 13
     },
     ...
   ]
@@ -331,7 +331,7 @@ list_publications(compartment="vesicle")
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
       "discussed_gene_count": 22,
-      "discussed_pathway_count": 0
+      "discussed_pathway_count": 2
     },
     {
       "doi": "10.1111/1462-2920.15834",
@@ -354,8 +354,8 @@ list_publications(compartment="vesicle")
       "metabolite_count": 70,
       "metabolite_assay_count": 4,
       "metabolite_compartments": ["vesicle", "whole_cell"],
-      "discussed_gene_count": 11,
-      "discussed_pathway_count": 0
+      "discussed_gene_count": 15,
+      "discussed_pathway_count": 2
     },
     {
       "doi": "10.1126/science.1243457",
@@ -452,8 +452,8 @@ list_publications(publication_dois=["10.1128/msystems.01261-22", "10.1073/pnas.2
       "metabolite_count": 16,
       "metabolite_assay_count": 2,
       "metabolite_compartments": ["whole_cell"],
-      "discussed_gene_count": 7,
-      "discussed_pathway_count": 2
+      "discussed_gene_count": 4,
+      "discussed_pathway_count": 3
     },
     {
       "doi": "10.1128/msystems.01261-22",
@@ -477,7 +477,7 @@ list_publications(publication_dois=["10.1128/msystems.01261-22", "10.1073/pnas.2
       "metabolite_assay_count": 8,
       "metabolite_compartments": ["extracellular", "whole_cell"],
       "discussed_gene_count": 9,
-      "discussed_pathway_count": 4
+      "discussed_pathway_count": 15
     },
     {
       "doi": "10.1111/1462-2920.15834",
@@ -500,8 +500,8 @@ list_publications(publication_dois=["10.1128/msystems.01261-22", "10.1073/pnas.2
       "metabolite_count": 70,
       "metabolite_assay_count": 4,
       "metabolite_compartments": ["vesicle", "whole_cell"],
-      "discussed_gene_count": 11,
-      "discussed_pathway_count": 0
+      "discussed_gene_count": 15,
+      "discussed_pathway_count": 2
     }
   ]
 }
@@ -566,7 +566,7 @@ list_publications()
     {"compartment": "vesicle", "count": 3},
     ...
   ],
-  "by_discusses_coverage": {"has_discusses": 56, "no_discusses": 4},
+  "by_discusses_coverage": {"has_discusses": 59, "no_discusses": 1},
   "returned": 5,
   "offset": 0,
   "truncated": true,
@@ -594,8 +594,8 @@ list_publications()
       "metabolite_count": 0,
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
-      "discussed_gene_count": 5,
-      "discussed_pathway_count": 3
+      "discussed_gene_count": 4,
+      "discussed_pathway_count": 4
     },
     {
       "doi": "10.1039/d6sc02372j",
@@ -618,8 +618,8 @@ list_publications()
       "metabolite_count": 0,
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
-      "discussed_gene_count": 13,
-      "discussed_pathway_count": 2
+      "discussed_gene_count": 16,
+      "discussed_pathway_count": 4
     },
     {
       "doi": "10.64898/2026.04.15.718746",
@@ -642,8 +642,8 @@ list_publications()
       "metabolite_count": 0,
       "metabolite_assay_count": 0,
       "metabolite_compartments": [],
-      "discussed_gene_count": 75,
-      "discussed_pathway_count": 11
+      "discussed_gene_count": 61,
+      "discussed_pathway_count": 13
     },
     ...
   ]
@@ -676,7 +676,7 @@ list_publications → list_derived_metrics(publication_dois=[doi]) for the paper
 
 - metabolite_count > 0 indicates a metabolomics-bearing publication. Drill into MetaboliteAssay nodes via list_metabolite_assays(publication_dois=[...]); inspect compartments via metabolite_compartments per row.
 
-- discussed_gene_count / discussed_pathway_count are the paper's prose literature index — the genes + KEGG pathways it names in text (recall-biased, NOT exhaustive, NOT DE-table expression). 0 on both means no narrative index (4 such publications, the `no_discusses` bucket). Drill into the named entities via discussed_by_publication(publication_dois=[...]).
+- discussed_gene_count / discussed_pathway_count are the paper's prose literature index — the genes + KEGG pathways it names in text (recall-biased, NOT exhaustive, NOT DE-table expression). 0 on both means no narrative index (1 such publication, the `no_discusses` bucket). Drill into the named entities via discussed_by_publication(publication_dois=[...]).
 
 ```mistake
 list_experiments(publication='Biller 2018')

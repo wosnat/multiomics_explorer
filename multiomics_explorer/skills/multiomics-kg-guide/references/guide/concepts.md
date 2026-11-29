@@ -128,9 +128,9 @@ and `vesicle` simultaneously — distinct rows. Filter via
 
   Both edges carry `prominence` (`central` | `peripheral`) and an
   extraction `evidence` quote. This is a **router, not exhaustive
-  coverage** — on the order of a thousand distinct genes are named
-  across the whole corpus (under 1% of all genes), and a handful of
-  publications have no discusses edges at all. Precomputed counts live
+  coverage** — about two thousand distinct genes are named across
+  the whole corpus (under 1% of all genes), and a publication can have
+  no discusses edges at all. Precomputed counts live
   on the nodes (`Publication.discussed_gene_count` /
   `.discussed_pathway_count`, `Gene.discussed_in_publication_count`).
   Forward lookup: `discussed_by_publication` (paper → named genes +

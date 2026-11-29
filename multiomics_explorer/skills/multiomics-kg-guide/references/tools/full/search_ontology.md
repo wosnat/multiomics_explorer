@@ -1188,7 +1188,7 @@ search_ontology(search_text="calvin", ontology=["kegg"])
       "score": 4.158702850341797,
       "level": 2,
       "is_informative": true,
-      "discussed_by_n_publications": 27,
+      "discussed_by_n_publications": 34,
       "gene_count": 1868,
       "organism_count": 118
     }

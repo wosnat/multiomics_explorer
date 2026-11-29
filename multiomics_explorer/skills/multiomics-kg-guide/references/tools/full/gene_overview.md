@@ -291,16 +291,11 @@ gene_overview(locus_tags=["PMM0372", "PMM0001"])
   "has_clusters": 2,
   "has_derived_metrics": 2,
   "has_chemistry": 2,
-  "has_discussed": 2,
+  "has_discussed": 1,
   "top_discussing_publications": [
     {
-      "doi": "10.1186/gb-2010-11-5-r54",
-      "title": "RNA half-lives in the slow-growing marine cyanobacterium Prochlorococcus",
-      "n_genes": 1
-    },
-    {
-      "doi": "10.64898/2026.04.15.718746",
-      "title": "Extreme genome reduction selectively retains modular regulatory architecture in Prochlorococcus M...",
+      "doi": "10.1038/msb4100087",
+      "title": "Global gene expression of Prochlorococcus ecotypes in response to changes in nitrogen availability",
       "n_genes": 1
     }
   ],
@@ -344,7 +339,7 @@ gene_overview(locus_tags=["PMM0372", "PMM0001"])
       "tcdb_assignment_count": 0,
       "cazy_family_count": 0,
       "merops_evidence_score_max": null,
-      "discussed_in_publication_count": 1
+      "discussed_in_publication_count": 0
     },
     {
       "locus_tag": "PMM0372",

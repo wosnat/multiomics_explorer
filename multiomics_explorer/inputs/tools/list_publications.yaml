@@ -58,7 +58,7 @@ examples:
           {"compartment": "vesicle", "count": 3},
           ...
         ],
-        "by_discusses_coverage": {"has_discusses": 56, "no_discusses": 4},
+        "by_discusses_coverage": {"has_discusses": 59, "no_discusses": 1},
         "returned": 5,
         "offset": 0,
         "truncated": true,
@@ -86,8 +86,8 @@ examples:
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
-            "discussed_gene_count": 5,
-            "discussed_pathway_count": 3
+            "discussed_gene_count": 4,
+            "discussed_pathway_count": 4
           },
           {
             "doi": "10.1039/d6sc02372j",
@@ -110,8 +110,8 @@ examples:
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
-            "discussed_gene_count": 13,
-            "discussed_pathway_count": 2
+            "discussed_gene_count": 16,
+            "discussed_pathway_count": 4
           },
           {
             "doi": "10.64898/2026.04.15.718746",
@@ -134,8 +134,8 @@ examples:
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
-            "discussed_gene_count": 75,
-            "discussed_pathway_count": 11
+            "discussed_gene_count": 61,
+            "discussed_pathway_count": 13
           },
           ...
         ]
@@ -222,7 +222,7 @@ examples:
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
             "discussed_gene_count": 22,
-            "discussed_pathway_count": 0
+            "discussed_pathway_count": 2
           },
           {
             "doi": "10.1111/1462-2920.15834",
@@ -245,8 +245,8 @@ examples:
             "metabolite_count": 70,
             "metabolite_assay_count": 4,
             "metabolite_compartments": ["vesicle", "whole_cell"],
-            "discussed_gene_count": 11,
-            "discussed_pathway_count": 0
+            "discussed_gene_count": 15,
+            "discussed_pathway_count": 2
           },
           {
             "doi": "10.1126/science.1243457",
@@ -338,8 +338,8 @@ examples:
             "metabolite_count": 16,
             "metabolite_assay_count": 2,
             "metabolite_compartments": ["whole_cell"],
-            "discussed_gene_count": 7,
-            "discussed_pathway_count": 2
+            "discussed_gene_count": 4,
+            "discussed_pathway_count": 3
           },
           {
             "doi": "10.1128/msystems.01261-22",
@@ -363,7 +363,7 @@ examples:
             "metabolite_assay_count": 8,
             "metabolite_compartments": ["extracellular", "whole_cell"],
             "discussed_gene_count": 9,
-            "discussed_pathway_count": 4
+            "discussed_pathway_count": 15
           },
           {
             "doi": "10.1111/1462-2920.15834",
@@ -386,8 +386,8 @@ examples:
             "metabolite_count": 70,
             "metabolite_assay_count": 4,
             "metabolite_compartments": ["vesicle", "whole_cell"],
-            "discussed_gene_count": 11,
-            "discussed_pathway_count": 0
+            "discussed_gene_count": 15,
+            "discussed_pathway_count": 2
           }
         ]
       }
@@ -447,7 +447,7 @@ examples:
           {"compartment": "vesicle", "count": 3},
           ...
         ],
-        "by_discusses_coverage": {"has_discusses": 56, "no_discusses": 4},
+        "by_discusses_coverage": {"has_discusses": 59, "no_discusses": 1},
         "returned": 5,
         "offset": 0,
         "truncated": true,
@@ -475,8 +475,8 @@ examples:
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
-            "discussed_gene_count": 5,
-            "discussed_pathway_count": 3
+            "discussed_gene_count": 4,
+            "discussed_pathway_count": 4
           },
           {
             "doi": "10.1039/d6sc02372j",
@@ -499,8 +499,8 @@ examples:
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
-            "discussed_gene_count": 13,
-            "discussed_pathway_count": 2
+            "discussed_gene_count": 16,
+            "discussed_pathway_count": 4
           },
           {
             "doi": "10.64898/2026.04.15.718746",
@@ -523,8 +523,8 @@ examples:
             "metabolite_count": 0,
             "metabolite_assay_count": 0,
             "metabolite_compartments": [],
-            "discussed_gene_count": 75,
-            "discussed_pathway_count": 11
+            "discussed_gene_count": 61,
+            "discussed_pathway_count": 13
           },
           ...
         ]
@@ -554,7 +554,7 @@ mistakes:
   - "Use the dedicated author param for author filtering (e.g. author='Biller'), not search_text — search_text searches title, abstract, and description only."
   - "experiment_count is per-publication — a publication with experiment_count=10 may span multiple organisms and treatment types."
   - "metabolite_count > 0 indicates a metabolomics-bearing publication. Drill into MetaboliteAssay nodes via list_metabolite_assays(publication_dois=[...]); inspect compartments via metabolite_compartments per row."
-  - "discussed_gene_count / discussed_pathway_count are the paper's prose literature index — the genes + KEGG pathways it names in text (recall-biased, NOT exhaustive, NOT DE-table expression). 0 on both means no narrative index (4 such publications, the `no_discusses` bucket). Drill into the named entities via discussed_by_publication(publication_dois=[...])."
+  - "discussed_gene_count / discussed_pathway_count are the paper's prose literature index — the genes + KEGG pathways it names in text (recall-biased, NOT exhaustive, NOT DE-table expression). 0 on both means no narrative index (1 such publication, the `no_discusses` bucket). Drill into the named entities via discussed_by_publication(publication_dois=[...])."
   - wrong: "list_experiments(publication='Biller 2018')"
     right: "list_publications(author='Biller') then list_experiments(publication_dois=['10.1038/...'])"
   - "`publication_dois` combines with the other filters via AND, and `not_found` lists any provided DOI that did not match — the same shape as `experiment_ids` on the sibling `list_*` tools."

@@ -304,8 +304,8 @@ rows:
   - '{''count'': 95, ''item'': ''10.1042/BST20200244''}'
   by_table_scope:
   - '{''count'': 129, ''item'': ''all_detected_genes''}'
-  - '{''count'': 34, ''item'': ''filtered_subset''}'
-  - '{''count'': 41, ''item'': ''significant_only''}'
+  - '{''count'': 35, ''item'': ''filtered_subset''}'
+  - '{''count'': 40, ''item'': ''significant_only''}'
   - '{''count'': 7, ''item'': ''top_n''}'
   - '{''count'': 9, ''item'': ''significant_any_timepoint''}'
   by_treatment_type:

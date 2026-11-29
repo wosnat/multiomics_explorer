@@ -2,7 +2,7 @@
 
 ## Guides
 
-- `docs://guide/concepts` — ~6718 tok — Read when an entity in a tool output is unfamiliar: what each node and edge…
+- `docs://guide/concepts` — ~6714 tok — Read when an entity in a tool output is unfamiliar: what each node and edge…
 - `docs://guide/conventions` — ~7045 tok — Read when a cross-tool behaviour surprises you: envelopes, filters, not_found…
 - `docs://guide/python_api` — ~4167 tok — Read before scripting: Python vs MCP, imports, the three return shapes…
 - `docs://guide/start_here` — ~4019 tok — Read first: the tool families, a question-shape decision tree, and when to…
@@ -14,7 +14,7 @@
 - `docs://tools/de_table_qc` — ~1351 tok
 - `docs://tools/differential_expression_by_gene` — ~1309 tok
 - `docs://tools/differential_expression_by_ortholog` — ~1326 tok
-- `docs://tools/discussed_by_publication` — ~787 tok
+- `docs://tools/discussed_by_publication` — ~811 tok
 - `docs://tools/gene_aa_sequence` — ~604 tok
 - `docs://tools/gene_clusters_by_gene` — ~992 tok
 - `docs://tools/gene_derived_metrics` — ~1174 tok
@@ -63,7 +63,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/de_table_qc/full` — ~4375 tok
 - `docs://tools/differential_expression_by_gene/full` — ~6958 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3451 tok
-- `docs://tools/discussed_by_publication/full` — ~3344 tok
+- `docs://tools/discussed_by_publication/full` — ~3435 tok
 - `docs://tools/gene_aa_sequence/full` — ~2386 tok
 - `docs://tools/gene_clusters_by_gene/full` — ~2334 tok
 - `docs://tools/gene_derived_metrics/full` — ~3056 tok
@@ -71,7 +71,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_homologs/full` — ~2068 tok
 - `docs://tools/gene_neighbors/full` — ~3354 tok
 - `docs://tools/gene_ontology_terms/full` — ~9558 tok
-- `docs://tools/gene_overview/full` — ~9842 tok
+- `docs://tools/gene_overview/full` — ~9799 tok
 - `docs://tools/gene_response_profile/full` — ~5971 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
 - `docs://tools/genes_by_categorical_metric/full` — ~5291 tok

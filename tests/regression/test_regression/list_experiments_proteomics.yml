@@ -4626,9 +4626,10 @@ rows:
   publication_doi: 10.1186/s13068-022-02163-5
   significant_down_count: 10
   significant_up_count: 24
-  table_scope: significant_only
-  table_scope_detail: Table S4 lists selected DE proteins (fold change > 1.2, P <
-    0.05 by t-test of 9 pairwise comparisons)
+  table_scope: filtered_subset
+  table_scope_detail: Table S4 lists 39 selected DE proteins (fold change > 1.2, P
+    < 0.05 by t-test of 9 pairwise comparisons), the ones of the paper 251 that the
+    authors associate with cross-feeding and metabolite exchange
   time_point_count: 1
   time_point_growth_phases:
   - exponential

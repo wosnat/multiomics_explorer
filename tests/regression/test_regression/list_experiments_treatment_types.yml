@@ -2523,8 +2523,10 @@ rows:
   significant_down_count: 54
   significant_up_count: 75
   table_scope: significant_only
-  table_scope_detail: Tables S1 and S2 list only significantly DE genes (fold change
-    > 1.5, padj < 0.05), split by direction
+  table_scope_detail: Tables S1 and S2 list only the 133 significantly DE genes (78
+    up / 55 down), split by direction. Results and Fig. 2 give the cutoff as log2
+    fold change > 1 and p < 0.05; Methods say fold change > 1.5 and padj <= 0.05.
+    The KG applies the Results rule
   time_point_count: 2
   time_point_growth_phases:
   - exponential
@@ -2587,9 +2589,10 @@ rows:
   publication_doi: 10.1186/s13068-022-02163-5
   significant_down_count: 10
   significant_up_count: 24
-  table_scope: significant_only
-  table_scope_detail: Table S4 lists selected DE proteins (fold change > 1.2, P <
-    0.05 by t-test of 9 pairwise comparisons)
+  table_scope: filtered_subset
+  table_scope_detail: Table S4 lists 39 selected DE proteins (fold change > 1.2, P
+    < 0.05 by t-test of 9 pairwise comparisons), the ones of the paper 251 that the
+    authors associate with cross-feeding and metabolite exchange
   time_point_count: 1
   time_point_growth_phases:
   - exponential
