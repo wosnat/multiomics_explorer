@@ -4405,7 +4405,7 @@ def register_tools(mcp: FastMCP):
     class CoculturePartner(BaseModel):
         name: str = Field(description="Partner OrganismTaxon preferred_name (matches an entry of coculture_partner).")
         role: str = Field(description="Tests_coculture_with.partner_role: 'treatment' (presence is the contrast) or 'background' (culture context).")
-        organism_id: str = Field(description="OrganismTaxon id (e.g. 'insdc.gcf:GCF_001578515.1', 'ncbitaxon:10239').")
+        organism_id: str = Field(description="OrganismTaxon id (e.g. 'insdc.gcf:GCF_001578515.1', 'ncbitaxon:2908095').")
         organism_type: str = Field(description="'genome_strain' (has genes in the KG — gene tools work on it), 'reference_proteome_match', or 'treatment'.")
 
     class ExperimentTableStat(BaseModel):

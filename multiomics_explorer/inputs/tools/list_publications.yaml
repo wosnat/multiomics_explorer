@@ -550,6 +550,7 @@ chaining:
 
 mistakes:
   - "organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them."
+  - "Phages are named per paper (Prochlorococcus phage P-SSP7 / P-HM2 / P-SSM2, Synechococcus phage S-RSM4 / S-SBP1 / syn9); there is no generic 'Phage' organism. organism='phage' pools every phage paper (6 publications) and organism='Prochlorococcus phage' pools the three Prochlorococcus phages; name one (organism='P-SSP7') for a single phage. A phage is either the treatment (treatment_type 'viral', partner role 'treatment') or the culture context of another treatment (background_factors 'viral', role 'background': Lin 2015, Thompson 2016)."
   - "Use the dedicated author param for author filtering (e.g. author='Biller'), not search_text — search_text searches title, abstract, and description only."
   - "experiment_count is per-publication — a publication with experiment_count=10 may span multiple organisms and treatment types."
   - "metabolite_count > 0 indicates a metabolomics-bearing publication. Drill into MetaboliteAssay nodes via list_metabolite_assays(publication_dois=[...]); inspect compartments via metabolite_compartments per row."

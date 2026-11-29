@@ -737,3 +737,15 @@
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/expression.md
   note: "DE experiments (data_caveats dense on DE) that carry low_signal_basis; the others read low_signal_count as None (not assessed)"
+
+- id: phage_publication_pooling
+  cypher: >
+    MATCH (o:OrganismTaxon) WHERE o.lineage STARTS WITH 'Viruses'
+    OPTIONAL MATCH (p:Publication) WHERE o.preferred_name IN p.organisms
+    RETURN count(DISTINCT o) AS phages, count(DISTINCT p) AS publications
+  expect: {phages: 6, publications: 6}
+  quoted:
+    - "organism='phage' pools every phage paper (6 publications)"
+  used_in:
+    - multiomics_explorer/inputs/tools/list_publications.yaml
+  note: "six named cyanophages replaced the generic Phage taxon in KG build 2026-11-29T07:02Z; organism='phage' substring-pools them in list_publications"

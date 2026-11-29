@@ -42,7 +42,7 @@
 - `docs://tools/list_metabolite_assays` — ~1365 tok
 - `docs://tools/list_metabolites` — ~1991 tok
 - `docs://tools/list_organisms` — ~1231 tok
-- `docs://tools/list_publications` — ~1160 tok
+- `docs://tools/list_publications` — ~1264 tok
 - `docs://tools/metabolites_by_flags_assay` — ~1441 tok
 - `docs://tools/metabolites_by_gene` — ~1865 tok
 - `docs://tools/metabolites_by_quantifies_assay` — ~1895 tok
@@ -91,7 +91,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/list_metabolite_assays/full` — ~3667 tok
 - `docs://tools/list_metabolites/full` — ~12595 tok
 - `docs://tools/list_organisms/full` — ~12264 tok
-- `docs://tools/list_publications/full` — ~8063 tok
+- `docs://tools/list_publications/full` — ~8199 tok
 - `docs://tools/metabolites_by_flags_assay/full` — ~4422 tok
 - `docs://tools/metabolites_by_gene/full` — ~12215 tok
 - `docs://tools/metabolites_by_quantifies_assay/full` — ~6095 tok
