@@ -1877,6 +1877,7 @@ class KGReleaseInfoResponse(BaseModel):
     kg: KGIdentity = Field(description="The KG's self-declared release identity.")
     asserts: list[KGAssert] = Field(description="Every assertion evaluated, pass + fail. Filter `passed=False` for the failure list.")
     summary: str = Field(description="One-line human-readable verdict.")
+    warnings: list[str] = Field(default_factory=list, description="Always [] (failed checks are in `asserts` + `verdict`) — the field exists for envelope-shape parity with the other tools.")
 
 
 class DiscussedPublicationRef(BaseModel):
@@ -1944,6 +1945,11 @@ def register_tools(mcp: FastMCP):
             default_factory=list,
             description="Requested `relationship_types` values not present in the KG. "
                         "Empty when `relationship_types` was omitted or every value matched.",
+        )
+        warnings: list[str] = Field(
+            default_factory=list,
+            description="Always [] (unknown inputs land in the not_found_* lists) — "
+                        "the field exists for envelope-shape parity with the other tools.",
         )
 
     @mcp.tool(
@@ -2349,6 +2355,7 @@ def register_tools(mcp: FastMCP):
         returned: int = Field(description="Genes in this response (0 when summary=True).")
         offset: int = Field(default=0, description="Offset into full result set.")
         truncated: bool = Field(description="True if total_matching > returned.")
+        warnings: list[str] = Field(default_factory=list, description="An `organism` that matches no organism (see list_organisms()) — read this before taking total_matching=0 as an absent gene. Advisory only. Empty when clean.")
         results: list[GeneMatch] = Field(description="Matching genes sorted by organism_name, locus_tag.")
 
     @mcp.tool(
@@ -2371,7 +2378,7 @@ def register_tools(mcp: FastMCP):
 
         Use when the input is an exact name, locus tag or alias (no partial matching); for partial / free-text use `genes_by_function`, for what a gene does `gene_overview`.
         Filters: identifier, organism.
-        Returns: total_matching, by_organism; one row = one Gene match (locus_tag, gene_name, product, organism_name).
+        Returns: total_matching, by_organism, warnings (unmatched organism); one row = one Gene match (locus_tag, gene_name, product, organism_name).
         docs://tools/resolve_gene; summary=True caps by_organism at 10 too (smaller than the default call).
         """
         await ctx.info(f"resolve_gene identifier={identifier} organism={organism} offset={offset} summary={summary}")
@@ -2390,6 +2397,7 @@ def register_tools(mcp: FastMCP):
                 returned=result["returned"],
                 offset=result.get("offset", 0),
                 truncated=result["truncated"],
+                warnings=result.get("warnings", []),
                 results=genes,
             )
         except ValueError as e:
@@ -5350,6 +5358,8 @@ def register_tools(mcp: FastMCP):
         returned: int = Field(description="Results in this response (0 when summary=true)")
         offset: int = Field(default=0, description="Offset into full result set (e.g. 0)")
         truncated: bool = Field(description="True if total_matching > returned")
+        warnings: list[str] = Field(default_factory=list,
+            description="Always [] (invalid enum params raise) — the field exists for envelope-shape parity with the other tools.")
         results: list[SearchHomologGroupsResult] = Field(
             default_factory=list, description="One row per matching ortholog group")
 
@@ -5426,6 +5436,7 @@ def register_tools(mcp: FastMCP):
                 returned=data["returned"],
                 offset=data.get("offset", 0),
                 truncated=data["truncated"],
+                warnings=data.get("warnings", []),
                 results=results,
             )
             await ctx.info(f"Returning {response.returned} of {response.total_matching} groups")
@@ -11336,6 +11347,7 @@ def register_tools(mcp: FastMCP):
         top_publications: list[DiscussedTopPublication] = Field(default_factory=list, description="Input DOIs ranked by their discussed-edge count — surfaces the densest narrative index in a batch.")
         not_found: list[str] = Field(default_factory=list, description="Input DOIs absent from the KG.")
         not_matched: list[str] = Field(default_factory=list, description="Input DOIs present but with no discusses edge after filters.")
+        warnings: list[str] = Field(default_factory=list, description="Always [] (bad DOIs land in not_found / not_matched) — the field exists for envelope-shape parity with the other tools.")
         results: list[DiscussedByPublicationResult] = Field(default_factory=list, description="One row per discussed entity (gene or KEGG pathway).")
 
     @mcp.tool(tags={"publications", "literature"}, annotations={"readOnlyHint": True})
@@ -11399,5 +11411,6 @@ def register_tools(mcp: FastMCP):
             top_publications=top_publications,
             not_found=data.get("not_found", []),
             not_matched=data.get("not_matched", []),
+            warnings=data.get("warnings", []),
             results=results,
         )

@@ -22,13 +22,14 @@ docs://tools/kg_schema.
 ### Envelope
 
 ```expected-keys
-nodes, relationships, not_found_labels, not_found_relationship_types
+nodes, relationships, not_found_labels, not_found_relationship_types, warnings
 ```
 
 - **nodes** (object): Node labels mapped to their property definitions. Each value is {'properties': {'prop_name': 'type_string', ...}}. Empty when `section='relationships'`.
 - **relationships** (object): Relationship types mapped to their definitions. Each value is {'source_labels': [...], 'target_labels': [...], 'properties': {'prop_name': 'type_string', ...}, 'description': optional caveat text for edge types that carry one}. Empty when `section='nodes'`.
 - **not_found_labels** (list[string]): Requested `labels` values not present in the KG. Empty when `labels` was omitted or every value matched.
 - **not_found_relationship_types** (list[string]): Requested `relationship_types` values not present in the KG. Empty when `relationship_types` was omitted or every value matched.
+- **warnings** (list[string]): Always [] (unknown inputs land in the not_found_* lists) — the field exists for envelope-shape parity with the other tools.
 
 ## Few-shot examples
 
@@ -189,7 +190,7 @@ list_filter_values() for categorical filter options; list_organisms() for organi
 from multiomics_explorer import kg_schema
 
 result = kg_schema()
-# returns dict with keys: nodes, relationships, not_found_labels, not_found_relationship_types
+# returns dict with keys: nodes, relationships, not_found_labels, not_found_relationship_types, warnings
 ```
 
 Use package import for bulk data extraction in scripts.

@@ -29,7 +29,7 @@ docs://tools/search_homolog_groups; summary=True first.
 ### Envelope
 
 ```expected-keys
-total_entries, total_matching, by_source, by_level, score_max, score_median, top_cyanorak_roles, top_cog_categories, returned, offset, truncated, results
+total_entries, total_matching, by_source, by_level, score_max, score_median, top_cyanorak_roles, top_cog_categories, returned, offset, truncated, warnings, results
 ```
 
 - **total_entries** (int): Total OrthologGroup nodes in KG
@@ -43,6 +43,7 @@ total_entries, total_matching, by_source, by_level, score_max, score_median, top
 - **returned** (int): Results in this response (0 when summary=true)
 - **offset** (int): Offset into full result set (e.g. 0)
 - **truncated** (bool): True if total_matching > returned
+- **warnings** (list[string]): Always [] (invalid enum params raise) — the field exists for envelope-shape parity with the other tools.
 
 ### Per-result fields
 
@@ -203,7 +204,7 @@ response['total_matching']  # use total, not len
 from multiomics_explorer import search_homolog_groups
 
 result = search_homolog_groups(search_text=...)
-# returns dict with keys: total_entries, total_matching, by_source, by_level, score_max, score_median, top_cyanorak_roles, top_cog_categories, returned, offset, truncated, results
+# returns dict with keys: total_entries, total_matching, by_source, by_level, score_max, score_median, top_cyanorak_roles, top_cog_categories, returned, offset, truncated, warnings, results
 ```
 
 Use package import for bulk data extraction in scripts.

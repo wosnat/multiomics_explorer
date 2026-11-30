@@ -28,7 +28,7 @@ kg_schema(labels=['Gene'], section='nodes')
 ## Response sketch
 
 ```expected-keys
-nodes, relationships, not_found_labels, not_found_relationship_types
+nodes, relationships, not_found_labels, not_found_relationship_types, warnings
 ```
 
 ## Common mistakes

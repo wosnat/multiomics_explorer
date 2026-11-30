@@ -14,7 +14,7 @@
 - `docs://tools/de_table_qc` — ~1351 tok
 - `docs://tools/differential_expression_by_gene` — ~1309 tok
 - `docs://tools/differential_expression_by_ortholog` — ~1326 tok
-- `docs://tools/discussed_by_publication` — ~811 tok
+- `docs://tools/discussed_by_publication` — ~814 tok
 - `docs://tools/gene_aa_sequence` — ~604 tok
 - `docs://tools/gene_clusters_by_gene` — ~992 tok
 - `docs://tools/gene_derived_metrics` — ~1174 tok
@@ -33,8 +33,8 @@
 - `docs://tools/genes_by_ontology` — ~1956 tok
 - `docs://tools/genes_in_cluster` — ~769 tok
 - `docs://tools/kegg_module_completeness` — ~1211 tok
-- `docs://tools/kg_release_info` — ~671 tok
-- `docs://tools/kg_schema` — ~620 tok
+- `docs://tools/kg_release_info` — ~674 tok
+- `docs://tools/kg_schema` — ~623 tok
 - `docs://tools/list_clustering_analyses` — ~990 tok
 - `docs://tools/list_derived_metrics` — ~1567 tok
 - `docs://tools/list_experiments` — ~1994 tok
@@ -49,9 +49,9 @@
 - `docs://tools/ontology_landscape` — ~1407 tok
 - `docs://tools/ontology_term_details` — ~1173 tok
 - `docs://tools/pathway_enrichment` — ~1797 tok
-- `docs://tools/resolve_gene` — ~613 tok
+- `docs://tools/resolve_gene` — ~623 tok
 - `docs://tools/run_cypher` — ~389 tok
-- `docs://tools/search_homolog_groups` — ~745 tok
+- `docs://tools/search_homolog_groups` — ~748 tok
 - `docs://tools/search_ontology` — ~1463 tok
 
 ## Tool full pages
@@ -63,7 +63,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/de_table_qc/full` — ~4375 tok
 - `docs://tools/differential_expression_by_gene/full` — ~7023 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3451 tok
-- `docs://tools/discussed_by_publication/full` — ~3435 tok
+- `docs://tools/discussed_by_publication/full` — ~3478 tok
 - `docs://tools/gene_aa_sequence/full` — ~2386 tok
 - `docs://tools/gene_clusters_by_gene/full` — ~2334 tok
 - `docs://tools/gene_derived_metrics/full` — ~3056 tok
@@ -82,8 +82,8 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/genes_by_ontology/full` — ~14810 tok
 - `docs://tools/genes_in_cluster/full` — ~1987 tok
 - `docs://tools/kegg_module_completeness/full` — ~5712 tok
-- `docs://tools/kg_release_info/full` — ~2354 tok
-- `docs://tools/kg_schema/full` — ~2178 tok
+- `docs://tools/kg_release_info/full` — ~2397 tok
+- `docs://tools/kg_schema/full` — ~2222 tok
 - `docs://tools/list_clustering_analyses/full` — ~2451 tok
 - `docs://tools/list_derived_metrics/full` — ~3519 tok
 - `docs://tools/list_experiments/full` — ~10947 tok
@@ -98,9 +98,9 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/ontology_landscape/full` — ~7578 tok
 - `docs://tools/ontology_term_details/full` — ~8754 tok
 - `docs://tools/pathway_enrichment/full` — ~11920 tok
-- `docs://tools/resolve_gene/full` — ~1562 tok
+- `docs://tools/resolve_gene/full` — ~1689 tok
 - `docs://tools/run_cypher/full` — ~943 tok
-- `docs://tools/search_homolog_groups/full` — ~2154 tok
+- `docs://tools/search_homolog_groups/full` — ~2194 tok
 - `docs://tools/search_ontology/full` — ~11350 tok
 
 ## Analysis

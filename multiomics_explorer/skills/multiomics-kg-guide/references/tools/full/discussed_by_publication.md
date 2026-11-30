@@ -26,7 +26,7 @@ docs://tools/discussed_by_publication; summary=True first.
 ### Envelope
 
 ```expected-keys
-total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_prominence, top_kegg_pathways, top_publications, not_found, not_matched, results
+total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_prominence, top_kegg_pathways, top_publications, not_found, not_matched, warnings, results
 ```
 
 - **total_entries** (int): All discusses edges from matched DOIs, BEFORE entity_kind / prominence filters.
@@ -40,6 +40,7 @@ total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_p
 - **top_publications** (list[DiscussedTopPublication]): Input DOIs ranked by their discussed-edge count — surfaces the densest narrative index in a batch.
 - **not_found** (list[string]): Input DOIs absent from the KG.
 - **not_matched** (list[string]): Input DOIs present but with no discusses edge after filters.
+- **warnings** (list[string]): Always [] (bad DOIs land in not_found / not_matched) — the field exists for envelope-shape parity with the other tools.
 
 ### Per-result fields
 
@@ -318,7 +319,7 @@ list_experiments(publication_dois=['10.1038/ismej.2016.70']) then differential_e
 from multiomics_explorer import discussed_by_publication
 
 result = discussed_by_publication(publication_dois=...)
-# returns dict with keys: total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_prominence, top_kegg_pathways, top_publications, not_found, not_matched, results
+# returns dict with keys: total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_prominence, top_kegg_pathways, top_publications, not_found, not_matched, warnings, results
 ```
 
 Use package import for bulk data extraction in scripts.

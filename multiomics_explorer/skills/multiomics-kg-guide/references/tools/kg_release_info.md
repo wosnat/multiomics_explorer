@@ -25,7 +25,7 @@ kg_release_info()
 ## Response sketch
 
 ```expected-keys
-verdict, explorer_version, kg, asserts, summary
+verdict, explorer_version, kg, asserts, summary, warnings
 ```
 
 ## Common mistakes

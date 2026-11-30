@@ -35,7 +35,7 @@ search_homolog_groups(search_text="photosynthesis")
 ## Response sketch
 
 ```expected-keys
-total_entries, total_matching, by_source, by_level, score_max, score_median, top_cyanorak_roles, top_cog_categories, returned, offset, truncated, results
+total_entries, total_matching, by_source, by_level, score_max, score_median, top_cyanorak_roles, top_cog_categories, returned, offset, truncated, warnings, results
 ```
 
 Result row: `group_id, group_name, consensus_gene_name, consensus_product, source, taxonomic_level, specificity_rank, member_count, organism_count, score`

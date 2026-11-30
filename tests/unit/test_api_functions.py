@@ -272,7 +272,7 @@ class TestResolveGene:
     def test_empty_results(self, mock_conn):
         mock_conn.execute_query.return_value = []
         result = api.resolve_gene("FAKE0001", conn=mock_conn)
-        assert result == {"total_matching": 0, "by_organism": [], "returned": 0, "offset": 0, "truncated": False, "results": []}
+        assert result == {"total_matching": 0, "by_organism": [], "returned": 0, "offset": 0, "truncated": False, "warnings": [], "results": []}
 
     def test_empty_identifier_raises(self, mock_conn):
         with pytest.raises(ValueError, match="identifier must not be empty"):
@@ -29069,3 +29069,237 @@ class TestDeTableQualityReviewFixes:
                     "omics_type", "table_scope", "publication_dois"):
             assert main_params[key] is None, key
         assert "exp_diag" not in kg._kinds()
+
+
+# ===========================================================================
+# 2d.14 — `warnings` on the last 5 envelopes
+# (docs/tool-specs/warnings-envelope-2d14.md). Every return path carries
+# `warnings: list[str]`; only resolve_gene populates it (unmatched organism).
+# ===========================================================================
+
+_2D14_UNMATCHED_ORG_WARNING = (
+    "organism 'NOTANORG' matched no organism — see list_organisms()")
+
+
+class TestResolveGeneWarnings2d14:
+    _ROW = {"locus_tag": "PMM0001", "gene_name": "dnaN",
+            "product": "DNA polymerase III subunit beta",
+            "organism_name": "Prochlorococcus MED4"}
+
+    def test_no_organism_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.return_value = [self._ROW]
+        result = api.resolve_gene("dnaN", conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_no_match_no_organism_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.return_value = []
+        result = api.resolve_gene("FAKE0001", conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_unmatched_organism_one_warning(self, mock_conn):
+        mock_conn.execute_query.side_effect = _org_resolver_aware(
+            {}, default=[])
+        result = api.resolve_gene("dnaN", organism="NOTANORG", conn=mock_conn)
+        assert result["total_matching"] == 0
+        assert result["results"] == []
+        assert result["warnings"] == [_2D14_UNMATCHED_ORG_WARNING]
+
+    def test_blank_organism_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.return_value = [self._ROW]
+        result = api.resolve_gene("dnaN", organism="   ", conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_list_organism_does_not_crash(self, mock_conn):
+        """Python callers may pass a list (resolved per entry); the
+        scalar zero-match check must not call .strip() on it."""
+        mock_conn.execute_query.side_effect = _org_resolver_aware(
+            {}, default=[])
+        result = api.resolve_gene("dnaN", organism=["NOTANORG"], conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_unmatched_organism_no_extra_query(self, mock_conn):
+        """Reuses the already-resolved names: one resolver query + one
+        gene query, no second organism round-trip for the warning."""
+        mock_conn.execute_query.side_effect = _org_resolver_aware(
+            {}, default=[])
+        api.resolve_gene("dnaN", organism="NOTANORG", conn=mock_conn)
+        org_calls = [c for c in mock_conn.execute_query.call_args_list
+                     if _is_org_resolve(c.args[0] if c.args else "",
+                                        c.kwargs)]
+        assert len(org_calls) == 1
+
+    def test_unmatched_organism_summary_one_warning(self, mock_conn):
+        mock_conn.execute_query.side_effect = _org_resolver_aware(
+            {}, default=[])
+        result = api.resolve_gene(
+            "dnaN", organism="NOTANORG", summary=True, conn=mock_conn)
+        assert result["warnings"] == [_2D14_UNMATCHED_ORG_WARNING]
+
+    def test_matched_organism_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = _org_resolver_aware(
+            {"MED4": ["Prochlorococcus MED4"]}, default=[self._ROW])
+        result = api.resolve_gene("dnaN", organism="MED4", conn=mock_conn)
+        assert result["total_matching"] == 1
+        assert result["warnings"] == []
+
+    def test_matched_organism_zero_genes_warnings_empty(self, mock_conn):
+        """Organism resolves but the identifier hits nothing there — a
+        normal empty result, not an organism warning."""
+        mock_conn.execute_query.side_effect = _org_resolver_aware(
+            {"MED4": ["Prochlorococcus MED4"]}, default=[])
+        result = api.resolve_gene("nope", organism="MED4", conn=mock_conn)
+        assert result["total_matching"] == 0
+        assert result["warnings"] == []
+
+    def test_summary_warnings_list(self, mock_conn):
+        mock_conn.execute_query.return_value = [self._ROW]
+        result = api.resolve_gene("dnaN", summary=True, conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_limit_page_warnings_list(self, mock_conn):
+        mock_conn.execute_query.return_value = [self._ROW, self._ROW]
+        result = api.resolve_gene("dnaN", limit=1, conn=mock_conn)
+        assert result["warnings"] == []
+
+
+class TestSearchHomologGroupsWarnings2d14:
+    _SUMMARY = [{"total_entries": 21122, "total_matching": 5,
+                 "score_max": 3.5, "score_median": 2.0,
+                 "by_source": [{"item": "cyanorak", "count": 3}],
+                 "by_level": [{"item": "curated", "count": 3}],
+                 "top_cyanorak_roles": [], "top_cog_categories": []}]
+    _DETAIL = [{"group_id": "cyanorak:CK_1", "group_name": "CK_1",
+                "consensus_gene_name": "psbB",
+                "consensus_product": "photosystem II",
+                "source": "cyanorak", "taxonomic_level": "curated",
+                "specificity_rank": 0, "member_count": 9,
+                "organism_count": 9, "score": 3.5}]
+
+    def test_detail_path_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = [self._SUMMARY, self._DETAIL]
+        result = api.search_homolog_groups("photosynthesis", conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_summary_path_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = [self._SUMMARY]
+        result = api.search_homolog_groups(
+            "photosynthesis", summary=True, conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_limit_zero_path_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = [self._SUMMARY]
+        result = api.search_homolog_groups(
+            "photosynthesis", limit=0, conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_lucene_retry_path_warnings_empty(self, mock_conn):
+        """Escape retry stays silent (consistent with genes_by_function)."""
+        from neo4j.exceptions import ClientError as Neo4jClientError
+        mock_conn.execute_query.side_effect = [
+            Neo4jClientError("bad"), self._SUMMARY, self._DETAIL]
+        result = api.search_homolog_groups("bad+query", conn=mock_conn)
+        assert result["warnings"] == []
+
+
+class TestDiscussedByPublicationWarnings2d14:
+    def _summary(self, **over):
+        return TestDiscussedByPublication()._summary(**over)
+
+    def _detail(self):
+        return TestDiscussedByPublication()._detail()
+
+    def test_detail_path_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = [self._summary(), self._detail()]
+        result = api.discussed_by_publication(
+            publication_dois=["10.1038/ismej.2016.70"], conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_summary_path_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = [self._summary()]
+        result = api.discussed_by_publication(
+            publication_dois=["10.1038/ismej.2016.70"], summary=True,
+            conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_limit_zero_path_warnings_empty(self, mock_conn):
+        mock_conn.execute_query.side_effect = [self._summary()]
+        result = api.discussed_by_publication(
+            publication_dois=["10.1038/ismej.2016.70"], limit=0,
+            conn=mock_conn)
+        assert result["warnings"] == []
+
+    def test_bad_dois_still_warnings_empty(self, mock_conn):
+        """not_found / not_matched already cover bad DOIs — no warning."""
+        mock_conn.execute_query.side_effect = [
+            self._summary(resolved_dois=["10.1038/ismej.2016.70", "10.1/empty"],
+                          matched_dois=["10.1038/ismej.2016.70"]),
+            self._detail(),
+        ]
+        result = api.discussed_by_publication(
+            publication_dois=["10.1038/ismej.2016.70", "10.0000/missing",
+                              "10.1/empty"],
+            conn=mock_conn)
+        assert result["not_found"] == ["10.0000/missing"]
+        assert result["warnings"] == []
+
+
+class TestKgSchemaWarnings2d14:
+    def _call(self, mock_conn, **kw):
+        mock_schema = MagicMock()
+        mock_schema.to_dict.return_value = {"nodes": {}, "relationships": {}}
+        with patch(
+            "multiomics_explorer.api.functions.load_schema_from_neo4j",
+            return_value=mock_schema,
+        ):
+            return api.kg_schema(conn=mock_conn, **kw)
+
+    def test_full_dump_warnings_empty(self, mock_conn):
+        assert self._call(mock_conn)["warnings"] == []
+
+    def test_unknown_inputs_still_warnings_empty(self, mock_conn):
+        """not_found_labels / not_found_relationship_types cover these."""
+        mock_conn.get_labels.return_value = ["Gene"]
+        mock_conn.get_relationship_types.return_value = ["Encodes"]
+        result = self._call(mock_conn, labels=["Gene", "Bogus"],
+                            relationship_types=["Bogus_rel"])
+        assert result["not_found_labels"] == ["Bogus"]
+        assert result["warnings"] == []
+
+    def test_section_nodes_warnings_empty(self, mock_conn):
+        assert self._call(mock_conn, section="nodes")["warnings"] == []
+
+
+class TestKgReleaseInfoWarnings2d14:
+    def _helper(self):
+        return TestKGReleaseInfo()
+
+    def test_ok_path_warnings_empty(self):
+        h = self._helper()
+        conn = h._make_conn(h._ok_schema_info(), h._ok_labels(),
+                            h._ok_rel_types())
+        report = api.kg_release_info(conn=conn)
+        assert report["verdict"] == "ok"
+        assert report["warnings"] == []
+
+    def test_warn_path_warnings_empty(self):
+        """Failed checks live in asserts + verdict, not warnings."""
+        h = self._helper()
+        conn = h._make_conn(h._ok_schema_info(mcp_min_version="99.99.99"),
+                            h._ok_labels(), h._ok_rel_types())
+        report = api.kg_release_info(conn=conn)
+        assert report["verdict"] == "warn"
+        assert report["warnings"] == []
+
+    def test_unknown_short_circuit_warnings_empty(self):
+        h = self._helper()
+        conn = h._make_conn(None, [], [])
+        report = api.kg_release_info(conn=conn)
+        assert report["verdict"] == "unknown"
+        assert report["warnings"] == []
+
+    def test_no_rows_unknown_warnings_empty(self):
+        conn = MagicMock()
+        conn.execute_query.return_value = []
+        report = api.kg_release_info(conn=conn)
+        assert report["verdict"] == "unknown"
+        assert report["warnings"] == []

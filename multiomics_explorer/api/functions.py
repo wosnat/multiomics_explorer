@@ -1011,7 +1011,9 @@ def _organism_zero_match_warning(
     already surface a zero-match organism, e.g. `not_found.organism`) must
     not call this — it would be unreachable dead code there.
     """
-    if not organism or not organism.strip():
+    if not isinstance(organism, str) or not organism.strip():
+        # A list filter (Python callers) is resolved per entry by
+        # _resolve_organism_filter; this scalar check doesn't apply.
         return []
     if names is not _UNRESOLVED:
         # Backlog 2.8: the caller already resolved the organism for its
@@ -1601,6 +1603,8 @@ def kg_schema(
         querying that edge with run_cypher.
       not_found_labels: labels requested but absent from the KG
       not_found_relationship_types: relationship types requested but absent
+      warnings: always [] (unknown inputs are reported in the two
+        not_found_* lists above)
     """
     conn = _default_conn(conn)
 
@@ -1633,6 +1637,7 @@ def kg_schema(
             rel["description"] = desc
     result["not_found_labels"] = not_found_labels
     result["not_found_relationship_types"] = not_found_relationship_types
+    result["warnings"] = []
     return result
 
 
@@ -1648,8 +1653,12 @@ def resolve_gene(
     """Resolve a gene identifier to matching graph nodes.
 
     Returns dict with keys: total_matching, by_organism, returned, offset,
-    truncated, results.
+    truncated, warnings, results.
     Per result: locus_tag, gene_name, product, organism_name.
+
+    warnings: one note when `organism` matches no organism (the result is
+    then empty — check this before reading 0 matches as "no such gene");
+    [] otherwise, summary=True included.
 
     by_organism is capped to 10 entries on every call, summary=True included
     (`by_organism_truncated: True` when trimmed); summary=True returns
@@ -1659,9 +1668,12 @@ def resolve_gene(
         logger.debug("resolve_gene: empty identifier")
         raise ValueError("identifier must not be empty.")
     conn = _default_conn(conn)
+    organism_names = _resolve_organism_filter(organism, conn)
+    warnings = _organism_zero_match_warning(
+        conn, organism, names=organism_names)
     cypher, params = build_resolve_gene(
         identifier=identifier,
-        organism_names=_resolve_organism_filter(organism, conn),
+        organism_names=organism_names,
     )
     all_results = conn.execute_query(cypher, **params)
     total = len(all_results)
@@ -1687,6 +1699,7 @@ def resolve_gene(
         "returned": len(results),
         "offset": offset,
         "truncated": (total > 0) if summary else (total > offset + len(results)),
+        "warnings": warnings,
         "results": results,
     }
     # backlog 2d.2: capped on summary calls too, so summary=True stays smaller
@@ -2024,7 +2037,8 @@ def discussed_by_publication(
     before entity_kind/prominence filters), total_matching (rows after filters),
     returned, offset, truncated, by_entity_kind, by_prominence, top_kegg_pathways,
     top_publications, not_found (DOIs absent from the KG), not_matched (DOIs
-    present but with no discusses edge after filters), results.
+    present but with no discusses edge after filters), warnings (always [];
+    bad DOIs are reported in not_found / not_matched), results.
     Per result (compact): doi, entity_kind, entity_id, entity_name, organism
     (gene-only; None on pathway rows), prominence. Verbose adds: evidence.
 
@@ -2085,6 +2099,7 @@ def discussed_by_publication(
         "top_publications": raw_summary.get("top_publications", []),
         "not_found": not_found,
         "not_matched": not_matched,
+        "warnings": [],
     }
 
     # Detail query — skip when limit=0 (summary mode).
@@ -3759,7 +3774,8 @@ def search_homolog_groups(
 
     Returns dict with keys: total_entries, total_matching, by_source,
     by_level, top_cyanorak_roles, top_cog_categories,
-    score_max, score_median, returned, truncated, results.
+    score_max, score_median, warnings (always []), returned, truncated,
+    results.
 
     cyanorak_roles: filter to groups linked to these Cyanorak role IDs.
     cog_categories: filter to groups linked to these COG category IDs.
@@ -3826,6 +3842,7 @@ def search_homolog_groups(
         "top_cog_categories": raw_summary["top_cog_categories"],
         "score_max": raw_summary["score_max"],
         "score_median": raw_summary["score_median"],
+        "warnings": [],
     }
 
     # Detail query — skip when limit=0
@@ -14421,7 +14438,7 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
 
     One Cypher round-trip; pure Python evaluation of EXPECTED_KG_SHAPE.
     Returns a dict matching the KGReleaseInfoResponse Pydantic shape
-    (verdict, explorer_version, kg, asserts, summary). Cached by the
+    (verdict, explorer_version, kg, asserts, summary, warnings). Cached by the
     MCP server at lifespan startup; the kg_release_info MCP tool reads
     from cache.
 
@@ -14437,7 +14454,8 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
     Na+ and upper-level ChEBI classes; an empty GO answer for them is
     curation, not biology) and `tcdb_substrate_excluded_targets` (the same
     for the TCDB substrate route; a superset of the GO list that adds
-    placeholders such as molecule / cation / anion).
+    placeholders such as molecule / cation / anion). `warnings` is always
+    [] (failed checks are reported in `asserts` and `verdict`).
     """
     conn = _default_conn(conn)
     cypher, params = build_kg_release_info()
@@ -14467,6 +14485,7 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
                 "UNKNOWN: Schema_info node not found "
                 "(legacy KG build without release metadata, or wrong database?)."
             ),
+            "warnings": [],
         }
 
     asserts: list[dict] = []
@@ -14554,4 +14573,5 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
         "kg": {k: schema_info.get(k) for k in _KG_IDENTITY_FIELDS},
         "asserts": asserts,
         "summary": summary,
+        "warnings": [],
     }

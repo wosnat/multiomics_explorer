@@ -54,6 +54,10 @@ _2D4_GENELESS_KEGG_TERM = "kegg.pathway:ko00140"
 _2D4_HLI_TERMS = ["interpro:IPR063966", "interpro:IPR054650"]
 _2D4_UNKNOWN_ORG = "nope_2d4_organism"
 
+# 2d.14 warnings envelope (docs/tool-specs/warnings-envelope-2d14.md):
+# resolve_gene with an organism that resolves to no OrganismTaxon.
+_2D14_UNKNOWN_ORG = "nope_2d14_organism"
+
 # kegg_module ontology (docs/tool-specs/kegg-module-ontology.md). Pinned on
 # the dev KG built_at 2026-11-18T22:37:52Z:
 #   MATCH (t:KeggModule {id:$id})
@@ -667,6 +671,11 @@ def resolve_gene_scenarios():
         Scenario(
             "offset_past_end",
             dict(identifier="PMM0001", offset=fx.OFFSET_PAST_END)),
+        # 2d.14: an organism that resolves to nothing is an empty result,
+        # not an error — the envelope's `warnings` carries the signal.
+        Scenario(
+            "unmatched_organism",
+            dict(identifier="dnaN", organism=_2D14_UNKNOWN_ORG)),
     ]
 
 

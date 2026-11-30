@@ -50,7 +50,7 @@ class TestResolveGeneContract:
 
     def test_not_found_returns_empty(self, conn):
         result = api.resolve_gene("NONEXISTENT_GENE_XYZ", conn=conn)
-        assert result == {"total_matching": 0, "by_organism": [], "returned": 0, "truncated": False, "offset": 0, "results": []}
+        assert result == {"total_matching": 0, "by_organism": [], "returned": 0, "truncated": False, "offset": 0, "warnings": [], "results": []}
 
 
 # ---------------------------------------------------------------------------
@@ -718,7 +718,7 @@ class TestSearchHomologGroupsContract:
             "total_entries", "total_matching", "by_source", "by_level",
             "score_max", "score_median",
             "top_cyanorak_roles", "top_cog_categories",
-            "returned", "truncated", "offset", "results",
+            "returned", "truncated", "offset", "warnings", "results",
         }
         assert set(result.keys()) == expected_keys
         assert result["total_matching"] >= 5

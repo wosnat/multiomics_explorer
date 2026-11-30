@@ -16601,3 +16601,167 @@ class TestDeTableQualityExtendedModelsWrapper:
         """Out of scope: exclude_low_signal changes the background."""
         sig = _inspect_qc.signature(tool_fns[tool])
         assert "exclude_low_signal" not in sig.parameters
+
+
+# ===========================================================================
+# 2d.14 — `warnings` on the last 5 envelopes
+# (docs/tool-specs/warnings-envelope-2d14.md). Each response model carries
+# `warnings: list[str]` defaulting to []; wrappers pass the api value through.
+# ===========================================================================
+
+_2D14_UNMATCHED_ORG_WARNING = (
+    "organism 'NOTANORG' matched no organism — see list_organisms()")
+
+
+class TestWarningsEnvelopeWrappers2d14:
+    @pytest.mark.parametrize("model_name", [
+        "ResolveGeneResponse", "SearchHomologGroupsResponse",
+        "DiscussedByPublicationResponse", "KgSchemaResponse",
+        "KGReleaseInfoResponse",
+    ])
+    def test_response_model_has_warnings_field(self, tool_fns, model_name):
+        import typing
+        name_to_tool = {
+            "ResolveGeneResponse": "resolve_gene",
+            "SearchHomologGroupsResponse": "search_homolog_groups",
+            "DiscussedByPublicationResponse": "discussed_by_publication",
+            "KgSchemaResponse": "kg_schema",
+            "KGReleaseInfoResponse": "kg_release_info",
+        }
+        model = typing.get_type_hints(tool_fns[name_to_tool[model_name]])["return"]
+        assert model.__name__ == model_name
+        assert "warnings" in model.model_fields
+        field = model.model_fields["warnings"]
+        assert field.description
+        assert field.default_factory is list
+
+    # --- resolve_gene -----------------------------------------------------
+
+    @pytest.mark.asyncio
+    async def test_resolve_gene_warnings_default_empty(self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.resolve_gene",
+            return_value={"total_matching": 0, "by_organism": [], "returned": 0,
+                          "offset": 0, "truncated": False, "results": []},
+        ):
+            result = await tool_fns["resolve_gene"](mock_ctx, identifier="dnaN")
+        assert result.warnings == []
+
+    @pytest.mark.asyncio
+    async def test_resolve_gene_warnings_pass_through(self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.resolve_gene",
+            return_value={"total_matching": 0, "by_organism": [], "returned": 0,
+                          "offset": 0, "truncated": False, "results": [],
+                          "warnings": [_2D14_UNMATCHED_ORG_WARNING]},
+        ):
+            result = await tool_fns["resolve_gene"](
+                mock_ctx, identifier="dnaN", organism="NOTANORG")
+        assert result.warnings == [_2D14_UNMATCHED_ORG_WARNING]
+
+    # --- search_homolog_groups ---------------------------------------------
+
+    @pytest.mark.asyncio
+    async def test_search_homolog_groups_warnings_default_empty(
+            self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.search_homolog_groups",
+            return_value=TestSearchHomologGroupsWrapper._SAMPLE_API_RETURN,
+        ):
+            result = await tool_fns["search_homolog_groups"](
+                mock_ctx, search_text="photosynthesis")
+        assert result.warnings == []
+
+    @pytest.mark.asyncio
+    async def test_search_homolog_groups_warnings_pass_through(
+            self, tool_fns, mock_ctx):
+        api_return = {**TestSearchHomologGroupsWrapper._SAMPLE_API_RETURN,
+                      "warnings": ["w"]}
+        with patch(
+            "multiomics_explorer.api.functions.search_homolog_groups",
+            return_value=api_return,
+        ):
+            result = await tool_fns["search_homolog_groups"](
+                mock_ctx, search_text="photosynthesis")
+        assert result.warnings == ["w"]
+
+    # --- discussed_by_publication ------------------------------------------
+
+    @pytest.mark.asyncio
+    async def test_discussed_by_publication_warnings_default_empty(
+            self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.discussed_by_publication",
+            return_value=TestDiscussedByPublicationWrapper._SAMPLE_API_RETURN,
+        ):
+            result = await tool_fns["discussed_by_publication"](
+                mock_ctx, publication_dois=["10.1038/ismej.2016.70"])
+        assert result.warnings == []
+
+    @pytest.mark.asyncio
+    async def test_discussed_by_publication_warnings_pass_through(
+            self, tool_fns, mock_ctx):
+        api_return = {**TestDiscussedByPublicationWrapper._SAMPLE_API_RETURN,
+                      "warnings": ["w"]}
+        with patch(
+            "multiomics_explorer.api.functions.discussed_by_publication",
+            return_value=api_return,
+        ):
+            result = await tool_fns["discussed_by_publication"](
+                mock_ctx, publication_dois=["10.1038/ismej.2016.70"])
+        assert result.warnings == ["w"]
+
+    # --- kg_schema ----------------------------------------------------------
+
+    @pytest.mark.asyncio
+    async def test_kg_schema_warnings_default_empty(self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.kg_schema",
+            return_value=TestKgSchemaWrapper._SAMPLE_API_RETURN,
+        ):
+            result = await tool_fns["kg_schema"](mock_ctx)
+        assert result.warnings == []
+
+    @pytest.mark.asyncio
+    async def test_kg_schema_warnings_pass_through(self, tool_fns, mock_ctx):
+        api_return = {**TestKgSchemaWrapper._SAMPLE_API_RETURN,
+                      "warnings": ["w"]}
+        with patch(
+            "multiomics_explorer.api.functions.kg_schema",
+            return_value=api_return,
+        ):
+            result = await tool_fns["kg_schema"](mock_ctx)
+        assert result.warnings == ["w"]
+
+    # --- kg_release_info (served from the lifespan cache) -------------------
+
+    @pytest.mark.asyncio
+    async def test_kg_release_info_cached_report_without_warnings(
+            self, tool_fns, mock_ctx):
+        """A cached report lacking the key (e.g. the lifespan fallback dict)
+        still yields warnings=[]."""
+        mock_ctx.request_context.lifespan_context.kg_compat_report = (
+            TestKGReleaseInfoTool()._ok_report())
+        result = await tool_fns["kg_release_info"](mock_ctx)
+        assert result.verdict == "ok"
+        assert result.warnings == []
+
+    @pytest.mark.asyncio
+    async def test_kg_release_info_cached_report_with_warnings(
+            self, tool_fns, mock_ctx):
+        report = {**TestKGReleaseInfoTool()._ok_report(), "warnings": ["w"]}
+        mock_ctx.request_context.lifespan_context.kg_compat_report = report
+        result = await tool_fns["kg_release_info"](mock_ctx)
+        assert result.warnings == ["w"]
+
+    @pytest.mark.asyncio
+    async def test_kg_release_info_unknown_report_warnings_empty(
+            self, tool_fns, mock_ctx):
+        mock_ctx.request_context.lifespan_context.kg_compat_report = {
+            "verdict": "unknown", "explorer_version": "0.1.0a1", "kg": {},
+            "asserts": [], "summary": "UNKNOWN: Schema_info node not found.",
+            "warnings": [],
+        }
+        result = await tool_fns["kg_release_info"](mock_ctx)
+        assert result.verdict == "unknown"
+        assert result.warnings == []

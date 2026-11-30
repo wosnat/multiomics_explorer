@@ -19,7 +19,7 @@ docs://tools/kg_release_info.
 ### Envelope
 
 ```expected-keys
-verdict, explorer_version, kg, asserts, summary
+verdict, explorer_version, kg, asserts, summary, warnings
 ```
 
 - **verdict** (string ('ok', 'warn', 'unknown')): 'ok' = explorer version satisfies KG.mcp_min_version AND all schema asserts pass. 'warn' = at least one assert failed; tools still work but may emit confusing errors. 'unknown' = check could not be evaluated (Schema_info missing — legacy KG build without release metadata, or wrong DB).
@@ -27,6 +27,7 @@ verdict, explorer_version, kg, asserts, summary
 - **kg** (KGIdentity): The KG's self-declared release identity.
 - **asserts** (list[KGAssert]): Every assertion evaluated, pass + fail. Filter `passed=False` for the failure list.
 - **summary** (string): One-line human-readable verdict.
+- **warnings** (list[string]): Always [] (failed checks are in `asserts` + `verdict`) — the field exists for envelope-shape parity with the other tools.
 
 ### Assert kinds
 
@@ -153,7 +154,7 @@ It is a warn, never worse. The hash covers the vocabulary VALUE SETS (ids, value
 from multiomics_explorer import kg_release_info
 
 result = kg_release_info()
-# returns dict with keys: verdict, explorer_version, kg, asserts, summary
+# returns dict with keys: verdict, explorer_version, kg, asserts, summary, warnings
 ```
 
 Use package import for bulk data extraction in scripts.

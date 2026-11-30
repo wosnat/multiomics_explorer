@@ -6,7 +6,7 @@ Resolve a gene identifier (locus tag, gene name, old locus tag, RefSeq protein I
 
 Use when the input is an exact name, locus tag or alias (no partial matching); for partial / free-text use `genes_by_function`, for what a gene does `gene_overview`.
 Filters: identifier, organism.
-Returns: total_matching, by_organism; one row = one Gene match (locus_tag, gene_name, product, organism_name).
+Returns: total_matching, by_organism, warnings (unmatched organism); one row = one Gene match (locus_tag, gene_name, product, organism_name).
 docs://tools/resolve_gene; summary=True caps by_organism at 10 too (smaller than the default call).
 
 ## Parameters
@@ -26,7 +26,7 @@ docs://tools/resolve_gene; summary=True caps by_organism at 10 too (smaller than
 ### Envelope
 
 ```expected-keys
-total_matching, by_organism, returned, offset, truncated, results
+total_matching, by_organism, returned, offset, truncated, warnings, results
 ```
 
 - **total_matching** (int): Total genes matching identifier + organism filter.
@@ -35,6 +35,7 @@ total_matching, by_organism, returned, offset, truncated, results
 - **returned** (int): Genes in this response (0 when summary=True).
 - **offset** (int): Offset into full result set.
 - **truncated** (bool): True if total_matching > returned.
+- **warnings** (list[string]): An `organism` that matches no organism (see list_organisms()) — read this before taking total_matching=0 as an absent gene. Advisory only. Empty when clean.
 
 ### Per-result fields
 
@@ -161,13 +162,15 @@ resolve_gene(identifier='PMM0001')  # exact identity resolution
 
 - `by_organism` is capped at 10 entries on every call, `summary=True` included (`by_organism_truncated: true` when trimmed). On a name shared by many strains, pass `organism=` or page the rows to see the rest.
 
+- An `organism=` value that matches no organism also yields total_matching=0, but `warnings` carries a note ("organism 'X' matched no organism — see list_organisms()"). Read `warnings` before concluding the gene is absent, and call list_organisms() for valid names.
+
 ## Package import equivalent
 
 ```python
 from multiomics_explorer import resolve_gene
 
 result = resolve_gene(identifier=...)
-# returns dict with keys: total_matching, by_organism, by_organism_truncated, returned, offset, truncated, results
+# returns dict with keys: total_matching, by_organism, by_organism_truncated, returned, offset, truncated, warnings, results
 ```
 
 Use package import for bulk data extraction in scripts.

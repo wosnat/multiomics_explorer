@@ -143,6 +143,17 @@ class TestResolveGeneEdgeCases:
         assert result["total_matching"] == 0
         assert result["results"] == []
 
+    def test_nonexistent_organism_warns(self, conn):
+        result = api.resolve_gene("dnaN", organism="ZZZZZ_FAKE", conn=conn)
+        assert result["warnings"] == [
+            "organism 'ZZZZZ_FAKE' matched no organism — see list_organisms()"
+        ]
+
+    def test_matched_organism_no_warning(self, conn):
+        result = api.resolve_gene("dnaN", organism="MED4", conn=conn)
+        assert result["total_matching"] >= 1
+        assert result["warnings"] == []
+
     def test_limit_1(self, conn):
         result = api.resolve_gene("dnaN", limit=1, conn=conn)
         assert result["returned"] == 1
