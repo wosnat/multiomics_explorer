@@ -19244,3 +19244,187 @@ class TestExpressionEdgeExistenceIgnoresExperimentIds:
             "AS edge_count_any", 1)[0]
         assert "$experiment_ids" not in any_block
         assert params["experiment_ids"] == ["exp1"]
+
+
+# ---------------------------------------------------------------------------
+# gene_response_profile — breadth order (2d.13), timepoint grain (2d.6a)
+# spec: docs/tool-specs/gene-response-profile-timepoint-paralog.md
+# ---------------------------------------------------------------------------
+
+from multiomics_explorer.kg.queries_lib import _group_key_expr  # noqa: E402
+
+_GRP_MED4 = "Prochlorococcus MED4"
+_GRP_TP_KEY = "e.id + '|' + coalesce(toString(r.time_point_order), 'na')"
+_GRP_ORDER = (
+    "ORDER BY groups_responded DESC, experiments_responded DESC, "
+    "timepoints_responded DESC, locus_tag ASC, group_key ASC"
+)
+
+
+def _grp_nospace(s: str) -> str:
+    return re.sub(r"\s+", "", s)
+
+
+def _grp_onespace(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _grp_return_block(cypher: str) -> str:
+    """Text of the final RETURN clause (up to end)."""
+    return cypher.rsplit("RETURN", 1)[1]
+
+
+class TestGroupKeyExprTimepoint:
+    def test_timepoint_key_expr(self):
+        _, gk = _group_key_expr("timepoint")
+        assert _grp_nospace(_GRP_TP_KEY) in _grp_nospace(gk)
+
+    def test_timepoint_key_coalesces_null_order_to_na(self):
+        _, gk = _group_key_expr("timepoint")
+        assert "coalesce(toString(r.time_point_order), 'na')" in _grp_onespace(gk)
+
+    def test_timepoint_has_no_unwind(self):
+        unwind, _ = _group_key_expr("timepoint")
+        assert "UNWIND" not in unwind
+
+    def test_invalid_group_by_message_lists_three_values(self):
+        with pytest.raises(ValueError) as exc:
+            _group_key_expr("bad")
+        msg = str(exc.value)
+        for v in ("treatment_type", "experiment", "timepoint"):
+            assert v in msg
+
+
+class TestBuildGeneResponseProfileEnvelopeTimepoint:
+    def _cy(self, **kw):
+        cypher, _ = build_gene_response_profile_envelope(
+            locus_tags=["PMM1390"], organism_name=_GRP_MED4, **kw)
+        return cypher
+
+    def test_timepoint_group_by_accepted(self):
+        assert "group_totals" in self._cy(group_by="timepoint")
+
+    def test_timepoint_unwinds_time_point_orders(self):
+        cy = self._cy(group_by="timepoint")
+        # orders list (null / empty -> [null]) bound first, then UNWIND its range
+        assert re.search(r"e2\.time_point_orders\s+END\s+AS\s+_tpos", cy), cy
+        assert re.search(
+            r"UNWIND\s+range\(\s*0\s*,\s*size\(_tpos\)\s*-\s*1\s*\)", cy), cy
+
+    def test_timepoint_empty_orders_fallback_to_na(self):
+        """[] orders must not drop the experiment (range(0, -1) is empty)."""
+        cy = self._cy(group_by="timepoint")
+        assert re.search(
+            r"CASE WHEN size\(coalesce\(e2\.time_point_orders,\s*\[\]\)\)\s*=\s*0"
+            r"\s+THEN\s+\[null\]", cy), cy
+
+    def test_timepoint_null_orders_fallback_to_na(self):
+        cy = self._cy(group_by="timepoint")
+        # an experiment with null time_point_orders still emits one
+        # `<experiment_id>|na` total — needs a coalesce + 'na' key part
+        assert "'na'" in cy
+        assert re.search(r"coalesce\([^)]*time_point_orders", cy), cy
+
+    def test_timepoint_group_totals_carry_timepoint_fields(self):
+        ns = _grp_nospace(self._cy(group_by="timepoint"))
+        for key in ("timepoint:", "timepoint_hours:", "experiment_id:",
+                    "experiment_ids:"):
+            assert key in ns, key
+
+    def test_timepoint_group_totals_key_uses_experiment_and_order(self):
+        ns = _grp_nospace(self._cy(group_by="timepoint"))
+        assert "e2.id+'|'+" in ns
+
+    @pytest.mark.parametrize("gb", ["treatment_type", "experiment", "timepoint"])
+    def test_group_totals_carry_experiment_ids_every_grain(self, gb):
+        cy = self._cy(group_by=gb)
+        totals = cy.split("AS group_totals", 1)[0]
+        assert "experiment_ids:" in _grp_nospace(totals)
+
+    def test_invalid_group_by_message_lists_three_values(self):
+        with pytest.raises(ValueError) as exc:
+            self._cy(group_by="invalid")
+        for v in ("treatment_type", "experiment", "timepoint"):
+            assert v in str(exc.value)
+
+
+class TestBuildGeneResponseProfileBreadthOrder:
+    def _cy(self, **kw):
+        cypher, _ = build_gene_response_profile(
+            locus_tags=["PMM1390"], organism_name=_GRP_MED4, **kw)
+        return cypher
+
+    @pytest.mark.parametrize("gb", ["treatment_type", "experiment", "timepoint"])
+    def test_final_order_by_is_breadth_then_locus_then_group(self, gb):
+        cy = _grp_onespace(self._cy(group_by=gb))
+        assert cy.endswith(_GRP_ORDER), cy[-200:]
+
+    @pytest.mark.parametrize("kw", [{}, {"limit": 5, "offset": 2}])
+    def test_pass2_carries_breadth_keys(self, kw):
+        cy = self._cy(**kw)
+        parts = cy.split("MATCH")
+        assert len(parts) >= 3
+        # text between pass 1's ORDER BY / paging and pass 2's MATCH
+        bridge = parts[1].rsplit("g.locus_tag ASC", 1)[1]
+        for key in ("groups_responded", "experiments_responded",
+                    "timepoints_responded"):
+            assert key in bridge, (key, bridge)
+        # every WITH of pass 2 must carry the keys, or the final ORDER BY breaks
+        pass2 = "MATCH".join(parts[2:]).split("RETURN")[0]
+        withs = pass2.split("WITH")[1:]
+        assert withs
+        for w in withs:
+            for key in ("groups_responded", "experiments_responded",
+                        "timepoints_responded"):
+                assert key in w, (key, w)
+
+
+class TestBuildGeneResponseProfileEdgeKeys:
+    def test_shape(self):
+        from multiomics_explorer.kg.queries_lib import (
+            build_gene_response_profile_edge_keys)
+        cy, params = build_gene_response_profile_edge_keys(
+            locus_tags=["PMM0815"], experiment_ids=["E1"])
+        assert "g.locus_tag IN $locus_tags" in cy
+        assert "e.id IN $experiment_ids" in cy
+        assert "low_signal_reason" not in cy  # low-signal edges count
+        assert "timepoint_order: r.time_point_order" in cy
+        assert "ORDER BY locus_tag" in cy
+        assert params == {"locus_tags": ["PMM0815"], "experiment_ids": ["E1"]}
+
+
+class TestBuildGeneResponseProfileTimepoint:
+    def _cy(self, **kw):
+        cypher, _ = build_gene_response_profile(
+            locus_tags=["PMM1390"], organism_name=_GRP_MED4, **kw)
+        return cypher
+
+    def test_timepoint_group_key_in_both_passes(self):
+        ns = _grp_nospace(self._cy(group_by="timepoint"))
+        assert ns.count(_grp_nospace(_GRP_TP_KEY)) >= 2
+
+    @pytest.mark.parametrize("col", [
+        "timepoint", "timepoint_order", "timepoint_hours", "experiment_id"])
+    def test_timepoint_return_adds_columns(self, col):
+        ret = _grp_return_block(self._cy(group_by="timepoint"))
+        assert re.search(rf"\b{col}\b", ret), (col, ret)
+
+    @pytest.mark.parametrize("gb", ["treatment_type", "experiment"])
+    def test_other_grains_return_no_timepoint_columns(self, gb):
+        ret = _grp_return_block(self._cy(group_by=gb))
+        for col in ("timepoint", "timepoint_order", "timepoint_hours",
+                    "experiment_id"):
+            assert not re.search(rf"\b{col}\b", ret), (gb, col)
+
+    def test_timepoint_keeps_existing_columns(self):
+        cy = self._cy(group_by="timepoint")
+        for col in ["group_key", "experiments_tested", "experiments_up",
+                    "timepoints_tested", "rank_ups", "log2fcs_down",
+                    "experiment_ids"]:
+            assert col in cy
+
+    def test_invalid_group_by_message_lists_three_values(self):
+        with pytest.raises(ValueError) as exc:
+            self._cy(group_by="invalid")
+        for v in ("treatment_type", "experiment", "timepoint"):
+            assert v in str(exc.value)

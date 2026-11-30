@@ -658,6 +658,19 @@ def gene_response_profile_scenarios():
             "offset_past_end",
             dict(locus_tags=["PMM0001"], organism=fx.CONTROL_ORGANISM,
                  offset=fx.OFFSET_PAST_END)),
+        # spec gene-response-profile-timepoint-paralog: time-point grain on a
+        # gene with no DE edge (empty response_summary, every key triaged).
+        Scenario(
+            "timepoint_grain_gene_no_de",
+            dict(locus_tags=[fx.GENE_NO_DE], organism=fx.CONTROL_ORGANISM,
+                 group_by="timepoint"),
+            input_ids=[fx.GENE_NO_DE]),
+        # paralog_aware on a gene with no paralog (PMM0001: build_de_table_qc_
+        # target_paralogs returns paralogs=[] live 2026-11-30) — no error.
+        Scenario(
+            "paralog_aware_gene_without_paralogs",
+            dict(locus_tags=["PMM0001"], organism=fx.CONTROL_ORGANISM,
+                 group_by="experiment", paralog_aware=True)),
     ]
 
 

@@ -49,6 +49,7 @@ from multiomics_explorer.kg.queries_lib import (
     build_de_table_qc_experiment_diagnostics,
     build_de_table_qc_identical_pairs,
     build_de_table_qc_target_paralogs,
+    build_gene_response_profile_edge_keys,
     build_de_table_qc_targets,
     build_experiment_caveats,
     build_clustering_analysis_experiments,
@@ -6592,13 +6593,27 @@ def gene_response_profile(
     exclude_low_signal: bool = False,
     limit: int | None = None,
     offset: int = 0,
+    paralog_aware: bool = False,
     *,
     conn: GraphConnection | None = None,
 ) -> dict:
     """Cross-experiment gene-level response profile.
 
     Returns one result per gene summarizing its expression response
-    across all experiments, grouped by treatment_type or experiment.
+    across all experiments, grouped by ``group_by``:
+
+    - ``'treatment_type'`` (default): one group per treatment type.
+    - ``'experiment'``: one group per experiment id.
+    - ``'timepoint'``: one group per experiment x time point, keyed
+      ``"<experiment_id>|<time_point_order>"`` (``'na'`` when the order is
+      null). Entries per gene = tested experiments x time points (hundreds
+      for a well-studied organism) — pair it with ``experiment_ids``.
+
+    Results are sorted by response breadth (groups responded, then
+    experiments responded, then time points responded, all descending;
+    ties by locus_tag), so ``limit`` / ``offset`` page broadest first.
+    Genes with no surviving edge come after all edge genes, in input
+    order (first occurrence), so paging over them never repeats or skips.
 
     Raises:
         ValueError: if locus_tags is empty, group_by is invalid,
@@ -6612,6 +6627,11 @@ def gene_response_profile(
         Each result has: locus_tag, gene_name, product, gene_category,
         groups_responded, groups_not_responded, groups_tested_not_responded,
         groups_not_known, response_summary.
+        With group_by='timepoint' each response_summary entry also carries
+        experiment_id, timepoint (label), timepoint_order and
+        timepoint_hours (None when the KG has none); the count fields keep
+        their meaning (experiments_* and timepoints_* are 0/1). Other
+        grains carry no such keys.
         groups_tested_not_responded: groups where the gene has no expression
         edges and every experiment in the group is a significant-only table
         (significant_only or significant_any_timepoint): the gene missed the
@@ -6638,15 +6658,32 @@ def gene_response_profile(
     An absent flag means the edge passed or was not assessed; check the
     experiment's low_signal_basis (list_experiments verbose). Ranks are the
     KG's precomputed per-table ranks and are not recomputed after the drop.
+
+    paralog_aware: opt-in, labelled inference (off by default). For each
+    gene, a group with no edge for it (one that would land in
+    groups_tested_not_responded or groups_not_known) moves to
+    groups_paralog_reported when a paralog of the gene is reported in at
+    least one of the group's experiments (timepoint grain: at that
+    experiment x time point) — the gene's absence may be a collapsed probe
+    or multi-mapped read, not a non-response. Paralog = de_table_qc's rule
+    (same organism, same ortholog group at the organism's paralog rank).
+    Groups where the gene has edges are never re-labelled, low-signal edges
+    included (with exclude_low_signal=True a group missing only because its
+    edges were dropped keeps its label). A paralog counts as reported
+    whether or not its own edge is low-signal. When True every
+    row carries groups_paralog_reported (list) and paralog_reported
+    ({group_key: sorted paralog locus_tags}), possibly empty; when False
+    neither key is present.
     """
     if not locus_tags:
         raise ValueError(
             "locus_tags must not be empty. "
             "Use resolve_gene or gene_overview to find locus_tags."
         )
-    if group_by not in ("treatment_type", "experiment"):
+    if group_by not in ("treatment_type", "experiment", "timepoint"):
         raise ValueError(
-            f"group_by must be 'treatment_type' or 'experiment', got '{group_by}'"
+            "group_by must be 'treatment_type', 'experiment' or 'timepoint', "
+            f"got '{group_by}'"
         )
 
     conn = _default_conn(conn)
@@ -6680,15 +6717,33 @@ def gene_response_profile(
     has_expression = set(env_row["has_expression"])
     has_significant = set(env_row["has_significant"])
     has_any_edge = set(env_row["has_any_edge"])
-    group_totals = {
-        gt["group_key"]: {
+    group_totals: dict[str, dict] = {}
+    for gt in env_row["group_totals"]:
+        gk = gt["group_key"]
+        if gk is None:
+            continue
+        total = {
             "experiments": gt["experiments"],
             "timepoints": gt["timepoints"],
             "table_scopes": gt.get("table_scopes", []),
+            "experiment_ids": list(gt.get("experiment_ids") or []),
         }
-        for gt in env_row["group_totals"]
-        if gt["group_key"] is not None
-    }
+        if group_by == "timepoint":
+            key_exp, key_order = _grp_parse_timepoint_key(gk)
+            total["experiment_id"] = gt.get("experiment_id") or key_exp
+            total["timepoint_order"] = (
+                gt["timepoint_order"] if gt.get("timepoint_order") is not None
+                else key_order)
+            total["timepoint"] = gt.get("timepoint")
+            total["timepoint_hours"] = gt.get("timepoint_hours")
+            if not total["experiment_ids"] and total["experiment_id"]:
+                total["experiment_ids"] = [total["experiment_id"]]
+        group_totals[gk] = total
+    # collect() order is not guaranteed: sort so triage lists are stable
+    # (timepoint keys by experiment, then numeric order — '|10' after '|2').
+    group_totals = dict(sorted(
+        group_totals.items(),
+        key=lambda kv: _grp_group_sort_key(kv[0], group_by)))
 
     not_found = [lt for lt in locus_tags if lt not in found_genes]
     warnings = warnings + _case_mismatch_warnings(conn, not_found)
@@ -6756,13 +6811,29 @@ def gene_response_profile(
             entry["down_median_rank"] = statistics.median(rank_downs)
             entry["down_max_log2fc"] = min(row["log2fcs_down"])
 
+        if group_by == "timepoint":
+            tot = group_totals.get(group_key, {})
+            entry["experiment_id"] = row.get(
+                "experiment_id", tot.get("experiment_id"))
+            entry["timepoint"] = row.get("timepoint", tot.get("timepoint"))
+            entry["timepoint_order"] = row.get(
+                "timepoint_order", tot.get("timepoint_order"))
+            entry["timepoint_hours"] = row.get(
+                "timepoint_hours", tot.get("timepoint_hours"))
+
         genes_dict[lt]["response_summary"][group_key] = entry
 
     # Genes with no surviving edge (filtered_out / no_expression) still get
     # a row — empty response_summary, groups triaged by table scope — placed
     # after the edge genes (breadth 0) and paged on the same offset/limit.
     meta = {m["locus_tag"]: m for m in env_row.get("found_gene_meta") or []}
-    zero_edge = [lt for lt in found_genes if lt not in has_expression]
+    # Input order (first occurrence), not found_genes: that is an unordered
+    # collect(), so paging over it could repeat or skip a gene.
+    found_set = set(found_genes)
+    zero_edge = [
+        lt for lt in dict.fromkeys(locus_tags)
+        if lt in found_set and lt not in has_expression
+    ]
     tail_start = max(0, offset - len(genes_with_expr))
     tail_take = None if limit is None else max(0, limit - len(genes_dict))
     tail = zero_edge[tail_start:] if tail_take is None else (
@@ -6780,6 +6851,11 @@ def gene_response_profile(
     # Build triage lists per gene
     results = []
     for gene in genes_dict.values():
+        if group_by == "timepoint":
+            # Cypher sorts group_key as a string ('|10' before '|2')
+            gene["response_summary"] = dict(sorted(
+                gene["response_summary"].items(),
+                key=lambda kv: _grp_group_sort_key(kv[0], group_by)))
         rs = gene["response_summary"]
         gene["groups_responded"] = [
             gk for gk, v in rs.items()
@@ -6799,6 +6875,11 @@ def gene_response_profile(
             if gk not in gene["groups_tested_not_responded"]
         ]
         results.append(gene)
+
+    if paralog_aware:
+        _grp_apply_paralog_rule(
+            conn, results, group_totals, group_by,
+            exclude_low_signal=exclude_low_signal)
 
     # Determine truncation
     truncated = (
@@ -6827,6 +6908,110 @@ def gene_response_profile(
         "truncated": truncated,
         "results": results,
     }
+
+
+def _grp_group_sort_key(key: str, group_by: str) -> tuple:
+    """Stable group order: timepoint keys by (experiment, numeric order,
+    'na' last); other grains by key."""
+    if group_by == "timepoint":
+        exp_id, order = _grp_parse_timepoint_key(key)
+        return (exp_id or key, order is None, order or 0)
+    return (key,)
+
+
+def _grp_parse_timepoint_key(key: str) -> tuple[str | None, int | None]:
+    """``"<experiment_id>|<order>"`` -> (experiment_id, order); 'na' -> None."""
+    if "|" not in key:
+        return None, None
+    exp_id, order = key.rsplit("|", 1)
+    try:
+        return exp_id, int(order)
+    except ValueError:
+        return exp_id, None
+
+
+def _grp_has_own_edge(own: set[tuple], tot: dict, group_by: str) -> bool:
+    """True when the gene has any edge (low-signal included) in the group."""
+    if group_by == "timepoint":
+        return (tot.get("experiment_id"), tot.get("timepoint_order")) in own
+    exps = set(tot.get("experiment_ids", []))
+    return any(e in exps for e, _ in own)
+
+
+def _grp_apply_paralog_rule(
+    conn, results: list[dict], group_totals: dict[str, dict], group_by: str,
+    *, exclude_low_signal: bool = False,
+) -> None:
+    """paralog_aware: move no-edge groups with a reported paralog into
+    groups_paralog_reported (in place). One paralog query, skipped when no
+    gene has a missing group. With exclude_low_signal, a group missing only
+    because its edges were low-signal keeps its label (one extra query):
+    the gene is in that table, so a paralog is not standing in for it."""
+    for gene in results:
+        gene["groups_paralog_reported"] = []
+        gene["paralog_reported"] = {}
+    missing_by_gene = {
+        gene["locus_tag"]: (
+            gene["groups_tested_not_responded"] + gene["groups_not_known"])
+        for gene in results
+    }
+    tags = [lt for lt, m in missing_by_gene.items() if m]
+    if not tags:
+        return
+    exp_ids = sorted({
+        e for lt in tags for gk in missing_by_gene[lt]
+        for e in group_totals.get(gk, {}).get("experiment_ids", [])
+    })
+    if not exp_ids:
+        return
+    own_edges: dict[str, set[tuple]] = {}
+    if exclude_low_signal:
+        k_cypher, k_params = build_gene_response_profile_edge_keys(
+            locus_tags=tags, experiment_ids=exp_ids)
+        for r in conn.execute_query(k_cypher, **k_params):
+            own_edges[r["locus_tag"]] = {
+                (k.get("experiment_id"), k.get("timepoint_order"))
+                for k in r.get("edge_keys") or [] if k}
+    cypher, params = build_de_table_qc_target_paralogs(
+        locus_tags=tags, experiment_ids=exp_ids)
+    # locus_tag -> experiment_id -> order -> {paralog}
+    hits: dict[str, dict[str, dict]] = {}
+    for r in conn.execute_query(cypher, **params):
+        per = hits.setdefault(r["locus_tag"], {})
+        for h in r.get("paralog_hits") or []:
+            if not h or h.get("paralog") is None:
+                continue
+            per.setdefault(h.get("experiment_id"), {}).setdefault(
+                h.get("timepoint_order"), set()).add(h["paralog"])
+    for gene in results:
+        per = hits.get(gene["locus_tag"])
+        if not per:
+            continue
+        moved: dict[str, list[str]] = {}
+        own = own_edges.get(gene["locus_tag"], set())
+        for gk in missing_by_gene[gene["locus_tag"]]:
+            tot = group_totals.get(gk, {})
+            if own and _grp_has_own_edge(own, tot, group_by):
+                continue
+            found: set[str] = set()
+            if group_by == "timepoint":
+                by_order = per.get(tot.get("experiment_id"), {})
+                found |= by_order.get(tot.get("timepoint_order"), set())
+            else:
+                for e in tot.get("experiment_ids", []):
+                    for ps in per.get(e, {}).values():
+                        found |= ps
+            if found:
+                moved[gk] = sorted(found)
+        if not moved:
+            continue
+        gene["groups_tested_not_responded"] = [
+            gk for gk in gene["groups_tested_not_responded"]
+            if gk not in moved]
+        gene["groups_not_known"] = [
+            gk for gk in gene["groups_not_known"] if gk not in moved]
+        gene["groups_paralog_reported"] = list(moved)
+        gene["paralog_reported"] = moved
 
 
 _DTQ_PARALOG_GROUP_CAP = 20

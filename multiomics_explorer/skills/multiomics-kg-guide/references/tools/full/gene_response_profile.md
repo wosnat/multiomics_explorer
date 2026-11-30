@@ -2,10 +2,10 @@
 
 ## What it does
 
-Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses bucketed per treatment group with timepoints collapsed, broadest first.
+Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses per treatment, experiment or time point, broadest first.
 
 Use to see which treatments a gene set responds to; for log2FC per timepoint use `differential_expression_by_gene`.
-Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal.
+Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal, paralog_aware.
 Returns: genes_queried, genes_with_response, not_found, no_expression, filtered_out; one row = one gene with response_summary and groups_tested_not_responded.
 docs://tools/gene_response_profile.
 
@@ -18,8 +18,9 @@ docs://tools/gene_response_profile.
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | experiment_ids | list[string] \| None | None | Restrict to specific experiments. Get these from list_experiments. |
-| group_by | string ('treatment_type', 'experiment') | treatment_type | Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment). |
+| group_by | string ('treatment_type', 'experiment', 'timepoint') | treatment_type | Group response summary by treatment_type (across experiments), experiment (one entry per experiment), or timepoint (one entry per experiment x time point, key '<experiment_id>|<time_point_order>'; pair with experiment_ids — many entries per gene). |
 | exclude_low_signal | bool | False | If true, drop expression edges the KG flags low signal before rolling up; dropped edges count as not responded (the group still counts as tested). Ranks are not recomputed. Unflagged = passed or not assessed. |
+| paralog_aware | bool | False | Opt-in, labelled inference: a group with no row for the gene where a paralog is reported in the same table moves to groups_paralog_reported (paralogs named in paralog_reported). |
 | limit | int | 50 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 
@@ -57,7 +58,9 @@ organism_name, genes_queried, genes_with_response, not_found, no_expression, fil
 | groups_not_responded | list[string] | Groups where expression edges exist but none significant |
 | groups_tested_not_responded | list[string] | Groups where every experiment is a significant-only table (table_scope significant_only / significant_any_timepoint) and the gene has no row: it missed the paper's cutoff or was not detected — the table cannot tell which. A weaker 'probably not responding', not a tested negative. |
 | groups_not_known | list[string] | Groups with no expression edge for this gene where at least one experiment is not a significant-only table — no basis for inference |
-| response_summary | object | Per-group detail. Keys are treatment types or experiment IDs depending on group_by. |
+| response_summary | object | Per-group detail. Keys are treatment types, experiment IDs, or '<experiment_id>|<time_point_order>' depending on group_by. |
+| groups_paralog_reported | list[string] \| None (optional) | Present only with paralog_aware=True. Groups with no row for the gene where a paralog is reported in the same table — maybe a collapsed probe or multi-mapped read. An inference, not a non-response. |
+| paralog_reported | object \| None (optional) | Present only with paralog_aware=True. Per groups_paralog_reported key, the paralog locus tags reported there (e.g. {'E|2': ['PMM1396']}). |
 
 ## Few-shot examples
 
@@ -80,137 +83,13 @@ gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
   "truncated": false,
   "results": [
     {
-      "locus_tag": "PMM0370",
-      "gene_name": "cynA",
-      "product": "cyanate ABC transporter, substrate-binding protein",
-      "gene_category": "Central intermediary metabolism",
-      "groups_responded": ["carbon", "coculture", "darkness", ...],
-      "groups_not_responded": ["light", "salt"],
-      "groups_tested_not_responded": ["viral"],
-      "groups_not_known": ["phosphorus"],
-      "response_summary": {
-        "carbon": {
-          "experiments_total": 8,
-          "experiments_tested": 2,
-          "experiments_up": 0,
-          "experiments_down": 2,
-          "timepoints_total": 8,
-          "timepoints_tested": 2,
-          "timepoints_up": 0,
-          "timepoints_down": 2,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": 121,
-          "down_median_rank": 122.5,
-          "down_max_log2fc": -1.1
-        },
-        "coculture": {
-          "experiments_total": 2,
-          "experiments_tested": 2,
-          "experiments_up": 1,
-          "experiments_down": 1,
-          "timepoints_total": 3,
-          "timepoints_tested": 3,
-          "timepoints_up": 1,
-          "timepoints_down": 1,
-          "up_best_rank": 11,
-          "up_median_rank": 11.0,
-          "up_max_log2fc": 3.1049891422154707,
-          "down_best_rank": 61,
-          "down_median_rank": 61.0,
-          "down_max_log2fc": -2.189091416993404
-        },
-        "darkness": {
-          "experiments_total": 1,
-          "experiments_tested": 1,
-          "experiments_up": 1,
-          "experiments_down": 0,
-          "timepoints_total": 2,
-          "timepoints_tested": 2,
-          "timepoints_up": 1,
-          "timepoints_down": 0,
-          "up_best_rank": 147,
-          "up_median_rank": 147.0,
-          "up_max_log2fc": 1.6108981,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
-        },
-        "iron": {
-          "experiments_total": 2,
-          "experiments_tested": 2,
-          "experiments_up": 0,
-          "experiments_down": 1,
-          "timepoints_total": 4,
-          "timepoints_tested": 4,
-          "timepoints_up": 0,
-          "timepoints_down": 1,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": 50,
-          "down_median_rank": 50.0,
-          "down_max_log2fc": -1.1
-        },
-        "light": {
-          "experiments_total": 11,
-          "experiments_tested": 1,
-          "experiments_up": 0,
-          "experiments_down": 0,
-          "timepoints_total": 19,
-          "timepoints_tested": 2,
-          "timepoints_up": 0,
-          "timepoints_down": 0,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
-        },
-        "nitrogen": {
-          "experiments_total": 8,
-          "experiments_tested": 8,
-          "experiments_up": 5,
-          "experiments_down": 0,
-          "timepoints_total": 25,
-          "timepoints_tested": 25,
-          "timepoints_up": 15,
-          "timepoints_down": 0,
-          "up_best_rank": 1,
-          "up_median_rank": 4.0,
-          "up_max_log2fc": 5.7284866494887,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
-        },
-        "salt": {
-          "experiments_total": 1,
-          "experiments_tested": 1,
-          "experiments_up": 0,
-          "experiments_down": 0,
-          "timepoints_total": 1,
-          "timepoints_tested": 1,
-          "timepoints_up": 0,
-          "timepoints_down": 0,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
-        }
-      }
-    },
-    {
       "locus_tag": "PMM0920",
       "gene_name": "glnA",
       "product": "glutamine synthetase, type I",
       "gene_category": "Amino acid metabolism",
       "groups_responded": ["carbon", "coculture", "darkness", ...],
       "groups_not_responded": ["salt"],
-      "groups_tested_not_responded": ["viral", "iron"],
+      "groups_tested_not_responded": ["iron", "viral"],
       "groups_not_known": ["phosphorus"],
       "response_summary": {
         "carbon": {
@@ -256,10 +135,7 @@ gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
           "timepoints_down": 0,
           "up_best_rank": 274,
           "up_median_rank": 274.0,
-          "up_max_log2fc": 1.10213906,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
+          "up_max_log2fc": 1.10213906
         },
         "light": {
           "experiments_total": 11,
@@ -270,9 +146,6 @@ gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
           "timepoints_tested": 5,
           "timepoints_up": 0,
           "timepoints_down": 1,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
           "down_best_rank": 20,
           "down_median_rank": 20.0,
           "down_max_log2fc": -1.665
@@ -301,13 +174,107 @@ gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
           "timepoints_total": 1,
           "timepoints_tested": 1,
           "timepoints_up": 0,
+          "timepoints_down": 0
+        }
+      }
+    },
+    {
+      "locus_tag": "PMM0370",
+      "gene_name": "cynA",
+      "product": "cyanate ABC transporter, substrate-binding protein",
+      "gene_category": "Central intermediary metabolism",
+      "groups_responded": ["carbon", "coculture", "darkness", ...],
+      "groups_not_responded": ["light", "salt"],
+      "groups_tested_not_responded": ["viral"],
+      "groups_not_known": ["phosphorus"],
+      "response_summary": {
+        "carbon": {
+          "experiments_total": 8,
+          "experiments_tested": 2,
+          "experiments_up": 0,
+          "experiments_down": 2,
+          "timepoints_total": 8,
+          "timepoints_tested": 2,
+          "timepoints_up": 0,
+          "timepoints_down": 2,
+          "down_best_rank": 121,
+          "down_median_rank": 122.5,
+          "down_max_log2fc": -1.1
+        },
+        "coculture": {
+          "experiments_total": 2,
+          "experiments_tested": 2,
+          "experiments_up": 1,
+          "experiments_down": 1,
+          "timepoints_total": 3,
+          "timepoints_tested": 3,
+          "timepoints_up": 1,
+          "timepoints_down": 1,
+          "up_best_rank": 11,
+          "up_median_rank": 11.0,
+          "up_max_log2fc": 3.1049891422154707,
+          "down_best_rank": 61,
+          "down_median_rank": 61.0,
+          "down_max_log2fc": -2.189091416993404
+        },
+        "darkness": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 1,
+          "experiments_down": 0,
+          "timepoints_total": 2,
+          "timepoints_tested": 2,
+          "timepoints_up": 1,
           "timepoints_down": 0,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
+          "up_best_rank": 147,
+          "up_median_rank": 147.0,
+          "up_max_log2fc": 1.6108981
+        },
+        "iron": {
+          "experiments_total": 2,
+          "experiments_tested": 2,
+          "experiments_up": 0,
+          "experiments_down": 1,
+          "timepoints_total": 4,
+          "timepoints_tested": 4,
+          "timepoints_up": 0,
+          "timepoints_down": 1,
+          "down_best_rank": 50,
+          "down_median_rank": 50.0,
+          "down_max_log2fc": -1.1
+        },
+        "light": {
+          "experiments_total": 11,
+          "experiments_tested": 1,
+          "experiments_up": 0,
+          "experiments_down": 0,
+          "timepoints_total": 19,
+          "timepoints_tested": 2,
+          "timepoints_up": 0,
+          "timepoints_down": 0
+        },
+        "nitrogen": {
+          "experiments_total": 8,
+          "experiments_tested": 8,
+          "experiments_up": 5,
+          "experiments_down": 0,
+          "timepoints_total": 25,
+          "timepoints_tested": 25,
+          "timepoints_up": 15,
+          "timepoints_down": 0,
+          "up_best_rank": 1,
+          "up_median_rank": 4.0,
+          "up_max_log2fc": 5.7284866494887
+        },
+        "salt": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 0,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 0,
+          "timepoints_down": 0
         }
       }
     }
@@ -360,9 +327,6 @@ gene_response_profile(locus_tags=["PMM0370"])
           "timepoints_tested": 2,
           "timepoints_up": 0,
           "timepoints_down": 2,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
           "down_best_rank": 121,
           "down_median_rank": 122.5,
           "down_max_log2fc": -1.1
@@ -394,10 +358,7 @@ gene_response_profile(locus_tags=["PMM0370"])
           "timepoints_down": 0,
           "up_best_rank": 147,
           "up_median_rank": 147.0,
-          "up_max_log2fc": 1.6108981,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
+          "up_max_log2fc": 1.6108981
         },
         "iron": {
           "experiments_total": 2,
@@ -408,9 +369,6 @@ gene_response_profile(locus_tags=["PMM0370"])
           "timepoints_tested": 4,
           "timepoints_up": 0,
           "timepoints_down": 1,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
           "down_best_rank": 50,
           "down_median_rank": 50.0,
           "down_max_log2fc": -1.1
@@ -423,13 +381,7 @@ gene_response_profile(locus_tags=["PMM0370"])
           "timepoints_total": 19,
           "timepoints_tested": 2,
           "timepoints_up": 0,
-          "timepoints_down": 0,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
+          "timepoints_down": 0
         },
         "nitrogen": {
           "experiments_total": 8,
@@ -442,10 +394,7 @@ gene_response_profile(locus_tags=["PMM0370"])
           "timepoints_down": 0,
           "up_best_rank": 1,
           "up_median_rank": 4.0,
-          "up_max_log2fc": 5.7284866494887,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
+          "up_max_log2fc": 5.7284866494887
         },
         "salt": {
           "experiments_total": 1,
@@ -455,13 +404,7 @@ gene_response_profile(locus_tags=["PMM0370"])
           "timepoints_total": 1,
           "timepoints_tested": 1,
           "timepoints_up": 0,
-          "timepoints_down": 0,
-          "up_best_rank": null,
-          "up_median_rank": null,
-          "up_max_log2fc": null,
-          "down_best_rank": null,
-          "down_median_rank": null,
-          "down_max_log2fc": null
+          "timepoints_down": 0
         }
       }
     }
@@ -475,7 +418,146 @@ gene_response_profile(locus_tags=["PMM0370"])
 gene_response_profile(locus_tags=["PMM0370"], group_by="experiment")
 ```
 
-### Example 5: Chaining — find responsive genes then profile them
+### Example 5: Per-time-point breakdown within one experiment
+
+```example-call
+gene_response_profile(locus_tags=["PMM1390"], experiment_ids=["10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray"], group_by="timepoint")
+```
+
+*One group per experiment × time point, keyed `<experiment_id>|<time_point_order>`; each entry adds `experiment_id`, `timepoint`, `timepoint_order` and `timepoint_hours` (null when the paper gives no hours). Pair with `experiment_ids` to keep the output small.*
+
+```example-response
+{
+  "organism_name": "Prochlorococcus MED4",
+  "genes_queried": 1,
+  "genes_with_response": 1,
+  "not_found": [],
+  "...": "4 empty fields omitted (no_expression, filtered_out, warnings, low_signal_excluded_count)",
+  "returned": 1,
+  "offset": 0,
+  "truncated": false,
+  "results": [
+    {
+      "locus_tag": "PMM1390",
+      "gene_name": "hli",
+      "product": "high light inducible protein",
+      "gene_category": "Stress response and adaptation",
+      "groups_responded": [
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|3",
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|4",
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|5",
+        ...
+      ],
+      "groups_not_responded": [
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|1",
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|2"
+      ],
+      "groups_tested_not_responded": [],
+      "groups_not_known": [],
+      "response_summary": {
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|1": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 0,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 0,
+          "timepoints_down": 0,
+          "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+          "timepoint": "0h",
+          "timepoint_order": 1,
+          "timepoint_hours": 0.0
+        },
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|2": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 0,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 0,
+          "timepoints_down": 0,
+          "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+          "timepoint": "3h",
+          "timepoint_order": 2,
+          "timepoint_hours": 3.0
+        },
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|3": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 1,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 1,
+          "timepoints_down": 0,
+          "up_best_rank": 12,
+          "up_median_rank": 12.0,
+          "up_max_log2fc": 2.62849063223489,
+          "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+          "timepoint": "6h",
+          "timepoint_order": 3,
+          "timepoint_hours": 6.0
+        },
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|4": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 1,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 1,
+          "timepoints_down": 0,
+          "up_best_rank": 10,
+          "up_median_rank": 10.0,
+          "up_max_log2fc": 3.11653833759454,
+          "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+          "timepoint": "12h",
+          "timepoint_order": 4,
+          "timepoint_hours": 12.0
+        },
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|5": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 1,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 1,
+          "timepoints_down": 0,
+          "up_best_rank": 11,
+          "up_median_rank": 11.0,
+          "up_max_log2fc": 2.64333175101937,
+          "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+          "timepoint": "24h",
+          "timepoint_order": 5,
+          "timepoint_hours": 24.0
+        },
+        "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray|6": {
+          "experiments_total": 1,
+          "experiments_tested": 1,
+          "experiments_up": 1,
+          "experiments_down": 0,
+          "timepoints_total": 1,
+          "timepoints_tested": 1,
+          "timepoints_up": 1,
+          "timepoints_down": 0,
+          "up_best_rank": 9,
+          "up_median_rank": 9.0,
+          "up_max_log2fc": 3.19022701968105,
+          "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+          "timepoint": "48h",
+          "timepoint_order": 6,
+          "timepoint_hours": 48.0
+        }
+      }
+    }
+  ]
+}
+```
+
+### Example 6: Chaining — find responsive genes then profile them
 
 ```
 Step 1: genes_by_function(search_text="nitrogen transport", organism="MED4")
@@ -496,13 +578,14 @@ genes_by_ontology → gene_response_profile
 gene_overview → gene_response_profile (check expression_edge_count first)
 gene_response_profile → differential_expression_by_gene (drill into specific experiment)
 gene_response_profile → de_table_qc(locus_tags=[...]) — check the tables behind a response (caveats, what a missing gene means, paralog hints)
+gene_response_profile(group_by='experiment') → gene_response_profile(experiment_ids=[...], group_by='timepoint') — see which time points of the experiments that matter responded
 ```
 
 ## Common mistakes
 
 - A treatment group can mix experiments whose control was sampled alongside the treatment (`control_timing='matched'`) with ones compared to an early reference (`baseline` / `mixed`); check `control_timing` via list_experiments(experiment_ids=[...]) before reading a group's direction as one contrast.
 
-- Sibling tools: gene_response_profile is the cross-experiment ROLLUP (one row per gene, responses bucketed per treatment group, timepoints collapsed). differential_expression_by_gene is the row-level view (gene × experiment × timepoint with log2fc / padj). Profile first to see which treatments matter, then drill into one experiment with differential_expression_by_gene.
+- Sibling tools: gene_response_profile is the cross-experiment ROLLUP (one row per gene, responses bucketed per treatment group, timepoints collapsed unless group_by='timepoint'). differential_expression_by_gene is the row-level view (gene × experiment × timepoint with log2fc / padj). Profile first to see which treatments matter, then drill into one experiment with differential_expression_by_gene.
 
 ```mistake
 Assuming groups_not_known means 'gene does not respond to this treatment'
@@ -535,7 +618,7 @@ Using this tool to see time course dynamics
 ```
 
 ```correction
-This tool aggregates across timepoints. Use differential_expression_by_gene with a specific experiment to see temporal patterns.
+By default this tool aggregates across timepoints. group_by='timepoint' (with experiment_ids) shows which time points responded; for log2FC / padj per time point use differential_expression_by_gene with a specific experiment.
 ```
 
 - `exclude_low_signal=True` drops edges carrying `low_signal_reason` before the rollup, but the precomputed edge ranks behind `up_best_rank` / `up_median_rank` / `down_best_rank` / `down_median_rank` are not recomputed — they still rank each gene against the full table. Experiments without `low_signal_basis` were never assessed, so nothing is dropped there.
@@ -553,6 +636,22 @@ With `exclude_low_signal=True`, a gene whose only edges in a group are low-signa
 - Results are sorted by response breadth — genes responding to more treatments appear first
 
 - Single organism enforced — call once per organism
+
+```mistake
+Calling group_by='timepoint' without experiment_ids
+```
+
+```correction
+group_by='timepoint' returns one entry per experiment × time point the gene's organism was tested at, which can run to hundreds per gene. Narrow with `experiment_ids` (pick them with group_by='experiment' first).
+```
+
+```mistake
+Reading a group in `groups_paralog_reported` as evidence that the gene responded (or did not)
+```
+
+```correction
+`paralog_aware=True` moves a group with no row for the gene into `groups_paralog_reported` when a paralog (same ortholog group, same organism) is reported in the same table; `paralog_reported` names those paralogs. It is an inference: one shared probe or multi-mapped reads may stand for both genes, or the gene was simply not reported. It says nothing about whether the gene itself responded — check the paper's methods, or de_table_qc's paralog hints, before using the paralog's value. Off by default.
+```
 
 - Two Python wrappers reshape this tool's output into matrix views: `response_matrix(genes, organism)` for a gene × treatment-group pivot, and `gene_set_compare(set_a, set_b)` for two-set overlap / only-A / only-B partitioning. Top-level imports: `from multiomics_explorer import response_matrix, gene_set_compare`. See `docs://analysis/expression`.
 

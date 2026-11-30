@@ -432,3 +432,164 @@ class TestGeneSetCompare:
         call_kwargs = mock_fn.call_args.kwargs
         assert call_kwargs["organism"] == "MED4"
         assert call_kwargs["experiment_ids"] == ["exp_1"]
+
+
+# ---------------------------------------------------------------------------
+# response_matrix / gene_set_compare — group_by, paralog_aware, timepoint grain
+# spec: docs/tool-specs/gene-response-profile-timepoint-paralog.md §4
+# ---------------------------------------------------------------------------
+
+import pytest  # noqa: E402
+
+_GRP_PATCH = "multiomics_explorer.analysis.expression.api.gene_response_profile"
+
+
+def _grp_entry(up=0, down=0, **extra):
+    return {
+        "experiments_total": 1, "experiments_tested": 1,
+        "experiments_up": up, "experiments_down": down,
+        "timepoints_total": 1, "timepoints_tested": 1,
+        "timepoints_up": up, "timepoints_down": down, **extra,
+    }
+
+
+def _grp_gene(lt, summary, responded=(), not_responded=(), tested_nr=(),
+              not_known=(), paralog=None):
+    g = {
+        "locus_tag": lt, "gene_name": f"n_{lt}", "product": f"p_{lt}",
+        "gene_category": "c",
+        "groups_responded": list(responded),
+        "groups_not_responded": list(not_responded),
+        "groups_tested_not_responded": list(tested_nr),
+        "groups_not_known": list(not_known),
+        "response_summary": summary,
+    }
+    if paralog is not None:
+        g["groups_paralog_reported"] = list(paralog)
+        g["paralog_reported"] = {k: ["PMM1396"] for k in paralog}
+    return g
+
+
+GENE_PARALOG = _grp_gene(
+    "GENE_P",
+    {"nitrogen_stress": _grp_entry(up=1)},
+    responded=["nitrogen_stress"], tested_nr=["carbon_stress"],
+    not_known=["light_stress"], paralog=["iron_stress"])
+
+
+class TestResponseMatrixGroupByParalog:
+    def test_group_by_passthrough(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            response_matrix(genes=["GENE_A"], group_by="experiment")
+        assert m.call_args.kwargs["group_by"] == "experiment"
+
+    def test_group_by_default_treatment_type(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            response_matrix(genes=["GENE_A"], paralog_aware=False)
+        assert m.call_args.kwargs["group_by"] == "treatment_type"
+
+    def test_paralog_aware_forwarded(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_PARALOG])) as m:
+            response_matrix(genes=["GENE_P"], paralog_aware=True)
+        assert m.call_args.kwargs["paralog_aware"] is True
+
+    def test_paralog_aware_forwarded_with_group_map(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_PARALOG])) as m:
+            response_matrix(genes=["GENE_P"], group_map={"e1": "A"},
+                            paralog_aware=True)
+        assert m.call_args.kwargs["paralog_aware"] is True
+        assert m.call_args.kwargs["group_by"] == "experiment"
+
+    def test_paralog_reported_cell_no_group_map(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_PARALOG])):
+            df = response_matrix(genes=["GENE_P"], paralog_aware=True)
+        assert df.loc["GENE_P", "iron_stress"] == "paralog_reported"
+        assert df.loc["GENE_P", "nitrogen_stress"] == "up"
+        assert df.loc["GENE_P", "carbon_stress"] == "not_responded"
+        assert df.loc["GENE_P", "light_stress"] == "not_known"
+
+    def test_paralog_reported_precedence(self):
+        # a group listed in groups_paralog_reported wins over any other list
+        gene = _grp_gene("GENE_Q", {}, not_known=["iron_stress"],
+                         paralog=["iron_stress"])
+        with patch(_GRP_PATCH, return_value=_make_api_result([gene])):
+            df = response_matrix(genes=["GENE_Q"], paralog_aware=True)
+        assert df.loc["GENE_Q", "iron_stress"] == "paralog_reported"
+
+    def test_paralog_reported_cell_group_map(self):
+        gene = _grp_gene(
+            "GENE_M", {"e1": _grp_entry(up=1)}, responded=["e1"],
+            tested_nr=["e3"], not_known=["e4"], paralog=["e2"])
+        gmap = {"e1": "A", "e2": "B", "e3": "B", "e4": "C", "e5": "D"}
+        gene["groups_tested_not_responded"].append("e5")
+        with patch(_GRP_PATCH, return_value=_make_api_result([gene])):
+            df = response_matrix(genes=["GENE_M"], group_map=gmap,
+                                 paralog_aware=True)
+        assert df.loc["GENE_M", "A"] == "up"
+        # any experiment of the label in groups_paralog_reported
+        assert df.loc["GENE_M", "B"] == "paralog_reported"
+        assert df.loc["GENE_M", "C"] == "not_known"
+        assert df.loc["GENE_M", "D"] == "not_responded"
+
+    def test_timepoint_with_group_map_raises(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([])) as m:
+            with pytest.raises(ValueError):
+                response_matrix(genes=["GENE_A"], group_by="timepoint",
+                                group_map={"e1": "A"})
+        m.assert_not_called()
+
+    def test_timepoint_columns_and_attrs(self):
+        k1, k2 = "E|1", "E|2"
+        gene = _grp_gene(
+            "GENE_T",
+            {k1: _grp_entry(up=1, experiment_id="E", timepoint="3h",
+                            timepoint_order=1, timepoint_hours=3.0)},
+            responded=[k1], tested_nr=[k2])
+        with patch(_GRP_PATCH, return_value=_make_api_result([gene])) as m:
+            df = response_matrix(genes=["GENE_T"], group_by="timepoint")
+        assert m.call_args.kwargs["group_by"] == "timepoint"
+        assert df.loc["GENE_T", k1] == "up"
+        assert df.loc["GENE_T", k2] == "not_responded"
+        assert df.attrs["timepoints"][k1] == {
+            "experiment_id": "E", "timepoint": "3h",
+            "timepoint_order": 1, "timepoint_hours": 3.0}
+
+
+    def test_timepoint_columns_sorted_numerically(self):
+        """'E|10' sorts after 'E|2' (numeric order), metadata first."""
+        keys = ["E|10", "E|2", "E|1"]
+        gene = _grp_gene(
+            "GENE_T",
+            {k: _grp_entry(up=1, experiment_id="E", timepoint=k[2:] + "h",
+                           timepoint_order=int(k[2:]), timepoint_hours=None)
+             for k in keys},
+            responded=keys)
+        with patch(_GRP_PATCH, return_value=_make_api_result([gene])):
+            df = response_matrix(genes=["GENE_T"], group_by="timepoint")
+        group_cols = [c for c in df.columns
+                      if c not in ("gene_name", "product", "gene_category")]
+        assert group_cols == ["E|1", "E|2", "E|10"]
+        assert list(df.attrs["timepoints"]) == ["E|1", "E|2", "E|10"]
+        assert "warnings" in df.attrs and "not_found" in df.attrs
+
+
+class TestGeneSetCompareGroupByParalog:
+    def test_forwards_group_by_and_paralog_aware(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            gene_set_compare(set_a=["GENE_A"], set_b=["GENE_A"],
+                             group_by="experiment", paralog_aware=True)
+        assert m.call_args.kwargs["group_by"] == "experiment"
+        assert m.call_args.kwargs["paralog_aware"] is True
+
+    def test_paralog_reported_not_responding(self):
+        other = _grp_gene("GENE_R", {"iron_stress": _grp_entry(up=1)},
+                          responded=["iron_stress"])
+        with patch(_GRP_PATCH,
+                   return_value=_make_api_result([GENE_PARALOG, other])):
+            res = gene_set_compare(set_a=["GENE_P"], set_b=["GENE_R"],
+                                   paralog_aware=True)
+        row = res["summary_per_group"].loc["iron_stress"]
+        assert row["set_a"] == 0
+        assert row["set_b"] == 1
+        assert "iron_stress" not in res["shared_groups"]
+        assert "iron_stress" in res["divergent_groups"]

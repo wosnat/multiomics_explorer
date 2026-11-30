@@ -16,7 +16,7 @@ Three tools cover DE at different grains — pick by the shape of the question:
 |---|---|
 | `differential_expression_by_gene` | DE rows for ONE organism (inferred from `locus_tags` / `experiment_ids`) — one row per gene × experiment × timepoint, sorted by \|log2FC\| |
 | `differential_expression_by_ortholog` | DE framed by ortholog group across organisms — one row per group × experiment × timepoint, values are member gene counts per status |
-| `gene_response_profile` | Cross-experiment rollup for ONE organism (inferred from `locus_tags`) — one row per gene, responses bucketed per treatment group with timepoints collapsed, broadest first |
+| `gene_response_profile` | Cross-experiment rollup for ONE organism (inferred from `locus_tags`) — one row per gene, responses bucketed per treatment group (or per experiment / experiment × time point with `group_by`), broadest first |
 
 Use `differential_expression_by_gene` for row-level fold changes and
 timepoint dynamics — a row's timepoint and `growth_phase` are the treatment
@@ -194,7 +194,8 @@ run step 2 once per organism.
 
 Two analysis utilities turn `gene_response_profile` output into matrix
 views across treatments. Both group experiments by `treatment_type` by
-default; pass `group_map` for custom groupings. Both share the
+default; pass `group_by='experiment'` or `group_by='timepoint'` for a finer
+grain, or `group_map` for custom groupings. Both share the
 "direction classification" cell vocabulary:
 
 | Value | Meaning |
@@ -204,6 +205,7 @@ default; pass `group_map` for custom groupings. Both share the
 | `"mixed"` | Both up and down experiments |
 | `"not_responded"` | Expression edges exist but none significant, OR the gene has no row and every experiment in the group is a significant-only table (`groups_tested_not_responded`: it missed the cutoff or was not detected — a weaker "probably not responding", not a tested negative) |
 | `"not_known"` | No expression data for this gene in this group |
+| `"paralog_reported"` | Only with `paralog_aware=True`: the gene has no row in this group, but a paralog (same organism, same ortholog group) is reported in the same table (`groups_paralog_reported`). An inference — one shared probe or multi-mapped reads may stand for both genes — not evidence that the gene responded or did not |
 
 A group can mix experiments whose control was sampled alongside the
 treatment (`control_timing='matched'`) with ones compared to an early
@@ -220,8 +222,26 @@ all-significant-only group → `not_responded`, otherwise `not_known`);
 locus tags not in the KG are dropped and listed in `df.attrs["not_found"]`;
 the profile's `warnings` are in `df.attrs["warnings"]`.
 With `group_map`, a label reads `not_responded` for an absent gene only when
-every experiment under it is significant-only. Empty DataFrame (with
+every experiment under it is significant-only; with `paralog_aware=True` it
+reads `paralog_reported` when any of its experiments is in the gene's
+`groups_paralog_reported`. A paralog counts as reported whether or not its
+own edge carries a low-signal flag; with `exclude_low_signal=True`, a group
+whose only edges for the gene are low-signal keeps its usual label (the gene
+is in that table). Empty DataFrame (with
 `index.name="locus_tag"`) when no gene is found.
+
+With `group_by='timepoint'` the columns are the profile's group keys,
+`"<experiment_id>|<time_point_order>"` (one per experiment × time point), and
+`df.attrs["timepoints"]` maps each key to `{experiment_id, timepoint,
+timepoint_order, timepoint_hours}` for labelling (`timepoint_hours` may be
+None). Columns are sorted by experiment, then numeric order. A key that no
+returned gene has a row for (every gene `not_responded` / `not_known` /
+`paralog_reported` there) carries only `experiment_id` and
+`timepoint_order`; `timepoint` and `timepoint_hours` are None — read the
+label from `list_experiments` if you need it. Pair it with `experiment_ids` — an unfiltered call has one column per
+tested experiment × time point. `group_by='timepoint'` together with
+`group_map` raises `ValueError` (a label can span experiments with different
+time points).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -229,6 +249,8 @@ every experiment under it is significant-only. Empty DataFrame (with
 | `organism` | `str \| None` | `None` | Organism filter (matched by name, exact first) |
 | `experiment_ids` | `list[str] \| None` | `None` | Experiment filter (ignored when `group_map` is set) |
 | `group_map` | `dict[str, str] \| None` | `None` | `experiment_id → group label` for custom grouping |
+| `group_by` | `"treatment_type" \| "experiment" \| "timepoint"` | `"treatment_type"` | Column grain when `group_map` is None; `"timepoint"` with `group_map` raises |
+| `paralog_aware` | `bool` | `False` | Label groups where the gene is missing but a paralog is reported as `"paralog_reported"` |
 | `conn` | `GraphConnection \| None` | `None` | Reuse an existing Neo4j connection |
 
 **Basic treatment-type matrix:**
@@ -279,6 +301,7 @@ df = response_matrix(genes=locus_tags, organism="MED4")
 | Expecting numeric values (log2FC, p-values) in cells | `response_matrix` cells are categorical strings. Use `gene_response_profile` for rank/log2FC, or `differential_expression_by_gene` for per-timepoint numerics |
 | Calling for a single gene | `gene_response_profile` directly returns richer per-group statistics |
 | Assuming `"not_responded"` always means edge-based | Can also come from `groups_tested_not_responded` (no row in a significant-only table — not a tested negative). Use `gene_response_profile` to distinguish |
+| Reading `"paralog_reported"` as the paralog's response transferred to the gene | It only says a paralog is reported where the gene is missing. Check the paper's methods (or `de_table_qc`'s paralog hints) before using the paralog's value |
 
 ### `gene_set_compare(set_a, set_b, ...)` — two-set partition
 
@@ -295,6 +318,8 @@ summary statistics.
 | `set_b_name` | `str` | `"set_b"` | Label for set B in summary columns |
 | `experiment_ids` | `list[str] \| None` | `None` | Experiment filter (ignored when `group_map` is set) |
 | `group_map` | `dict[str, str] \| None` | `None` | `experiment_id → group label` for custom grouping |
+| `group_by` | `"treatment_type" \| "experiment" \| "timepoint"` | `"treatment_type"` | Forwarded to `response_matrix` |
+| `paralog_aware` | `bool` | `False` | Forwarded to `response_matrix` |
 | `conn` | `GraphConnection \| None` | `None` | Reuse an existing Neo4j connection |
 
 Returns a `dict`:
@@ -318,7 +343,8 @@ Returns a `dict`:
 | `overlap` | `int` | Count of responding overlap genes in this group |
 | `shared` | `bool` | True if both sets have ≥1 responding gene |
 
-"Responding" means the cell value is `"up"`, `"down"`, or `"mixed"`.
+"Responding" means the cell value is `"up"`, `"down"`, or `"mixed"`;
+`"paralog_reported"` does not count.
 
 ```python
 from multiomics_explorer import gene_set_compare

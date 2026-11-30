@@ -1544,7 +1544,8 @@
    "type_sig": {
     "enum": [
      "treatment_type",
-     "experiment"
+     "experiment",
+     "timepoint"
     ],
     "type": "string"
    }

@@ -29303,3 +29303,505 @@ class TestKgReleaseInfoWarnings2d14:
         report = api.kg_release_info(conn=conn)
         assert report["verdict"] == "unknown"
         assert report["warnings"] == []
+
+
+# ---------------------------------------------------------------------------
+# gene_response_profile — breadth order + input-order tail (2d.13),
+# group_by='timepoint' (2d.6a), paralog_aware (2d.6b)
+# spec: docs/tool-specs/gene-response-profile-timepoint-paralog.md
+# ---------------------------------------------------------------------------
+
+_GRP_ORG = "Prochlorococcus MED4"
+
+
+def _grp_meta(lt):
+    return {"locus_tag": lt, "gene_name": f"n_{lt}", "product": f"p_{lt}",
+            "gene_category": "c"}
+
+
+def _grp_agg_row(lt, group_key, up=0, down=0, tested=1, **extra):
+    row = {
+        "locus_tag": lt, "gene_name": f"n_{lt}", "product": f"p_{lt}",
+        "gene_category": "c", "group_key": group_key,
+        "experiments_tested": tested, "experiments_up": up,
+        "experiments_down": down, "timepoints_tested": tested,
+        "timepoints_up": up, "timepoints_down": down,
+        "rank_ups": [5] * up, "rank_downs": [7] * down,
+        "log2fcs_up": [2.0] * up, "log2fcs_down": [-2.0] * down,
+        "experiment_ids": extra.pop("experiment_ids", []),
+    }
+    row.update(extra)
+    return row
+
+
+class TestGrpGroupSortKey:
+    def test_timepoint_numeric_then_na_last(self):
+        keys = ["E|10", "E|na", "E|2", "D|1"]
+        got = sorted(keys, key=lambda k: api._grp_group_sort_key(k, "timepoint"))
+        assert got == ["D|1", "E|2", "E|10", "E|na"]
+
+    def test_other_grains_by_key(self):
+        got = sorted(["b", "a"], key=lambda k: api._grp_group_sort_key(k, "experiment"))
+        assert got == ["a", "b"]
+
+
+class _GrpKG:
+    """Dispatching fake GraphConnection for gene_response_profile.
+
+    found_genes may be a list or a list of lists (one per envelope call —
+    simulates collect() order varying between calls)."""
+
+    def __init__(self, *, found, has_expression=None, has_any_edge=None,
+                 group_totals=None, agg_rows=None, paralog_rows=None):
+        self.found = found
+        self.has_expression = has_expression or []
+        self.has_any_edge = (
+            self.has_expression if has_any_edge is None else has_any_edge)
+        self.group_totals = group_totals or []
+        self.agg_rows = agg_rows or []
+        self.paralog_rows = paralog_rows or []
+        self.calls: list[tuple[str, dict]] = []
+        self._env_calls = 0
+
+    def _found(self):
+        f = self.found
+        if f and isinstance(f[0], list):
+            f = f[min(self._env_calls, len(f) - 1)]
+        return list(f)
+
+    def paralog_calls(self):
+        return [(c, p) for c, p in self.calls if "paralog_hits" in c]
+
+    def execute_query(self, cypher, *a, **params):
+        self.calls.append((cypher, params))
+        if "paralog_hits" in cypher:
+            ids = params.get("experiment_ids")
+            lts = params.get("locus_tags") or []
+            out = []
+            for r in self.paralog_rows:
+                if r["locus_tag"] not in lts:
+                    continue
+                hits = [h for h in r["paralog_hits"]
+                        if ids is None or h["experiment_id"] in ids]
+                out.append({**r, "paralog_hits": hits})
+            return out
+        if "collect(DISTINCT g.organism_name) AS organisms" in cypher:
+            return [{"organisms": [_GRP_ORG]}]
+        if "group_totals" in cypher:
+            found = self._found()
+            self._env_calls += 1
+            return [{
+                "found_genes": found,
+                "found_gene_meta": [_grp_meta(lt) for lt in found],
+                "has_expression": [x for x in self.has_expression],
+                "has_significant": [x for x in self.has_expression],
+                "has_any_edge": [x for x in self.has_any_edge],
+                "group_totals": self.group_totals,
+                "experiment_ids": [],
+            }]
+        if "rank_ups" in cypher:
+            lts = params.get("locus_tags") or []
+            rows = [r for r in self.agg_rows if r["locus_tag"] in lts]
+            off = params.get("offset", 0) or 0
+            lim = params.get("limit")
+            # pass 1 pages genes, not rows
+            order = list(dict.fromkeys(r["locus_tag"] for r in rows))
+            keep = order[off:] if lim is None else order[off:off + lim]
+            return [r for r in rows if r["locus_tag"] in keep]
+        return []
+
+
+def _grp_total(key, scopes, exp_ids, experiments=1, timepoints=1, **extra):
+    return {"group_key": key, "experiments": experiments,
+            "timepoints": timepoints, "table_scopes": scopes,
+            "experiment_ids": exp_ids, **extra}
+
+
+class TestGeneResponseProfileBreadthOrder:
+    def test_result_order_follows_cypher_row_order(self):
+        """Rows come back breadth-sorted (not locus-tag sorted); the pivot
+        must keep that order."""
+        kg = _GrpKG(
+            found=["PMM0001", "PMM0002", "PMM0003"],
+            has_expression=["PMM0001", "PMM0002", "PMM0003"],
+            group_totals=[
+                _grp_total("light", ["all_detected_genes"], ["E1"]),
+                _grp_total("nitrogen", ["all_detected_genes"], ["E2"]),
+            ],
+            agg_rows=[
+                _grp_agg_row("PMM0003", "light", up=1),
+                _grp_agg_row("PMM0003", "nitrogen", up=1),
+                _grp_agg_row("PMM0001", "light", up=1),
+                _grp_agg_row("PMM0001", "nitrogen"),
+                _grp_agg_row("PMM0002", "light"),
+            ])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0001", "PMM0002", "PMM0003"], conn=kg)
+        assert [r["locus_tag"] for r in out["results"]] == [
+            "PMM0003", "PMM0001", "PMM0002"]
+
+
+class TestGeneResponseProfileZeroEdgeTailOrder:
+    _TOTALS = [_grp_total("light", ["significant_only"], ["E1"])]
+
+    def test_tail_follows_input_order_when_found_genes_shuffled(self):
+        kg = _GrpKG(found=["PMM0003", "PMM0001", "PMM0002"],
+                    group_totals=self._TOTALS)
+        out = api.gene_response_profile(
+            locus_tags=["PMM0001", "PMM0002", "PMM0003"], conn=kg)
+        assert [r["locus_tag"] for r in out["results"]] == [
+            "PMM0001", "PMM0002", "PMM0003"]
+
+    def test_tail_after_edge_genes_in_input_order(self):
+        kg = _GrpKG(
+            found=["PMM0004", "PMM0003", "PMM0002", "PMM0001"],
+            has_expression=["PMM0003"],
+            group_totals=self._TOTALS,
+            agg_rows=[_grp_agg_row("PMM0003", "light", up=1)])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0002", "PMM0001", "PMM0003", "PMM0004"], conn=kg)
+        assert [r["locus_tag"] for r in out["results"]] == [
+            "PMM0003", "PMM0002", "PMM0001", "PMM0004"]
+
+    def test_tail_first_occurrence_and_found_only(self):
+        kg = _GrpKG(found=["PMM0001", "PMM0002"], group_totals=self._TOTALS)
+        out = api.gene_response_profile(
+            locus_tags=["PMM0002", "NOPE_1", "PMM0001", "PMM0002"], conn=kg)
+        assert [r["locus_tag"] for r in out["results"]] == [
+            "PMM0002", "PMM0001"]
+
+    def test_offset_paging_over_tail_neither_repeats_nor_skips(self):
+        inp = ["PMM0001", "PMM0002", "PMM0003", "PMM0004"]
+        kg = _GrpKG(
+            found=[["PMM0004", "PMM0002", "PMM0001", "PMM0003"],
+                   ["PMM0001", "PMM0003", "PMM0004", "PMM0002"],
+                   ["PMM0003", "PMM0004", "PMM0002", "PMM0001"],
+                   ["PMM0002", "PMM0001", "PMM0003", "PMM0004"]],
+            group_totals=self._TOTALS)
+        seen = []
+        for off in range(4):
+            out = api.gene_response_profile(
+                locus_tags=inp, limit=1, offset=off, conn=kg)
+            seen += [r["locus_tag"] for r in out["results"]]
+        assert seen == inp
+
+    def test_offset_paging_mixed_edge_and_tail(self):
+        inp = ["PMM0001", "PMM0002", "PMM0003"]
+        kg = _GrpKG(
+            found=[["PMM0003", "PMM0002", "PMM0001"],
+                   ["PMM0001", "PMM0003", "PMM0002"],
+                   ["PMM0002", "PMM0001", "PMM0003"]],
+            has_expression=["PMM0002"],
+            group_totals=self._TOTALS,
+            agg_rows=[_grp_agg_row("PMM0002", "light", up=1)])
+        seen = []
+        for off in range(3):
+            out = api.gene_response_profile(
+                locus_tags=inp, limit=1, offset=off, conn=kg)
+            seen += [r["locus_tag"] for r in out["results"]]
+        assert seen == ["PMM0002", "PMM0001", "PMM0003"]
+
+
+_GRP_E = "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray"
+_GRP_F = "exp_full"
+
+
+def _grp_tp_totals():
+    return [
+        _grp_total(f"{_GRP_E}|1", ["significant_only"], [_GRP_E],
+                   timepoint="0h", timepoint_hours=0.0, experiment_id=_GRP_E),
+        _grp_total(f"{_GRP_E}|2", ["significant_only"], [_GRP_E],
+                   timepoint="3h", timepoint_hours=3.0, experiment_id=_GRP_E),
+        _grp_total(f"{_GRP_E}|3", ["significant_only"], [_GRP_E],
+                   timepoint="6h", timepoint_hours=6.0, experiment_id=_GRP_E),
+        _grp_total(f"{_GRP_F}|1", ["all_detected_genes"], [_GRP_F],
+                   timepoint="steady state", timepoint_hours=None,
+                   experiment_id=_GRP_F),
+    ]
+
+
+def _grp_tp_rows(lt="PMM1390"):
+    return [
+        _grp_agg_row(lt, f"{_GRP_E}|1", experiment_ids=[_GRP_E],
+                     experiment_id=_GRP_E, timepoint="0h",
+                     timepoint_order=1, timepoint_hours=0.0),
+        _grp_agg_row(lt, f"{_GRP_E}|3", up=1, experiment_ids=[_GRP_E],
+                     experiment_id=_GRP_E, timepoint="6h",
+                     timepoint_order=3, timepoint_hours=6.0),
+    ]
+
+
+class TestGeneResponseProfileTimepointGrain:
+    def _run(self, **kw):
+        kg = _GrpKG(found=["PMM1390"], has_expression=["PMM1390"],
+                    group_totals=_grp_tp_totals(), agg_rows=_grp_tp_rows())
+        out = api.gene_response_profile(
+            locus_tags=["PMM1390"], group_by="timepoint", conn=kg, **kw)
+        return out, kg
+
+    def test_timepoint_accepted_and_forwarded_to_builders(self):
+        out, kg = self._run()
+        assert out["results"][0]["locus_tag"] == "PMM1390"
+        env = [c for c, _ in kg.calls if "group_totals" in c]
+        agg = [c for c, _ in kg.calls if "rank_ups" in c]
+        assert env and "time_point_orders" in env[0]
+        assert agg and "time_point_order" in agg[0]
+
+    def test_entries_carry_timepoint_fields(self):
+        out, _ = self._run()
+        rs = out["results"][0]["response_summary"]
+        assert set(rs) == {f"{_GRP_E}|1", f"{_GRP_E}|3"}
+        e3 = rs[f"{_GRP_E}|3"]
+        assert e3["experiment_id"] == _GRP_E
+        assert e3["timepoint"] == "6h"
+        assert e3["timepoint_order"] == 3
+        assert e3["timepoint_hours"] == 6.0
+        e1 = rs[f"{_GRP_E}|1"]
+        assert (e1["experiment_id"], e1["timepoint"], e1["timepoint_order"],
+                e1["timepoint_hours"]) == (_GRP_E, "0h", 1, 0.0)
+
+    def test_null_timepoint_hours_kept_as_none(self):
+        kg = _GrpKG(
+            found=["PMM1390"], has_expression=["PMM1390"],
+            group_totals=_grp_tp_totals(),
+            agg_rows=[_grp_agg_row(
+                "PMM1390", f"{_GRP_F}|1", experiment_ids=[_GRP_F],
+                experiment_id=_GRP_F, timepoint="steady state",
+                timepoint_order=1, timepoint_hours=None)])
+        out = api.gene_response_profile(
+            locus_tags=["PMM1390"], group_by="timepoint", conn=kg)
+        e = out["results"][0]["response_summary"][f"{_GRP_F}|1"]
+        assert "timepoint_hours" in e and e["timepoint_hours"] is None
+
+    def test_triage_per_timepoint_key(self):
+        out, _ = self._run()
+        row = out["results"][0]
+        assert row["groups_responded"] == [f"{_GRP_E}|3"]
+        assert row["groups_not_responded"] == [f"{_GRP_E}|1"]
+        # E|2 untested, significant_only table -> tested_not_responded
+        assert row["groups_tested_not_responded"] == [f"{_GRP_E}|2"]
+        # F|1 untested, all_detected_genes table -> not_known
+        assert row["groups_not_known"] == [f"{_GRP_F}|1"]
+
+    def test_experiment_grain_entries_have_no_timepoint_fields(self):
+        kg = _GrpKG(
+            found=["PMM1390"], has_expression=["PMM1390"],
+            group_totals=[_grp_total(_GRP_E, ["significant_only"], [_GRP_E])],
+            agg_rows=[_grp_agg_row("PMM1390", _GRP_E, up=1,
+                                   experiment_ids=[_GRP_E])])
+        out = api.gene_response_profile(
+            locus_tags=["PMM1390"], group_by="experiment", conn=kg)
+        e = out["results"][0]["response_summary"][_GRP_E]
+        for f in ("experiment_id", "timepoint", "timepoint_order",
+                  "timepoint_hours"):
+            assert f not in e
+
+    def test_invalid_group_by_message_lists_three_values(self):
+        with pytest.raises(ValueError) as exc:
+            api.gene_response_profile(
+                locus_tags=["PMM1390"], group_by="bad", conn=_GrpKG(found=[]))
+        for v in ("treatment_type", "experiment", "timepoint"):
+            assert v in str(exc.value)
+
+
+class TestGeneResponseProfileParalogAware:
+    # E1: gene has edges (and its paralog is also reported) -> untouched
+    # E2: gene missing, significant_only, paralog reported -> moved
+    # E3: gene missing, all_detected_genes, paralog reported -> moved
+    # E4: gene missing, no paralog hit -> stays in groups_not_known
+    def _kg(self, **over):
+        kw = dict(
+            found=["PMM0815"], has_expression=["PMM0815"],
+            group_totals=[
+                _grp_total("E1", ["all_detected_genes"], ["E1"]),
+                _grp_total("E2", ["significant_only"], ["E2"]),
+                _grp_total("E3", ["all_detected_genes"], ["E3"]),
+                _grp_total("E4", ["filtered_subset"], ["E4"]),
+            ],
+            agg_rows=[_grp_agg_row("PMM0815", "E1", up=1,
+                                   experiment_ids=["E1"])],
+            paralog_rows=[{
+                "locus_tag": "PMM0815", "paralogs": ["PMM1396"],
+                "paralog_hits": [
+                    {"experiment_id": "E1", "timepoint_order": 1,
+                     "paralog": "PMM1396"},
+                    {"experiment_id": "E2", "timepoint_order": 1,
+                     "paralog": "PMM1396"},
+                    {"experiment_id": "E2", "timepoint_order": 2,
+                     "paralog": "PMM1396"},
+                    {"experiment_id": "E3", "timepoint_order": 1,
+                     "paralog": "PMM1396"},
+                ]}],
+        )
+        kw.update(over)
+        return _GrpKG(**kw)
+
+    def test_default_off_no_keys_no_paralog_query(self):
+        kg = self._kg()
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=False, conn=kg)
+        row = out["results"][0]
+        assert "groups_paralog_reported" not in row
+        assert "paralog_reported" not in row
+        assert kg.paralog_calls() == []
+        assert row["groups_tested_not_responded"] == ["E2"]
+        assert sorted(row["groups_not_known"]) == ["E3", "E4"]
+
+    def test_omitted_flag_is_off(self):
+        kg = self._kg()
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment", conn=kg)
+        assert "groups_paralog_reported" not in out["results"][0]
+        assert kg.paralog_calls() == []
+
+    def test_missing_groups_with_paralog_hit_move(self):
+        kg = self._kg()
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        row = out["results"][0]
+        assert sorted(row["groups_paralog_reported"]) == ["E2", "E3"]
+        assert row["groups_tested_not_responded"] == []
+        assert row["groups_not_known"] == ["E4"]
+        assert row["paralog_reported"] == {
+            "E2": ["PMM1396"], "E3": ["PMM1396"]}
+
+    def test_low_signal_only_group_keeps_label(self):
+        """exclude_low_signal drops E2's only edge for the gene, so E2 is
+        missing from the profile — but the gene IS in E2's table, so a
+        reported paralog must not relabel it paralog_reported."""
+        kg = self._kg()
+        base = kg.execute_query
+
+        def exec_(cypher, *a, **params):
+            if "edge_keys" in cypher:
+                kg.calls.append((cypher, params))
+                return [{"locus_tag": "PMM0815", "edge_keys": [
+                    {"experiment_id": "E2", "timepoint_order": 1}]}]
+            return base(cypher, *a, **params)
+
+        kg.execute_query = exec_
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, exclude_low_signal=True, conn=kg)
+        row = out["results"][0]
+        assert row["groups_paralog_reported"] == ["E3"]
+        assert "E2" not in row["paralog_reported"]
+        assert "E2" in (row["groups_tested_not_responded"]
+                        + row["groups_not_known"])
+
+    def test_edge_keys_query_only_with_exclude_low_signal(self):
+        kg = self._kg()
+        api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        assert not [c for c, _ in kg.calls if "edge_keys" in c]
+
+    def test_group_with_edges_untouched(self):
+        kg = self._kg()
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        row = out["results"][0]
+        assert row["groups_responded"] == ["E1"]
+        assert "E1" not in row["groups_paralog_reported"]
+        assert "E1" not in row["paralog_reported"]
+        assert "E1" in row["response_summary"]
+
+    def test_uses_de_table_qc_paralog_builder(self):
+        kg = self._kg()
+        api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        calls = kg.paralog_calls()
+        assert len(calls) == 1
+        _, params = calls[0]
+        assert "PMM0815" in params["locus_tags"]
+        assert {"E2", "E3"} <= set(params["experiment_ids"])
+
+    def test_no_missing_group_no_paralog_query(self):
+        kg = self._kg(group_totals=[
+            _grp_total("E1", ["all_detected_genes"], ["E1"])])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        assert kg.paralog_calls() == []
+        row = out["results"][0]
+        assert row["groups_paralog_reported"] == []
+        assert row["paralog_reported"] == {}
+
+    def test_treatment_type_grain_any_experiment_of_group(self):
+        kg = self._kg(
+            group_totals=[
+                _grp_total("nitrogen", ["all_detected_genes"], ["E1"]),
+                _grp_total("light", ["significant_only"], ["E5", "E2"],
+                           experiments=2, timepoints=2),
+                _grp_total("phage", ["significant_only"], ["E6"]),
+            ],
+            agg_rows=[_grp_agg_row("PMM0815", "nitrogen", up=1,
+                                   experiment_ids=["E1"])])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], paralog_aware=True, conn=kg)
+        row = out["results"][0]
+        assert row["groups_paralog_reported"] == ["light"]
+        assert row["groups_tested_not_responded"] == ["phage"]
+        assert row["paralog_reported"] == {"light": ["PMM1396"]}
+
+    def test_timepoint_grain_matches_experiment_and_order(self):
+        kg = self._kg(
+            group_totals=[
+                _grp_total("E2|1", ["significant_only"], ["E2"],
+                           timepoint="a", timepoint_hours=None,
+                           experiment_id="E2"),
+                _grp_total("E2|2", ["significant_only"], ["E2"],
+                           timepoint="b", timepoint_hours=None,
+                           experiment_id="E2"),
+                _grp_total("E2|3", ["significant_only"], ["E2"],
+                           timepoint="c", timepoint_hours=None,
+                           experiment_id="E2"),
+            ],
+            has_expression=["PMM0815"],
+            agg_rows=[_grp_agg_row(
+                "PMM0815", "E2|3", up=1, experiment_ids=["E2"],
+                experiment_id="E2", timepoint="c", timepoint_order=3,
+                timepoint_hours=None)],
+            paralog_rows=[{
+                "locus_tag": "PMM0815", "paralogs": ["PMM1396"],
+                "paralog_hits": [
+                    {"experiment_id": "E2", "timepoint_order": 2,
+                     "paralog": "PMM1396"},
+                    {"experiment_id": "E2", "timepoint_order": 3,
+                     "paralog": "PMM1396"},
+                ]}])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="timepoint",
+            paralog_aware=True, conn=kg)
+        row = out["results"][0]
+        assert row["groups_paralog_reported"] == ["E2|2"]
+        assert row["groups_tested_not_responded"] == ["E2|1"]
+        assert row["groups_responded"] == ["E2|3"]
+        assert row["paralog_reported"] == {"E2|2": ["PMM1396"]}
+
+    def test_zero_edge_gene_groups_move(self):
+        kg = self._kg(has_expression=[], has_any_edge=["PMM0815"],
+                      agg_rows=[])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        row = out["results"][0]
+        assert sorted(row["groups_paralog_reported"]) == ["E1", "E2", "E3"]
+        assert row["groups_not_known"] == ["E4"]
+        assert row["groups_tested_not_responded"] == []
+
+    def test_gene_without_paralogs_unchanged(self):
+        kg = self._kg(paralog_rows=[{
+            "locus_tag": "PMM0815", "paralogs": [], "paralog_hits": []}])
+        out = api.gene_response_profile(
+            locus_tags=["PMM0815"], group_by="experiment",
+            paralog_aware=True, conn=kg)
+        row = out["results"][0]
+        assert row["groups_paralog_reported"] == []
+        assert row["paralog_reported"] == {}
+        assert row["groups_tested_not_responded"] == ["E2"]
+        assert sorted(row["groups_not_known"]) == ["E3", "E4"]

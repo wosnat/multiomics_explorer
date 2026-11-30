@@ -23,7 +23,7 @@
 - `docs://tools/gene_neighbors` — ~790 tok
 - `docs://tools/gene_ontology_terms` — ~1841 tok
 - `docs://tools/gene_overview` — ~1530 tok
-- `docs://tools/gene_response_profile` — ~1123 tok
+- `docs://tools/gene_response_profile` — ~1277 tok
 - `docs://tools/genes_by_boolean_metric` — ~1397 tok
 - `docs://tools/genes_by_categorical_metric` — ~1455 tok
 - `docs://tools/genes_by_function` — ~1050 tok
@@ -72,7 +72,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_neighbors/full` — ~3354 tok
 - `docs://tools/gene_ontology_terms/full` — ~9602 tok
 - `docs://tools/gene_overview/full` — ~9799 tok
-- `docs://tools/gene_response_profile/full` — ~6095 tok
+- `docs://tools/gene_response_profile/full` — ~7448 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
 - `docs://tools/genes_by_categorical_metric/full` — ~5291 tok
 - `docs://tools/genes_by_function/full` — ~2785 tok
@@ -108,7 +108,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://analysis/annotation_evidence` — ~7650 tok — Read before trusting, filtering or ranking gene→term annotations: evidence…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes): discover…
 - `docs://analysis/enrichment` — ~8094 tok — Read before pathway_enrichment / cluster_enrichment: building blocks…
-- `docs://analysis/expression` — ~4497 tok — Read for DE questions: the DE tool family, plus response_matrix /…
+- `docs://analysis/expression` — ~5101 tok — Read for DE questions: the DE tool family, plus response_matrix /…
 - `docs://analysis/metabolite_ids` — ~4447 tok — Read when an id didn't resolve, an answer splits across stereo forms, or a row…
 - `docs://analysis/metabolites` — ~9157 tok — Read before any metabolite question: which pipeline answers it, then the drill.
 - `docs://analysis/transport` — ~4629 tok — What transports compound X in organism Y, or what does gene Z move? The KG…

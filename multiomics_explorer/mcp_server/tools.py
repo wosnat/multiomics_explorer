@@ -6005,7 +6005,7 @@ def register_tools(mcp: FastMCP):
 
     # --- gene_response_profile ---
 
-    class GeneResponseGroupSummary(BaseModel):
+    class GeneResponseGroupSummary(SparseRow):
         experiments_total: int = Field(description="Total experiments for this group in the organism (e.g. 4)")
         experiments_tested: int = Field(description="Experiments where this gene has expression edges (e.g. 3)")
         experiments_up: int = Field(description="Experiments with significant_up in at least one timepoint (e.g. 3)")
@@ -6020,6 +6020,10 @@ def register_tools(mcp: FastMCP):
         down_best_rank: int | None = Field(default=None, description="Best (lowest) rank_down across significant_down timepoints. 1 = strongest. Present only when experiments_down > 0.")
         down_median_rank: float | None = Field(default=None, description="Median rank_down across significant_down timepoints. Present only when experiments_down > 0.")
         down_max_log2fc: float | None = Field(default=None, description="Most negative log2FC across significant_down timepoints. Present only when experiments_down > 0.")
+        experiment_id: str | None = Field(default=None, description="Timepoint grain only. Experiment of this entry (e.g. '10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray').")
+        timepoint: str | None = Field(default=None, description="Timepoint grain only. Time point label (e.g. '6h'); labels can repeat within an experiment, the key uses timepoint_order.")
+        timepoint_order: int | None = Field(default=None, description="Timepoint grain only. Sort order of the time point within the experiment (e.g. 4).")
+        timepoint_hours: float | None = Field(default=None, description="Timepoint grain only. Time in hours (e.g. 6.0); null when the KG has none (e.g. 'steady state').")
 
     class GeneResponseProfileResult(SparseRow):
         locus_tag: str = Field(description="Gene locus tag (e.g. 'PMM0370')")
@@ -6030,7 +6034,9 @@ def register_tools(mcp: FastMCP):
         groups_not_responded: list[str] = Field(description="Groups where expression edges exist but none significant")
         groups_tested_not_responded: list[str] = Field(description="Groups where every experiment is a significant-only table (table_scope significant_only / significant_any_timepoint) and the gene has no row: it missed the paper's cutoff or was not detected — the table cannot tell which. A weaker 'probably not responding', not a tested negative.")
         groups_not_known: list[str] = Field(description="Groups with no expression edge for this gene where at least one experiment is not a significant-only table — no basis for inference")
-        response_summary: dict[str, GeneResponseGroupSummary] = Field(description="Per-group detail. Keys are treatment types or experiment IDs depending on group_by.")
+        response_summary: dict[str, GeneResponseGroupSummary] = Field(description="Per-group detail. Keys are treatment types, experiment IDs, or '<experiment_id>|<time_point_order>' depending on group_by.")
+        groups_paralog_reported: list[str] | None = Field(default=None, description="Present only with paralog_aware=True. Groups with no row for the gene where a paralog is reported in the same table — maybe a collapsed probe or multi-mapped read. An inference, not a non-response.")
+        paralog_reported: dict[str, list[str]] | None = Field(default=None, description="Present only with paralog_aware=True. Per groups_paralog_reported key, the paralog locus tags reported there (e.g. {'E|2': ['PMM1396']}).")
 
     class GeneResponseProfileResponse(BaseModel):
         organism_name: str | None = Field(description="Resolved organism name")
@@ -6057,15 +6063,16 @@ def register_tools(mcp: FastMCP):
         treatment_type: TreatmentTypeParam = None,
         background_factors: BackgroundFactorsParam = None,
         experiment_ids: Annotated[list[str] | None, Field(description="Restrict to specific experiments. Get these from list_experiments.")] = None,
-        group_by: Annotated[Literal["treatment_type", "experiment"], Field(description="Group response summary by treatment_type (aggregates across experiments) or experiment (one entry per experiment).")] = "treatment_type",
+        group_by: Annotated[Literal["treatment_type", "experiment", "timepoint"], Field(description="Group response summary by treatment_type (across experiments), experiment (one entry per experiment), or timepoint (one entry per experiment x time point, key '<experiment_id>|<time_point_order>'; pair with experiment_ids — many entries per gene).")] = "treatment_type",
         exclude_low_signal: Annotated[bool, Field(description="If true, drop expression edges the KG flags low signal before rolling up; dropped edges count as not responded (the group still counts as tested). Ranks are not recomputed. Unflagged = passed or not assessed.")] = False,
+        paralog_aware: Annotated[bool, Field(description="Opt-in, labelled inference: a group with no row for the gene where a paralog is reported in the same table moves to groups_paralog_reported (paralogs named in paralog_reported).")] = False,
         limit: LimitParam = 50,
         offset: OffsetParam = 0,
     ) -> GeneResponseProfileResponse:
-        """Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses bucketed per treatment group with timepoints collapsed, broadest first.
+        """Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses per treatment, experiment or time point, broadest first.
 
         Use to see which treatments a gene set responds to; for log2FC per timepoint use `differential_expression_by_gene`.
-        Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal.
+        Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal, paralog_aware.
         Returns: genes_queried, genes_with_response, not_found, no_expression, filtered_out; one row = one gene with response_summary and groups_tested_not_responded.
         docs://tools/gene_response_profile.
         """
@@ -6078,6 +6085,7 @@ def register_tools(mcp: FastMCP):
                 background_factors=background_factors,
                 experiment_ids=experiment_ids,
                 group_by=group_by, exclude_low_signal=exclude_low_signal,
+                paralog_aware=paralog_aware,
                 limit=limit, offset=offset, conn=conn,
             )
             data["results"] = [

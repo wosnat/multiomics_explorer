@@ -5,6 +5,8 @@ Composes API results into DataFrames for downstream analysis.
 
 from __future__ import annotations
 
+from typing import Literal
+
 import pandas as pd
 
 from multiomics_explorer.api import functions as api
@@ -53,14 +55,21 @@ def response_matrix(
     experiment_ids: list[str] | None = None,
     group_map: dict[str, str] | None = None,
     conn: GraphConnection | None = None,
+    group_by: Literal["treatment_type", "experiment", "timepoint"] = "treatment_type",
+    paralog_aware: bool = False,
 ) -> pd.DataFrame:
-    """Build a pivot DataFrame of gene response directions across treatment groups.
+    """Build a pivot DataFrame of gene response directions across groups.
 
     Without group_map:
-        Calls gene_response_profile with group_by="treatment_type".
-        Each column is a treatment type (e.g. "nitrogen").
-        Uses groups_not_responded and groups_not_known lists from the API result
-        to fill in non-response cells.
+        Calls gene_response_profile with ``group_by`` (default
+        "treatment_type"). Each column is a group key: a treatment type
+        (e.g. "nitrogen"), an experiment id, or — with
+        group_by="timepoint" — an ``"<experiment_id>|<time_point_order>"``
+        key (gene x experiment x time point heatmap input; pair it with
+        experiment_ids). Uses the API's triage lists to fill non-response
+        cells. With group_by="timepoint",
+        ``df.attrs["timepoints"] = {key: {experiment_id, timepoint,
+        timepoint_order, timepoint_hours}}``.
 
     With group_map:
         Calls gene_response_profile with group_by="experiment" and
@@ -72,6 +81,17 @@ def response_matrix(
         one of its experiments is a significant-only table (absence = missed
         the cutoff or not detected), else "not_known" (filtered subset,
         all-detected, top_n, or an experiment not in the organism).
+        group_by is ignored (always "experiment"); group_by="timepoint"
+        with a group_map raises ValueError (labels span experiments with
+        different time points).
+
+    Cell values: "up", "down", "mixed", "not_responded", "not_known", and —
+    only with paralog_aware=True — "paralog_reported": the gene has no edge
+    in the group but a paralog is reported there (a labelled inference:
+    possibly a collapsed probe / multi-mapped read, not a non-response).
+    It takes precedence over the other no-edge values; with group_map, a
+    label with no edge gets it when any of its experiments is in the
+    gene's groups_paralog_reported.
 
     Every found gene gets a row, including genes with no edge under the
     filters (gene_response_profile's filtered_out / no_expression);
@@ -86,12 +106,21 @@ def response_matrix(
         group_map:      Optional mapping of experiment_id → group label for
                         re-aggregation. When provided, overrides experiment_ids.
         conn:           Optional Neo4j connection.
+        group_by:       "treatment_type" (default), "experiment" or
+                        "timepoint"; used when group_map is None.
+        paralog_aware:  Forwarded to gene_response_profile; enables the
+                        "paralog_reported" cell.
 
     Returns:
         DataFrame with index=locus_tag, group columns, and metadata columns
         (gene_name, product, gene_category). Empty DataFrame (index.name="locus_tag")
         if no results.
     """
+    if group_map is not None and group_by == "timepoint":
+        raise ValueError(
+            "group_by='timepoint' cannot be combined with group_map "
+            "(labels span experiments with different time points); use "
+            "group_by='timepoint' without group_map, or group_map alone.")
     if group_map is not None:
         # Call with group_by="experiment" using the group_map keys as experiment_ids
         result = api.gene_response_profile(
@@ -99,6 +128,7 @@ def response_matrix(
             organism=organism,
             experiment_ids=list(group_map.keys()),
             group_by="experiment",
+            paralog_aware=paralog_aware,
             conn=conn,
         )
     else:
@@ -106,18 +136,23 @@ def response_matrix(
             locus_tags=genes,
             organism=organism,
             experiment_ids=experiment_ids,
-            group_by="treatment_type",
+            group_by=group_by,
+            paralog_aware=paralog_aware,
             conn=conn,
         )
+    timepoint_grain = group_map is None and group_by == "timepoint"
 
     rows = result.get("results", [])
     if not rows:
         df = pd.DataFrame()
         df.index.name = "locus_tag"
         _set_result_attrs(df, result)
+        if timepoint_grain:
+            df.attrs["timepoints"] = {}
         return df
 
     records = []
+    timepoints: dict[str, dict] = {}
     for gene in rows:
         locus_tag = gene["locus_tag"]
         record: dict = {"locus_tag": locus_tag}
@@ -127,6 +162,8 @@ def response_matrix(
             record[col] = gene.get(col)
 
         summary = gene.get("response_summary", {})
+        paralog_list = list(gene.get("groups_paralog_reported") or [])
+        paralog_reported = set(paralog_list)
 
         if group_map is not None:
             # Re-aggregate: sum experiments_up/down for each label
@@ -149,11 +186,14 @@ def response_matrix(
 
             for label, exp_ids in label_exps.items():
                 if label not in label_up and label not in label_down:
-                    record[label] = (
-                        "not_responded"
-                        if all(e in tested_absent for e in exp_ids)
-                        else "not_known"
-                    )
+                    if any(e in paralog_reported for e in exp_ids):
+                        record[label] = "paralog_reported"
+                    else:
+                        record[label] = (
+                            "not_responded"
+                            if all(e in tested_absent for e in exp_ids)
+                            else "not_known"
+                        )
                 else:
                     record[label] = _classify_direction({
                         "experiments_up": label_up.get(label, 0),
@@ -165,8 +205,17 @@ def response_matrix(
             tested_not_responded = set(gene.get("groups_tested_not_responded", []))
             not_known = set(gene.get("groups_not_known", []))
 
+            # Paralog-reported groups take precedence over other no-edge cells
+            for group_key in paralog_list:
+                record[group_key] = "paralog_reported"
+
             # Groups present in response_summary (responded or not_responded)
             for group_key, entry in summary.items():
+                if timepoint_grain and group_key not in timepoints:
+                    timepoints[group_key] = {
+                        f: entry.get(f) for f in _TIMEPOINT_FIELDS}
+                if group_key in record:
+                    continue
                 if group_key in not_known:
                     record[group_key] = "not_known"
                 elif group_key in not_responded:
@@ -194,7 +243,36 @@ def response_matrix(
     df = pd.DataFrame(records).set_index("locus_tag")
     df.index.name = "locus_tag"
     _set_result_attrs(df, result)
+    if timepoint_grain:
+        # Keys seen only in triage lists: parse experiment / order from the key
+        for col in df.columns:
+            if col in _METADATA_COLS or col in timepoints:
+                continue
+            exp_id, _, order = str(col).rpartition("|")
+            try:
+                order_val = int(order)
+            except ValueError:
+                order_val = None
+            timepoints[col] = {
+                "experiment_id": exp_id or None, "timepoint": None,
+                "timepoint_order": order_val, "timepoint_hours": None}
+        # Columns in (experiment, numeric order) order, metadata first
+        group_cols = sorted(
+            (c for c in df.columns if c not in _METADATA_COLS),
+            key=lambda c: (
+                timepoints[c]["experiment_id"] or str(c),
+                timepoints[c]["timepoint_order"] is None,
+                timepoints[c]["timepoint_order"] or 0))
+        meta_cols = [c for c in df.columns if c in _METADATA_COLS]
+        attrs = dict(df.attrs)
+        df = df[meta_cols + group_cols]
+        df.attrs.update(attrs)
+        df.attrs["timepoints"] = {c: timepoints[c] for c in group_cols}
     return df
+
+
+_TIMEPOINT_FIELDS = (
+    "experiment_id", "timepoint", "timepoint_order", "timepoint_hours")
 
 
 def _set_result_attrs(df: pd.DataFrame, result: dict) -> None:
@@ -219,6 +297,8 @@ def gene_set_compare(
     experiment_ids: list[str] | None = None,
     group_map: dict[str, str] | None = None,
     conn: GraphConnection | None = None,
+    group_by: Literal["treatment_type", "experiment", "timepoint"] = "treatment_type",
+    paralog_aware: bool = False,
 ) -> dict[str, pd.DataFrame | list[str]]:
     """Compare expression response profiles for two gene sets.
 
@@ -235,6 +315,10 @@ def gene_set_compare(
         experiment_ids: Optional experiment ID filter (ignored when group_map is set).
         group_map:      Optional experiment_id → group label mapping.
         conn:           Optional Neo4j connection.
+        group_by:       Forwarded to response_matrix (used when group_map
+                        is None).
+        paralog_aware:  Forwarded to response_matrix. "paralog_reported"
+                        cells are not counted as responding.
 
     Returns:
         Dict with keys:
@@ -257,6 +341,8 @@ def gene_set_compare(
         experiment_ids=experiment_ids,
         group_map=group_map,
         conn=conn,
+        group_by=group_by,
+        paralog_aware=paralog_aware,
     )
 
     # Partition rows into overlap / only_a / only_b

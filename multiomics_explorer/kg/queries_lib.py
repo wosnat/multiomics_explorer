@@ -8294,12 +8294,18 @@ def _gene_response_profile_where(
     return conditions, params
 
 
-def _group_key_expr(group_by: str, alias: str = "e") -> tuple[str, str]:
+def _group_key_expr(
+    group_by: str, alias: str = "e", edge_alias: str = "r",
+) -> tuple[str, str]:
     """Return (unwind_clause, group_key_expr) for the group key.
 
     When group_by='treatment_type', returns an UNWIND clause because
     treatment_type is an array property. The UNWIND must be inserted
     after the MATCH that introduces the experiment alias.
+
+    group_by='timepoint' keys on `<experiment_id>|<time_point_order>` read
+    from the Changes_expression_of edge (`edge_alias`); a null order keys
+    as `<experiment_id>|na` so the group is never silently dropped.
     """
     if group_by == "treatment_type":
         return (
@@ -8308,9 +8314,15 @@ def _group_key_expr(group_by: str, alias: str = "e") -> tuple[str, str]:
         )
     elif group_by == "experiment":
         return ("", f"{alias}.id")
+    elif group_by == "timepoint":
+        return (
+            "",
+            f"{alias}.id + '|' + coalesce(toString({edge_alias}.time_point_order), 'na')",
+        )
     else:
         raise ValueError(
-            f"group_by must be 'treatment_type' or 'experiment', got '{group_by}'"
+            "group_by must be one of 'treatment_type', 'experiment', "
+            f"'timepoint', got '{group_by}'"
         )
 
 
@@ -8330,7 +8342,11 @@ def build_gene_response_profile_envelope(
 
     RETURN keys: found_genes (list), has_expression (list), has_significant (list),
     has_any_edge (list), group_totals (list of {group_key, experiments, timepoints,
-    table_scopes}).
+    table_scopes, experiment_ids}; group_by='timepoint' entries — one per
+    experiment x listed time point, `<experiment_id>|<order>`, or
+    `<experiment_id>|na` when the experiment lists no time_point_orders —
+    also carry experiment_id, timepoint, timepoint_order, timepoint_hours,
+    with experiments = timepoints = 1).
 
     `has_any_edge` reports Changes_expression_of edge existence scoped only to
     organism_name — NOT experiment_ids / treatment_types /
@@ -8348,7 +8364,6 @@ def build_gene_response_profile_envelope(
     (edges on found genes under the filters that the exclusion dropped).
     has_any_edge and group_totals stay structural.
     """
-    _, gk = _group_key_expr(group_by)
     unwind2, gk2 = _group_key_expr(group_by, alias="e2")
 
     conditions_e, params = _gene_response_profile_where(
@@ -8395,6 +8410,54 @@ def build_gene_response_profile_envelope(
     )
     where_e2 = "WHERE " + " AND ".join(conditions_e2)
 
+    carry = (
+        "found_genes, found_gene_meta, has_expression, has_significant,"
+        f" has_any_edge,\n     experiment_ids{excl_carry}"
+    )
+    if group_by == "timepoint":
+        # One total per (experiment, listed time point). An experiment with
+        # null or empty time_point_orders emits one `<id>|na` total; [null] keeps the
+        # row alive when no experiment matches (CASE drops it from collect).
+        totals_block = (
+            f"WITH {carry},\n"
+            "     collect(DISTINCT e2) AS tp_experiments\n"
+            "UNWIND CASE WHEN size(tp_experiments) = 0 THEN [null]"
+            " ELSE tp_experiments END AS e2\n"
+            f"WITH {carry}, e2, CASE WHEN size(coalesce(e2.time_point_orders, []))"
+            " = 0 THEN [null] ELSE e2.time_point_orders END AS _tpos\n"
+            "UNWIND range(0, size(_tpos) - 1) AS _tpi\n"
+            f"WITH {carry}, e2, _tpi,"
+            " _tpos[_tpi] AS _tpo,"
+            " coalesce(e2.time_point_hours, [])[_tpi] AS _tph\n"
+            f"WITH {carry},\n"
+            "     collect(CASE WHEN e2 IS NULL THEN null ELSE"
+            " {group_key: e2.id + '|' + coalesce(toString(_tpo), 'na'),"
+            " experiments: 1, timepoints: 1,"
+            " table_scopes: [e2.table_scope],"
+            " experiment_ids: [e2.id],"
+            " experiment_id: e2.id,"
+            " timepoint: coalesce(e2.time_point_labels, [])[_tpi],"
+            " timepoint_order: _tpo,"
+            " timepoint_hours: CASE WHEN _tph = -1.0 THEN null ELSE _tph END}"
+            " END) AS group_totals\n"
+        )
+    else:
+        totals_block = (
+            f"{unwind2}"
+            f"WITH {carry},\n"
+            f"     {gk2} AS group_key,\n"
+            "     collect(DISTINCT e2) AS group_experiments\n"
+            f"WITH {carry},\n"
+            "     collect({group_key: group_key,"
+            " experiments: size(group_experiments),"
+            " timepoints: reduce(s = 0, exp IN group_experiments |"
+            " s + COALESCE(exp.time_point_count, 1)),"
+            " table_scopes: apoc.coll.toSet([exp IN group_experiments |"
+            " exp.table_scope]),"
+            " experiment_ids: [exp IN group_experiments | exp.id]})"
+            " AS group_totals\n"
+        )
+
     cypher = (
         "MATCH (g:Gene)\n"
         "WHERE g.locus_tag IN $locus_tags\n"
@@ -8420,24 +8483,38 @@ def build_gene_response_profile_envelope(
         "\n"
         "OPTIONAL MATCH (e2:Experiment)-[:Changes_expression_of]->(:Gene)\n"
         f"{where_e2}\n"
-        f"{unwind2}"
-        f"WITH found_genes, found_gene_meta, has_expression, has_significant, has_any_edge,\n"
-        f"     experiment_ids{excl_carry},\n"
-        f"     {gk2} AS group_key,\n"
-        "     collect(DISTINCT e2) AS group_experiments\n"
-        "WITH found_genes, found_gene_meta, has_expression, has_significant, has_any_edge,\n"
-        f"     experiment_ids{excl_carry},\n"
-        "     collect({group_key: group_key,"
-        " experiments: size(group_experiments),"
-        " timepoints: reduce(s = 0, exp IN group_experiments |"
-        " s + COALESCE(exp.time_point_count, 1)),"
-        " table_scopes: apoc.coll.toSet([exp IN group_experiments |"
-        " exp.table_scope])}) AS group_totals\n"
+        f"{totals_block}"
         "RETURN found_genes, found_gene_meta,"
         " has_expression, has_significant, has_any_edge, group_totals,"
         f" experiment_ids{excl_carry}"
     )
     return cypher, params
+
+
+def build_gene_response_profile_edge_keys(
+    *,
+    locus_tags: list[str],
+    experiment_ids: list[str],
+) -> tuple[str, dict]:
+    """Every (experiment, time point) where each gene has an expression edge,
+    low-signal edges included.
+
+    Used by paralog_aware when exclude_low_signal=True: a group whose only
+    edges for the gene are low-signal is missing from the profile but the
+    gene is in that table, so it must not be relabelled paralog_reported.
+
+    RETURN keys: locus_tag, edge_keys (list of {experiment_id,
+    timepoint_order}).
+    """
+    cypher = (
+        "MATCH (e:Experiment)-[r:Changes_expression_of]->(g:Gene)\n"
+        "WHERE g.locus_tag IN $locus_tags AND e.id IN $experiment_ids\n"
+        "RETURN g.locus_tag AS locus_tag,\n"
+        "       collect(DISTINCT {experiment_id: e.id,"
+        " timepoint_order: r.time_point_order}) AS edge_keys\n"
+        "ORDER BY locus_tag"
+    )
+    return cypher, {"locus_tags": locus_tags, "experiment_ids": experiment_ids}
 
 
 def build_gene_response_profile(
@@ -8461,7 +8538,12 @@ def build_gene_response_profile(
     experiments_tested, experiments_up, experiments_down, timepoints_tested,
     timepoints_up, timepoints_down, rank_ups (list), rank_downs (list),
     log2fcs_up (list), log2fcs_down (list), experiment_ids (list — the
-    experiments behind this gene x group row).
+    experiments behind this gene x group row). group_by='timepoint' adds
+    experiment_id, timepoint, timepoint_order, timepoint_hours (the group's
+    single experiment x time point; hours None when the KG has none).
+    Rows are ordered by pass 1's breadth keys (groups_responded,
+    experiments_responded, timepoints_responded DESC), then locus_tag,
+    group_key — so each gene's rows are contiguous, broadest gene first.
     exclude_low_signal: both passes drop edges carrying low_signal_reason;
     precomputed ranks are read as stored (not recomputed).
     """
@@ -8497,6 +8579,23 @@ def build_gene_response_profile(
         pagination += "\nLIMIT $limit"
         params["limit"] = limit
 
+    breadth = (
+        "g, groups_responded, experiments_responded, timepoints_responded"
+    )
+    if group_by == "timepoint":
+        # one experiment x time point per group: read its fields off the
+        # first edge (all edges of the group share them)
+        tp_return = (
+            ",\n"
+            "       experiment_ids[0] AS experiment_id,\n"
+            "       all_edges[0].time_point AS timepoint,\n"
+            "       all_edges[0].time_point_order AS timepoint_order,\n"
+            "       CASE WHEN all_edges[0].time_point_hours = -1.0 THEN null"
+            " ELSE all_edges[0].time_point_hours END AS timepoint_hours"
+        )
+    else:
+        tp_return = ""
+
     cypher = (
         "MATCH (e:Experiment)-[r:Changes_expression_of]->(g:Gene)\n"
         f"{where_block}"
@@ -8517,13 +8616,13 @@ def build_gene_response_profile(
         " g.locus_tag ASC"
         f"{pagination}\n"
         "\n"
-        "WITH g\n"
+        f"WITH {breadth}\n"
         "MATCH (e:Experiment)-[r:Changes_expression_of]->(g)\n"
         f"{pass2_where}"
         f"{unwind}"
-        f"WITH g, {gk} AS group_key, e.id AS eid,"
+        f"WITH {breadth}, {gk} AS group_key, e.id AS eid,"
         " collect(r) AS exp_edges\n"
-        "WITH g, group_key,\n"
+        f"WITH {breadth}, group_key,\n"
         "     count(eid) AS experiments_tested,\n"
         "     count(CASE WHEN ANY(x IN exp_edges"
         " WHERE x.expression_status = 'significant_up')"
@@ -8561,8 +8660,9 @@ def build_gene_response_profile(
         "       [x IN all_edges"
         " WHERE x.expression_status = 'significant_down'"
         " | x.log2_fold_change] AS log2fcs_down,\n"
-        "       experiment_ids\n"
-        "ORDER BY locus_tag ASC, group_key ASC"
+        f"       experiment_ids{tp_return}\n"
+        "ORDER BY groups_responded DESC, experiments_responded DESC,"
+        " timepoints_responded DESC, locus_tag ASC, group_key ASC"
     )
     return cypher, params
 

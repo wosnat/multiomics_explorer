@@ -303,3 +303,89 @@ class TestExperimentIdsKeepEveryGene:
             experiment_ids=[_HLI_P, _HLI_L, _HLI_S], summary=True, conn=conn)
         assert sorted(d["filtered_out"]) == ["PMM0064", "PMM1390"]
         assert d["no_expression"] == []
+
+
+# ---------------------------------------------------------------------------
+# gene_response_profile — breadth order (2d.13), timepoint grain (2d.6a),
+# paralog_aware (2d.6b). spec: docs/tool-specs/gene-response-profile-timepoint-paralog.md
+# ---------------------------------------------------------------------------
+
+_GRP_BREADTH_GENES = ["PMM1404", "PMM1390", "PMM0064", "PMM0370"]
+_GRP_NDEP = "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray"
+
+
+@pytest.mark.kg
+class TestGeneResponseProfileBreadthOrderKG:
+    def test_broadest_first(self, conn):
+        r = api.gene_response_profile(
+            locus_tags=_GRP_BREADTH_GENES, organism="MED4", conn=conn)
+        rows = r["results"]
+        assert rows[0]["locus_tag"] == "PMM1404"
+        breadth = [len(x["groups_responded"]) for x in rows]
+        assert breadth == sorted(breadth, reverse=True), breadth
+
+    def test_experiment_grain_broadest_first(self, conn):
+        r = api.gene_response_profile(
+            locus_tags=_GRP_BREADTH_GENES, organism="MED4",
+            group_by="experiment", conn=conn)
+        rows = r["results"]
+        assert rows[0]["locus_tag"] == "PMM1404"
+        breadth = [len(x["groups_responded"]) for x in rows]
+        assert breadth == sorted(breadth, reverse=True), breadth
+
+
+@pytest.mark.kg
+class TestGeneResponseProfileTimepointKG:
+    def test_pmm1390_n_deprivation_timepoints(self, conn):
+        r = api.gene_response_profile(
+            locus_tags=["PMM1390"], organism="MED4", group_by="timepoint",
+            experiment_ids=[_GRP_NDEP], conn=conn)
+        (row,) = r["results"]
+        rs = row["response_summary"]
+        keys = set(rs) | set(row["groups_tested_not_responded"]) | set(
+            row["groups_not_known"])
+        assert keys == {f"{_GRP_NDEP}|{i}" for i in range(1, 7)}
+        assert sorted(row["groups_responded"]) == sorted(
+            f"{_GRP_NDEP}|{i}" for i in range(3, 7))
+        for i in range(3, 7):
+            e = rs[f"{_GRP_NDEP}|{i}"]
+            assert e["experiments_up"] == 1 and e["timepoints_up"] == 1
+            assert e["experiment_id"] == _GRP_NDEP
+            assert e["timepoint_order"] == i
+            assert "timepoint" in e and "timepoint_hours" in e
+        for i in (1, 2):
+            e = rs[f"{_GRP_NDEP}|{i}"]
+            assert e["experiments_up"] == 0 and e["experiments_down"] == 0
+
+    def test_response_matrix_timepoint_attrs(self, conn):
+        df = response_matrix(
+            ["PMM1390"], organism="MED4", experiment_ids=[_GRP_NDEP],
+            group_by="timepoint", conn=conn)
+        tps = df.attrs["timepoints"]
+        assert f"{_GRP_NDEP}|3" in tps
+        assert tps[f"{_GRP_NDEP}|3"]["timepoint_order"] == 3
+        assert df.loc["PMM1390", f"{_GRP_NDEP}|3"] == "up"
+
+
+@pytest.mark.kg
+class TestGeneResponseProfileParalogAwareKG:
+    def test_pmm0815_paralog_reported(self, conn):
+        r = api.gene_response_profile(
+            locus_tags=["PMM0815"], organism="MED4", group_by="experiment",
+            paralog_aware=True, conn=conn)
+        (row,) = r["results"]
+        assert row["groups_paralog_reported"]
+        for gk in row["groups_paralog_reported"]:
+            assert gk not in row["response_summary"]
+            assert gk not in row["groups_tested_not_responded"]
+            assert gk not in row["groups_not_known"]
+            assert row["paralog_reported"][gk]
+        assert set(row["paralog_reported"]) == set(row["groups_paralog_reported"])
+
+    def test_default_off_no_paralog_keys(self, conn):
+        r = api.gene_response_profile(
+            locus_tags=["PMM0815"], organism="MED4", group_by="experiment",
+            conn=conn)
+        row = r["results"][0]
+        assert "groups_paralog_reported" not in row
+        assert "paralog_reported" not in row

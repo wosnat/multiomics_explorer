@@ -49,3 +49,21 @@ class TestFixtureGuards:
         )
         assert rows[0]["gene_exists"] is False
 
+    def test_no_expression_edge_has_null_time_point_order(self, conn):
+        # gene_response_profile(group_by='timepoint') keys on
+        # <experiment_id>|<time_point_order>; null orders would key as '|na'
+        # (spec gene-response-profile-timepoint-paralog §2). Live: 0.
+        rows = conn.execute_query(
+            "MATCH (:Experiment)-[r:Changes_expression_of]->() "
+            "WHERE r.time_point_order IS NULL RETURN count(r) AS n")
+        assert rows[0]["n"] == 0
+
+    def test_edge_time_point_orders_listed_on_experiment(self, conn):
+        # Envelope group_totals UNWIND Experiment.time_point_orders; an edge
+        # order missing from that list would be a response with no total.
+        rows = conn.execute_query(
+            "MATCH (e:Experiment)-[r:Changes_expression_of]->() "
+            "WHERE r.time_point_order IS NOT NULL "
+            "AND NOT r.time_point_order IN coalesce(e.time_point_orders, []) "
+            "RETURN count(r) AS n")
+        assert rows[0]["n"] == 0

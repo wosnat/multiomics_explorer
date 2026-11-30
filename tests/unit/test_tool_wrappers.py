@@ -16765,3 +16765,109 @@ class TestWarningsEnvelopeWrappers2d14:
         result = await tool_fns["kg_release_info"](mock_ctx)
         assert result.verdict == "unknown"
         assert result.warnings == []
+
+
+# ---------------------------------------------------------------------------
+# gene_response_profile — group_by='timepoint', paralog_aware
+# spec: docs/tool-specs/gene-response-profile-timepoint-paralog.md
+# ---------------------------------------------------------------------------
+
+import inspect as _inspect_grp  # noqa: E402
+import typing as _typing_grp  # noqa: E402
+
+
+def _grp_api_return(results):
+    return {
+        "organism_name": "Prochlorococcus MED4", "genes_queried": 1,
+        "genes_with_response": 1, "not_found": [], "no_expression": [],
+        "filtered_out": [], "low_signal_excluded_count": None,
+        "warnings": [], "returned": len(results), "offset": 0,
+        "truncated": False, "results": results,
+    }
+
+
+def _grp_summary_entry(**extra):
+    return {"experiments_total": 1, "experiments_tested": 1,
+            "experiments_up": 1, "experiments_down": 0,
+            "timepoints_total": 1, "timepoints_tested": 1,
+            "timepoints_up": 1, "timepoints_down": 0, **extra}
+
+
+def _grp_row(**extra):
+    return {"locus_tag": "PMM1390", "gene_name": "hli", "product": "p",
+            "gene_category": "c", "groups_responded": ["E|3"],
+            "groups_not_responded": [], "groups_tested_not_responded": [],
+            "groups_not_known": [], **extra}
+
+
+class TestGeneResponseProfileTimepointParalogWrapper:
+    def test_group_by_literal_accepts_timepoint(self, tool_fns):
+        hints = _typing_grp.get_type_hints(
+            tool_fns["gene_response_profile"], include_extras=True)
+        s = str(hints["group_by"])
+        for v in ("'treatment_type'", "'experiment'", "'timepoint'"):
+            assert v in s
+
+    def test_paralog_aware_param_default_false(self, tool_fns):
+        sig = _inspect_grp.signature(tool_fns["gene_response_profile"])
+        assert sig.parameters["paralog_aware"].default is False
+
+    @pytest.mark.asyncio
+    async def test_group_by_and_paralog_aware_forwarded(self, tool_fns, mock_ctx):
+        ret = _grp_api_return([_grp_row(response_summary={})])
+        with patch("multiomics_explorer.api.functions.gene_response_profile",
+                   return_value=ret) as m:
+            await tool_fns["gene_response_profile"](
+                mock_ctx, locus_tags=["PMM1390"], group_by="timepoint",
+                paralog_aware=True)
+        assert m.call_args.kwargs["group_by"] == "timepoint"
+        assert m.call_args.kwargs["paralog_aware"] is True
+
+    @pytest.mark.asyncio
+    async def test_new_fields_serialize(self, tool_fns, mock_ctx):
+        row = _grp_row(
+            response_summary={"E|3": _grp_summary_entry(
+                experiment_id="E", timepoint="6h", timepoint_order=3,
+                timepoint_hours=6.0)},
+            groups_paralog_reported=["E|2"],
+            paralog_reported={"E|2": ["PMM1396"]})
+        with patch("multiomics_explorer.api.functions.gene_response_profile",
+                   return_value=_grp_api_return([row])):
+            resp = await tool_fns["gene_response_profile"](
+                mock_ctx, locus_tags=["PMM1390"], group_by="timepoint",
+                paralog_aware=True)
+        d = resp.model_dump()["results"][0]
+        assert d["groups_paralog_reported"] == ["E|2"]
+        assert d["paralog_reported"] == {"E|2": ["PMM1396"]}
+        e = d["response_summary"]["E|3"]
+        assert (e["experiment_id"], e["timepoint"], e["timepoint_order"],
+                e["timepoint_hours"]) == ("E", "6h", 3, 6.0)
+
+    @pytest.mark.asyncio
+    async def test_new_fields_absent_or_none_by_default(self, tool_fns, mock_ctx):
+        row = _grp_row(response_summary={"light": _grp_summary_entry()})
+        with patch("multiomics_explorer.api.functions.gene_response_profile",
+                   return_value=_grp_api_return([row])):
+            resp = await tool_fns["gene_response_profile"](
+                mock_ctx, locus_tags=["PMM1390"])
+        d = resp.model_dump()["results"][0]
+        assert "groups_paralog_reported" not in d
+        assert "paralog_reported" not in d
+        e = d["response_summary"]["light"]
+        for f in ("experiment_id", "timepoint", "timepoint_order",
+                  "timepoint_hours"):
+            assert f not in e  # sparse: omitted, not null, off the timepoint grain
+
+    def test_models_declare_optional_fields(self, tool_fns):
+        resp = _typing_grp.get_type_hints(
+            tool_fns["gene_response_profile"])["return"]
+        row = _typing_grp.get_args(resp.model_fields["results"].annotation)[0]
+        for f in ("groups_paralog_reported", "paralog_reported"):
+            assert f in row.model_fields
+            assert not row.model_fields[f].is_required()
+        summ = _typing_grp.get_args(
+            row.model_fields["response_summary"].annotation)[1]
+        for f in ("experiment_id", "timepoint", "timepoint_order",
+                  "timepoint_hours"):
+            assert f in summ.model_fields
+            assert not summ.model_fields[f].is_required()
