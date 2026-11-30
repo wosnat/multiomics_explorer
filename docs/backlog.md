@@ -17,7 +17,7 @@ Empty.
 |---|---|---|---|
 | 2d.13 | `gene_response_profile` docs say results are "sorted by response breadth", but rows come back in locus-tag order (breadth only picks which genes make the page; the detail query ends `ORDER BY locus_tag`). Sort by breadth in the API or fix the docs. | S | hli re-check fix 2026-11-30 |
 | 2d.14 | `warnings` envelope convention (`docs://guide/conventions`: always present, `[]` when clean) is missing on 5 tools: `resolve_gene`, `search_homolog_groups`, `discussed_by_publication`, `kg_schema`, `kg_release_info`. Add an always-present `warnings` (Pydantic + API + regen). | S | hli re-check 2026-11-30 |
-| 2d.16 | `pytest -m kg tests/integration/ tests/regression/` in one process runs the machine out of memory (~40% in, 31 GB box). Find the leak / split the run (e.g. per-directory, or `pytest-xdist` with a worker cap) so the release preflight can run it. | S | hli re-check fix 2026-11-30 |
+| 2d.16 | `pytest -m kg tests/integration/ tests/regression/` in one process runs the machine out of memory (~40% in, 31 GB box). Find the leak / split the run (e.g. per-directory, or `pytest-xdist` with a worker cap) so the release preflight can run it. Workaround that passed 2026-11-30: one `pytest <file> -m kg` process per integration file. | S | hli re-check fix 2026-11-30 |
 | 2d.12 | Lint: extend `LINT_PATTERN` to catch internal review/backlog ids (`llm-review`, `carried-over`, `backlog 2b.x`) in rendered docs and public docstrings; private comments in api/functions.py and tools.py carry them today, so scope the scan or move them first. | S | de_table_qc code review 2026-11-25 |
 
 ## 3. Larger — needs a spec / design
