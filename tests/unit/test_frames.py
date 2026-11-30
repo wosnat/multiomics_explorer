@@ -699,3 +699,33 @@ class TestToDataframeCarriesWarnings:
 
     def test_missing_warnings_reads_empty(self):
         assert to_dataframe({"results": []}).attrs["warnings"] == []
+
+
+class TestDedicatedConvertersCarryWarnings:
+    """The dedicated converters keep the envelope's warnings, like to_dataframe."""
+
+    _CASES = [
+        (profile_summary_to_dataframe,
+         {"results": [{"locus_tag": "A", "gene_name": None,
+                       "response_summary": {"g": {"experiments_up": 1}}}]}),
+        (experiments_to_dataframe,
+         {"results": [{"experiment_id": "e1", "timepoints": None}]}),
+        (analyses_to_dataframe,
+         {"results": [{"analysis_id": "a1",
+                       "clusters": [{"cluster_id": "c1", "name": "n",
+                                     "member_count": 2}]}]}),
+    ]
+
+    @pytest.mark.parametrize("fn,result", _CASES)
+    def test_warnings_in_attrs(self, fn, result):
+        df = fn({**result, "warnings": ["w"]})
+        assert df.attrs["warnings"] == ["w"]
+
+    @pytest.mark.parametrize("fn,result", _CASES)
+    def test_empty_results_still_carry_warnings(self, fn, result):
+        df = fn({"results": [], "warnings": ["w"]})
+        assert df.attrs["warnings"] == ["w"]
+
+    @pytest.mark.parametrize("fn,result", _CASES)
+    def test_missing_warnings_reads_empty(self, fn, result):
+        assert fn(result).attrs["warnings"] == []

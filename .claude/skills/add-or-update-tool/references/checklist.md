@@ -405,4 +405,5 @@ Pattern: `gene_ontology_terms` (9 ontologies × batch genes).
 - `summary=True` sets `truncated=True` — signals results exist but aren't shown
 - `apoc.coll.frequencies()` returns `{item, count}` — rename to domain keys in API layer. Cannot carry multiple fields per item — use UNWIND + count(*) + collect for breakdowns that need term_id + term_name + count.
 - List-type filter params need case normalization in Python before passing to Cypher
+- Dropping `warnings`: every envelope carries `warnings: list[str]` (`[]` when clean, never absent). An `analysis/*.py` utility that returns a non-dict carries them on — `df.attrs["warnings"]` on DataFrames (on the empty path too), `.warnings` on result objects, a `"warnings"` key on dicts of frames. See `layer-rules` → Analysis utilities.
 - Summary builders that return anonymous lists (e.g. `[2, 3, 1]`) lose per-entity identity — return `[{locus_tag, count}]` instead when cross-dimension merging is needed

@@ -212,6 +212,7 @@ df = to_dataframe(list_clustering_analyses(organism="MED4"))
 ### Notes
 
 - Avoid `pd.DataFrame(result["results"])` directly — it doesn't process list/dict columns, so anything non-scalar causes downstream pain.
+- `df.attrs["warnings"]` is set on every DataFrame converter, including the dedicated `profile_summary_to_dataframe` / `experiments_to_dataframe` / `analyses_to_dataframe` called directly, and on empty results. pandas does not reliably carry `attrs` through `merge` / `concat` — read them right after the call.
 - Unrecognized nested columns (rare) get dropped with a `UserWarning`; the three known nested-content tools auto-dispatch. `list_experiments` verbose `coculture_partners` flattens to `name (role) | …`.
 
 ---

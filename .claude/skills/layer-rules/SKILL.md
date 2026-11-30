@@ -138,3 +138,13 @@ Compose API results into DataFrames. Reference docs live in
 `skills/multiomics-kg-guide/references/analysis/`. When function
 signatures, return shapes, or behavior change → update corresponding
 reference doc. Served at `docs://analysis/{name}`.
+
+**Warnings travel with every result.** API envelopes always carry
+`warnings: list[str]` (`[]` when clean). A utility that returns something
+other than the envelope dict must carry them on too, never drop them:
+DataFrames set `df.attrs["warnings"]` (`response_matrix` also sets
+`df.attrs["not_found"]`, the dropped input locus tags), result objects
+expose a `.warnings` property (`EnrichmentResult`), and dicts of frames
+add a `"warnings"` key (`gene_set_compare`). Set them on the
+empty-result path as well. Document them in the analysis md and in
+`guide/python_api.md`.

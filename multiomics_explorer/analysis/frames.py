@@ -18,6 +18,8 @@ are public for direct use, but most callers should just reach for
 
 from __future__ import annotations
 
+import functools
+
 import math
 import warnings
 from typing import Any
@@ -36,6 +38,19 @@ _LIST_DELIMITER = " | "
 # ---------------------------------------------------------------------------
 
 
+def _carries_warnings(fn):
+    """Set ``df.attrs["warnings"]`` from the result envelope on every return."""
+
+    @functools.wraps(fn)
+    def wrapper(result, *args, **kwargs):
+        df = fn(result, *args, **kwargs)
+        df.attrs["warnings"] = list(result.get("warnings") or [])
+        return df
+
+    return wrapper
+
+
+@_carries_warnings
 def profile_summary_to_dataframe(result: dict) -> pd.DataFrame:
     """Convert a ``gene_response_profile`` result to a gene × group DataFrame.
 
@@ -48,6 +63,7 @@ def profile_summary_to_dataframe(result: dict) -> pd.DataFrame:
     -------
     pd.DataFrame
         One row per gene × treatment group, with response stats as columns.
+        ``df.attrs["warnings"]`` carries the result's ``warnings`` list.
 
     Raises
     ------
@@ -79,6 +95,7 @@ def profile_summary_to_dataframe(result: dict) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+@_carries_warnings
 def experiments_to_dataframe(result: dict) -> pd.DataFrame:
     """Convert a ``list_experiments`` result to an experiment × timepoint DataFrame.
 
@@ -93,6 +110,7 @@ def experiments_to_dataframe(result: dict) -> pd.DataFrame:
         One row per experiment × timepoint. Non-time-course experiments produce
         a single row with NaN timepoint fields. Verbose ``coculture_partners``
         becomes a ``"name (role) | ..."`` string.
+        ``df.attrs["warnings"]`` carries the result's ``warnings`` list.
 
     Raises
     ------
@@ -152,6 +170,7 @@ def experiments_to_dataframe(result: dict) -> pd.DataFrame:
     return _flatten_columns(df)
 
 
+@_carries_warnings
 def analyses_to_dataframe(result: dict) -> pd.DataFrame:
     """Convert a ``list_clustering_analyses`` result to an analysis × cluster DataFrame.
 
@@ -168,6 +187,7 @@ def analyses_to_dataframe(result: dict) -> pd.DataFrame:
         ``cluster_name``, ``cluster_member_count``. Verbose cluster columns
         (when present): ``cluster_functional_description``,
         ``cluster_expression_dynamics``, ``cluster_temporal_pattern``.
+        ``df.attrs["warnings"]`` carries the result's ``warnings`` list.
 
     Raises
     ------
