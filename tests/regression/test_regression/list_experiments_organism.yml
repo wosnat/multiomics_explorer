@@ -156,16 +156,17 @@ rows:
   coculture_partner:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
-  control_timing: matched
+  control_timing: mixed
   data_caveats: []
   data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  design_notes: 'Matched by growth state, not by sampling day: the axenic MED4 control
-    came from a separate repeat experiment sampled on days 7 and 14 to match axenic
-    MED4 growth dynamics (Methods p. 14). day 11: coculture day 11 vs axenic day 7
-    (both exponential). day 18: coculture day 18 vs axenic day 14 (death, axenic MED4
-    lost viability around day 11).'
+  design_notes: 'The axenic MED4 control came from a separate repeat experiment sampled
+    on days 7 and 14 to match axenic MED4 growth dynamics (Methods p. 14). day 11
+    is matched by growth state: coculture day 11 vs axenic day 7, both exponential.
+    day 18 is not: coculture day 18 (nutrient limited) vs axenic day 14 (death, axenic
+    MED4 lost viability around day 11), so it compares a living culture with a dying
+    one.'
   distinct_gene_count: 1849
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)

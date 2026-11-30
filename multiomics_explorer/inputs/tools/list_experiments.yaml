@@ -52,9 +52,9 @@ examples:
           ...
         ],
         "by_control_timing": [
-          {"control_timing": "matched", "count": 167},
+          {"control_timing": "matched", "count": 166},
           {"control_timing": "baseline", "count": 22},
-          {"control_timing": "mixed", "count": 4}
+          {"control_timing": "mixed", "count": 5}
         ],
         "by_cluster_type": [
           {"cluster_type": "time_course", "count": 8},
@@ -126,12 +126,12 @@ examples:
     response: |
       {
         "total_entries": 340,
-        "total_matching": 26,
+        "total_matching": 27,
         "returned": 0,
         "offset": 0,
         "truncated": true,
         "by_organism": [
-          {"organism_name": "Prochlorococcus MED4", "count": 8},
+          {"organism_name": "Prochlorococcus MED4", "count": 9},
           {"organism_name": "Alteromonas macleodii HOT1A3", "count": 4},
           {"organism_name": "Synechococcus WH7803", "count": 3},
           ...
@@ -139,44 +139,44 @@ examples:
         "...": "9 empty fields omitted",
         "by_treatment_type": [
           {"treatment_type": "nitrogen", "count": 9},
+          {"treatment_type": "coculture", "count": 5},
           {"treatment_type": "growth_phase", "count": 5},
-          {"treatment_type": "coculture", "count": 4},
           ...
         ],
         "by_background_factors": [
-          {"background_factor": "light", "count": 24},
+          {"background_factor": "light", "count": 25},
           {"background_factor": "axenic", "count": 14},
           {"background_factor": "coculture", "count": 6}
         ],
         "by_omics_type": [
-          {"omics_type": "RNASEQ", "count": 10},
+          {"omics_type": "RNASEQ", "count": 11},
           {"omics_type": "MICROARRAY", "count": 7},
           {"omics_type": "EXOPROTEOMICS", "count": 5},
           ...
         ],
         "by_publication": [
-          {"publication_doi": "10.1101/2025.11.24.690089", "count": 8},
+          {"publication_doi": "10.1101/2025.11.24.690089", "count": 9},
           {"publication_doi": "10.1111/1462-2920.14012", "count": 4},
           {"publication_doi": "10.1038/ismej.2011.49", "count": 3},
           ...
         ],
         "by_publication_truncated": true,
         "by_table_scope": [
-          {"table_scope": "all_detected_genes", "count": 17},
+          {"table_scope": "all_detected_genes", "count": 18},
           {"table_scope": "filtered_subset", "count": 4},
           {"table_scope": "significant_any_timepoint", "count": 3},
           ...
         ],
-        "by_control_timing": [{"control_timing": "baseline", "count": 22}, {"control_timing": "mixed", "count": 4}],
+        "by_control_timing": [{"control_timing": "baseline", "count": 22}, {"control_timing": "mixed", "count": 5}],
         "by_cluster_type": [{"cluster_type": "time_course", "count": 6}],
         "by_growth_phase": [
-          {"growth_phase": "nutrient_limited", "count": 12},
+          {"growth_phase": "nutrient_limited", "count": 13},
+          {"growth_phase": "exponential", "count": 5},
           {"growth_phase": "acclimated_steady_state", "count": 4},
-          {"growth_phase": "exponential", "count": 4},
           ...
         ],
-        "by_compartment": [{"compartment": "whole_cell", "count": 21}, {"compartment": "exoproteome", "count": 5}],
-        "by_coculture_role": [{"coculture_role": "background", "count": 6}, {"coculture_role": "treatment", "count": 6}],
+        "by_compartment": [{"compartment": "whole_cell", "count": 22}, {"compartment": "exoproteome", "count": 5}],
+        "by_coculture_role": [{"coculture_role": "treatment", "count": 7}, {"coculture_role": "background", "count": 6}],
         "by_data_caveat": [
           {"data_caveat": "fold_change_inflated_at_low_counts", "count": 1},
           {"data_caveat": "no_biological_replicates", "count": 1}
@@ -185,9 +185,9 @@ examples:
           {"fold_change_provenance": "sign_reversed_by_kg", "count": 2},
           {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 1}
         ],
-        "by_fold_change_type": [{"fold_change_type": "log2", "count": 21}, {"fold_change_type": "signed_linear", "count": 5}],
+        "by_fold_change_type": [{"fold_change_type": "log2", "count": 22}, {"fold_change_type": "signed_linear", "count": 5}],
         "unreviewed_count": 0,
-        "time_course_count": 17,
+        "time_course_count": 18,
         "not_found": [],
         "results": []
       }

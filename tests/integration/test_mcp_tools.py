@@ -5167,7 +5167,10 @@ class TestMetaboliteStereoHintKG:
 # KG 2026-10-18T07:51Z: control_timing CV {matched 151, baseline 18,
 # mixed 4}; design_notes sparse on 138 experiments.
 # ---------------------------------------------------------------------------
-_CT_E7 = "10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq"
+# 2026-11-29T22:52Z: the MED4-profiled Weissberg 2025 table moved matched ->
+# mixed (day 18 compares a living coculture with a dying axenic control);
+# the exemplar is now its HOT1A3-profiled sibling (matched, same-day arms).
+_CT_E7 = "10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq"
 
 
 @pytest.mark.kg
@@ -5176,19 +5179,21 @@ class TestControlTimingSurface:
     def test_list_experiments_baseline_mixed_count(self, conn):
         out = api.list_experiments(
             control_timing=["baseline", "mixed"], summary=True, conn=conn)
-        assert out["total_matching"] == 26  # +4 baseline 2026-10-31: Tetu 2009, Koch 2019 x2, Oleza 2015b
+        # +4 baseline 2026-10-31: Tetu 2009, Koch 2019 x2, Oleza 2015b;
+        # +1 mixed 2026-11-29T22:52Z: Weissberg 2025 MED4 coculture vs axenic.
+        assert out["total_matching"] == 27
         counts = {b["control_timing"]: b["count"]
                   for b in out["by_control_timing"]}
-        assert counts == {"baseline": 22, "mixed": 4}
+        assert counts == {"baseline": 22, "mixed": 5}
         assert out["warnings"] == []
 
     def test_list_experiments_rows_match_filter(self, conn):
         out = api.list_experiments(
             control_timing=["baseline", "mixed"], limit=50, conn=conn)
-        assert out["returned"] == 26
+        assert out["returned"] == 27
         for r in out["results"]:
             assert r["control_timing"] in ("baseline", "mixed")
-            # every non-matched experiment carries design_notes (18 + 4)
+            # every non-matched experiment carries design_notes (22 + 5)
             assert r.get("design_notes")
 
     def test_e7_matched_with_design_notes(self, conn):

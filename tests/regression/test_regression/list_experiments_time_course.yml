@@ -700,16 +700,17 @@ rows:
   coculture_partner:
   - Alteromonas macleodii HOT1A3
   compartment: whole_cell
-  control_timing: matched
+  control_timing: mixed
   data_caveats: []
   data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  design_notes: 'Matched by growth state, not by sampling day: the axenic MED4 control
-    came from a separate repeat experiment sampled on days 7 and 14 to match axenic
-    MED4 growth dynamics (Methods p. 14). day 11: coculture day 11 vs axenic day 7
-    (both exponential). day 18: coculture day 18 vs axenic day 14 (death, axenic MED4
-    lost viability around day 11).'
+  design_notes: 'The axenic MED4 control came from a separate repeat experiment sampled
+    on days 7 and 14 to match axenic MED4 growth dynamics (Methods p. 14). day 11
+    is matched by growth state: coculture day 11 vs axenic day 7, both exponential.
+    day 18 is not: coculture day 18 (nutrient limited) vs axenic day 14 (death, axenic
+    MED4 lost viability around day 11), so it compares a living culture with a dying
+    one.'
   distinct_gene_count: 1849
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
@@ -2244,8 +2245,8 @@ rows:
     at the same times at every timepoint.
   distinct_gene_count: 1954
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_axenic
-  experiment_name: NATL2A Extended darkness vs 13:11 diel light:dark cycle control
-    (RNASEQ)
+  experiment_name: Axenic NATL2A Extended darkness vs 13:11 diel light:dark cycle
+    control (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
   gene_count: 5862
@@ -2316,8 +2317,8 @@ rows:
     at the same times at every timepoint.
   distinct_gene_count: 1954
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_coculture
-  experiment_name: NATL2A Extended darkness vs 13:11 diel light:dark cycle control
-    (RNASEQ)
+  experiment_name: NATL2A in coculture with MIT1002, Extended darkness vs 13:11 diel
+    light:dark cycle control (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
   gene_count: 5862
@@ -3198,7 +3199,7 @@ rows:
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
-  data_caveats_reviewed_on: '2026-11-19'
+  data_caveats_reviewed_on: '2026-11-30'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Uninfected control cultures were sampled at every timepoint ("2-5
@@ -3311,7 +3312,7 @@ rows:
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
-  data_caveats_reviewed_on: '2026-11-19'
+  data_caveats_reviewed_on: '2026-11-30'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Uninfected control cultures were sampled at every timepoint ("2-5
@@ -3494,7 +3495,7 @@ rows:
   compartment: whole_cell
   control_timing: matched
   data_caveats: []
-  data_caveats_reviewed_on: '2026-11-19'
+  data_caveats_reviewed_on: '2026-11-30'
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: Uninfected control cultures were sampled at every timepoint ("2-5

@@ -91,7 +91,7 @@ rows:
   - light
   coculture_partner:
   - Alteromonas macleodii HOT1A3
-  control_timing: matched
+  control_timing: mixed
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
   expression_status: significant_down
@@ -439,7 +439,7 @@ rows:
   - light
   coculture_partner:
   - Alteromonas macleodii HOT1A3
-  control_timing: matched
+  control_timing: mixed
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   experiment_name: MED4 Coculture with Alteromonas HOT1A3 vs Axenic (RNASEQ)
   expression_status: not_significant

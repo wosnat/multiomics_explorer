@@ -147,13 +147,17 @@ results:
   - axenic
   - diel
   cluster_expression_dynamics: peaks mid-day
-  cluster_functional_description: Enriched for cytochrome b6/f (3/7 genes, p=0.0059)
-    and photosystem II genes (8/22 genes, p=3.70E-08).
+  cluster_functional_description: Enriched for cytochrome b6/f (3/7 genes, FDR 0.0059)
+    and photosystem II (8/22 genes, FDR 3.70E-08) genes (Table 1). Includes the PSII
+    reaction-centre genes psbA (D1), psbD (D2), psbC (CP43) and psbF, which co-vary
+    with light intensity with maxima at mid-day.
   cluster_id: cluster:journal.pone.0005135:med4_diel_clusters:3
   cluster_method: Soft clustering (Mfuzz, c=16, m=1.25)
   cluster_name: Prochlorococcus cluster 3 (cytochrome b6/f and photosystem II)
-  cluster_temporal_pattern: Genes peak in expression near 12.5 hours after onset of
-    dark with 24h periodicity.
+  cluster_temporal_pattern: 'Mean peak expression at 12.5 h (about 12:30, plus or
+    minus 0.8 h), with 24 h periodicity (Table 1). Table 1 times are clock hours on
+    the 14:10 cycle: h = 0 is midnight, 4 h after the onset of dark; dawn is 06:00
+    and dusk 20:00.'
   cluster_type: diel
   experimental_context: Axenic Prochlorococcus MED4 in Sargasso Seawater-based Pro99
     medium (10 mM HEPES pH 7.5) at 24C; 14:10 L:D cycle with gradual dawn/dusk transitions;

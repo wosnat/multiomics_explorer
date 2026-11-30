@@ -13155,7 +13155,7 @@ results:
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Vitamins
 - evidence: curated
   gene_category: Stress response and adaptation
-  gene_name: hli6
+  gene_name: hli13
   is_informative: true
   level: 1
   locus_tag: PMM1317

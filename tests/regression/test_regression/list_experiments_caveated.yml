@@ -393,8 +393,8 @@ rows:
   design_notes: null
   distinct_gene_count: 2267
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_mit9313_rnaseq_inoc_05e6
-  experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth
-    conditions (RNASEQ)
+  experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 (0.5x10^6 cells/ml inoculum)
+    vs Pro99 medium growth conditions (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
   gene_count: 2267
@@ -447,8 +447,8 @@ rows:
   design_notes: null
   distinct_gene_count: 2268
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_mit9313_rnaseq_inoc_5e6
-  experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 vs Pro99 medium growth
-    conditions (RNASEQ)
+  experiment_name: MIT9313 Coculture with Alteromonas HOT1A3 (5x10^6 cells/ml inoculum)
+    vs Pro99 medium growth conditions (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
   gene_count: 2268
@@ -506,8 +506,8 @@ rows:
     at the same times at every timepoint.
   distinct_gene_count: 1954
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_axenic
-  experiment_name: NATL2A Extended darkness vs 13:11 diel light:dark cycle control
-    (RNASEQ)
+  experiment_name: Axenic NATL2A Extended darkness vs 13:11 diel light:dark cycle
+    control (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
   gene_count: 5862

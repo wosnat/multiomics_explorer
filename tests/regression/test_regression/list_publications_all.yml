@@ -1395,7 +1395,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 20
+  discussed_gene_count: 22
   discussed_pathway_count: 5
   doi: 10.1371/journal.pone.0165375
   experiment_count: 4
@@ -2164,7 +2164,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 84
+  discussed_gene_count: 85
   discussed_pathway_count: 14
   doi: 10.1371/journal.pone.0005135
   experiment_count: 1
@@ -2347,7 +2347,7 @@ rows:
   - whole_cell
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  discussed_gene_count: 46
+  discussed_gene_count: 51
   discussed_pathway_count: 5
   doi: 10.1128/JB.01097-06
   experiment_count: 6

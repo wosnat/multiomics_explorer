@@ -55,7 +55,7 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
-- control_timing: matched
+- control_timing: mixed
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   expression_status: significant_down
   gene_name: dnaN

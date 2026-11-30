@@ -347,7 +347,7 @@ rows:
   - Alteromonas macleodii HOT1A3
   consensus_gene_name: psbB
   consensus_product: photosystem II chlorophyll-binding protein CP47
-  control_timing: matched
+  control_timing: mixed
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   genes_with_expression: 1
   group_id: cyanorak:CK_00000570
@@ -367,7 +367,7 @@ rows:
   - Alteromonas macleodii HOT1A3
   consensus_gene_name: psbB
   consensus_product: photosystem II chlorophyll-binding protein CP47
-  control_timing: matched
+  control_timing: mixed
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   genes_with_expression: 1
   group_id: cyanorak:CK_00000570

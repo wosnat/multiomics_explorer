@@ -23,9 +23,9 @@ rows:
   - '{''count'': 3, ''item'': ''extracellular''}'
   - '{''count'': 305, ''item'': ''whole_cell''}'
   by_control_timing:
-  - '{''count'': 167, ''item'': ''matched''}'
+  - '{''count'': 166, ''item'': ''matched''}'
   - '{''count'': 22, ''item'': ''baseline''}'
-  - '{''count'': 4, ''item'': ''mixed''}'
+  - '{''count'': 5, ''item'': ''mixed''}'
   by_data_caveat:
   - '{''count'': 1, ''item'': ''comparison_direction_unclear''}'
   - '{''count'': 1, ''item'': ''no_biological_replicates''}'

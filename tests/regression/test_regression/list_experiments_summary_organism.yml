@@ -20,8 +20,8 @@ rows:
   - '{''count'': 2, ''item'': ''vesicle''}'
   - '{''count'': 43, ''item'': ''whole_cell''}'
   by_control_timing:
-  - '{''count'': 2, ''item'': ''mixed''}'
-  - '{''count'': 29, ''item'': ''matched''}'
+  - '{''count'': 28, ''item'': ''matched''}'
+  - '{''count'': 3, ''item'': ''mixed''}'
   - '{''count'': 6, ''item'': ''baseline''}'
   by_data_caveat:
   - '{''count'': 1, ''item'': ''comparison_direction_unclear''}'
