@@ -18,8 +18,9 @@ transfer, InterProScan and UniProt (`sources[]`), merged into one edge
 per (gene, term) with compact `evidence` — `curated` or `family_inferred`
 — and an `evidence_score` in [0, 1]; rung semantics in
 `docs://analysis/annotation_evidence`. Live on this edge type: any edge
-with a UniProt or Cyanorak source reads `curated`; eggNOG-only and
-InterProScan-only edges read `family_inferred`. Edges are
+with a Cyanorak source reads `curated`; eggNOG-only, InterProScan-only
+and UniProt-only edges (UniProt here is unreviewed TrEMBL, whose EC comes
+from automatic rules) read `family_inferred`. Edges are
 propagated up the
 hierarchy: a gene with `ec:1.1.1.1` counts toward `ec:1.1.1.-`,
 `ec:1.1.-.-` and `ec:1.-.-.-`. EC is also the entry point to the
@@ -93,8 +94,7 @@ Vocabulary snapshot (build time):
 
 Level 3 (full EC) is the interpretable unit for "which enzymes does this
 organism carry"; levels 0-2 are useful for enrichment when full numbers
-are too sparse. `curated` is a reference assertion (`uniprot` /
-`cyanorak`); an eggNOG-only transfer reads `family_inferred` — rank by
+are too sparse. `curated` is a reference assertion (`cyanorak`); an eggNOG-only transfer reads `family_inferred` — rank by
 `evidence_score` when two sources disagree on the fourth field. An EC number without a KEGG `Reaction` in
 the chemistry layer is still a valid annotation; the reaction layer is a
 subset of EC space.

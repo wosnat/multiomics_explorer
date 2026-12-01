@@ -1,8 +1,6 @@
 by_call_class: []
 by_evidence:
-- count: 1
-  evidence: curated
-- count: 1
+- count: 2
   evidence: family_inferred
 by_ontology:
 - gene_count: 2
@@ -33,8 +31,8 @@ by_term:
 by_tier: []
 case_id: gene_ontology_terms_mixed_organisms
 evidence_score_stats:
-  max: 0.667
-  median: 0.5
+  max: 0.333
+  median: 0.333
   min: 0.333
   n_null: 0
 filters_applied: {}
@@ -42,7 +40,7 @@ no_terms: []
 not_found: []
 offset: 0
 results:
-- evidence: curated
+- evidence: family_inferred
   is_informative: true
   level: 7
   locus_tag: PMM0001

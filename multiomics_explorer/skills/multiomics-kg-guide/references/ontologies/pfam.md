@@ -20,8 +20,9 @@ match — the native Pfam rung), `curated` or `family_inferred`, with an `eviden
 `docs://analysis/annotation_evidence`. Live on this edge type:
 InterProScan-only and eggNOG+InterProScan edges read `signature` (the
 HMM hit is kept even when eggNOG agrees); eggNOG-only edges read
-`family_inferred` (a minority); any edge with a `cyanorak` or `uniprot` source
-reads `curated`. Clan membership is a term-side edge
+`family_inferred` (a minority); any edge with a `cyanorak` source
+reads `curated`; a UniProt record adds no curation (its Pfam xref is
+InterPro's own HMM hit), so UniProt-backed edges read `signature`. Clan membership is a term-side edge
 (`Pfam_in_pfam_clan`), so a gene's clan count is a rollup of its
 domain hits. Pfam entries also bridge *out* to InterPro
 (`Pfam_in_interpro_entry`, membership) — the InterPro entry that
@@ -95,7 +96,7 @@ more conserved than whole-protein orthology. Level 1 (domains) is the
 enrichment unit; clan level (0) is coarse but robust when domain sets are
 sparse. Rank a gene's competing domain hits by `evidence_score`;
 `signature` means an HMM threshold was passed, `curated` a
-`cyanorak` / `uniprot` confirmation, and `family_inferred` an eggNOG-only
+`cyanorak` confirmation, and `family_inferred` an eggNOG-only
 transfer with no HMM hit of its own. For the *integrated* view of a domain
 (which InterPro entry, which GO terms it implies) follow `links_out` to
 `interpro`.

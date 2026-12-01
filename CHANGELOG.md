@@ -71,6 +71,8 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - MED4 hli genes are named hli1–hli22 as in the papers, one number per gene.
   - EC numbers that Expasy split now map to the successors' common class (e.g. `1.11.1.15` → `1.11.1.-`); 803 genes change EC sets.
   - Clustering analyses count only genes loaded into their clusters, lower on 12 of 26 analyses.
+  - UniProt is no longer a curated annotation source: every loaded UniProt entry is unreviewed (TrEMBL), so GO / EC / Pfam calls backed only by UniProt read `family_inferred` (Pfam: `signature`) and `evidence_score` drops on them; `curated` now means NCBI or Cyanorak. No Swiss-Prot entry is loaded yet.
+  - 23 experiments from 8 papers that mark significance with asterisks say in `data_notes` that `adjusted_p_value` is a stand-in for the mark; filter on `significant` / `expression_status` there (`docs://analysis/expression`).
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed

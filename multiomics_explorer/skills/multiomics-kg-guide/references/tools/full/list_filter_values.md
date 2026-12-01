@@ -440,7 +440,7 @@ list_filter_values(filter_type="evidence")
         "Gene_located_in_cellular_component",
         ...
       ],
-      "description": "assigned by a human curator or a curated reference annotation (Cyanorak, UniProt, NCBI); stronges..."
+      "description": "assigned by a human curator or a curated reference annotation (Cyanorak, NCBI); strongest rung"
     },
     {
       "value": "family_inferred",

@@ -152,10 +152,11 @@ gene_ontology_terms(locus_tags=["PMM0001"], organism="MED4", ontology="go_bp")
   "truncated": false,
   "not_found": [],
   "...": "8 empty fields omitted",
+  "by_organism": [{"organism_name": "Prochlorococcus MED4", "gene_count": 1}],
   "trust_axes": {"go_bp": ["sources", "evidence", "evidence_score"]},
-  "by_evidence": [{"evidence": "curated", "count": 1}],
+  "by_evidence": [{"evidence": "family_inferred", "count": 1}],
   "by_sources": [{"source": "uniprot", "count": 1}],
-  "evidence_score_stats": {"min": 0.667, "median": 0.667, "max": 0.667, "n_null": 0},
+  "evidence_score_stats": {"min": 0.333, "median": 0.333, "max": 0.333, "n_null": 0},
   "results": [
     {
       "locus_tag": "PMM0001",
@@ -163,7 +164,7 @@ gene_ontology_terms(locus_tags=["PMM0001"], organism="MED4", ontology="go_bp")
       "term_name": "DNA strand elongation involved in DNA replication",
       "level": 7,
       "is_informative": true,
-      "evidence": "curated"
+      "evidence": "family_inferred"
     }
   ]
 }
@@ -223,6 +224,7 @@ gene_ontology_terms(locus_tags=["PMM0584", "PMM1322"], organism="MED4", ontology
   "truncated": false,
   "not_found": [],
   "...": "8 empty fields omitted",
+  "by_organism": [{"organism_name": "Prochlorococcus MED4", "gene_count": 2}],
   "trust_axes": {"cazy": ["sources", "evidence", "evidence_score"]},
   "by_evidence": [{"evidence": "family_inferred", "count": 4}],
   "by_sources": [{"source": "eggnog", "count": 4}, {"source": "interproscan", "count": 2}],
@@ -307,6 +309,7 @@ gene_ontology_terms(locus_tags=["PMM0392"], organism="MED4", ontology=["tcdb", "
   "truncated": false,
   "not_found": [],
   "...": "6 empty fields omitted",
+  "by_organism": [{"organism_name": "Prochlorococcus MED4", "gene_count": 1}],
   "trust_axes": {"tcdb": ["sources", "evidence", "tier"], "merops": ["sources", "evidence", "evidence_score", ...]},
   "by_evidence": [{"evidence": "family_inferred", "count": 7}],
   "by_tier": [{"tier": "null", "count": 7}],
@@ -400,6 +403,7 @@ gene_ontology_terms(locus_tags=["MIT1002_03660"], organism="MIT1002", ontology=[
   "truncated": false,
   "not_found": [],
   "...": "6 empty fields omitted",
+  "by_organism": [{"organism_name": "Alteromonas macleodii MIT1002", "gene_count": 1}],
   "trust_axes": {"merops": ["sources", "evidence", "evidence_score", ...]},
   "by_evidence": [{"evidence": "homology", "count": 1}],
   "by_tier": [{"tier": 2, "count": 1}],
@@ -477,6 +481,7 @@ gene_ontology_terms(locus_tags=["PMM0392"], organism="MED4", ontology=["tcdb", "
   "truncated": false,
   "not_found": [],
   "...": "4 empty fields omitted (no_terms, by_call_class, evidence_score_stats, evidence_score_signals)",
+  "by_organism": [{"organism_name": "Prochlorococcus MED4", "gene_count": 1}],
   "trust_axes": {"tcdb": ["sources", "evidence", "tier"]},
   "by_evidence": [{"evidence": "family_inferred", "count": 7}],
   "by_tier": [{"tier": "null", "count": 7}],
@@ -569,6 +574,7 @@ gene_ontology_terms(locus_tags=["PMM0001"], organism="Prochlorococcus MED4", ont
   "truncated": false,
   "not_found": [],
   "...": "8 empty fields omitted",
+  "by_organism": [{"organism_name": "Prochlorococcus MED4", "gene_count": 1}],
   "trust_axes": {"kegg": ["sources", "evidence"]},
   "by_evidence": [{"evidence": "family_inferred", "count": 1}],
   "by_sources": [{"source": "eggnog", "count": 1}],
@@ -632,6 +638,7 @@ gene_ontology_terms(locus_tags=["PMM0006", "PMM0296"], ontology="signal_peptide_
   "truncated": false,
   "not_found": [],
   "...": "10 empty fields omitted",
+  "by_organism": [{"organism_name": "Prochlorococcus MED4", "gene_count": 2}],
   "trust_axes": {"signal_peptide_type": []},
   "evidence_score_stats": {"min": null, "median": null, "max": null, "n_null": 0},
   "results": [

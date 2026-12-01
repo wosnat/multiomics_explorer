@@ -19,7 +19,8 @@ merged into one edge per (gene, term) with `sources[]`, a compact
 `evidence_score` in [0, 1] — rung semantics in
 `docs://analysis/annotation_evidence`. Live on this edge type: eggNOG-only
 edges read `family_inferred` (about 40% of the branch); curated sources
-read `curated` (the largest rung on this branch); InterProScan-only edges
+(`cyanorak` / `ncbi`) read `curated` (the largest rung on this branch);
+UniProt-only edges (unreviewed TrEMBL) read `family_inferred`; InterProScan-only edges
 read `domain_inferred` or `family_inferred`.
 Molecular function is the branch where `domain_inferred` is most common,
 because a Pfam/InterPro domain maps naturally onto an activity (a kinase
@@ -89,7 +90,7 @@ nothing about pathway context — pair them with `go_bp`, KEGG or EC when the
 question is "which pathway". `domain_inferred` edges are common and often
 correct but broad (`ATP binding` on every P-loop protein); rank by
 `evidence_score`; `curated` is backed by a reference source
-(`cyanorak` / `uniprot` / `ncbi`), an eggNOG-only transfer reads
+(`cyanorak` / `ncbi`; UniProt is unreviewed TrEMBL and does not count), an eggNOG-only transfer reads
 `family_inferred`. For enrichment, level 3-5 is the
 usual working range — check `ontology_landscape` first.
 Transporter-activity terms that GO defines with a substrate (a few

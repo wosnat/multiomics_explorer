@@ -99,7 +99,7 @@ surface (`min_evidence_score`).
 
 | Rung | Intended meaning |
 |---|---|
-| `curated` | Asserted by a reference annotation (UniProt / NCBI / Cyanorak curation). |
+| `curated` | Asserted by a reference annotation (NCBI / Cyanorak curation). |
 | `signature` | A profile-HMM / signature hit from InterProScan on a family-level model (Pfam). |
 | `homology` | A sequence-similarity call with an explicit hit (TCDB / MEROPS diamond). |
 | `family_inferred` | Transferred from an ortholog family (eggNOG KO / COG / TCDB transfer, NCBIfam equivalog → TIGR role). |
@@ -110,7 +110,10 @@ across ontologies compare only with the live caveat below in mind.
 
 **Live state (current build).** The rung is derived from `sources` at KG
 build time, uniformly across every edge type: any curated source (`cyanorak`,
-`uniprot`, `ncbi`) ⇒ `curated`; an `eggnog` source with no curated source ⇒
+`ncbi`) ⇒ `curated`; `uniprot` is not curated — every loaded UniProt entry is
+unreviewed TrEMBL (automatic GO / EC, Pfam xref = InterPro's HMM hit), so a
+UniProt-only edge reads `family_inferred` (`signature` on Pfam), though UniProt
+still counts toward `evidence_score` agreement; an `eggnog` source with no curated source ⇒
 `family_inferred` (an orthology transfer — GO-BP ~776k edges, GO-MF ~311k,
 GO-CC ~209k, EC ~23k, Pfam ~52k, CAZy ~2k are eggNOG-only); InterProScan-only
 ⇒ the recorded signature strength (`signature` on Pfam, `family_inferred` /

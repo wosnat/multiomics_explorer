@@ -21,8 +21,8 @@ compact `evidence` rung (`curated` / `family_inferred` /
 rewards agreement between sources; the rung semantics are defined once
 in `docs://analysis/annotation_evidence`. On this edge type the live
 mapping is: eggNOG-only edges read `family_inferred` (the bulk of the
-edges, about three quarters), curated sources (`cyanorak` / `ncbi` / `uniprot`) read
-`curated`, and InterProScan-only edges read `family_inferred` or
+edges, about three quarters), curated sources (`cyanorak` / `ncbi`) read
+`curated`, UniProt-only edges (unreviewed TrEMBL) read `family_inferred`, and InterProScan-only edges read `family_inferred` or
 `domain_inferred`.
 Annotation is propagated: a gene annotated to a specific term counts
 toward every ancestor through `is_a` and `part_of`.
@@ -89,7 +89,8 @@ Vocabulary snapshot (build time):
 
 ## Interpretation
 
-`curated` means a reference source (`cyanorak` / `ncbi` / `uniprot`);
+`curated` means a reference source (`cyanorak` / `ncbi`; UniProt here is
+unreviewed TrEMBL and does not count);
 an eggNOG orthology transfer reads `family_inferred` with
 `evidence_score` 0.333, so rank by `evidence_score` when two annotations
 of one gene compete. Use `evidence_score` to *rank* competing annotations of one

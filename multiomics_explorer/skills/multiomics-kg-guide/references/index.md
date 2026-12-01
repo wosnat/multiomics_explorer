@@ -70,7 +70,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_details/full` — ~2258 tok
 - `docs://tools/gene_homologs/full` — ~2068 tok
 - `docs://tools/gene_neighbors/full` — ~3354 tok
-- `docs://tools/gene_ontology_terms/full` — ~9609 tok
+- `docs://tools/gene_ontology_terms/full` — ~9754 tok
 - `docs://tools/gene_overview/full` — ~9799 tok
 - `docs://tools/gene_response_profile/full` — ~7448 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
@@ -79,7 +79,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/genes_by_homolog_group/full` — ~2581 tok
 - `docs://tools/genes_by_metabolite/full` — ~11102 tok
 - `docs://tools/genes_by_numeric_metric/full` — ~6348 tok
-- `docs://tools/genes_by_ontology/full` — ~14810 tok
+- `docs://tools/genes_by_ontology/full` — ~14821 tok
 - `docs://tools/genes_in_cluster/full` — ~1987 tok
 - `docs://tools/kegg_module_completeness/full` — ~5712 tok
 - `docs://tools/kg_release_info/full` — ~2397 tok
@@ -87,7 +87,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/list_clustering_analyses/full` — ~2451 tok
 - `docs://tools/list_derived_metrics/full` — ~3519 tok
 - `docs://tools/list_experiments/full` — ~10947 tok
-- `docs://tools/list_filter_values/full` — ~7867 tok
+- `docs://tools/list_filter_values/full` — ~7866 tok
 - `docs://tools/list_metabolite_assays/full` — ~3667 tok
 - `docs://tools/list_metabolites/full` — ~12595 tok
 - `docs://tools/list_organisms/full` — ~15924 tok
@@ -105,7 +105,7 @@ Append /full for the complete page — all worked examples + full response forma
 
 ## Analysis
 
-- `docs://analysis/annotation_evidence` — ~7650 tok — Read before trusting, filtering or ranking gene→term annotations: evidence…
+- `docs://analysis/annotation_evidence` — ~7711 tok — Read before trusting, filtering or ranking gene→term annotations: evidence…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes): discover…
 - `docs://analysis/enrichment` — ~8094 tok — Read before pathway_enrichment / cluster_enrichment: building blocks…
 - `docs://analysis/expression` — ~5101 tok — Read for DE questions: the DE tool family, plus response_matrix /…
@@ -119,17 +119,17 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://ontologies/cazy` — ~1815 tok
 - `docs://ontologies/cog_category` — ~1440 tok
 - `docs://ontologies/cyanorak_role` — ~1768 tok
-- `docs://ontologies/ec` — ~2041 tok
-- `docs://ontologies/go_bp` — ~2259 tok
-- `docs://ontologies/go_cc` — ~1774 tok
-- `docs://ontologies/go_mf` — ~2108 tok
+- `docs://ontologies/ec` — ~2057 tok
+- `docs://ontologies/go_bp` — ~2282 tok
+- `docs://ontologies/go_cc` — ~1796 tok
+- `docs://ontologies/go_mf` — ~2138 tok
 - `docs://ontologies/index` — ~1303 tok — One page per supported ontology — what it is, how genes get annotated…
 - `docs://ontologies/interpro` — ~2434 tok
 - `docs://ontologies/kegg` — ~2420 tok
 - `docs://ontologies/kegg_module` — ~2523 tok
 - `docs://ontologies/merops` — ~2673 tok
 - `docs://ontologies/ncbifam` — ~2362 tok
-- `docs://ontologies/pfam` — ~1995 tok
+- `docs://ontologies/pfam` — ~2018 tok
 - `docs://ontologies/signal_peptide_type` — ~1488 tok
 - `docs://ontologies/subcellular_localization` — ~1510 tok
 - `docs://ontologies/tcdb` — ~3611 tok

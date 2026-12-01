@@ -18,7 +18,8 @@ merged into one edge per (gene, term) with `sources[]`, compact `evidence`
 (`curated` / `family_inferred` / `domain_inferred`) and `evidence_score`;
 rung semantics in `docs://analysis/annotation_evidence`. Live on this
 edge type: eggNOG-only edges read `family_inferred` (the majority,
-about 60%), curated sources read `curated`, InterProScan-only edges read
+about 60%), curated sources (`cyanorak` / `ncbi`) read `curated`, UniProt-only edges
+(unreviewed TrEMBL) read `family_inferred`, InterProScan-only edges read
 `family_inferred` or `domain_inferred`.
 
 ## Identifier form

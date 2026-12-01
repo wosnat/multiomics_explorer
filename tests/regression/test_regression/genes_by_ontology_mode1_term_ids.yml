@@ -13,8 +13,10 @@ by_category:
 - category: Regulatory functions
   count: 1
 by_evidence:
-- count: 30
+- count: 24
   evidence: curated
+- count: 6
+  evidence: family_inferred
 by_level:
 - level: 6
   n_genes: 30
@@ -26,14 +28,14 @@ by_organism:
   row_count: 30
   term_count: 1
 by_sources:
-- count: 18
+- count: 20
   source: cyanorak
-- count: 13
-  source: uniprot
 - count: 11
   source: interproscan
 - count: 11
   source: ncbi
+- count: 11
+  source: uniprot
 - count: 5
   source: eggnog
 by_tcdb_call: []
@@ -42,7 +44,7 @@ case_id: genes_by_ontology_mode1_term_ids
 evidence_score_stats:
   max: 1.0
   median: 0.8335
-  min: 0.667
+  min: 0.333
   n_null: 0
 filtered_out: []
 filters_applied: {}
@@ -138,7 +140,7 @@ results:
   product: chromosomal replication initiator protein
   term_id: go:0006260
   term_name: DNA replication
-- evidence: curated
+- evidence: family_inferred
   gene_category: Replication and repair
   gene_name: dnaQ
   is_informative: true
@@ -158,7 +160,7 @@ results:
   product: ribonucleoside-diphosphate reductase
   term_id: go:0006260
   term_name: DNA replication
-- evidence: curated
+- evidence: family_inferred
   gene_category: Replication and repair
   gene_name: lig
   is_informative: true
@@ -238,7 +240,7 @@ results:
   product: crossover junction endodeoxyribonuclease RuvC
   term_id: go:0006260
   term_name: DNA replication
-- evidence: curated
+- evidence: family_inferred
   gene_category: Replication and repair
   gene_name: gyrA
   is_informative: true
@@ -258,7 +260,7 @@ results:
   product: DNA polymerase I
   term_id: go:0006260
   term_name: DNA replication
-- evidence: curated
+- evidence: family_inferred
   gene_category: Regulatory functions
   gene_name: lexA
   is_informative: true
@@ -308,7 +310,7 @@ results:
   product: single-stranded DNA-binding protein
   term_id: go:0006260
   term_name: DNA replication
-- evidence: curated
+- evidence: family_inferred
   gene_category: Replication and repair
   gene_name: gyrB
   is_informative: true
@@ -348,7 +350,7 @@ results:
   product: replicative DNA helicase
   term_id: go:0006260
   term_name: DNA replication
-- evidence: curated
+- evidence: family_inferred
   gene_category: Replication and repair
   gene_name: ligA
   is_informative: true

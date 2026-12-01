@@ -189,14 +189,14 @@ genes_by_ontology(ontology="go_bp", organism="MED4", term_ids=["go:0006260"])
   "offset": 0,
   "truncated": false,
   "trust_axes": {"go_bp": ["sources", "evidence", "evidence_score"]},
-  "by_evidence": [{"count": 30, "evidence": "curated"}],
+  "by_evidence": [{"count": 24, "evidence": "curated"}, {"count": 6, "evidence": "family_inferred"}],
   "by_sources": [
-    {"count": 18, "source": "cyanorak"},
-    {"count": 13, "source": "uniprot"},
+    {"count": 20, "source": "cyanorak"},
     {"count": 11, "source": "interproscan"},
+    {"count": 11, "source": "ncbi"},
     ...
   ],
-  "evidence_score_stats": {"min": 0.667, "median": 0.8335, "max": 1.0, "n_null": 0},
+  "evidence_score_stats": {"min": 0.333, "median": 0.8335, "max": 1.0, "n_null": 0},
   "results": [
     {
       "locus_tag": "PMM0001",
