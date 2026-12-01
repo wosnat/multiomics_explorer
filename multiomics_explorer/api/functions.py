@@ -5120,7 +5120,8 @@ def gene_ontology_terms(
     if mode not in ("leaf", "rollup"):
         raise ValueError(f"mode must be 'leaf' or 'rollup', got '{mode}'")
     if mode == "rollup" and level is None:
-        raise ValueError("level is required when mode='rollup'")
+        raise ValueError(_rollup_level_required_message(
+            requested[0] if single_ontology else None, _default_conn(conn)))
     if summary:
         limit = 0
 
@@ -9550,6 +9551,35 @@ def _ontology_max_level(ontology: str, conn: "GraphConnection") -> int:
         rows = conn.execute_query(cypher, **params)
         _MAX_LEVEL_CACHE[ontology] = int((rows[0]["max_level"] if rows else 0) or 0)
     return _MAX_LEVEL_CACHE[ontology]
+
+
+def _rollup_level_required_message(
+    ontology: str | None, conn: "GraphConnection",
+) -> str:
+    """Error text for `mode='rollup'` without `level`: says why and how to fix.
+
+    For a single ontology it names that ontology's level range; the range
+    lookup is best-effort and never masks the original error.
+    """
+    msg = (
+        "level is required when mode='rollup' (there is no default): pass "
+        "the ancestor level to roll up to, 0 = root (broadest)."
+    )
+    rng = None
+    if ontology is not None:
+        try:
+            max_level = _ontology_max_level(ontology, conn)
+            rng = (
+                f" For '{ontology}': levels 0–{max_level}." if max_level
+                else f" '{ontology}' is flat: level=0 only."
+            )
+        except Exception:  # noqa: BLE001 — hint only
+            rng = None
+    msg += rng or (
+        " Level ranges per ontology: ontology_landscape() or "
+        "docs://ontologies/{key}."
+    )
+    return msg + " For the most specific terms without a level, use mode='leaf'."
 
 
 def _check_enrichment_brite_tree(ontology: str, tree: str | None) -> None:

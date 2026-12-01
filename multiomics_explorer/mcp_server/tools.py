@@ -4173,7 +4173,7 @@ def register_tools(mcp: FastMCP):
         ] = None,
         mode: Annotated[Literal["leaf", "rollup"], Field(
             description="'leaf' returns most-specific annotations (default). "
-                        "'rollup' walks up to ancestors at the given level.",
+                        "'rollup' walks up to ancestors at `level` (required; no default).",
         )] = "leaf",
         level: Annotated[int | None, Field(
             description="Hierarchy level (0 = broadest). In leaf mode: filter to leaves "

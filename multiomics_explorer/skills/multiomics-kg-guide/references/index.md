@@ -21,7 +21,7 @@
 - `docs://tools/gene_details` — ~763 tok
 - `docs://tools/gene_homologs` — ~679 tok
 - `docs://tools/gene_neighbors` — ~790 tok
-- `docs://tools/gene_ontology_terms` — ~1841 tok
+- `docs://tools/gene_ontology_terms` — ~1845 tok
 - `docs://tools/gene_overview` — ~1530 tok
 - `docs://tools/gene_response_profile` — ~1277 tok
 - `docs://tools/genes_by_boolean_metric` — ~1397 tok
@@ -70,7 +70,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_details/full` — ~2258 tok
 - `docs://tools/gene_homologs/full` — ~2068 tok
 - `docs://tools/gene_neighbors/full` — ~3354 tok
-- `docs://tools/gene_ontology_terms/full` — ~9602 tok
+- `docs://tools/gene_ontology_terms/full` — ~9609 tok
 - `docs://tools/gene_overview/full` — ~9799 tok
 - `docs://tools/gene_response_profile/full` — ~7448 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok

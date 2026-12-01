@@ -6942,6 +6942,35 @@ class TestGenesByCategoricalMetric:
 from multiomics_explorer.api.functions import _chunk_locus_tags
 
 
+class TestGeneOntologyTermsRollupLevelMessage:
+    """mode='rollup' without level raises with a self-explanatory message."""
+
+    def teardown_method(self, _method):
+        api._MAX_LEVEL_CACHE.clear()
+
+    def test_single_ontology_names_its_range(self, monkeypatch):
+        monkeypatch.setattr(api, "_ontology_max_level", lambda ontology, conn: 3)
+        with pytest.raises(ValueError, match=r"level is required when mode='rollup'.*For 'kegg': levels 0–3.*mode='leaf'"):
+            api.gene_ontology_terms(["PMM0001"], mode="rollup", ontology="kegg", conn=MagicMock())
+
+    def test_flat_ontology_says_level_0(self, monkeypatch):
+        monkeypatch.setattr(api, "_ontology_max_level", lambda ontology, conn: 0)
+        with pytest.raises(ValueError, match=r"'cog_category' is flat: level=0 only"):
+            api.gene_ontology_terms(["PMM0001"], mode="rollup", ontology="cog_category", conn=MagicMock())
+
+    def test_multi_ontology_points_at_landscape(self, monkeypatch):
+        monkeypatch.setattr(api, "_ontology_max_level", lambda ontology, conn: 3)
+        with pytest.raises(ValueError, match=r"ontology_landscape\(\) or docs://ontologies/\{key\}"):
+            api.gene_ontology_terms(["PMM0001"], mode="rollup", ontology=["kegg", "go_bp"], conn=MagicMock())
+
+    def test_range_lookup_failure_keeps_error(self, monkeypatch):
+        def boom(ontology, conn):
+            raise RuntimeError("no KG")
+        monkeypatch.setattr(api, "_ontology_max_level", boom)
+        with pytest.raises(ValueError, match=r"level is required when mode='rollup'.*ontology_landscape"):
+            api.gene_ontology_terms(["PMM0001"], mode="rollup", ontology="kegg", conn=MagicMock())
+
+
 @patch("multiomics_explorer.api.functions._validate_organism_inputs", return_value="Prochlorococcus MED4")
 class TestGeneOntologyTermsChunking:
     def test_single_chunk_when_under_threshold(self, _mock_validate, monkeypatch):
