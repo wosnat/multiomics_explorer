@@ -493,6 +493,28 @@ class TestResponseMatrixGroupByParalog:
             response_matrix(genes=["GENE_P"], paralog_aware=True)
         assert m.call_args.kwargs["paralog_aware"] is True
 
+    def test_exclude_low_signal_default_false(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            response_matrix(genes=["GENE_A"])
+        assert m.call_args.kwargs["exclude_low_signal"] is False
+
+    def test_exclude_low_signal_forwarded(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            response_matrix(genes=["GENE_A"], exclude_low_signal=True)
+        assert m.call_args.kwargs["exclude_low_signal"] is True
+
+    def test_exclude_low_signal_forwarded_with_group_map(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            response_matrix(genes=["GENE_A"], group_map={"e1": "A"},
+                            exclude_low_signal=True)
+        assert m.call_args.kwargs["exclude_low_signal"] is True
+
+    def test_gene_set_compare_forwards_exclude_low_signal(self):
+        with patch(_GRP_PATCH, return_value=_make_api_result([GENE_UP_ONLY])) as m:
+            gene_set_compare(set_a=["GENE_A"], set_b=["GENE_A"],
+                             exclude_low_signal=True)
+        assert m.call_args.kwargs["exclude_low_signal"] is True
+
     def test_paralog_aware_forwarded_with_group_map(self):
         with patch(_GRP_PATCH, return_value=_make_api_result([GENE_PARALOG])) as m:
             response_matrix(genes=["GENE_P"], group_map={"e1": "A"},

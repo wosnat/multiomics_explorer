@@ -57,6 +57,7 @@ def response_matrix(
     conn: GraphConnection | None = None,
     group_by: Literal["treatment_type", "experiment", "timepoint"] = "treatment_type",
     paralog_aware: bool = False,
+    exclude_low_signal: bool = False,
 ) -> pd.DataFrame:
     """Build a pivot DataFrame of gene response directions across groups.
 
@@ -110,6 +111,10 @@ def response_matrix(
                         "timepoint"; used when group_map is None.
         paralog_aware:  Forwarded to gene_response_profile; enables the
                         "paralog_reported" cell.
+        exclude_low_signal: Forwarded to gene_response_profile; drops
+                        expression rows flagged ``low_signal_reason``
+                        (fold change untrustworthy at low counts) before
+                        aggregation, instead of dropping the whole experiment.
 
     Returns:
         DataFrame with index=locus_tag, group columns, and metadata columns
@@ -129,6 +134,7 @@ def response_matrix(
             experiment_ids=list(group_map.keys()),
             group_by="experiment",
             paralog_aware=paralog_aware,
+            exclude_low_signal=exclude_low_signal,
             conn=conn,
         )
     else:
@@ -138,6 +144,7 @@ def response_matrix(
             experiment_ids=experiment_ids,
             group_by=group_by,
             paralog_aware=paralog_aware,
+            exclude_low_signal=exclude_low_signal,
             conn=conn,
         )
     timepoint_grain = group_map is None and group_by == "timepoint"
@@ -299,6 +306,7 @@ def gene_set_compare(
     conn: GraphConnection | None = None,
     group_by: Literal["treatment_type", "experiment", "timepoint"] = "treatment_type",
     paralog_aware: bool = False,
+    exclude_low_signal: bool = False,
 ) -> dict[str, pd.DataFrame | list[str]]:
     """Compare expression response profiles for two gene sets.
 
@@ -319,6 +327,8 @@ def gene_set_compare(
                         is None).
         paralog_aware:  Forwarded to response_matrix. "paralog_reported"
                         cells are not counted as responding.
+        exclude_low_signal: Forwarded to response_matrix; drops low-signal
+                        expression rows before aggregation.
 
     Returns:
         Dict with keys:
@@ -343,6 +353,7 @@ def gene_set_compare(
         conn=conn,
         group_by=group_by,
         paralog_aware=paralog_aware,
+        exclude_low_signal=exclude_low_signal,
     )
 
     # Partition rows into overlap / only_a / only_b

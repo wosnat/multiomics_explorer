@@ -45,6 +45,7 @@ SNAPSHOT_PROPERTIES = [
     "kegg_functional_categories",
     "kegg_brite_classes",
     "stereo_assignment",
+    "fold_change_provenance",
 ]
 
 _VOCAB_CYPHER = (

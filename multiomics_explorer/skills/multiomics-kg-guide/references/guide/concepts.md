@@ -109,7 +109,18 @@ and `vesicle` simultaneously — distinct rows. Filter via
   positional neighborhood).
 - **`Protein`** / **`Polypeptide`** — each Gene has at most one
   Protein (`Gene_encodes_protein`). Few tools surface Protein directly;
-  it is mostly a backbone node.
+  it is mostly a backbone node. Every loaded UniProt entry is unreviewed
+  (TrEMBL) — no Swiss-Prot entry is loaded, so `is_reviewed` reads
+  `not reviewed` on every Protein, and UniProt-backed GO / EC / Pfam calls
+  are never `curated` (`docs://analysis/annotation_evidence`). Absent
+  protein-level fields mean *not annotated*, not a property of the protein:
+  a null `protein_id` is a Cyanorak-only gene (no RefSeq protein, so no
+  UniProt join and no UniProt features), and a null
+  `transmembrane_regions` (most genes) means UniProt recorded no TM
+  feature or the join failed — not "no helix". For transport substrates,
+  read TCDB (`Gene_has_tcdb_family`; `genes_by_metabolite`) rather than
+  GO molecular-function transporter terms, which are often signature-level
+  family transfers.
 - **`OrthologGroup`** / **`GroupingClass`** — ortholog group memberships
   (`Gene_in_ortholog_group`). Multiple ortholog sources coexist, distinguished
   by `source` and `taxonomic_level`.

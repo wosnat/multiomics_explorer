@@ -166,6 +166,13 @@ vocabularies:
       closed: true
       values:
       - curated
+  fold_change_provenance:
+    Experiment:
+      closed: true
+      values:
+      - computed_by_kg
+      - sign_reversed_by_kg
+      - significance_rule_differs_from_paper
   kegg_brite_classes:
     Metabolite:
       closed: true

@@ -92,7 +92,18 @@ places surface them:
   recomputed the fold change, reversed the sign so positive means up in the
   treatment, or applied a different significance rule. Stored values then
   differ from the paper's table, but this is not a data problem. Verbose
-  `data_notes` says what was done.
+  `data_notes` says what was done. `significance_rule_differs_from_paper`
+  means the KG's significant set is not the paper's: compare a significant
+  count or list with the paper's own, not with the KG's.
+- **Placeholder `adjusted_p_value`.** Some papers mark significance with
+  asterisks and report no p-values (Tolonen 2006, Thompson 2011, Steglich
+  2006, Lindell 2007, Biller 2016, Biller 2018, Coe 2024, Fang 2019). There
+  `adjusted_p_value` is a stand-in for the mark — a per-paper threshold
+  (0.01, 0.05 or 0.1) on marked genes, 1.0 on the rest — not a measured
+  p-value; the experiment's verbose `data_notes` says so. Filter on
+  `significant` / `expression_status`, never on `adjusted_p_value` (a
+  `padj < 0.05` cut drops every significant gene in Biller 2016 / 2018 and
+  Fang 2019), and don't rank or word strength by it.
 - **`fold_change_type`** — the scale of the source table's fold-change
   column. The stored `log2_fold_change` is log2 on every edge regardless.
 
@@ -142,8 +153,8 @@ little signal to trust its size (`low_signal_basis`; edges so flagged
 carry `low_signal_reason`). Only 35 of the 193 DE experiments carry a
 basis. On the others, `low_signal_count` and `targets_low_signal` are
 None — **not assessed**, which is not the same as 0 (assessed, nothing
-flagged). The DE tools and `gene_response_profile` take
-`exclude_low_signal=True` to drop flagged edges; an edge without the flag
+flagged). The DE tools, `gene_response_profile`, `response_matrix` and
+`gene_set_compare` take `exclude_low_signal=True` to drop flagged edges; an edge without the flag
 passed or was never assessed. `gene_response_profile` does not recompute
 its precomputed ranks after the drop.
 
@@ -251,6 +262,7 @@ time points).
 | `group_map` | `dict[str, str] \| None` | `None` | `experiment_id → group label` for custom grouping |
 | `group_by` | `"treatment_type" \| "experiment" \| "timepoint"` | `"treatment_type"` | Column grain when `group_map` is None; `"timepoint"` with `group_map` raises |
 | `paralog_aware` | `bool` | `False` | Label groups where the gene is missing but a paralog is reported as `"paralog_reported"` |
+| `exclude_low_signal` | `bool` | `False` | Drop expression rows flagged `low_signal_reason` (fold change untrustworthy at low counts) before cells are computed, instead of leaving out the whole experiment |
 | `conn` | `GraphConnection \| None` | `None` | Reuse an existing Neo4j connection |
 
 **Basic treatment-type matrix:**
@@ -320,6 +332,7 @@ summary statistics.
 | `group_map` | `dict[str, str] \| None` | `None` | `experiment_id → group label` for custom grouping |
 | `group_by` | `"treatment_type" \| "experiment" \| "timepoint"` | `"treatment_type"` | Forwarded to `response_matrix` |
 | `paralog_aware` | `bool` | `False` | Forwarded to `response_matrix` |
+| `exclude_low_signal` | `bool` | `False` | Forwarded to `response_matrix` |
 | `conn` | `GraphConnection \| None` | `None` | Reuse an existing Neo4j connection |
 
 Returns a `dict`:
