@@ -3576,6 +3576,7 @@ def build_list_organisms(
     *,
     organism_names_lc: list[str] | None = None,
     compartment: str | None = None,
+    assembly_levels: list[str] | None = None,
     verbose: bool = False,
 ) -> tuple[str, dict]:
     """Build Cypher for listing organisms with data-availability signals.
@@ -3585,6 +3586,10 @@ def build_list_organisms(
         whose preferred_name (lowercased) is in the list.
     compartment: optional Experiment.compartment value (e.g. 'vesicle')
         to restrict to organisms whose compartments list includes it.
+    assembly_levels: optional list of OrganismTaxon.assembly_level values
+        (complete_genome / chromosome / scaffold / contig). Organisms with
+        no assembly (treatment taxa) never match. None or [] = no filter
+        (the param is only added when non-empty).
 
     RETURN keys (compact): organism_name, organism_type, genus, species,
     strain, clade, ncbi_taxon_id, gene_count, publication_count,
@@ -3598,10 +3603,15 @@ def build_list_organisms(
     interpro_gene_count, ncbifam_gene_count, complete_pathway_module_count
     (pathway modules with a `complete` Organism_has_kegg_module edge; 0 for
     organisms without genes), reference_database, reference_proteome,
-    growth_phases.
+    growth_phases, assembly_level, assembly_status, checkm_completeness,
+    checkm_contamination (assembly / CheckM fields uncoalesced: null on
+    treatment taxa and where absent; the api strips them sparsely).
     RETURN keys (verbose): adds family, order, tax_class, phylum, kingdom,
     superkingdom, lineage, cluster_count, derived_metric_gene_count,
-    derived_metric_types.
+    derived_metric_types, assembly_name, assembly_release_date,
+    assembly_report_date, assembly_suppression_reason,
+    assembly_current_accession, genome_length, contig_count, contig_n50,
+    gc_percent, checkm_marker_set, checkm_marker_set_rank, checkm_version.
     """
     verbose_cols = (
         ",\n       o.family AS family,"
@@ -3613,7 +3623,19 @@ def build_list_organisms(
         "\n       o.lineage AS lineage,"
         "\n       coalesce(o.cluster_count, 0) AS cluster_count,"
         "\n       coalesce(o.derived_metric_gene_count, 0) AS derived_metric_gene_count,"
-        "\n       coalesce(o.derived_metric_types, []) AS derived_metric_types"
+        "\n       coalesce(o.derived_metric_types, []) AS derived_metric_types,"
+        "\n       o.assembly_name AS assembly_name,"
+        "\n       o.assembly_release_date AS assembly_release_date,"
+        "\n       o.assembly_report_date AS assembly_report_date,"
+        "\n       o.assembly_suppression_reason AS assembly_suppression_reason,"
+        "\n       o.assembly_current_accession AS assembly_current_accession,"
+        "\n       o.genome_length AS genome_length,"
+        "\n       o.contig_count AS contig_count,"
+        "\n       o.contig_n50 AS contig_n50,"
+        "\n       o.gc_percent AS gc_percent,"
+        "\n       o.checkm_marker_set AS checkm_marker_set,"
+        "\n       o.checkm_marker_set_rank AS checkm_marker_set_rank,"
+        "\n       o.checkm_version AS checkm_version"
         if verbose else ""
     )
 
@@ -3625,6 +3647,9 @@ def build_list_organisms(
     if compartment is not None:
         conditions.append("$compartment IN coalesce(o.compartments, [])")
         params["compartment"] = compartment
+    if assembly_levels:
+        conditions.append("o.assembly_level IN $assembly_levels")
+        params["assembly_levels"] = assembly_levels
 
     where_block = "WHERE " + "\n  AND ".join(conditions) + "\n"
 
@@ -3665,7 +3690,11 @@ def build_list_organisms(
         " AS complete_pathway_module_count,\n"
         "       o.reference_database AS reference_database,\n"
         "       o.reference_proteome AS reference_proteome,\n"
-        "       coalesce(o.growth_phases, []) AS growth_phases"
+        "       coalesce(o.growth_phases, []) AS growth_phases,\n"
+        "       o.assembly_level AS assembly_level,\n"
+        "       o.assembly_status AS assembly_status,\n"
+        "       o.checkm_completeness AS checkm_completeness,\n"
+        "       o.checkm_contamination AS checkm_contamination"
         f"{verbose_cols}\n"
         "ORDER BY o.genus, o.preferred_name"
     )
@@ -3676,12 +3705,14 @@ def build_list_organisms_summary(
     *,
     organism_names_lc: list[str] | None = None,
     compartment: str | None = None,
+    assembly_levels: list[str] | None = None,
 ) -> tuple[str, dict]:
     """Summary count + DM/compartment/cluster/organism-type rollups across matched organisms.
 
     RETURN keys: total_entries, total_matching, by_value_kind,
     by_metric_type, by_compartment, by_cluster_type, by_organism_type,
-    by_measurement_capability, top_annotation_capability (top-10 by
+    by_assembly_level, by_assembly_status (collect drops nulls, so organisms
+    without an assembly are not counted), by_measurement_capability, top_annotation_capability (top-10 by
     peptidase_gene_count desc then preferred_name; entries carry
     preferred_name, organism_name + the four ORG-001 counts; all-four-zero
     organisms excluded).
@@ -3694,6 +3725,9 @@ def build_list_organisms_summary(
     if compartment is not None:
         conditions.append("$compartment IN coalesce(o.compartments, [])")
         params["compartment"] = compartment
+    if assembly_levels:
+        conditions.append("o.assembly_level IN $assembly_levels")
+        params["assembly_levels"] = assembly_levels
     where_block = "WHERE " + "\n  AND ".join(conditions) + "\n"
 
     cypher = (
@@ -3712,7 +3746,13 @@ def build_list_organisms_summary(
         "     apoc.coll.flatten(\n"
         "       collect(coalesce(o.cluster_types, []))) AS ctypes,\n"
         "     collect(o.organism_type) AS otypes,\n"
-        "     collect(coalesce(o.measured_metabolite_count, 0)) AS mmc,\n"
+        "     collect(o.assembly_level) AS alv,\n"
+        "     collect(o.assembly_status) AS ast,\n"
+        # CASE keeps the OPTIONAL MATCH null row (no organism matched) out of
+        # the count; collect() drops the null.
+        "     collect(CASE WHEN o IS NULL THEN null\n"
+        "                  ELSE coalesce(o.measured_metabolite_count, 0) END)"
+        " AS mmc,\n"
         "     collect({\n"
         "       preferred_name: o.preferred_name,\n"
         "       organism_name: o.preferred_name,\n"
@@ -3728,6 +3768,8 @@ def build_list_organisms_summary(
         "       apoc.coll.frequencies(comps) AS by_compartment,\n"
         "       apoc.coll.frequencies(ctypes) AS by_cluster_type,\n"
         "       apoc.coll.frequencies(otypes) AS by_organism_type,\n"
+        "       apoc.coll.frequencies(alv) AS by_assembly_level,\n"
+        "       apoc.coll.frequencies(ast) AS by_assembly_status,\n"
         "       {\n"
         "         has_metabolomics: size([c IN mmc WHERE c > 0]),\n"
         "         no_metabolomics: size([c IN mmc WHERE c = 0])\n"
@@ -3747,6 +3789,7 @@ def build_list_organisms_capability(
     *,
     organism_names_lc: list[str] | None = None,
     compartment: str | None = None,
+    assembly_levels: list[str] | None = None,
 ) -> tuple[str, dict]:
     """Build Cypher for the small chemistry-capability projection used by
     list_organisms's top_metabolic_capability envelope rollup in summary mode.
@@ -3759,7 +3802,8 @@ def build_list_organisms_capability(
     regular detail builder rows already in flight.
 
     Same WHERE clause as build_list_organisms / build_list_organisms_summary
-    so the matched set is identical.
+    so the matched set is identical (incl. the assembly_levels filter; no
+    assembly columns are projected here).
 
     RETURN keys: organism_name, reaction_count, catalyzed_metabolite_count,
     transported_metabolite_count, go_transport_metabolite_count
@@ -3775,6 +3819,9 @@ def build_list_organisms_capability(
     if compartment is not None:
         conditions.append("$compartment IN coalesce(o.compartments, [])")
         params["compartment"] = compartment
+    if assembly_levels:
+        conditions.append("o.assembly_level IN $assembly_levels")
+        params["assembly_levels"] = assembly_levels
 
     where_block = "WHERE " + "\n  AND ".join(conditions) + "\n"
 

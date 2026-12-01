@@ -376,6 +376,24 @@ def list_organisms_scenarios():
             "all_zero_annotation_rollups_subset",
             dict(organism_names=[_ALL_ZERO_ROLLUP_ORGANISM]),
             input_ids=[_ALL_ZERO_ROLLUP_ORGANISM]),
+        # Assembly quality (docs/tool-specs/list-organisms-assembly-quality.md):
+        # an unknown closed-vocab level -> empty result + warning (asserted
+        # in test_list_organisms_assembly_quality.py), never a raise.
+        Scenario(
+            "assembly_levels_nonexistent",
+            dict(assembly_levels=["nonexistent"])),
+        # A gene-less treatment taxon carries no assembly -> its row omits
+        # every assembly / CheckM key (sparse strip).
+        Scenario(
+            "treatment_taxon_no_assembly",
+            dict(organism_names=[_ALL_ZERO_ROLLUP_ORGANISM], verbose=True),
+            input_ids=[_ALL_ZERO_ROLLUP_ORGANISM]),
+        # The filter cannot match a treatment taxon (no assembly_level).
+        Scenario(
+            "assembly_levels_on_treatment_taxon",
+            dict(organism_names=[_ALL_ZERO_ROLLUP_ORGANISM],
+                 assembly_levels=["complete_genome"]),
+            input_ids=[_ALL_ZERO_ROLLUP_ORGANISM]),
     ]
 
 

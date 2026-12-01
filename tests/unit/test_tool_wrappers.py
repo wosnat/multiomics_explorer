@@ -16871,3 +16871,155 @@ class TestGeneResponseProfileTimepointParalogWrapper:
                   "timepoint_hours"):
             assert f in summ.model_fields
             assert not summ.model_fields[f].is_required()
+
+
+# ---------------------------------------------------------------------------
+# list_organisms assembly quality
+# (docs/tool-specs/list-organisms-assembly-quality.md)
+# ---------------------------------------------------------------------------
+_LOAQ_ROW_FIELDS = (
+    "assembly_level", "assembly_status",
+    "checkm_completeness", "checkm_contamination",
+    "assembly_name", "assembly_release_date", "assembly_report_date",
+    "assembly_suppression_reason", "assembly_current_accession",
+    "genome_length", "contig_count", "contig_n50", "gc_percent",
+    "checkm_marker_set", "checkm_marker_set_rank", "checkm_version",
+)
+
+
+def _loaq_api_return(results=None, **over):
+    out = {
+        "total_entries": 128, "total_matching": 1, "by_cluster_type": [],
+        "by_organism_type": [], "by_value_kind": [], "by_metric_type": [],
+        "by_compartment": [], "top_metabolic_capability": [],
+        "by_measurement_capability": {"has_metabolomics": 0,
+                                      "no_metabolomics": 1},
+        "top_annotation_capability": [],
+        "by_assembly_level": [{"assembly_level": "complete_genome",
+                               "count": 1}],
+        "by_assembly_status": [{"assembly_status": "current", "count": 1}],
+        "returned": 1, "offset": 0, "truncated": False, "not_found": [],
+        "warnings": [],
+        "results": results if results is not None else [{
+            "organism_name": "Prochlorococcus MED4",
+            "organism_type": "genome_strain", "gene_count": 1976,
+            "publication_count": 0, "experiment_count": 0,
+            "assembly_level": "complete_genome", "assembly_status": "current",
+            "checkm_completeness": 99.45, "checkm_contamination": 0.0,
+        }],
+    }
+    out.update(over)
+    return out
+
+
+class TestListOrganismsAssemblyQualityWrapper:
+    def test_assembly_levels_param_default_none(self, tool_fns):
+        import inspect
+        params = inspect.signature(tool_fns["list_organisms"]).parameters
+        assert "assembly_levels" in params
+        assert params["assembly_levels"].default is None
+
+    def test_assembly_levels_in_input_schema_with_description(self):
+        props = _all_tool_input_schemas()["list_organisms"]["properties"]
+        assert "assembly_levels" in props
+        assert props["assembly_levels"].get("description")
+
+    @pytest.mark.parametrize("field", _LOAQ_ROW_FIELDS)
+    def test_row_model_field_optional_with_description(self, tool_fns, field):
+        row = _kmc_list_item_model(
+            _kmc_resp_model(tool_fns, "list_organisms"), "results")
+        assert field in row.model_fields, field
+        assert not row.model_fields[field].is_required()
+        assert row.model_fields[field].description
+
+    @pytest.mark.parametrize("key, inner", [
+        ("by_assembly_level", "assembly_level"),
+        ("by_assembly_status", "assembly_status"),
+    ])
+    def test_envelope_breakdown_fields(self, tool_fns, key, inner):
+        resp = _kmc_resp_model(tool_fns, "list_organisms")
+        assert key in resp.model_fields
+        assert resp.model_fields[key].description
+        item = _kmc_list_item_model(resp, key)
+        assert inner in item.model_fields
+        assert "count" in item.model_fields
+
+    @pytest.mark.asyncio
+    async def test_assembly_levels_forwarded(self, tool_fns, mock_ctx):
+        with patch("multiomics_explorer.api.functions.list_organisms",
+                   return_value=_loaq_api_return()) as mock_api:
+            await tool_fns["list_organisms"](
+                mock_ctx, assembly_levels=["complete_genome"])
+        assert mock_api.call_args.kwargs.get("assembly_levels") == [
+            "complete_genome"]
+
+    @pytest.mark.asyncio
+    async def test_envelope_and_row_values_pass_through(self, tool_fns, mock_ctx):
+        with patch("multiomics_explorer.api.functions.list_organisms",
+                   return_value=_loaq_api_return()):
+            resp = await tool_fns["list_organisms"](mock_ctx)
+        dumped = resp.model_dump()
+        assert dumped["by_assembly_level"] == [
+            {"assembly_level": "complete_genome", "count": 1}]
+        assert dumped["by_assembly_status"] == [
+            {"assembly_status": "current", "count": 1}]
+        row = dumped["results"][0]
+        assert row["assembly_level"] == "complete_genome"
+        assert row["assembly_status"] == "current"
+        assert row["checkm_completeness"] == 99.45
+        assert row["checkm_contamination"] == 0.0
+
+    @pytest.mark.asyncio
+    async def test_sparse_row_omits_absent_assembly_fields(self, tool_fns, mock_ctx):
+        phage = {"organism_name": "Prochlorococcus phage P-SSP7",
+                 "organism_type": "treatment", "gene_count": 0,
+                 "publication_count": 0, "experiment_count": 0}
+        with patch("multiomics_explorer.api.functions.list_organisms",
+                   return_value=_loaq_api_return(
+                       results=[phage], by_assembly_level=[],
+                       by_assembly_status=[])):
+            resp = await tool_fns["list_organisms"](mock_ctx)
+        row = resp.model_dump()["results"][0]
+        for f in _LOAQ_ROW_FIELDS:
+            assert f not in row, f
+        assert resp.by_assembly_level == []
+        assert resp.by_assembly_status == []
+
+    @pytest.mark.asyncio
+    async def test_by_assembly_defaults_when_api_omits(self, tool_fns, mock_ctx):
+        ret = _loaq_api_return()
+        del ret["by_assembly_level"], ret["by_assembly_status"]
+        with patch("multiomics_explorer.api.functions.list_organisms",
+                   return_value=ret):
+            resp = await tool_fns["list_organisms"](mock_ctx)
+        assert resp.by_assembly_level == []
+        assert resp.by_assembly_status == []
+
+
+class TestListFilterValuesAssemblyVocabsWrapper:
+    @pytest.mark.parametrize("value", ["assembly_level", "assembly_status"])
+    def test_filter_type_schema_enum_includes(self, value):
+        props = _all_tool_input_schemas()["list_filter_values"]["properties"]
+        assert value in props["filter_type"]["enum"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("filter_type, values", [
+        ("assembly_level", ["complete_genome", "chromosome", "scaffold",
+                            "contig"]),
+        ("assembly_status", ["current", "suppressed", "previous"]),
+    ])
+    async def test_branch_passes_through(self, tool_fns, mock_ctx,
+                                         filter_type, values):
+        api_return = {
+            "filter_type": filter_type, "description": "d",
+            "total_entries": len(values), "returned": len(values),
+            "truncated": False, "warnings": [],
+            "results": [{"value": v, "applies_to": ["OrganismTaxon"],
+                         "source": "vocabulary"} for v in values],
+        }
+        with patch("multiomics_explorer.api.functions.list_filter_values",
+                   return_value=api_return) as mock_api:
+            result = await tool_fns["list_filter_values"](
+                mock_ctx, filter_type=filter_type)
+        assert mock_api.call_args[1]["filter_type"] == filter_type
+        assert [r.value for r in result.results] == values

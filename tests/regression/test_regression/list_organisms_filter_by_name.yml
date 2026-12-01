@@ -1,7 +1,9 @@
 case_id: list_organisms_filter_by_name
 row_count: 2
 rows:
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - chemical
   - coculture
@@ -10,6 +12,8 @@ rows:
   - light
   - viral
   catalyzed_metabolite_count: 1037
+  checkm_completeness: 99.45
+  checkm_contamination: 0.0
   clade: HLI
   cluster_types:
   - decay_pattern
@@ -80,11 +84,15 @@ rows:
   - salt
   - tss_mapping
   - viral
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - diel
   - light
   catalyzed_metabolite_count: 1050
+  checkm_completeness: 100.0
+  checkm_contamination: 0.08
   clade: HLII
   cluster_types:
   - condition_comparison

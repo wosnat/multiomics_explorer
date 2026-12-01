@@ -777,6 +777,7 @@ _CLOSED_VOCAB_PARAMS: dict[str, tuple[str, str, str] | None] = {
     "category": ("Gene", "gene_category", "gene_category"),
     "gene_categories": ("Gene", "gene_category", "gene_category"),
     "cluster_type": ("ClusteringAnalysis", "cluster_type", "cluster_type"),
+    "assembly_levels": ("OrganismTaxon", "assembly_level", "assembly_level"),
     "metric_types": None,  # DM metric types are open-ended; see genes_by_*_metric
     # list_metabolites (metabolite-identity surface §C / §C2)
     "structure_kind": ("Metabolite", "structure_kind", "structure_kind"),
@@ -2333,6 +2334,9 @@ _MULTI_LABEL_VOCABS: dict[str, tuple[str, tuple[str, ...], str]] = {
 _ORDERED_VOCABS: dict[str, tuple[str, str, str]] = {
     "kegg_module_status": ("Organism_has_kegg_module", "status", "edge"),
     "module_type": ("KeggModule", "module_type", "node"),
+    # OrganismTaxon assembly quality, best assembly first
+    "assembly_level": ("OrganismTaxon", "assembly_level", "node"),
+    "assembly_status": ("OrganismTaxon", "assembly_status", "node"),
 }
 
 
@@ -2420,6 +2424,13 @@ def list_filter_values(
         Metabolite.kegg_brite_classes (7 other KEGG compound BRITE trees).
         No per-value descriptions; the envelope ``description`` names the
         tree codes.
+      - ``assembly_level``: OrganismTaxon.assembly_level, the NCBI assembly
+        level (``complete_genome`` / ``chromosome`` / ``scaffold`` /
+        ``contig``); the values accepted by
+        ``list_organisms(assembly_levels=...)``.
+      - ``assembly_status``: OrganismTaxon.assembly_status (``current`` /
+        ``suppressed`` / ``previous``); ``suppressed`` = RefSeq withdrew the
+        assembly record, the organism's genes stay valid.
       - ``kegg_module_status``: the completeness bands on the
         ``Organism_has_kegg_module`` edge (``complete`` /
         ``one_step_missing`` / ``two_steps_missing`` / ``partial``, in band
@@ -2585,6 +2596,19 @@ def list_filter_values(
     }
 
 
+# list_organisms assembly-quality row fields (all sparse: omitted when null).
+_ASSEMBLY_COMPACT_FIELDS = (
+    "assembly_level", "assembly_status",
+    "checkm_completeness", "checkm_contamination",
+)
+_ASSEMBLY_VERBOSE_FIELDS = (
+    "assembly_name", "assembly_release_date", "assembly_report_date",
+    "assembly_suppression_reason", "assembly_current_accession",
+    "genome_length", "contig_count", "contig_n50", "gc_percent",
+    "checkm_marker_set", "checkm_marker_set_rank", "checkm_version",
+)
+
+
 @listify_bare_str
 def list_organisms(
     organism_names: list[str] | None = None,
@@ -2593,10 +2617,11 @@ def list_organisms(
     verbose: bool = False,
     limit: int | None = None,
     offset: int = 0,
+    assembly_levels: list[str] | None = None,
     *,
     conn: GraphConnection | None = None,
 ) -> dict:
-    """List organisms in the knowledge graph, optionally filtered by name or compartment.
+    """List organisms in the knowledge graph, optionally filtered by name, compartment or assembly level.
 
     organism_names: when provided, each name goes through the shared organism
         resolver (matched by name on `preferred_name` and `name_synonyms`:
@@ -2608,14 +2633,23 @@ def list_organisms(
         experiment in that wet-lab compartment ('whole_cell', 'vesicle',
         'exoproteome', 'spent_medium', 'lysate').
     summary: when True, sets limit=0 internally — results=[], summary fields only.
+    assembly_levels: when provided, keeps organisms whose NCBI
+        `assembly_level` is in the list (values from
+        list_filter_values('assembly_level'): 'complete_genome',
+        'chromosome', 'scaffold', 'contig'). Organisms without an assembly
+        (gene-less treatment taxa) never match. Use
+        ['complete_genome'] to restrict a presence / absence comparison to
+        closed genomes, then pass the names on as `organism=[...]`.
 
     Returns dict with keys: total_entries, total_matching, returned, offset,
     truncated, by_cluster_type, by_organism_type, by_value_kind, by_metric_type,
-    by_compartment, top_metabolic_capability, by_measurement_capability,
+    by_compartment, by_assembly_level, by_assembly_status,
+    top_metabolic_capability, by_measurement_capability,
     top_annotation_capability, not_found, warnings, results.
 
-    warnings: a `compartment` value not in the live vocabulary. Advisory
-    only — never changes which rows are returned.
+    warnings: a `compartment` or `assembly_levels` value not in the live
+    vocabulary (case-sensitive). Advisory only — never changes which rows
+    are returned.
     Per result (compact): organism_name, organism_type, genus, species,
     strain, clade, ncbi_taxon_id, gene_count, publication_count,
     experiment_count (experiments that profile this organism),
@@ -2639,10 +2673,29 @@ def list_organisms(
     has an annotated gene in this organism; signature modules are not
     counted; 0 for organisms without genes — per-module detail and the
     near-misses via kegg_module_completeness(organism=...)).
-    Sparse fields (omitted when null): reference_database, reference_proteome.
+    Sparse fields (omitted when null): reference_database, reference_proteome,
+    assembly_level (NCBI: complete_genome / chromosome / scaffold / contig),
+    assembly_status (current / suppressed / previous; suppressed = RefSeq
+    withdrew the record, the genes stay valid), checkm_completeness and
+    checkm_contamination (float percent; 0.0 contamination is a value).
+    Assembly fields are absent on treatment taxa; CheckM is absent on a few
+    strains. On reference_proteome_match organisms they describe the
+    reference assembly the proteome match used. Judge whether a gene can be
+    truly absent by assembly_level (a complete_genome has no gaps), not by
+    checkm_completeness: CheckM under-scores streamlined genomes (the closed
+    Cyanobium NS01 genome scores 87.3%). A high checkm_contamination reads
+    as a mixed-culture warning.
     When verbose=True, also includes: family, order, tax_class, phylum, kingdom,
     superkingdom, lineage, cluster_count, derived_metric_gene_count,
-    derived_metric_types.
+    derived_metric_types, and (sparse, omitted when null) assembly_name,
+    assembly_release_date, assembly_report_date (ISO dates),
+    assembly_suppression_reason, assembly_current_accession, genome_length,
+    contig_count, contig_n50, gc_percent, checkm_marker_set,
+    checkm_marker_set_rank, checkm_version.
+    by_assembly_level / by_assembly_status: [{assembly_level, count}] /
+    [{assembly_status, count}] over the matched set, count desc (ties by
+    value); organisms without an assembly are not counted, so each sums
+    to <= total_matching. Returned with summary=True too.
     top_metabolic_capability: organisms (within matched set) ranked by
     catalyzed_metabolite_count, sorted desc; excludes zero-chemistry
     organisms. Ranks on the catalysis arm only (metabolites reached via
@@ -2668,7 +2721,8 @@ def list_organisms(
     if summary:
         limit = 0
 
-    warnings = _closed_vocab_warnings(conn, compartment=compartment)
+    warnings = _closed_vocab_warnings(
+        conn, compartment=compartment, assembly_levels=assembly_levels)
 
     # Resolve each input through the shared organism resolver (tiered match
     # on preferred_name + name_synonyms, gene_count > 0) so 'MED4' works here
@@ -2693,6 +2747,7 @@ def list_organisms(
     # and the 3 new rollup envelope keys.
     summary_cypher, summary_params = build_list_organisms_summary(
         organism_names_lc=names_lc, compartment=compartment,
+        assembly_levels=assembly_levels,
     )
     summary_rows = conn.execute_query(summary_cypher, **summary_params)
     summary_row = summary_rows[0] if summary_rows else {
@@ -2703,6 +2758,7 @@ def list_organisms(
             "has_metabolomics": 0, "no_metabolomics": 0,
         },
         "top_annotation_capability": [],
+        "by_assembly_level": [], "by_assembly_status": [],
     }
     total_entries = summary_row["total_entries"]
     total_matching = summary_row["total_matching"]
@@ -2717,6 +2773,7 @@ def list_organisms(
         if total_matching > 0:
             cap_cypher, cap_params = build_list_organisms_capability(
                 organism_names_lc=names_lc, compartment=compartment,
+                assembly_levels=assembly_levels,
             )
             capability_rows = conn.execute_query(cap_cypher, **cap_params)
         else:
@@ -2724,6 +2781,7 @@ def list_organisms(
     else:
         detail_cypher, detail_params = build_list_organisms(
             organism_names_lc=names_lc, compartment=compartment, verbose=verbose,
+            assembly_levels=assembly_levels,
         )
         matched = conn.execute_query(detail_cypher, **detail_params)
         capability_rows = matched
@@ -2743,12 +2801,16 @@ def list_organisms(
             if r.get("reference_database") is None:
                 r.pop("reference_database", None)
                 r.pop("reference_proteome", None)
+            # Assembly / CheckM fields are sparse: drop nulls (0.0 is kept).
+            for k in (*_ASSEMBLY_COMPACT_FIELDS, *_ASSEMBLY_VERBOSE_FIELDS):
+                if k in r and r[k] is None:
+                    del r[k]
 
         # Gate verbose-only fields
         if not verbose:
-            results = [{k: v for k, v in r.items()
-                        if k not in ("cluster_count", "derived_metric_gene_count",
-                                     "derived_metric_types")}
+            hidden = {"cluster_count", "derived_metric_gene_count",
+                      "derived_metric_types", *_ASSEMBLY_VERBOSE_FIELDS}
+            results = [{k: v for k, v in r.items() if k not in hidden}
                        for r in results]
 
     # top_metabolic_capability: organisms ranked by catalyzed_metabolite_count
@@ -2812,6 +2874,10 @@ def list_organisms(
                                        "metric_type"),
         "by_compartment": _rename_freq(summary_row.get("by_compartment", []),
                                        "compartment"),
+        "by_assembly_level": _rename_freq(
+            summary_row.get("by_assembly_level") or [], "assembly_level"),
+        "by_assembly_status": _rename_freq(
+            summary_row.get("by_assembly_status") or [], "assembly_status"),
         "top_metabolic_capability": top_metabolic_capability,
         # Phase 1 plumbing (spec §6.4): pass-through binary 2-bucket dict
         # surfaced by build_list_organisms_summary. Default to zero-bucket

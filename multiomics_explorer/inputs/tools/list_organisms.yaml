@@ -91,6 +91,17 @@ examples:
         ],
         "top_annotation_capability_truncated": true,
         "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 123},
+        "by_assembly_level": [
+          {"assembly_level": "complete_genome", "count": 71},
+          {"assembly_level": "contig", "count": 31},
+          {"assembly_level": "scaffold", "count": 11},
+          ...
+        ],
+        "by_assembly_status": [
+          {"assembly_status": "current", "count": 107},
+          {"assembly_status": "suppressed", "count": 10},
+          {"assembly_status": "previous", "count": 1}
+        ],
         "returned": 5,
         "offset": 0,
         "truncated": true,
@@ -159,7 +170,9 @@ examples:
             "ncbifam_gene_count": 1385,
             "complete_pathway_module_count": 61,
             "reference_database": "MarRef v6",
-            "reference_proteome": "UP000262181"
+            "reference_proteome": "UP000262181",
+            "assembly_level": "scaffold",
+            "assembly_status": "current"
           },
           {
             "organism_name": "Alteromonas macleodii 83-1",
@@ -191,7 +204,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 33,
             "interpro_gene_count": 3658,
             "ncbifam_gene_count": 1661,
-            "complete_pathway_module_count": 83
+            "complete_pathway_module_count": 83,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.16,
+            "checkm_contamination": 0.75
           },
           ...
         ]
@@ -285,6 +302,17 @@ examples:
         ],
         "top_annotation_capability_truncated": true,
         "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 123},
+        "by_assembly_level": [
+          {"assembly_level": "complete_genome", "count": 71},
+          {"assembly_level": "contig", "count": 31},
+          {"assembly_level": "scaffold", "count": 11},
+          ...
+        ],
+        "by_assembly_status": [
+          {"assembly_status": "current", "count": 107},
+          {"assembly_status": "suppressed", "count": 10},
+          {"assembly_status": "previous", "count": 1}
+        ],
         "returned": 0,
         "offset": 0,
         "truncated": true,
@@ -292,6 +320,214 @@ examples:
         "warnings": [],
         "results": []
       }
+
+  - title: Closed genomes only (before a presence / absence comparison)
+    call: list_organisms(assembly_levels=["complete_genome"])
+    response: |
+      {
+        "total_entries": 128,
+        "total_matching": 71,
+        "by_cluster_type": [
+          {"cluster_type": "genomic_island", "count": 10},
+          {"cluster_type": "time_course", "count": 3},
+          {"cluster_type": "condition_comparison", "count": 2},
+          ...
+        ],
+        "by_organism_type": [{"organism_type": "genome_strain", "count": 70}, {"organism_type": "reference_proteome_match", "count": 1}],
+        "by_value_kind": [
+          {"value_kind": "categorical", "count": 55},
+          {"value_kind": "numeric", "count": 14},
+          {"value_kind": "boolean", "count": 9}
+        ],
+        "by_metric_type": [
+          {"metric_type": "sbp_nutrient_class", "count": 53},
+          {"metric_type": "sbp_predicted_substrate", "count": 53},
+          {"metric_type": "log2_mv_cell_enrichment", "count": 6},
+          ...
+        ],
+        "by_metric_type_truncated": true,
+        "by_compartment": [
+          {"compartment": "whole_cell", "count": 59},
+          {"compartment": "vesicle", "count": 9},
+          {"compartment": "exoproteome", "count": 5}
+        ],
+        "top_metabolic_capability": [
+          {
+            "organism_name": "Pseudomonas putida KT2440",
+            "reaction_count": 1434,
+            "catalyzed_metabolite_count": 1489,
+            "transported_metabolite_count": 279,
+            "go_transport_metabolite_count": 147
+          },
+          {
+            "organism_name": "Ruegeria pomeroyi DSS-3",
+            "reaction_count": 1362,
+            "catalyzed_metabolite_count": 1464,
+            "transported_metabolite_count": 154,
+            "go_transport_metabolite_count": 83
+          },
+          {
+            "organism_name": "Alteromonas macleodii EZ55",
+            "reaction_count": 1316,
+            "catalyzed_metabolite_count": 1424,
+            "transported_metabolite_count": 147,
+            "go_transport_metabolite_count": 101
+          },
+          ...
+        ],
+        "top_metabolic_capability_truncated": true,
+        "top_annotation_capability": [
+          {
+            "preferred_name": "Alteromonas macleodii AD45",
+            "organism_name": "Alteromonas macleodii AD45",
+            "peptidase_gene_count": 129,
+            "nonpeptidase_homolog_gene_count": 32,
+            "interpro_gene_count": 3543,
+            "ncbifam_gene_count": 1615
+          },
+          {
+            "preferred_name": "Shewanella sp. W3-18-1",
+            "organism_name": "Shewanella sp. W3-18-1",
+            "peptidase_gene_count": 128,
+            "nonpeptidase_homolog_gene_count": 23,
+            "interpro_gene_count": 3698,
+            "ncbifam_gene_count": 1859
+          },
+          {
+            "preferred_name": "Alteromonas macleodii 83-1",
+            "organism_name": "Alteromonas macleodii 83-1",
+            "peptidase_gene_count": 127,
+            "nonpeptidase_homolog_gene_count": 33,
+            "interpro_gene_count": 3658,
+            "ncbifam_gene_count": 1661
+          },
+          ...
+        ],
+        "top_annotation_capability_truncated": true,
+        "by_measurement_capability": {"has_metabolomics": 5, "no_metabolomics": 66},
+        "by_assembly_level": [{"assembly_level": "complete_genome", "count": 71}],
+        "by_assembly_status": [{"assembly_status": "current", "count": 65}, {"assembly_status": "suppressed", "count": 6}],
+        "returned": 5,
+        "offset": 0,
+        "truncated": true,
+        "not_found": [],
+        "warnings": [],
+        "results": [
+          {
+            "organism_name": "Alteromonas macleodii 83-1",
+            "organism_type": "genome_strain",
+            "genus": "Alteromonas",
+            "species": "Alteromonas macleodii",
+            "strain": "83-1",
+            "clade": null,
+            "ncbi_taxon_id": 28108,
+            "gene_count": 4060,
+            "publication_count": 2,
+            "experiment_count": 6,
+            "partner_experiment_count": 0,
+            "treatment_types": ["carbon", "genomic_analysis", "growth_phase"],
+            "background_factors": ["axenic"],
+            "omics_types": ["BIOINFORMATIC", "PROTEOMICS", "RNASEQ"],
+            "clustering_analysis_count": 0,
+            "cluster_types": [],
+            "growth_phases": ["exponential", "other:no_net_growth", "stationary"],
+            "derived_metric_count": 5,
+            "derived_metric_value_kinds": ["boolean", "numeric"],
+            "compartments": ["whole_cell"],
+            "reaction_count": 1243,
+            "catalyzed_metabolite_count": 1337,
+            "transported_metabolite_count": 151,
+            "go_transport_metabolite_count": 96,
+            "measured_metabolite_count": 0,
+            "peptidase_gene_count": 127,
+            "nonpeptidase_homolog_gene_count": 33,
+            "interpro_gene_count": 3658,
+            "ncbifam_gene_count": 1661,
+            "complete_pathway_module_count": 83,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.16,
+            "checkm_contamination": 0.75
+          },
+          {
+            "organism_name": "Alteromonas macleodii AD45",
+            "organism_type": "genome_strain",
+            "genus": "Alteromonas",
+            "species": "Alteromonas macleodii",
+            "strain": "AD45",
+            "clade": null,
+            "ncbi_taxon_id": 1004787,
+            "gene_count": 3929,
+            "publication_count": 2,
+            "experiment_count": 2,
+            "partner_experiment_count": 0,
+            "treatment_types": ["compartment", "genomic_analysis"],
+            "background_factors": ["axenic", "darkness"],
+            "omics_types": ["BIOINFORMATIC", "VESICLE_PROTEOMICS"],
+            "clustering_analysis_count": 0,
+            "cluster_types": [],
+            "growth_phases": [],
+            "derived_metric_count": 4,
+            "derived_metric_value_kinds": ["boolean", "numeric"],
+            "compartments": ["vesicle", "whole_cell"],
+            "reaction_count": 1227,
+            "catalyzed_metabolite_count": 1324,
+            "transported_metabolite_count": 144,
+            "go_transport_metabolite_count": 85,
+            "measured_metabolite_count": 0,
+            "peptidase_gene_count": 129,
+            "nonpeptidase_homolog_gene_count": 32,
+            "interpro_gene_count": 3543,
+            "ncbifam_gene_count": 1615,
+            "complete_pathway_module_count": 81,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.31,
+            "checkm_contamination": 0.17
+          },
+          {
+            "organism_name": "Alteromonas macleodii ATCC27126",
+            "organism_type": "genome_strain",
+            "genus": "Alteromonas",
+            "species": "Alteromonas macleodii",
+            "strain": "ATCC27126",
+            "clade": null,
+            "ncbi_taxon_id": 529120,
+            "gene_count": 3834,
+            "publication_count": 3,
+            "experiment_count": 5,
+            "partner_experiment_count": 0,
+            "treatment_types": ["carbon", "compartment", "genomic_analysis", ...],
+            "background_factors": ["axenic", "darkness"],
+            "omics_types": ["BIOINFORMATIC", "RNASEQ", "VESICLE_PROTEOMICS"],
+            "clustering_analysis_count": 0,
+            "cluster_types": [],
+            "growth_phases": ["nutrient_limited"],
+            "derived_metric_count": 6,
+            "derived_metric_value_kinds": ["boolean", "categorical", "numeric"],
+            "compartments": ["vesicle", "whole_cell"],
+            "reaction_count": 1219,
+            "catalyzed_metabolite_count": 1305,
+            "transported_metabolite_count": 153,
+            "go_transport_metabolite_count": 89,
+            "measured_metabolite_count": 0,
+            "peptidase_gene_count": 125,
+            "nonpeptidase_homolog_gene_count": 37,
+            "interpro_gene_count": 3494,
+            "ncbifam_gene_count": 1604,
+            "complete_pathway_module_count": 82,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 97.75,
+            "checkm_contamination": 1.78
+          },
+          ...
+        ]
+      }
+
+  - title: Assembly-quality breakdown across all organisms
+    call: list_organisms(summary=True)
+    note: "Same call as the capability-rankings example above: read `by_assembly_level` and `by_assembly_status`. Organisms without an assembly (treatment taxa) are not counted, so each rollup sums to less than `total_matching`."
 
   - title: Compare a few named organisms' annotation coverage
     call: list_organisms(organism_names=["Prochlorococcus MED4", "Alteromonas macleodii MIT1002"])
@@ -355,6 +591,8 @@ examples:
           }
         ],
         "by_measurement_capability": {"has_metabolomics": 0, "no_metabolomics": 2},
+        "by_assembly_level": [{"assembly_level": "complete_genome", "count": 2}],
+        "by_assembly_status": [{"assembly_status": "current", "count": 2}],
         "returned": 2,
         "offset": 0,
         "truncated": false,
@@ -390,7 +628,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 32,
             "interpro_gene_count": 3636,
             "ncbifam_gene_count": 1704,
-            "complete_pathway_module_count": 85
+            "complete_pathway_module_count": 85,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 98.87,
+            "checkm_contamination": 1.45
           },
           {
             "organism_name": "Prochlorococcus MED4",
@@ -422,7 +664,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 8,
             "interpro_gene_count": 1581,
             "ncbifam_gene_count": 745,
-            "complete_pathway_module_count": 51
+            "complete_pathway_module_count": 51,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.45,
+            "checkm_contamination": 0.0
           }
         ]
       }
@@ -492,6 +738,8 @@ examples:
           }
         ],
         "by_measurement_capability": {"has_metabolomics": 1, "no_metabolomics": 1},
+        "by_assembly_level": [{"assembly_level": "complete_genome", "count": 2}],
+        "by_assembly_status": [{"assembly_status": "current", "count": 2}],
         "returned": 2,
         "offset": 0,
         "truncated": false,
@@ -527,7 +775,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 8,
             "interpro_gene_count": 1581,
             "ncbifam_gene_count": 745,
-            "complete_pathway_module_count": 51
+            "complete_pathway_module_count": 51,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.45,
+            "checkm_contamination": 0.0
           },
           {
             "organism_name": "Prochlorococcus MIT9301",
@@ -559,7 +811,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 10,
             "interpro_gene_count": 1572,
             "ncbifam_gene_count": 776,
-            "complete_pathway_module_count": 52
+            "complete_pathway_module_count": 52,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 100.0,
+            "checkm_contamination": 0.08
           }
         ]
       }
@@ -654,6 +910,8 @@ examples:
           ...
         ],
         "by_measurement_capability": {"has_metabolomics": 2, "no_metabolomics": 7},
+        "by_assembly_level": [{"assembly_level": "complete_genome", "count": 9}],
+        "by_assembly_status": [{"assembly_status": "current", "count": 8}, {"assembly_status": "suppressed", "count": 1}],
         "returned": 5,
         "offset": 0,
         "truncated": true,
@@ -689,7 +947,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 32,
             "interpro_gene_count": 3543,
             "ncbifam_gene_count": 1615,
-            "complete_pathway_module_count": 81
+            "complete_pathway_module_count": 81,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.31,
+            "checkm_contamination": 0.17
           },
           {
             "organism_name": "Alteromonas macleodii ATCC27126",
@@ -721,7 +983,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 37,
             "interpro_gene_count": 3494,
             "ncbifam_gene_count": 1604,
-            "complete_pathway_module_count": 82
+            "complete_pathway_module_count": 82,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 97.75,
+            "checkm_contamination": 1.78
           },
           {
             "organism_name": "Alteromonas macleodii BGP6",
@@ -753,7 +1019,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 33,
             "interpro_gene_count": 3661,
             "ncbifam_gene_count": 1661,
-            "complete_pathway_module_count": 83
+            "complete_pathway_module_count": 83,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.16,
+            "checkm_contamination": 0.74
           },
           ...
         ]
@@ -830,6 +1100,8 @@ examples:
           }
         ],
         "by_measurement_capability": {"has_metabolomics": 0, "no_metabolomics": 2},
+        "by_assembly_level": [{"assembly_level": "complete_genome", "count": 2}],
+        "by_assembly_status": [{"assembly_status": "current", "count": 2}],
         "returned": 2,
         "offset": 0,
         "truncated": false,
@@ -865,7 +1137,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 8,
             "interpro_gene_count": 1581,
             "ncbifam_gene_count": 745,
-            "complete_pathway_module_count": 51
+            "complete_pathway_module_count": 51,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.45,
+            "checkm_contamination": 0.0
           },
           {
             "organism_name": "Pseudomonas putida KT2440",
@@ -897,7 +1173,11 @@ examples:
             "nonpeptidase_homolog_gene_count": 43,
             "interpro_gene_count": 5047,
             "ncbifam_gene_count": 2290,
-            "complete_pathway_module_count": 95
+            "complete_pathway_module_count": 95,
+            "assembly_level": "complete_genome",
+            "assembly_status": "current",
+            "checkm_completeness": 99.65,
+            "checkm_contamination": 0.14
           }
         ]
       }
@@ -915,6 +1195,7 @@ chaining:
   - "list_organisms (per-row measured_metabolite_count > 0) → list_metabolite_assays(organism=...) for the metabolomics measurement layer"
   - "list_organisms → list_experiments(organism=...) to scope experiments to the chosen organism"
   - "list_organisms (per-row partner_experiment_count > 0) → list_experiments(coculture_partner=organism_name) for the experiments in which this organism is the coculture partner"
+  - "list_organisms(assembly_levels=['complete_genome']) → organism names → genes_by_ontology(organism=[...], summary=True) / kegg_module_completeness(organism=...) / genes_by_homolog_group(organisms=[...]) for presence / absence restricted to closed genomes"
   - "list_organisms (per-row complete_pathway_module_count) → kegg_module_completeness(organism=..., status=['complete']) for the modules behind the count, and the near-misses with `status=['one_step_missing']`"
 
 verbose_fields:
@@ -928,6 +1209,18 @@ verbose_fields:
   - cluster_count
   - derived_metric_gene_count
   - derived_metric_types
+  - assembly_name
+  - assembly_release_date
+  - assembly_report_date
+  - assembly_suppression_reason
+  - assembly_current_accession
+  - genome_length
+  - contig_count
+  - contig_n50
+  - gc_percent
+  - checkm_marker_set
+  - checkm_marker_set_rank
+  - checkm_version
 
 mistakes:
   - "`experiment_count` counts only experiments that profile this organism. experiment_count=0 on a treatment taxon (e.g. a phage or a coculture helper) does not mean it is absent from the experimental data — experiments where it is the coculture partner (either `coculture_role`) are counted in `partner_experiment_count` and listed via list_experiments(coculture_partner=organism_name). The two counts are disjoint; a profiled strain can carry both."
@@ -944,3 +1237,8 @@ mistakes:
   - "`top_annotation_capability` ranks the matched set by `peptidase_gene_count` descending, then `preferred_name`; the other three counts are carried as columns, not sort keys. All-zero rows are excluded from the ranking but still appear in `results`. The ranking is capped to the first 10 on every call, `summary=True` included (`top_annotation_capability_truncated=true` when capped); every organism's four counts are on its row. There is no min-count filter — read the ranking, then drill in with genes_by_ontology(ontology='merops', call_class=['peptidase'], organism=...)."
   - "`organism_names=` uses the same case-insensitive name match on preferred_name + name_synonyms as every other tool's organism param (exact first, then whole words, then partial; 'MED4' works, 'PAC1' does not also return EQPAC1); unknown names land in `not_found`."
   - "`compartment` keeps organisms with at least one experiment in that compartment — it is not a per-organism property."
+  - "Judge a gene's absence by `assembly_level`, not `checkm_completeness`. Only a `complete_genome` assembly is closed; on `chromosome` / `scaffold` / `contig` assemblies a missing gene may sit in a gap. CheckM under-scores streamlined genomes — Cyanobium NS01 is a closed genome at 87.3% completeness — so a low score does not mean genes are missing. Restrict presence / absence comparisons with `assembly_levels=['complete_genome']`."
+  - "`checkm_contamination` is a mixed-culture warning (Synechococcus WH5701 scores 6.66%): extra genes on such a strain may come from a contaminant. 0.0 is a true zero (NCBI omits the field when it is zero)."
+  - "`assembly_status='suppressed'` means RefSeq withdrew the assembly record (the reason is in verbose `assembly_suppression_reason`). The genes stay valid KG content — keep the strain."
+  - "On organism_type='reference_proteome_match' organisms the assembly and CheckM fields describe the reference assembly the proteome match used, not the environmental sample."
+  - "Treatment taxa have no assembly: the assembly fields are absent from their rows and they never match `assembly_levels`."

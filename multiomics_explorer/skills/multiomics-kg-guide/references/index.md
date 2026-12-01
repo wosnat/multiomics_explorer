@@ -3,7 +3,7 @@
 ## Guides
 
 - `docs://guide/concepts` — ~6714 tok — Read when an entity in a tool output is unfamiliar: what each node and edge…
-- `docs://guide/conventions` — ~7045 tok — Read when a cross-tool behaviour surprises you: envelopes, filters, not_found…
+- `docs://guide/conventions` — ~7044 tok — Read when a cross-tool behaviour surprises you: envelopes, filters, not_found…
 - `docs://guide/python_api` — ~4338 tok — Read before scripting: Python vs MCP, imports, the three return shapes…
 - `docs://guide/start_here` — ~4019 tok — Read first: the tool families, a question-shape decision tree, and when to…
 
@@ -38,10 +38,10 @@
 - `docs://tools/list_clustering_analyses` — ~990 tok
 - `docs://tools/list_derived_metrics` — ~1567 tok
 - `docs://tools/list_experiments` — ~1994 tok
-- `docs://tools/list_filter_values` — ~1864 tok
+- `docs://tools/list_filter_values` — ~1935 tok
 - `docs://tools/list_metabolite_assays` — ~1365 tok
 - `docs://tools/list_metabolites` — ~1991 tok
-- `docs://tools/list_organisms` — ~1231 tok
+- `docs://tools/list_organisms` — ~1366 tok
 - `docs://tools/list_publications` — ~1264 tok
 - `docs://tools/metabolites_by_flags_assay` — ~1441 tok
 - `docs://tools/metabolites_by_gene` — ~1865 tok
@@ -87,10 +87,10 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/list_clustering_analyses/full` — ~2451 tok
 - `docs://tools/list_derived_metrics/full` — ~3519 tok
 - `docs://tools/list_experiments/full` — ~10947 tok
-- `docs://tools/list_filter_values/full` — ~7745 tok
+- `docs://tools/list_filter_values/full` — ~7867 tok
 - `docs://tools/list_metabolite_assays/full` — ~3667 tok
 - `docs://tools/list_metabolites/full` — ~12595 tok
-- `docs://tools/list_organisms/full` — ~12264 tok
+- `docs://tools/list_organisms/full` — ~15924 tok
 - `docs://tools/list_publications/full` — ~8199 tok
 - `docs://tools/metabolites_by_flags_assay/full` — ~4422 tok
 - `docs://tools/metabolites_by_gene/full` — ~12215 tok

@@ -207,15 +207,16 @@ signal is on `gene_overview`: **`annotation_state`** (`no_evidence` /
 `catch_all_only` / `informative_single` / `informative_multi`) tells you
 whether the gene has informative evidence at all. For the rarer
 "ran-but-empty vs never-ran" distinction, `gene_details.contributing_sources`
-lists the 9 pipelines that contributed at least one field (`ncbi`,
-`uniprot`, `cyanorak`, ..., `merops_diamond`).
+lists the pipelines that contributed at least one field.
 
-**Cross-organism caveat:** `cyanorak`-derived annotations (Cyanorak
-roles, curated products, many ortholog groups) apply to
-**Prochlorococcus / Synechococcus only**. Heterotroph genes
-(Alteromonas, Pseudomonas, Marinobacter, Meiothermus, …) lack them **by
-design** — don't infer "poorly annotated" from missing Cyanorak /
-ortholog coverage on a heterotroph.
+**Cross-organism caveat:** Cyanorak annotations (roles, curated
+products, many ortholog groups) cover **Prochlorococcus /
+Synechococcus only**; heterotroph genes lack them **by design**, not
+from poor annotation.
+
+**Gene absent from a strain:** trust it only on a closed genome —
+`list_organisms` `assembly_level` = `complete_genome` (filter with
+`assembly_levels`). CheckM completeness is not an absence signal.
 
 ---
 

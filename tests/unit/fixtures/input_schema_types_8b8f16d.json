@@ -3590,7 +3590,9 @@
      "fold_change_provenance",
      "fold_change_type",
      "low_signal_basis",
-     "low_signal_reason"
+     "low_signal_reason",
+     "assembly_level",
+     "assembly_status"
     ],
     "type": "string"
    }

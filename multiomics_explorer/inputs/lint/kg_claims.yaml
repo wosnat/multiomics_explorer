@@ -752,3 +752,27 @@
   used_in:
     - multiomics_explorer/inputs/tools/list_publications.yaml
   note: "six named cyanophages replaced the generic Phage taxon in KG build 2026-11-29T07:02Z; organism='phage' substring-pools them in list_publications"
+
+- id: checkm_underscores_closed_cyanobium
+  cypher: >
+    MATCH (o:OrganismTaxon {preferred_name: 'Cyanobium NS01'})
+    RETURN o.assembly_level AS assembly_level, o.checkm_completeness AS checkm_completeness
+  expect: {assembly_level: complete_genome, checkm_completeness: 87.31}
+  tolerance: {abs: 0.05}
+  quoted:
+    - 'Cyanobium NS01 is a closed genome at 87.3%'
+  used_in:
+    - multiomics_explorer/inputs/tools/list_organisms.yaml
+  note: "CheckM under-scores streamlined genomes: a complete_genome assembly scored 87.31% complete"
+
+- id: checkm_contamination_wh5701
+  cypher: >
+    MATCH (o:OrganismTaxon {preferred_name: 'Synechococcus WH5701'})
+    RETURN o.checkm_contamination AS checkm_contamination
+  expect: {checkm_contamination: 6.66}
+  tolerance: {abs: 0.005}
+  quoted:
+    - 'Synechococcus WH5701 scores 6.66%'
+  used_in:
+    - multiomics_explorer/inputs/tools/list_organisms.yaml
+  note: "mixed-culture warning example for checkm_contamination"

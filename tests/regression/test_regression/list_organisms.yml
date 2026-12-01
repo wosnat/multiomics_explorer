@@ -1,8 +1,12 @@
 case_id: list_organisms
 row_count: 128
 rows:
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -33,11 +37,15 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - coculture
   - darkness
   - light
   catalyzed_metabolite_count: 1354
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -72,9 +80,13 @@ rows:
   transported_metabolite_count: 128
   treatment_types:
   - carbon
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   catalyzed_metabolite_count: 1337
+  checkm_completeness: 99.16
+  checkm_contamination: 0.75
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -117,10 +129,14 @@ rows:
   - carbon
   - genomic_analysis
   - growth_phase
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1324
+  checkm_completeness: 99.31
+  checkm_contamination: 0.17
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -159,10 +175,14 @@ rows:
   treatment_types:
   - compartment
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1305
+  checkm_completeness: 97.75
+  checkm_contamination: 1.78
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -206,10 +226,14 @@ rows:
   - compartment
   - genomic_analysis
   - iron
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1337
+  checkm_completeness: 99.16
+  checkm_contamination: 0.74
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -244,10 +268,14 @@ rows:
   transported_metabolite_count: 151
   treatment_types:
   - compartment
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1278
+  checkm_completeness: 99.15
+  checkm_contamination: 0.12
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -282,11 +310,15 @@ rows:
   transported_metabolite_count: 148
   treatment_types:
   - compartment
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - diel
   catalyzed_metabolite_count: 1424
+  checkm_completeness: 99.06
+  checkm_contamination: 0.62
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -330,12 +362,16 @@ rows:
   - coculture
   - compartment
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - darkness
   - light
   catalyzed_metabolite_count: 1332
+  checkm_completeness: 98.71
+  checkm_contamination: 1.66
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -380,13 +416,17 @@ rows:
   - compartment
   - genomic_analysis
   - nitrogen
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - darkness
   - diel
   - light
   catalyzed_metabolite_count: 1350
+  checkm_completeness: 98.87
+  checkm_contamination: 1.45
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -431,8 +471,12 @@ rows:
   - darkness
   - genomic_analysis
   - growth_phase
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1302
+  checkm_completeness: 96.52
+  checkm_contamination: 0.76
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -463,8 +507,12 @@ rows:
   strain: AltDE
   transported_metabolite_count: 140
   treatment_types: []
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1322
+  checkm_completeness: 99.1
+  checkm_contamination: 0.08
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -495,8 +543,12 @@ rows:
   strain: AltDE1
   transported_metabolite_count: 148
   treatment_types: []
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1170
+  checkm_completeness: 87.31
+  checkm_contamination: 3.03
   clade: '5.2'
   cluster_types: []
   clustering_analysis_count: 0
@@ -531,8 +583,12 @@ rows:
   transported_metabolite_count: 69
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1181
+  checkm_completeness: 97.37
+  checkm_contamination: 1.3
   clade: '5.2'
   cluster_types: []
   clustering_analysis_count: 0
@@ -567,8 +623,12 @@ rows:
   transported_metabolite_count: 76
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1168
+  checkm_completeness: 97.03
+  checkm_contamination: 0.23
   clade: '5.2'
   cluster_types: []
   clustering_analysis_count: 0
@@ -603,8 +663,12 @@ rows:
   transported_metabolite_count: 76
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -635,11 +699,15 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - coculture
   - darkness
   - light
   catalyzed_metabolite_count: 1342
+  checkm_completeness: 98.67
+  checkm_contamination: 0.09
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -674,8 +742,12 @@ rows:
   transported_metabolite_count: 161
   treatment_types:
   - carbon
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1212
+  checkm_completeness: 98.9
+  checkm_contamination: 1.13
   clade: null
   cluster_types:
   - condition_comparison
@@ -707,10 +779,14 @@ rows:
   strain: MruberA
   transported_metabolite_count: 117
   treatment_types: []
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1015
+  checkm_completeness: 99.89
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types:
   - genomic_island
@@ -749,8 +825,12 @@ rows:
   treatment_types:
   - genomic_analysis
   - salt
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1037
+  checkm_completeness: 99.32
+  checkm_contamination: 0.0
   clade: HLI
   cluster_types: []
   clustering_analysis_count: 0
@@ -785,8 +865,12 @@ rows:
   transported_metabolite_count: 39
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 992
+  checkm_completeness: 99.32
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -821,8 +905,12 @@ rows:
   transported_metabolite_count: 43
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: scaffold
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 846
+  checkm_completeness: null
+  checkm_contamination: null
   clade: HLIV
   cluster_types: []
   clustering_analysis_count: 0
@@ -857,8 +945,12 @@ rows:
   transported_metabolite_count: 39
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: scaffold
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 912
+  checkm_completeness: null
+  checkm_contamination: null
   clade: HLIII
   cluster_types: []
   clustering_analysis_count: 0
@@ -893,8 +985,12 @@ rows:
   transported_metabolite_count: 35
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1044
+  checkm_completeness: 99.83
+  checkm_contamination: 0.02
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -929,7 +1025,9 @@ rows:
   transported_metabolite_count: 43
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - chemical
   - coculture
@@ -938,6 +1036,8 @@ rows:
   - light
   - viral
   catalyzed_metabolite_count: 1037
+  checkm_completeness: 99.45
+  checkm_contamination: 0.0
   clade: HLI
   cluster_types:
   - decay_pattern
@@ -1008,8 +1108,12 @@ rows:
   - salt
   - tss_mapping
   - viral
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1014
+  checkm_completeness: 99.61
+  checkm_contamination: 0.42
   clade: LLIII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1044,8 +1148,12 @@ rows:
   transported_metabolite_count: 32
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1054
+  checkm_completeness: 99.27
+  checkm_contamination: 0.19
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1080,8 +1188,12 @@ rows:
   transported_metabolite_count: 44
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1054
+  checkm_completeness: 99.27
+  checkm_contamination: 0.19
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1116,9 +1228,13 @@ rows:
   transported_metabolite_count: 44
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   catalyzed_metabolite_count: 1020
+  checkm_completeness: 99.55
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1157,8 +1273,12 @@ rows:
   - chemical
   - genomic_analysis
   - light
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1088
+  checkm_completeness: 99.64
+  checkm_contamination: 0.24
   clade: LLIV
   cluster_types: []
   clustering_analysis_count: 0
@@ -1193,8 +1313,12 @@ rows:
   transported_metabolite_count: 81
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1087
+  checkm_completeness: 99.81
+  checkm_contamination: 0.24
   clade: LLIV
   cluster_types: []
   clustering_analysis_count: 0
@@ -1229,8 +1353,12 @@ rows:
   transported_metabolite_count: 81
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1088
+  checkm_completeness: 99.39
+  checkm_contamination: 0.24
   clade: LLIV
   cluster_types: []
   clustering_analysis_count: 0
@@ -1265,9 +1393,13 @@ rows:
   transported_metabolite_count: 80
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   catalyzed_metabolite_count: 1034
+  checkm_completeness: 99.51
+  checkm_contamination: 0.14
   clade: LLI
   cluster_types: []
   clustering_analysis_count: 0
@@ -1304,8 +1436,12 @@ rows:
   treatment_types:
   - genomic_analysis
   - growth_phase
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1025
+  checkm_completeness: 99.96
+  checkm_contamination: 0.22
   clade: HLII
   cluster_types:
   - genomic_island
@@ -1337,8 +1473,12 @@ rows:
   strain: MIT1314
   transported_metabolite_count: 35
   treatment_types: []
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1082
+  checkm_completeness: 99.76
+  checkm_contamination: 1.29
   clade: LLIV
   cluster_types: []
   clustering_analysis_count: 0
@@ -1369,8 +1509,12 @@ rows:
   strain: MIT1327
   transported_metabolite_count: 76
   treatment_types: []
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1032
+  checkm_completeness: 98.55
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1405,8 +1549,12 @@ rows:
   transported_metabolite_count: 34
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1034
+  checkm_completeness: 98.5
+  checkm_contamination: 0.65
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1441,8 +1589,12 @@ rows:
   transported_metabolite_count: 34
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1034
+  checkm_completeness: 98.37
+  checkm_contamination: 0.12
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1477,8 +1629,12 @@ rows:
   transported_metabolite_count: 34
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1005
+  checkm_completeness: 99.36
+  checkm_contamination: 0.15
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1513,8 +1669,12 @@ rows:
   transported_metabolite_count: 34
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1012
+  checkm_completeness: 98.83
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1549,8 +1709,12 @@ rows:
   transported_metabolite_count: 34
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: chromosome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1026
+  checkm_completeness: 99.88
+  checkm_contamination: 0.02
   clade: LLIII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1585,8 +1749,12 @@ rows:
   transported_metabolite_count: 42
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1046
+  checkm_completeness: 99.95
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1621,11 +1789,15 @@ rows:
   transported_metabolite_count: 35
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - diel
   - light
   catalyzed_metabolite_count: 1050
+  checkm_completeness: 100.0
+  checkm_contamination: 0.08
   clade: HLII
   cluster_types:
   - condition_comparison
@@ -1668,8 +1840,12 @@ rows:
   - lifestyle
   - phosphorus
   - temperature
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1040
+  checkm_completeness: 100.0
+  checkm_contamination: 0.05
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1704,10 +1880,14 @@ rows:
   transported_metabolite_count: 38
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1133
+  checkm_completeness: 99.86
+  checkm_contamination: 0.59
   clade: LLIV
   cluster_types:
   - genomic_island
@@ -1747,8 +1927,12 @@ rows:
   treatment_types:
   - carbon
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1043
+  checkm_completeness: 99.96
+  checkm_contamination: 0.06
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1783,12 +1967,16 @@ rows:
   transported_metabolite_count: 42
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - diel
   - light
   catalyzed_metabolite_count: 1045
+  checkm_completeness: 100.0
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types:
   - genomic_island
@@ -1838,10 +2026,14 @@ rows:
   - genomic_analysis
   - phosphorus
   - plastic
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1079
+  checkm_completeness: 99.55
+  checkm_contamination: 0.59
   clade: LLIV
   cluster_types:
   - genomic_island
@@ -1897,8 +2089,12 @@ rows:
   - nitrogen
   - phosphorus
   - tss_mapping
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1042
+  checkm_completeness: 99.54
+  checkm_contamination: 0.22
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1933,8 +2129,12 @@ rows:
   transported_metabolite_count: 38
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1034
+  checkm_completeness: 99.7
+  checkm_contamination: 0.56
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -1969,8 +2169,12 @@ rows:
   transported_metabolite_count: 33
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1034
+  checkm_completeness: 99.61
+  checkm_contamination: 0.45
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2005,8 +2209,12 @@ rows:
   transported_metabolite_count: 33
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1034
+  checkm_completeness: 99.75
+  checkm_contamination: 0.3
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2041,8 +2249,12 @@ rows:
   transported_metabolite_count: 33
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1016
+  checkm_completeness: 99.45
+  checkm_contamination: 0.0
   clade: HLI
   cluster_types: []
   clustering_analysis_count: 0
@@ -2077,10 +2289,14 @@ rows:
   transported_metabolite_count: 41
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1037
+  checkm_completeness: 99.38
+  checkm_contamination: 0.06
   clade: LLI
   cluster_types:
   - genomic_island
@@ -2119,13 +2335,17 @@ rows:
   treatment_types:
   - genomic_analysis
   - salt
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - diel
   - light
   - viral
   catalyzed_metabolite_count: 1027
+  checkm_completeness: 99.8
+  checkm_contamination: 0.06
   clade: LLI
   cluster_types:
   - diel
@@ -2176,8 +2396,12 @@ rows:
   - genomic_analysis
   - phosphorus
   - plastic
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1074
+  checkm_completeness: 99.74
+  checkm_contamination: 0.16
   clade: LLI
   cluster_types: []
   clustering_analysis_count: 0
@@ -2212,8 +2436,12 @@ rows:
   transported_metabolite_count: 44
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: chromosome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1041
+  checkm_completeness: 99.65
+  checkm_contamination: 0.1
   clade: HLI
   cluster_types:
   - genomic_island
@@ -2245,8 +2473,12 @@ rows:
   strain: RSP50
   transported_metabolite_count: 41
   treatment_types: []
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1023
+  checkm_completeness: 99.5
+  checkm_contamination: 0.09
   clade: HLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2281,8 +2513,12 @@ rows:
   transported_metabolite_count: 39
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1044
+  checkm_completeness: 99.56
+  checkm_contamination: 0.03
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2317,8 +2553,12 @@ rows:
   transported_metabolite_count: 40
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1044
+  checkm_completeness: 99.89
+  checkm_contamination: 0.02
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2353,8 +2593,12 @@ rows:
   transported_metabolite_count: 43
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1044
+  checkm_completeness: 99.82
+  checkm_contamination: 0.02
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2389,8 +2633,12 @@ rows:
   transported_metabolite_count: 40
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1044
+  checkm_completeness: 99.78
+  checkm_contamination: 0.52
   clade: LLII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2425,13 +2673,17 @@ rows:
   transported_metabolite_count: 43
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - darkness
   - diel
   - light
   catalyzed_metabolite_count: 1044
+  checkm_completeness: 99.83
+  checkm_contamination: 0.02
   clade: LLII
   cluster_types:
   - genomic_island
@@ -2475,8 +2727,12 @@ rows:
   - genomic_analysis
   - nitrogen
   - phosphorus
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -2507,8 +2763,12 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -2539,8 +2799,12 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -2571,9 +2835,13 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - light
   catalyzed_metabolite_count: 1489
+  checkm_completeness: 99.65
+  checkm_contamination: 0.14
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -2608,11 +2876,15 @@ rows:
   transported_metabolite_count: 279
   treatment_types:
   - coculture
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - diel
   - light
   catalyzed_metabolite_count: 1464
+  checkm_completeness: 99.62
+  checkm_contamination: 1.3
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -2654,9 +2926,13 @@ rows:
   treatment_types:
   - carbon
   - coculture
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - light
   catalyzed_metabolite_count: 1303
+  checkm_completeness: 99.94
+  checkm_contamination: 0.0
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -2691,8 +2967,12 @@ rows:
   treatment_types:
   - carbon
   - coculture
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1156
+  checkm_completeness: 99.76
+  checkm_contamination: 0.24
   clade: WPC1
   cluster_types: []
   clustering_analysis_count: 0
@@ -2727,8 +3007,12 @@ rows:
   transported_metabolite_count: 70
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1138
+  checkm_completeness: 99.76
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -2763,8 +3047,12 @@ rows:
   transported_metabolite_count: 80
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1115
+  checkm_completeness: 99.76
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -2799,8 +3087,12 @@ rows:
   transported_metabolite_count: 66
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1112
+  checkm_completeness: 99.29
+  checkm_contamination: 0.24
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -2835,8 +3127,12 @@ rows:
   transported_metabolite_count: 73
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1150
+  checkm_completeness: 99.53
+  checkm_contamination: 0.24
   clade: VII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2871,8 +3167,12 @@ rows:
   transported_metabolite_count: 64
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1098
+  checkm_completeness: 99.41
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -2907,8 +3207,12 @@ rows:
   transported_metabolite_count: 62
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1146
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: VII
   cluster_types: []
   clustering_analysis_count: 0
@@ -2943,8 +3247,12 @@ rows:
   transported_metabolite_count: 66
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 1116
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -2979,8 +3287,12 @@ rows:
   transported_metabolite_count: 79
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 1119
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -3015,8 +3327,12 @@ rows:
   transported_metabolite_count: 74
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: chromosome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1136
+  checkm_completeness: 99.76
+  checkm_contamination: 0.94
   clade: CRD1
   cluster_types: []
   clustering_analysis_count: 0
@@ -3051,8 +3367,12 @@ rows:
   transported_metabolite_count: 81
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1118
+  checkm_completeness: 99.76
+  checkm_contamination: 0.0
   clade: CRD1
   cluster_types: []
   clustering_analysis_count: 0
@@ -3087,8 +3407,12 @@ rows:
   transported_metabolite_count: 77
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1167
+  checkm_completeness: 99.53
+  checkm_contamination: 0.35
   clade: V
   cluster_types: []
   clustering_analysis_count: 0
@@ -3123,8 +3447,12 @@ rows:
   transported_metabolite_count: 74
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: chromosome
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 1118
+  checkm_completeness: 99.53
+  checkm_contamination: 0.24
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -3159,8 +3487,12 @@ rows:
   transported_metabolite_count: 79
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: previous
+  background_factors: []
   catalyzed_metabolite_count: 1104
+  checkm_completeness: null
+  checkm_contamination: null
   clade: '5.2'
   cluster_types: []
   clustering_analysis_count: 0
@@ -3195,8 +3527,12 @@ rows:
   transported_metabolite_count: 67
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1098
+  checkm_completeness: 97.99
+  checkm_contamination: 0.12
   clade: '5.2'
   cluster_types: []
   clustering_analysis_count: 0
@@ -3231,11 +3567,15 @@ rows:
   transported_metabolite_count: 70
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - coculture
   - diel
   - light
   catalyzed_metabolite_count: 1126
+  checkm_completeness: 99.53
+  checkm_contamination: 0.12
   clade: I
   cluster_types: []
   clustering_analysis_count: 0
@@ -3277,8 +3617,12 @@ rows:
   - carbon
   - compartment
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1158
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -3313,8 +3657,12 @@ rows:
   transported_metabolite_count: 74
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1166
+  checkm_completeness: 99.41
+  checkm_contamination: 0.0
   clade: EnvC
   cluster_types: []
   clustering_analysis_count: 0
@@ -3349,8 +3697,12 @@ rows:
   transported_metabolite_count: 78
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1079
+  checkm_completeness: 99.06
+  checkm_contamination: 0.0
   clade: IV
   cluster_types: []
   clustering_analysis_count: 0
@@ -3385,8 +3737,12 @@ rows:
   transported_metabolite_count: 69
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1152
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: UC-A
   cluster_types: []
   clustering_analysis_count: 0
@@ -3421,8 +3777,12 @@ rows:
   transported_metabolite_count: 72
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1162
+  checkm_completeness: 99.29
+  checkm_contamination: 0.0
   clade: WPC1
   cluster_types: []
   clustering_analysis_count: 0
@@ -3457,8 +3817,12 @@ rows:
   transported_metabolite_count: 79
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1122
+  checkm_completeness: 99.76
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -3493,8 +3857,12 @@ rows:
   transported_metabolite_count: 64
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1096
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -3529,8 +3897,12 @@ rows:
   transported_metabolite_count: 71
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1142
+  checkm_completeness: 99.76
+  checkm_contamination: 0.12
   clade: VI
   cluster_types: []
   clustering_analysis_count: 0
@@ -3565,8 +3937,12 @@ rows:
   transported_metabolite_count: 72
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1134
+  checkm_completeness: 99.69
+  checkm_contamination: 0.0
   clade: '5.3'
   cluster_types: []
   clustering_analysis_count: 0
@@ -3601,8 +3977,12 @@ rows:
   transported_metabolite_count: 68
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1103
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: CRD1
   cluster_types: []
   clustering_analysis_count: 0
@@ -3637,8 +4017,12 @@ rows:
   transported_metabolite_count: 72
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1130
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: I
   cluster_types: []
   clustering_analysis_count: 0
@@ -3673,8 +4057,12 @@ rows:
   transported_metabolite_count: 76
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1157
+  checkm_completeness: 99.29
+  checkm_contamination: 0.12
   clade: VII
   cluster_types: []
   clustering_analysis_count: 0
@@ -3709,9 +4097,13 @@ rows:
   transported_metabolite_count: 74
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - light
   catalyzed_metabolite_count: 1102
+  checkm_completeness: 100.0
+  checkm_contamination: 0.0
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -3746,8 +4138,12 @@ rows:
   treatment_types:
   - carbon
   - coculture
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1165
+  checkm_completeness: 99.76
+  checkm_contamination: 0.12
   clade: VI
   cluster_types: []
   clustering_analysis_count: 0
@@ -3782,8 +4178,12 @@ rows:
   transported_metabolite_count: 75
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1091
+  checkm_completeness: 99.53
+  checkm_contamination: 0.24
   clade: I
   cluster_types: []
   clustering_analysis_count: 0
@@ -3818,8 +4218,12 @@ rows:
   transported_metabolite_count: 78
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1154
+  checkm_completeness: 99.53
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -3854,8 +4258,12 @@ rows:
   transported_metabolite_count: 75
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 1124
+  checkm_completeness: null
+  checkm_contamination: null
   clade: '5.3'
   cluster_types: []
   clustering_analysis_count: 0
@@ -3890,8 +4298,12 @@ rows:
   transported_metabolite_count: 66
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1200
+  checkm_completeness: 99.06
+  checkm_contamination: 0.0
   clade: I
   cluster_types: []
   clustering_analysis_count: 0
@@ -3926,8 +4338,12 @@ rows:
   transported_metabolite_count: 85
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1105
+  checkm_completeness: 99.41
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -3962,8 +4378,12 @@ rows:
   transported_metabolite_count: 74
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1108
+  checkm_completeness: 99.76
+  checkm_contamination: 0.24
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -3998,8 +4418,12 @@ rows:
   transported_metabolite_count: 73
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1127
+  checkm_completeness: 99.53
+  checkm_contamination: 0.12
   clade: VIII
   cluster_types: []
   clustering_analysis_count: 0
@@ -4034,8 +4458,12 @@ rows:
   transported_metabolite_count: 76
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: chromosome
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 1110
+  checkm_completeness: 99.76
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -4070,9 +4498,13 @@ rows:
   transported_metabolite_count: 75
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - light
   catalyzed_metabolite_count: 1173
+  checkm_completeness: 99.29
+  checkm_contamination: 0.0
   clade: IX
   cluster_types: []
   clustering_analysis_count: 0
@@ -4111,9 +4543,13 @@ rows:
   treatment_types:
   - compartment
   - genomic_analysis
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - light
   catalyzed_metabolite_count: 1118
+  checkm_completeness: 99.06
+  checkm_contamination: 0.12
   clade: VIII
   cluster_types: []
   clustering_analysis_count: 0
@@ -4152,8 +4588,12 @@ rows:
   treatment_types:
   - compartment
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1125
+  checkm_completeness: 99.29
+  checkm_contamination: 0.71
   clade: I
   cluster_types: []
   clustering_analysis_count: 0
@@ -4188,8 +4628,12 @@ rows:
   transported_metabolite_count: 89
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1079
+  checkm_completeness: 99.76
+  checkm_contamination: 0.24
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -4224,10 +4668,14 @@ rows:
   transported_metabolite_count: 72
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1154
+  checkm_completeness: 99.29
+  checkm_contamination: 6.66
   clade: '5.2'
   cluster_types: []
   clustering_analysis_count: 0
@@ -4266,13 +4714,17 @@ rows:
   treatment_types:
   - compartment
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors:
   - axenic
   - coculture
   - darkness
   - diel
   - light
   catalyzed_metabolite_count: 1143
+  checkm_completeness: null
+  checkm_contamination: null
   clade: V
   cluster_types:
   - time_course
@@ -4324,10 +4776,14 @@ rows:
   - compartment
   - genomic_analysis
   - viral
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1159
+  checkm_completeness: 99.76
+  checkm_contamination: 0.12
   clade: VI
   cluster_types: []
   clustering_analysis_count: 0
@@ -4366,8 +4822,12 @@ rows:
   treatment_types:
   - compartment
   - genomic_analysis
-- background_factors: []
+- assembly_level: contig
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1155
+  checkm_completeness: 99.29
+  checkm_contamination: 0.0
   clade: I
   cluster_types: []
   clustering_analysis_count: 0
@@ -4402,8 +4862,12 @@ rows:
   transported_metabolite_count: 86
   treatment_types:
   - genomic_analysis
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors: []
   catalyzed_metabolite_count: 1159
+  checkm_completeness: 98.9
+  checkm_contamination: 0.82
   clade: VIII
   cluster_types: []
   clustering_analysis_count: 0
@@ -4438,13 +4902,17 @@ rows:
   transported_metabolite_count: 81
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - darkness
   - diel
   - light
   catalyzed_metabolite_count: 1117
+  checkm_completeness: 99.28
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -4498,8 +4966,12 @@ rows:
   - mutant
   - phosphorus
   - viral
-- background_factors: []
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors: []
   catalyzed_metabolite_count: 1099
+  checkm_completeness: 99.29
+  checkm_contamination: 0.0
   clade: III
   cluster_types: []
   clustering_analysis_count: 0
@@ -4534,9 +5006,13 @@ rows:
   transported_metabolite_count: 77
   treatment_types:
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - diel
   catalyzed_metabolite_count: 1056
+  checkm_completeness: 99.29
+  checkm_contamination: 0.0
   clade: II
   cluster_types: []
   clustering_analysis_count: 0
@@ -4574,10 +5050,14 @@ rows:
   treatment_types:
   - genomic_analysis
   - viral
-- background_factors:
+- assembly_level: contig
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1167
+  checkm_completeness: 98.63
+  checkm_contamination: 0.72
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -4616,9 +5096,13 @@ rows:
   treatment_types:
   - coculture
   - essentiality
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - light
   catalyzed_metabolite_count: 1172
+  checkm_completeness: 98.63
+  checkm_contamination: 0.72
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -4653,8 +5137,12 @@ rows:
   transported_metabolite_count: 82
   treatment_types:
   - coculture
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -4685,8 +5173,12 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -4717,8 +5209,12 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -4749,11 +5245,15 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - coculture
   - darkness
   - light
   catalyzed_metabolite_count: 1065
+  checkm_completeness: 99.76
+  checkm_contamination: 0.0
   clade: IV
   cluster_types: []
   clustering_analysis_count: 0
@@ -4796,8 +5296,12 @@ rows:
   - carbon
   - compartment
   - genomic_analysis
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -4828,9 +5332,13 @@ rows:
   strain: null
   transported_metabolite_count: 0
   treatment_types: []
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - coculture
   catalyzed_metabolite_count: 1001
+  checkm_completeness: 100.0
+  checkm_contamination: 0.16
   clade: null
   cluster_types:
   - condition_comparison
@@ -4865,8 +5373,12 @@ rows:
   treatment_types:
   - light
   - oxygen
-- background_factors: []
+- assembly_level: null
+  assembly_status: null
+  background_factors: []
   catalyzed_metabolite_count: 0
+  checkm_completeness: null
+  checkm_contamination: null
   clade: null
   cluster_types: []
   clustering_analysis_count: 0

@@ -19428,3 +19428,115 @@ class TestBuildGeneResponseProfileTimepoint:
             self._cy(group_by="invalid")
         for v in ("treatment_type", "experiment", "timepoint"):
             assert v in str(exc.value)
+
+
+# ---------------------------------------------------------------------------
+# list_organisms assembly quality
+# (docs/tool-specs/list-organisms-assembly-quality.md)
+# ---------------------------------------------------------------------------
+_LOAQ_COMPACT_COLS = (
+    "assembly_level", "assembly_status",
+    "checkm_completeness", "checkm_contamination",
+)
+_LOAQ_VERBOSE_COLS = (
+    "assembly_name", "assembly_release_date", "assembly_report_date",
+    "assembly_suppression_reason", "assembly_current_accession",
+    "genome_length", "contig_count", "contig_n50", "gc_percent",
+    "checkm_marker_set", "checkm_marker_set_rank", "checkm_version",
+)
+
+
+def _loaq_builders():
+    from multiomics_explorer.kg.queries_lib import (
+        build_list_organisms, build_list_organisms_capability,
+        build_list_organisms_summary,
+    )
+    return {
+        "detail": build_list_organisms,
+        "summary": build_list_organisms_summary,
+        "capability": build_list_organisms_capability,
+    }
+
+
+class TestBuildListOrganismsAssemblyQuality:
+    @pytest.mark.parametrize("which", ["detail", "summary", "capability"])
+    def test_assembly_levels_filter_in_where(self, which):
+        builder = _loaq_builders()[which]
+        cypher, params = builder(assembly_levels=["complete_genome"])
+        assert "o.assembly_level IN $assembly_levels" in cypher
+        assert params["assembly_levels"] == ["complete_genome"]
+
+    @pytest.mark.parametrize("which", ["detail", "summary", "capability"])
+    def test_assembly_levels_default_none(self, which):
+        import inspect
+        builder = _loaq_builders()[which]
+        sig = inspect.signature(builder)
+        assert "assembly_levels" in sig.parameters
+        assert sig.parameters["assembly_levels"].default is None
+        _, params = builder()
+        assert params.get("assembly_levels") is None
+
+    @pytest.mark.parametrize("which", ["detail", "summary", "capability"])
+    def test_empty_assembly_levels_is_no_filter(self, which):
+        builder = _loaq_builders()[which]
+        cypher, params = builder(assembly_levels=[])
+        assert "$assembly_levels" not in cypher
+        assert "assembly_levels" not in params
+
+    @pytest.mark.parametrize("which", ["detail", "summary", "capability"])
+    def test_assembly_filter_combines_with_other_filters(self, which):
+        builder = _loaq_builders()[which]
+        cypher, params = builder(
+            organism_names_lc=["prochlorococcus med4"],
+            compartment="whole_cell",
+            assembly_levels=["contig", "scaffold"],
+        )
+        assert "o.assembly_level IN $assembly_levels" in cypher
+        assert "$compartment IN coalesce(o.compartments, [])" in cypher
+        assert params["assembly_levels"] == ["contig", "scaffold"]
+        assert params["organism_names_lc"] == ["prochlorococcus med4"]
+
+    def test_detail_compact_columns(self):
+        from multiomics_explorer.kg.queries_lib import build_list_organisms
+        cypher, _ = build_list_organisms()
+        for col in _LOAQ_COMPACT_COLS:
+            assert f"o.{col} AS {col}" in cypher, col
+
+    def test_detail_compact_excludes_verbose_columns(self):
+        from multiomics_explorer.kg.queries_lib import build_list_organisms
+        cypher, _ = build_list_organisms(verbose=False)
+        for col in _LOAQ_VERBOSE_COLS:
+            assert f"AS {col}" not in cypher, col
+
+    def test_detail_verbose_adds_columns(self):
+        from multiomics_explorer.kg.queries_lib import build_list_organisms
+        cypher, _ = build_list_organisms(verbose=True)
+        for col in _LOAQ_VERBOSE_COLS:
+            assert f"o.{col} AS {col}" in cypher, col
+        # compact columns stay in verbose mode too
+        for col in _LOAQ_COMPACT_COLS:
+            assert f"o.{col} AS {col}" in cypher, col
+
+    def test_detail_compact_columns_not_coalesced(self):
+        """Sparse fields: null must survive to the api strip, not become 0/''."""
+        from multiomics_explorer.kg.queries_lib import build_list_organisms
+        cypher, _ = build_list_organisms(verbose=True)
+        for col in (*_LOAQ_COMPACT_COLS, *_LOAQ_VERBOSE_COLS):
+            assert f"coalesce(o.{col}" not in cypher, col
+
+    def test_summary_returns_assembly_frequencies(self):
+        from multiomics_explorer.kg.queries_lib import build_list_organisms_summary
+        cypher, _ = build_list_organisms_summary()
+        assert "collect(o.assembly_level)" in cypher
+        assert "collect(o.assembly_status)" in cypher
+        assert "AS by_assembly_level" in cypher
+        assert "AS by_assembly_status" in cypher
+        assert "apoc.coll.frequencies" in cypher
+
+    def test_capability_does_not_project_assembly_columns(self):
+        """Capability projection stays minimal — filter only."""
+        from multiomics_explorer.kg.queries_lib import build_list_organisms_capability
+        cypher, _ = build_list_organisms_capability(
+            assembly_levels=["complete_genome"])
+        for col in _LOAQ_VERBOSE_COLS:
+            assert f"AS {col}" not in cypher, col

@@ -1,10 +1,14 @@
 case_id: list_organisms_compartment_vesicle
 row_count: 9
 rows:
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1324
+  checkm_completeness: 99.31
+  checkm_contamination: 0.17
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -43,10 +47,14 @@ rows:
   treatment_types:
   - compartment
   - genomic_analysis
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1305
+  checkm_completeness: 97.75
+  checkm_contamination: 1.78
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -90,10 +98,14 @@ rows:
   - compartment
   - genomic_analysis
   - iron
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1337
+  checkm_completeness: 99.16
+  checkm_contamination: 0.74
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -128,10 +140,14 @@ rows:
   transported_metabolite_count: 151
   treatment_types:
   - compartment
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: suppressed
+  background_factors:
   - axenic
   - darkness
   catalyzed_metabolite_count: 1278
+  checkm_completeness: 99.15
+  checkm_contamination: 0.12
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -166,12 +182,16 @@ rows:
   transported_metabolite_count: 148
   treatment_types:
   - compartment
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - darkness
   - light
   catalyzed_metabolite_count: 1332
+  checkm_completeness: 98.71
+  checkm_contamination: 1.66
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -216,13 +236,17 @@ rows:
   - compartment
   - genomic_analysis
   - nitrogen
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - darkness
   - diel
   - light
   catalyzed_metabolite_count: 1350
+  checkm_completeness: 98.87
+  checkm_contamination: 1.45
   clade: null
   cluster_types: []
   clustering_analysis_count: 0
@@ -267,7 +291,9 @@ rows:
   - darkness
   - genomic_analysis
   - growth_phase
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - chemical
   - coculture
@@ -276,6 +302,8 @@ rows:
   - light
   - viral
   catalyzed_metabolite_count: 1037
+  checkm_completeness: 99.45
+  checkm_contamination: 0.0
   clade: HLI
   cluster_types:
   - decay_pattern
@@ -346,12 +374,16 @@ rows:
   - salt
   - tss_mapping
   - viral
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - coculture
   - diel
   - light
   catalyzed_metabolite_count: 1045
+  checkm_completeness: 100.0
+  checkm_contamination: 0.0
   clade: HLII
   cluster_types:
   - genomic_island
@@ -401,10 +433,14 @@ rows:
   - genomic_analysis
   - phosphorus
   - plastic
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - light
   catalyzed_metabolite_count: 1079
+  checkm_completeness: 99.55
+  checkm_contamination: 0.59
   clade: LLIV
   cluster_types:
   - genomic_island

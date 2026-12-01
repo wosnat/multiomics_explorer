@@ -481,7 +481,7 @@ examples:
 response_notes:
   - title: "Filter-type families"
     body: |
-      `filter_type` values fall into five families. Gene / expression:
+      `filter_type` values fall into these families. Gene / expression:
       `gene_category` (Gene.category, counts summed across organisms),
       `brite_tree` (BRITE tree names + `tree_code`; count = terms, not
       genes), `growth_phase` (timepoint-level culture state), `omics_type`
@@ -510,6 +510,9 @@ response_notes:
       `stereo_assignment` (both metabolomics assay edges). KEGG modules:
       `kegg_module_status` (the completeness bands on the
       organism-to-module edge) and `module_type` (`pathway` / `signature`).
+      Organism: `assembly_level` (NCBI assembly completeness, `complete_genome`
+      down to `contig`) and `assembly_status` (RefSeq record status) on
+      OrganismTaxon; they feed `list_organisms(assembly_levels=[...])`.
       Annotation-trust: `evidence`, `sources`, `call_class`,
       `interpro_type`, `ncbifam_family_type`, `merops_catalytic_type`,
       `merops_family_class`, `best_hit_kind`, `pfam_support` (MEROPS),
@@ -541,12 +544,13 @@ chaining:
   - "list_filter_values(filter_type='control_timing') → list_experiments(control_timing=[...]) to find experiments whose control was sampled at another time, then read their design_notes"
   - "list_filter_values(filter_type='value_kind') → list_derived_metrics(value_kind=...) / list_metabolite_assays(value_kind=...) → the matching genes_by_{kind}_metric or metabolites_by_{quantifies,flags}_assay drill-down"
   - "list_filter_values(filter_type='kegg_module_status') → kegg_module_completeness(status=[...]); filter_type='module_type' → kegg_module_completeness / genes_by_ontology / pathway_enrichment(module_type=...)"
+  - "list_filter_values(filter_type='assembly_level') → list_organisms(assembly_levels=['complete_genome']) to restrict a presence / absence comparison to closed genomes"
   - "list_filter_values(filter_type='evidence_source') → pick 'go_transport' → list_metabolites(evidence_sources=['go_transport']) or genes_by_metabolite(evidence_sources=['go_transport'])"
 
 mistakes:
   - "Use filter_type='metric_type' to discover DerivedMetric tags before passing them to genes_by_{kind}_metric or list_derived_metrics. filter_type='value_kind' enumerates {numeric, boolean, categorical}. filter_type='compartment' enumerates wet-lab fractions (whole_cell, vesicle, exoproteome, ...)."
   - "count is summed across all organisms — a category with count=770 may cover genes in 10+ organisms"
-  - "`count` is None on every ControlledVocabulary-backed row: the trust filter types (`evidence`, `sources`, `call_class`, `interpro_type`, ...), the experiment types (`treatment_type`, `background_factors`, `table_scope`, `control_timing`, `partner_role`, `data_caveats`, `fold_change_provenance`, `fold_change_type`, `low_signal_basis`, `low_signal_reason`), the chemistry types (`structure_kind`, `kegg_*`, `detection_status`, `stereo_assignment`), `expression_status` and `cluster_type`. Only the pivoted / precomputed types (`gene_category`, `brite_tree`, `growth_phase`, `metric_type`, `value_kind`, `compartment`, `omics_type`, `evidence_source`) carry a count. Read `applies_to` / `description` on the count-less rows instead."
+  - "`count` is None on every ControlledVocabulary-backed row: the trust filter types (`evidence`, `sources`, `call_class`, `interpro_type`, ...), the experiment types (`treatment_type`, `background_factors`, `table_scope`, `control_timing`, `partner_role`, `data_caveats`, `fold_change_provenance`, `fold_change_type`, `low_signal_basis`, `low_signal_reason`), the chemistry types (`structure_kind`, `kegg_*`, `detection_status`, `stereo_assignment`), the organism types (`assembly_level`, `assembly_status`), `expression_status` and `cluster_type`. Only the pivoted / precomputed types (`gene_category`, `brite_tree`, `growth_phase`, `metric_type`, `value_kind`, `compartment`, `omics_type`, `evidence_source`) carry a count. Read `applies_to` / `description` on the count-less rows instead."
   - "treatment_type and background_factors are closed vocabularies on four labels (Experiment, DerivedMetric, MetaboliteAssay, ClusteringAnalysis) — read them here rather than from the by_treatment_type / by_background_factors rollups of list_experiments(summary=True); an unknown value passed to a filter returns 0 rows with a warning listing the valid values, not an error."
   - "For brite_tree: count is the number of ontology terms in the tree, not genes. Use ontology_landscape to check gene coverage."
   - wrong: "list_filter_values(category='Photosynthesis')  # no such param"

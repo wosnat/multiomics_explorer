@@ -29805,3 +29805,333 @@ class TestGeneResponseProfileParalogAware:
         assert row["paralog_reported"] == {}
         assert row["groups_tested_not_responded"] == ["E2"]
         assert sorted(row["groups_not_known"]) == ["E3", "E4"]
+
+
+# ---------------------------------------------------------------------------
+# list_organisms assembly quality
+# (docs/tool-specs/list-organisms-assembly-quality.md)
+# ---------------------------------------------------------------------------
+_LOAQ_VERBOSE_FIELDS = (
+    "assembly_name", "assembly_release_date", "assembly_report_date",
+    "assembly_suppression_reason", "assembly_current_accession",
+    "genome_length", "contig_count", "contig_n50", "gc_percent",
+    "checkm_marker_set", "checkm_marker_set_rank", "checkm_version",
+)
+_LOAQ_COMPACT_FIELDS = (
+    "assembly_level", "assembly_status",
+    "checkm_completeness", "checkm_contamination",
+)
+
+
+def _loaq_row(name, **over):
+    row = {
+        "organism_name": name, "organism_type": "genome_strain",
+        "genus": "Prochlorococcus", "species": None, "strain": None,
+        "clade": None, "ncbi_taxon_id": None, "gene_count": 1000,
+        "publication_count": 0, "experiment_count": 0,
+        "partner_experiment_count": 0,
+        "treatment_types": [], "background_factors": [], "omics_types": [],
+        "clustering_analysis_count": 0, "cluster_types": [],
+        "derived_metric_count": 0, "derived_metric_value_kinds": [],
+        "compartments": [], "reaction_count": 0,
+        "catalyzed_metabolite_count": 0, "transported_metabolite_count": 0,
+        "go_transport_metabolite_count": 0,
+        "measured_metabolite_count": 0, "peptidase_gene_count": 0,
+        "nonpeptidase_homolog_gene_count": 0, "interpro_gene_count": 0,
+        "ncbifam_gene_count": 0, "complete_pathway_module_count": 0,
+        "reference_database": None, "reference_proteome": None,
+        "growth_phases": [],
+    }
+    row.update(over)
+    return row
+
+
+_LOAQ_MED4_FULL = dict(
+    assembly_level="complete_genome", assembly_status="current",
+    checkm_completeness=99.45, checkm_contamination=0.0,
+    assembly_name="ASM1146v1", assembly_release_date="2003-08-11",
+    assembly_report_date="2003-08-11", assembly_suppression_reason=None,
+    assembly_current_accession=None, genome_length=1657990,
+    contig_count=1, contig_n50=1657990, gc_percent=30.8,
+    checkm_marker_set="Prochlorococcus", checkm_marker_set_rank="genus",
+    checkm_version="v1.2.2",
+)
+_LOAQ_TREATMENT_NULLS = {f: None for f in
+                         (*_LOAQ_COMPACT_FIELDS, *_LOAQ_VERBOSE_FIELDS)}
+
+
+class _LoaqConn:
+    """Records (cypher, params); answers summary / detail / capability."""
+
+    def __init__(self, summary_row, rows):
+        self.summary_row = summary_row
+        self.rows = rows
+        self.calls: list[tuple[str, dict]] = []
+
+    def execute_query(self, cypher, **params):
+        self.calls.append((cypher, params))
+        if "total_entries" in cypher:
+            return [self.summary_row]
+        return [dict(r) for r in self.rows]
+
+
+def _loaq_summary(**over):
+    s = {
+        "total_entries": 3, "total_matching": 3,
+        "by_value_kind": [], "by_metric_type": [], "by_compartment": [],
+        "by_cluster_type": [], "by_organism_type": [],
+        "by_measurement_capability": {"has_metabolomics": 0,
+                                      "no_metabolomics": 3},
+        "top_annotation_capability": [],
+        "by_assembly_level": [{"item": "contig", "count": 1},
+                              {"item": "complete_genome", "count": 1}],
+        "by_assembly_status": [{"item": "suppressed", "count": 1},
+                               {"item": "current", "count": 1}],
+    }
+    s.update(over)
+    return s
+
+
+@pytest.fixture()
+def _loaq_fresh_vocab():
+    api._reset_vocab_cache()
+    yield
+    api._reset_vocab_cache()
+
+
+def _loaq_fake_vocab(values_by_key):
+    def fake_read(conn, applies_to, prop, kind, *, cache=True):
+        return {"values": list(values_by_key.get((applies_to, prop), [])),
+                "value_descriptions": {}, "description": "d",
+                "source": "vocabulary", "warning": None}
+    return fake_read
+
+
+@pytest.mark.usefixtures("_loaq_fresh_vocab")
+class TestListOrganismsAssemblyQuality:
+    def _rows(self):
+        return [
+            _loaq_row("Prochlorococcus MED4", **_LOAQ_MED4_FULL),
+            _loaq_row("Synechococcus WH7803",
+                      assembly_level="contig", assembly_status="suppressed",
+                      checkm_completeness=None, checkm_contamination=None,
+                      assembly_suppression_reason="replaced",
+                      assembly_current_accession="GCF_000063505.1"),
+            _loaq_row("Prochlorococcus phage P-SSP7", organism_type="treatment",
+                      gene_count=0, **_LOAQ_TREATMENT_NULLS),
+        ]
+
+    # -- param plumbing -------------------------------------------------
+    def test_signature_has_assembly_levels(self):
+        import inspect
+        sig = inspect.signature(api.list_organisms)
+        assert "assembly_levels" in sig.parameters
+        assert sig.parameters["assembly_levels"].default is None
+
+    def test_assembly_levels_forwarded_to_summary_and_detail(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows()[:1])
+        api.list_organisms(assembly_levels=["complete_genome"], conn=conn)
+        org_calls = [(c, p) for c, p in conn.calls
+                     if "MATCH (o:OrganismTaxon)" in c and "assembly_levels" in p]
+        assert len(org_calls) >= 2, conn.calls  # summary + detail
+        for _, p in org_calls:
+            assert p["assembly_levels"] == ["complete_genome"]
+
+    def test_assembly_levels_forwarded_to_capability_on_summary(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows()[:1])
+        api.list_organisms(
+            assembly_levels=["complete_genome"], summary=True, conn=conn)
+        cap = [p for c, p in conn.calls
+               if "total_entries" not in c and "MATCH (o:OrganismTaxon)" in c]
+        assert cap, "capability builder must run when total_matching > 0"
+        assert all(p.get("assembly_levels") == ["complete_genome"] for p in cap)
+
+    def test_repeated_assembly_levels_deduped(self):
+        conn = _LoaqConn(_loaq_summary(), [])
+        api.list_organisms(
+            assembly_levels=["contig", "contig", "scaffold"], conn=conn)
+        sent = [p["assembly_levels"] for _, p in conn.calls
+                if "assembly_levels" in p]
+        assert sent and all(v == ["contig", "scaffold"] for v in sent)
+
+    def test_bare_string_assembly_levels_listified(self):
+        conn = _LoaqConn(_loaq_summary(), [])
+        api.list_organisms(assembly_levels="contig", conn=conn)
+        sent = [p["assembly_levels"] for _, p in conn.calls
+                if "assembly_levels" in p]
+        assert sent and all(v == ["contig"] for v in sent)
+
+    # -- sparse strip + verbose gate -----------------------------------
+    def test_compact_row_carries_assembly_fields(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(conn=conn)
+        med4 = out["results"][0]
+        assert med4["assembly_level"] == "complete_genome"
+        assert med4["assembly_status"] == "current"
+        assert med4["checkm_completeness"] == 99.45
+        assert med4["checkm_contamination"] == 0.0
+
+    def test_zero_contamination_not_stripped(self):
+        """0.0 is a value (NCBI omitted a zero), not null."""
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(conn=conn)
+        assert "checkm_contamination" in out["results"][0]
+
+    def test_null_assembly_fields_stripped_on_treatment_taxon(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(verbose=True, conn=conn)
+        phage = out["results"][2]
+        for f in (*_LOAQ_COMPACT_FIELDS, *_LOAQ_VERBOSE_FIELDS):
+            assert f not in phage, f
+
+    def test_null_checkm_stripped_assembly_level_kept(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(conn=conn)
+        wh = out["results"][1]
+        assert wh["assembly_level"] == "contig"
+        assert wh["assembly_status"] == "suppressed"
+        assert "checkm_completeness" not in wh
+        assert "checkm_contamination" not in wh
+
+    def test_compact_excludes_verbose_fields(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(verbose=False, conn=conn)
+        for r in out["results"]:
+            for f in _LOAQ_VERBOSE_FIELDS:
+                assert f not in r, f
+
+    def test_verbose_keeps_non_null_and_strips_null_verbose_fields(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(verbose=True, conn=conn)
+        med4, wh = out["results"][0], out["results"][1]
+        assert med4["genome_length"] == 1657990
+        assert med4["contig_count"] == 1
+        assert med4["checkm_marker_set_rank"] == "genus"
+        assert med4["assembly_name"] == "ASM1146v1"
+        assert "assembly_suppression_reason" not in med4
+        assert "assembly_current_accession" not in med4
+        assert wh["assembly_suppression_reason"] == "replaced"
+        assert wh["assembly_current_accession"] == "GCF_000063505.1"
+        assert "genome_length" not in wh  # null in the mock -> stripped
+
+    # -- envelope --------------------------------------------------------
+    def test_by_assembly_level_renamed_and_tie_broken_by_value(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(conn=conn)
+        assert out["by_assembly_level"] == [
+            {"assembly_level": "complete_genome", "count": 1},
+            {"assembly_level": "contig", "count": 1},
+        ]
+
+    def test_by_assembly_status_renamed_sorted_desc(self):
+        summary = _loaq_summary(by_assembly_status=[
+            {"item": "suppressed", "count": 10},
+            {"item": "previous", "count": 1},
+            {"item": "current", "count": 107},
+        ])
+        conn = _LoaqConn(summary, self._rows())
+        out = api.list_organisms(conn=conn)
+        assert out["by_assembly_status"] == [
+            {"assembly_status": "current", "count": 107},
+            {"assembly_status": "suppressed", "count": 10},
+            {"assembly_status": "previous", "count": 1},
+        ]
+
+    def test_by_assembly_returned_on_summary_true(self):
+        conn = _LoaqConn(_loaq_summary(), self._rows())
+        out = api.list_organisms(summary=True, conn=conn)
+        assert out["results"] == []
+        assert out["by_assembly_level"] == [
+            {"assembly_level": "complete_genome", "count": 1},
+            {"assembly_level": "contig", "count": 1},
+        ]
+        assert {b["assembly_status"] for b in out["by_assembly_status"]} == {
+            "current", "suppressed"}
+
+    def test_by_assembly_default_empty_when_summary_row_lacks_keys(self):
+        summary = _loaq_summary()
+        del summary["by_assembly_level"], summary["by_assembly_status"]
+        conn = _LoaqConn(summary, [])
+        out = api.list_organisms(conn=conn)
+        assert out["by_assembly_level"] == []
+        assert out["by_assembly_status"] == []
+
+    # -- closed-vocab warnings -------------------------------------------
+    def test_closed_vocab_registry_entry(self):
+        assert api._CLOSED_VOCAB_PARAMS["assembly_levels"] == (
+            "OrganismTaxon", "assembly_level", "assembly_level")
+
+    def test_unknown_assembly_level_warns_never_raises(self, monkeypatch):
+        monkeypatch.setattr(api, "_read_vocab_values", _loaq_fake_vocab({
+            ("OrganismTaxon", "assembly_level"): [
+                "complete_genome", "chromosome", "scaffold", "contig"]}))
+        summary = _loaq_summary(total_matching=0, by_assembly_level=[],
+                                by_assembly_status=[])
+        conn = _LoaqConn(summary, [])
+        out = api.list_organisms(assembly_levels=["nonexistent"], conn=conn)
+        assert out["results"] == []
+        assert any(
+            "'nonexistent'" in w
+            and "list_filter_values(filter_type='assembly_level')" in w
+            for w in out["warnings"]), out["warnings"]
+
+    def test_assembly_level_check_is_case_sensitive(self, monkeypatch):
+        monkeypatch.setattr(api, "_read_vocab_values", _loaq_fake_vocab({
+            ("OrganismTaxon", "assembly_level"): [
+                "complete_genome", "chromosome", "scaffold", "contig"]}))
+        conn = _LoaqConn(_loaq_summary(), [])
+        out = api.list_organisms(assembly_levels=["Complete_Genome"], conn=conn)
+        assert any("'Complete_Genome'" in w for w in out["warnings"])
+
+    def test_known_assembly_level_no_warning(self, monkeypatch):
+        monkeypatch.setattr(api, "_read_vocab_values", _loaq_fake_vocab({
+            ("OrganismTaxon", "assembly_level"): [
+                "complete_genome", "chromosome", "scaffold", "contig"]}))
+        conn = _LoaqConn(_loaq_summary(), self._rows()[:1])
+        out = api.list_organisms(assembly_levels=["complete_genome"], conn=conn)
+        assert not any("assembly_level" in w for w in out["warnings"])
+
+
+class TestListFilterValuesAssemblyVocabs:
+    @staticmethod
+    def _fake(calls, values, *, descs=None, description="d"):
+        def fake_read(conn, applies_to, prop, kind, *, cache=True):
+            calls.append((applies_to, prop, kind))
+            return {"values": list(values),
+                    "value_descriptions": dict(descs or {}),
+                    "description": description, "source": "vocabulary",
+                    "warning": None}
+        return fake_read
+
+    def test_assembly_level(self, monkeypatch):
+        calls = []
+        vals = ["complete_genome", "chromosome", "scaffold", "contig"]
+        monkeypatch.setattr(api, "_read_vocab_values", self._fake(
+            calls, vals,
+            descs={"complete_genome": "closed genome, no gaps"}))
+        out = api.list_filter_values(filter_type="assembly_level",
+                                     conn=MagicMock())
+        assert out["filter_type"] == "assembly_level"
+        by_value = {r["value"]: r for r in out["results"]}
+        assert set(by_value) == set(vals)
+        assert calls == [("OrganismTaxon", "assembly_level", "node")]
+        assert all(r["applies_to"] == ["OrganismTaxon"] for r in out["results"])
+        assert by_value["complete_genome"]["description"] == (
+            "closed genome, no gaps")
+
+    def test_assembly_status(self, monkeypatch):
+        calls = []
+        vals = ["current", "suppressed", "previous"]
+        monkeypatch.setattr(api, "_read_vocab_values", self._fake(calls, vals))
+        out = api.list_filter_values(filter_type="assembly_status",
+                                     conn=MagicMock())
+        assert {r["value"] for r in out["results"]} == set(vals)
+        assert calls == [("OrganismTaxon", "assembly_status", "node")]
+        assert all(r["applies_to"] == ["OrganismTaxon"] for r in out["results"])
+
+    def test_unknown_filter_type_error_lists_assembly_types(self, mock_conn):
+        with pytest.raises(ValueError) as exc_info:
+            api.list_filter_values(filter_type="bogus", conn=mock_conn)
+        msg = str(exc_info.value)
+        assert "assembly_level" in msg
+        assert "assembly_status" in msg

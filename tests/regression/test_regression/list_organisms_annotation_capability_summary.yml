@@ -1,3 +1,11 @@
+by_assembly_level:
+- assembly_level: complete_genome
+  count: 1
+- assembly_level: scaffold
+  count: 1
+by_assembly_status:
+- assembly_status: current
+  count: 2
 by_cluster_type:
 - cluster_type: decay_pattern
   count: 1
@@ -55,7 +63,9 @@ case_id: list_organisms_annotation_capability_summary
 not_found: []
 offset: 0
 results:
-- background_factors:
+- assembly_level: scaffold
+  assembly_status: current
+  background_factors:
   - coculture
   - darkness
   - light
@@ -94,7 +104,9 @@ results:
   transported_metabolite_count: 128
   treatment_types:
   - carbon
-- background_factors:
+- assembly_level: complete_genome
+  assembly_status: current
+  background_factors:
   - axenic
   - chemical
   - coculture
@@ -103,6 +115,8 @@ results:
   - light
   - viral
   catalyzed_metabolite_count: 1037
+  checkm_completeness: 99.45
+  checkm_contamination: 0.0
   clade: HLI
   cluster_types:
   - decay_pattern

@@ -2,12 +2,12 @@
 
 ## What it does
 
-Every organism with taxonomy and per-organism capability rollups — gene, publication, experiment (profiled and coculture-partner), DM, chemistry, metabolomics and annotation counts.
+Every organism with taxonomy, assembly quality (NCBI level / status, CheckM) and per-organism data rollups — genes, publications, experiments, DMs, chemistry, metabolomics, annotation.
 
 Use to pick an organism or check what data it carries before scoping another tool; for gene lookup use `resolve_gene`.
-Filters: organism_names, compartment.
-Returns: by_organism_type, top_metabolic_capability, top_annotation_capability, by_measurement_capability, not_found; one row = one OrganismTaxon.
-docs://tools/list_organisms; summary=True caps the same rollups at 10 (smaller than the default call).
+Filters: organism_names, compartment, assembly_levels.
+Returns: by_organism_type, by_assembly_level / _status, top_metabolic_capability, top_annotation_capability, not_found; one row = one OrganismTaxon.
+docs://tools/list_organisms; summary=True caps rollups at 10.
 
 ## Parameters
 
@@ -15,6 +15,7 @@ docs://tools/list_organisms; summary=True caps the same rollups at 10 (smaller t
 |---|---|---|---|
 | organism_names | list[string] \| None | None | Each entry matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'; synonym 'Meiothermus taiwanensis' → 'Meiothermus ruber'); a genus word like 'Alteromonas' matches every strain. Unknown names go to not_found. |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
+| assembly_levels | list[string] \| None | None | Keep organisms with these NCBI assembly levels (complete_genome, chromosome, scaffold, contig). Values: list_filter_values with filter_type assembly_level. Judge gene absence by assembly level, not CheckM. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -31,7 +32,7 @@ list_organisms()
 ## Response sketch
 
 ```expected-keys
-total_entries, total_matching, by_cluster_type, by_organism_type, by_value_kind, by_metric_type, by_compartment, top_metabolic_capability, top_annotation_capability, by_measurement_capability, returned, offset, truncated, not_found, warnings, results
+total_entries, total_matching, by_cluster_type, by_organism_type, by_value_kind, by_metric_type, by_compartment, top_metabolic_capability, top_annotation_capability, by_measurement_capability, by_assembly_level, by_assembly_status, returned, offset, truncated, not_found, warnings, results
 ```
 
 Result row: `organism_name, organism_type, genus, species, strain, clade, ncbi_taxon_id, gene_count, publication_count, experiment_count, partner_experiment_count, treatment_types, …`
@@ -58,6 +59,7 @@ Result row: `organism_name, organism_type, genus, species, strain, clade, ncbi_t
 - list_organisms (per-row measured_metabolite_count > 0) → list_metabolite_assays(organism=...) for the metabolomics measurement layer
 - list_organisms → list_experiments(organism=...) to scope experiments to the chosen organism
 - list_organisms (per-row partner_experiment_count > 0) → list_experiments(coculture_partner=organism_name) for the experiments in which this organism is the coculture partner
+- list_organisms(assembly_levels=['complete_genome']) → organism names → genes_by_ontology(organism=[...], summary=True) / kegg_module_completeness(organism=...) / genes_by_homolog_group(organisms=[...]) for presence / absence restricted to closed genomes
 - list_organisms (per-row complete_pathway_module_count) → kegg_module_completeness(organism=..., status=['complete']) for the modules behind the count, and the near-misses with `status=['one_step_missing']`
 
 Full reference (all examples, full response format, verbose fields): `docs://tools/list_organisms/full`

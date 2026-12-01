@@ -1,3 +1,19 @@
+by_assembly_level:
+- assembly_level: complete_genome
+  count: 71
+- assembly_level: contig
+  count: 31
+- assembly_level: scaffold
+  count: 11
+- assembly_level: chromosome
+  count: 5
+by_assembly_status:
+- assembly_status: current
+  count: 107
+- assembly_status: suppressed
+  count: 10
+- assembly_status: previous
+  count: 1
 by_cluster_type:
 - cluster_type: genomic_island
   count: 11

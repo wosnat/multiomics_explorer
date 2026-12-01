@@ -2101,12 +2101,13 @@ def register_tools(mcp: FastMCP):
                     "kegg_module_status", "module_type",
                     "data_caveats", "fold_change_provenance",
                     "fold_change_type", "low_signal_basis",
-                    "low_signal_reason"],
+                    "low_signal_reason", "assembly_level",
+                    "assembly_status"],
             Field(description=(
                 "Vocabulary to enumerate: gene / expression (incl. cluster_type, "
                 "low_signal_reason), DerivedMetric, chemistry, experiment "
                 "(partner_role, control_timing, data_caveats, fold_change_*, "
-                "low_signal_basis), KEGG modules, trust."
+                "low_signal_basis), organism assembly_*, KEGG modules, trust."
             )),
         ] = "gene_category",
         ontology: Annotated[OntologyKey | None, Field(
@@ -2188,6 +2189,23 @@ def register_tools(mcp: FastMCP):
         # sparse reference fields (reference_proteome_match only)
         reference_database: str | None = Field(default=None, description="Reference database used for matching (e.g. 'MarRef v6'). Only on reference_proteome_match organisms.")
         reference_proteome: str | None = Field(default=None, description="Accession of matched reference proteome (e.g. 'GCA_003513035.1'). Only on reference_proteome_match organisms.")
+        # sparse assembly-quality fields (absent on treatment taxa; reference_proteome_match rows describe the reference assembly)
+        assembly_level: str | None = Field(default=None, description="NCBI assembly level: complete_genome, chromosome, scaffold or contig. Judge gene absence by this, not CheckM. Absent on treatment taxa.")
+        assembly_status: str | None = Field(default=None, description="NCBI assembly status: current, suppressed or previous. 'suppressed' = RefSeq withdrew the record; the genes stay valid KG content.")
+        checkm_completeness: float | None = Field(default=None, description="CheckM completeness (percent). Under-scores streamlined genomes (a closed genome can score ~87%); not an absence signal. Absent where NCBI has no CheckM.")
+        checkm_contamination: float | None = Field(default=None, description="CheckM contamination (percent); high values flag a mixed culture. 0.0 = zero (NCBI omits the field when it is zero).")
+        assembly_name: str | None = Field(default=None, description="NCBI assembly name (verbose-only).")
+        assembly_release_date: str | None = Field(default=None, description="Assembly release date (verbose-only).")
+        assembly_report_date: str | None = Field(default=None, description="Date of the assembly report the values come from (verbose-only).")
+        assembly_suppression_reason: str | None = Field(default=None, description="Why RefSeq suppressed the assembly (verbose-only; only on suppressed assemblies).")
+        assembly_current_accession: str | None = Field(default=None, description="Accession of the current assembly that replaced this one (verbose-only; only where applicable).")
+        genome_length: int | None = Field(default=None, description="Total assembly length in bp (verbose-only).")
+        contig_count: int | None = Field(default=None, description="Number of contigs in the assembly (verbose-only).")
+        contig_n50: int | None = Field(default=None, description="Contig N50 in bp (verbose-only).")
+        gc_percent: float | None = Field(default=None, description="Genome GC content, percent (verbose-only).")
+        checkm_marker_set: str | None = Field(default=None, description="Taxon whose CheckM marker set was used (verbose-only).")
+        checkm_marker_set_rank: str | None = Field(default=None, description="Taxonomic rank of the CheckM marker set (verbose-only).")
+        checkm_version: str | None = Field(default=None, description="CheckM version that produced the scores (verbose-only).")
 
     class OrgClusterTypeBreakdown(BaseModel):
         cluster_type: str = Field(description="Cluster type (e.g. 'condition_comparison').")
@@ -2224,6 +2242,14 @@ def register_tools(mcp: FastMCP):
         interpro_gene_count: int = Field(default=0, description="Genes with at least one InterPro entry. Same semantics as OrganismResult.interpro_gene_count.")
         ncbifam_gene_count: int = Field(default=0, description="Genes with at least one NCBIfam family. Same semantics as OrganismResult.ncbifam_gene_count.")
 
+    class OrgAssemblyLevelBreakdown(BaseModel):
+        assembly_level: str = Field(description="NCBI assembly level (e.g. 'complete_genome').")
+        count: int = Field(description="Number of matched organisms at this assembly level.")
+
+    class OrgAssemblyStatusBreakdown(BaseModel):
+        assembly_status: str = Field(description="NCBI assembly status (e.g. 'current', 'suppressed').")
+        count: int = Field(description="Number of matched organisms with this assembly status.")
+
     class OrgMeasurementCapability(BaseModel):
         has_metabolomics: int = Field(default=0, description="Number of matched organisms with measured_metabolite_count > 0.")
         no_metabolomics: int = Field(default=0, description="Number of matched organisms with measured_metabolite_count == 0.")
@@ -2242,11 +2268,13 @@ def register_tools(mcp: FastMCP):
         top_annotation_capability: list[OrgAnnotationCapabilityBreakdown] = Field(default_factory=list, description="Top 10 organisms (within matched set) by peptidase_gene_count desc, then preferred_name. Carries all four annotation counts; excludes organisms with all four = 0. [] when none. Coverage ranking for reading, not a filter. Capped at 10 in summary mode too; every organism's counts are on its row.")
         top_annotation_capability_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 (detail and summary calls alike).")
         by_measurement_capability: OrgMeasurementCapability = Field(default_factory=OrgMeasurementCapability, description="Binary rollup of metabolomics measurement coverage across matched organisms: {has_metabolomics, no_metabolomics} (tool-specific deviation from list_/by_-style frequency rollups elsewhere — exactly two keys).")
+        by_assembly_level: list[OrgAssemblyLevelBreakdown] = Field(default_factory=list, description="Organism counts per NCBI assembly level over the matched set, sorted desc. Organisms without an assembly are not counted (sums to <= total_matching).")
+        by_assembly_status: list[OrgAssemblyStatusBreakdown] = Field(default_factory=list, description="Organism counts per NCBI assembly status over the matched set, sorted desc. Organisms without an assembly are not counted.")
         returned: int = Field(description="Number of results returned.")
         offset: int = Field(default=0, description="Offset into full result set.")
         truncated: bool = Field(description="True if total_matching > offset + returned.")
         not_found: list[str] = Field(default_factory=list, description="organism_names inputs that didn't match any organism (case-insensitive); [] when no filter.")
-        warnings: list[str] = Field(default_factory=list, description="A `compartment` value not found in the live vocabulary (see list_filter_values(filter_type='compartment')). Advisory only — never changes which rows are returned. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="A `compartment` or `assembly_levels` value not found in the live vocabulary (see list_filter_values). Advisory only — never changes which rows are returned. Empty when clean.")
         results: list[OrganismResult]
 
     @mcp.tool(
@@ -2265,20 +2293,29 @@ def register_tools(mcp: FastMCP):
             ),
         )] = None,
         compartment: CompartmentParam = None,
+        assembly_levels: Annotated[list[str] | None, Field(
+            description=(
+                "Keep organisms with these NCBI assembly levels (complete_genome, "
+                "chromosome, scaffold, contig). Values: list_filter_values with "
+                "filter_type assembly_level. Judge gene absence by assembly "
+                "level, not CheckM."
+            ),
+        )] = None,
         summary: SummaryParam = False,
         verbose: VerboseParam = False,
         limit: LimitParam = 5,
         offset: OffsetParam = 0,
     ) -> ListOrganismsResponse:
-        """Every organism with taxonomy and per-organism capability rollups — gene, publication, experiment (profiled and coculture-partner), DM, chemistry, metabolomics and annotation counts.
+        """Every organism with taxonomy, assembly quality (NCBI level / status, CheckM) and per-organism data rollups — genes, publications, experiments, DMs, chemistry, metabolomics, annotation.
 
         Use to pick an organism or check what data it carries before scoping another tool; for gene lookup use `resolve_gene`.
-        Filters: organism_names, compartment.
-        Returns: by_organism_type, top_metabolic_capability, top_annotation_capability, by_measurement_capability, not_found; one row = one OrganismTaxon.
-        docs://tools/list_organisms; summary=True caps the same rollups at 10 (smaller than the default call).
+        Filters: organism_names, compartment, assembly_levels.
+        Returns: by_organism_type, by_assembly_level / _status, top_metabolic_capability, top_annotation_capability, not_found; one row = one OrganismTaxon.
+        docs://tools/list_organisms; summary=True caps rollups at 10.
         """
         await ctx.info(
             f"list_organisms organism_names={organism_names} compartment={compartment} "
+            f"assembly_levels={assembly_levels} "
             f"summary={summary} verbose={verbose} limit={limit} offset={offset}"
         )
         try:
@@ -2286,6 +2323,7 @@ def register_tools(mcp: FastMCP):
             result = api.list_organisms(
                 organism_names=organism_names,
                 compartment=compartment,
+                assembly_levels=assembly_levels,
                 summary=summary,
                 verbose=verbose,
                 limit=limit,
@@ -2322,6 +2360,8 @@ def register_tools(mcp: FastMCP):
                 top_annotation_capability=top_annotation_capability,
                 top_annotation_capability_truncated=result.get("top_annotation_capability_truncated"),
                 by_measurement_capability=by_measurement_capability,
+                by_assembly_level=[OrgAssemblyLevelBreakdown(**b) for b in result.get("by_assembly_level", [])],
+                by_assembly_status=[OrgAssemblyStatusBreakdown(**b) for b in result.get("by_assembly_status", [])],
                 returned=result["returned"],
                 offset=result.get("offset", 0),
                 truncated=result["truncated"],
