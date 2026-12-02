@@ -98,6 +98,46 @@ def semver_to_pep440(version: str) -> str:
 # --------------------------------------------------------------------------- phase 1
 
 
+def kg_release_problems(info: dict | None) -> list[str]:
+    """Why the KG at hand is not one to cut a release against, or [] when it is.
+
+    `info` is the live Schema_info row (version, git_sha_short,
+    deployment_role) or None when the KG has none. A release must pair with a
+    traceable production KG build: no `-dirty` stamp (built from uncommitted
+    files), no dev version, `deployment_role == 'production'`.
+    """
+    if not info:
+        return ["KG has no Schema_info node (not a released build)"]
+    problems = []
+    version = info.get("version")
+    if not version:
+        problems.append("KG Schema_info.version is missing")
+    elif version == "0.0.0-dev" or version.endswith("-dev"):
+        problems.append(f"KG version is {version} (a dev build, not a release)")
+    sha = info.get("git_sha_short") or ""
+    if sha.endswith("-dirty"):
+        problems.append(
+            f"KG git_sha_short is {sha} (built from uncommitted files; "
+            "its data can't be traced to a commit)")
+    role = info.get("deployment_role")
+    if not role:
+        problems.append("KG deployment_role is missing (expected 'production')")
+    elif role != "production":
+        problems.append(f"KG deployment_role is {role} (expected 'production')")
+    return problems
+
+
+def _read_kg_release_info() -> dict | None:
+    """Live Schema_info identity, via the package's own connection settings."""
+    sys.path.insert(0, str(REPO_ROOT))
+    from multiomics_explorer.kg.connection import GraphConnection
+    rows = GraphConnection().execute_query(
+        "MATCH (s:Schema_info) RETURN s.version AS version, "
+        "s.git_sha_short AS git_sha_short, s.deployment_role AS deployment_role, "
+        "s.built_at AS built_at LIMIT 1")
+    return rows[0] if rows else None
+
+
 def phase_1_preflight(args, ctx: dict) -> None:
     log("Phase 1: Preflight")
 
@@ -190,6 +230,20 @@ def phase_1_preflight(args, ctx: dict) -> None:
     elif args.skip_kg:
         log("live-KG suites skipped (--skip-kg) — docs/examples NOT verified", "warn")
     else:
+        # KG identity gate: the suites below prove the docs match *this* KG,
+        # so it must be the release build the explorer will ship against.
+        info = _read_kg_release_info()
+        problems = kg_release_problems(info)
+        if problems and not args.allow_dev_kg:
+            fail("KG is not a release build:\n  - " + "\n  - ".join(problems)
+                 + "\n  Point .env at the staged production KG, or --allow-dev-kg"
+                   " for a rehearsal.")
+        for p in problems:
+            log(f"{p} (--allow-dev-kg)", "warn")
+        if info:
+            log(f"KG: {info.get('version')} built {info.get('built_at')} "
+                f"@ {info.get('git_sha_short')} ({info.get('deployment_role')})",
+                "ok" if not problems else "warn")
         for label, cmd in (
             ("integration -m kg (docs claims, example responses, tool correctness)",
              ["uv", "run", "pytest", "tests/integration/", "-m", "kg", "-q", "-p", "no:cacheprovider"]),
@@ -525,6 +579,7 @@ def main() -> None:
                         help="Skip the post-CHANGELOG-cut pause.")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Skip working-tree-clean and behind-origin checks.")
+    parser.add_argument("--allow-dev-kg", action="store_true", help="Run the live-KG suites against a dev / -dirty / non-production KG (rehearsal only; warns instead of failing).")
     parser.add_argument("--skip-kg", action="store_true", help="Skip the live-KG suites in preflight (docs/examples/goldens then go unverified).")
     args = parser.parse_args()
 

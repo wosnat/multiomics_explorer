@@ -33,6 +33,7 @@ Fail-fast read-only checks, no mutation.
 | `git status --porcelain` is empty | exit 1 | `--allow-dirty` |
 | `HEAD..origin/<branch>` count is 0 | exit 1 | `--allow-dirty`, or pull first |
 | `pytest tests/unit/` green (skipped under `--dry-run`) | exit 1 | fix the failing test |
+| Live KG is a release build: `Schema_info.version` not `-dev`, `git_sha_short` not `-dirty`, `deployment_role == 'production'` (skipped under `--dry-run` / `--skip-kg`) | exit 1 | `--allow-dev-kg` (rehearsal; warns), or point `.env` at the staged production KG |
 | `pytest tests/integration -m kg -p no:cacheprovider` green (skipped under `--dry-run`) | exit 1 | `--skip-kg` (unverified docs), or absorb the KG first (`absorb-kg-rebuild`) |
 | `pytest tests/regression -m kg` green (skipped under `--dry-run`) | exit 1 | same |
 

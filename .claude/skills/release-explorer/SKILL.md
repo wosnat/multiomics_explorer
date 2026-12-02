@@ -57,6 +57,7 @@ logs, test counts, backlog ids or spec paths (those live in commit messages).
 | `--dry-run` | off | Every phase logs `[dry-run] would <action>`; mutates nothing (no commits, tags, push, build, gh). Use to exercise the pipeline. |
 | `--resume` | off | Skip the post-CHANGELOG-cut pause (use on the second invocation after polishing). |
 | `--allow-dirty` | off | Skip the working-tree-clean and behind-origin checks. |
+| `--allow-dev-kg` | off | Let preflight run against a dev / `-dirty` / non-production KG, warning instead of failing. Rehearsals only. |
 | `--skip-kg` | off | Skip the live-KG suites in preflight. Docs / examples / goldens then go unverified — only for a hotfix release when no KG is reachable. |
 
 ## Flow
@@ -69,7 +70,10 @@ onward.
 1. **Preflight** — version regex; `pyproject.toml` version matches arg;
    tooling (`uv` / `git` / `gh`) on PATH; `gh auth status` OK; git on a
    branch, working tree clean, in sync with origin; `pytest tests/unit/`
-   green; then the live-KG gate — `pytest tests/integration -m kg` (docs
+   green; then the live-KG gate — first the KG must be a release build
+   (version not `-dev`, `git_sha_short` not `-dirty`, `deployment_role`
+   `production`; `--allow-dev-kg` downgrades this to a warning for a
+   rehearsal), then `pytest tests/integration -m kg` (docs
    claims register, vocab snapshot, YAML example responses vs live,
    examples/*.py scenarios, tool correctness) and `pytest tests/regression
    -m kg` (goldens). `--skip-kg` bypasses the gate and says so loudly.
