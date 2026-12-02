@@ -107,9 +107,12 @@ places surface them:
   never a value to sort or combine; compare marks only within one
   experiment). A `summary=True` call shows them as
   `experiments[].rows_by_significance_mark` (rows per mark). Some marks sit
-  below the paper's DE call (Tolonen `*`, Thompson `*`): those genes are
-  weaker evidence, not none, and read `not_significant`. Verbose
-  `data_notes` says what each mark means.
+  below the paper's DE call and read `not_significant`, for different
+  reasons. Tolonen `*` is q < 0.05, weaker than its `**` (q < 0.01).
+  Thompson `*` is q < 0.01, the same bound as its `**`, but below the
+  paper's fold-change cutoff: a q-based comparison counts those genes, an
+  effect-size one does not. Check the mark before calling such a gene
+  unresponsive. Verbose `data_notes` says what each mark means.
 - **`fold_change_type`** — the scale of the source table's fold-change
   column. The stored `log2_fold_change` is log2 on every edge regardless.
 
@@ -131,6 +134,11 @@ reported genes with log2FC below 0), `median_log2fc`, `max_abs_log2fc`,
 significant) and
 `extreme_fc_count` (|log2FC| above 10, beyond what a real response
 produces — usually genes with almost no reads in one condition).
+`max_abs_log2fc` and `extreme_fc_count` include low-signal edges: a table
+that caps infinite ratios at a fixed value (Al-Hosani 2015 writes them as
+±10, so `extreme_fc_count` stays 0) shows that cap as its maximum. Those
+edges carry `low_signal_reason`; `exclude_low_signal=True` drops them and
+`low_signal_count` counts them.
 
 What they describe depends on the table:
 

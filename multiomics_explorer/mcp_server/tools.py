@@ -6196,7 +6196,7 @@ def register_tools(mcp: FastMCP):
         reported_gene_count: int | None = Field(default=None, description="Genes the table reports at this time point (e.g. 1700).")
         negative_fraction: float | None = Field(default=None, description="Fraction of reported genes with log2FC < 0 (e.g. 0.82). Far from 0.5 can mean a direction or normalization problem; read with table_scope.")
         median_log2fc: float | None = Field(default=None, description="Median log2FC over all reported genes (e.g. -1.1). Table-wide, not the targets'.")
-        max_abs_log2fc: float | None = Field(default=None, description="Largest |log2FC| in the table (e.g. 15.4). Table-wide, not the targets'.")
+        max_abs_log2fc: float | None = Field(default=None, description="Largest |log2FC| in the table (e.g. 15.4). Table-wide, not the targets'; includes low-signal edges (a capped infinite ratio shows as the cap, e.g. 10.0).")
         large_fc_not_significant_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 5 called not significant (e.g. 291). 0 by construction in significant-only tables.")
         extreme_fc_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 10 (e.g. 265). Usually near-zero-count genes with inflated fold changes.")
         low_signal_count: int | None = Field(default=None, description="Reported genes the KG flags low signal. None = not assessed (no low_signal_basis), not zero.")
