@@ -508,7 +508,8 @@ rows:
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_axenic
   experiment_name: Axenic NATL2A Extended darkness vs 13:11 diel light:dark cycle
     control (RNASEQ)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 5862
   growth_phases:

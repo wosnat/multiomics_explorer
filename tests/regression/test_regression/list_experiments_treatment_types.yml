@@ -807,7 +807,8 @@ rows:
   experiment_id: 10.1038/ismej.2016.82_coculture_alteromonas_macleodii_mit1002_natl2a_rnaseq
   experiment_name: NATL2A Co-culture with Alteromonas macleodii MIT1002 vs Axenic
     Prochlorococcus NATL2A (RNASEQ)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 2471
   growth_phases:

@@ -796,3 +796,17 @@
     - multiomics_explorer/inputs/ontologies/go_cc.yaml
     - multiomics_explorer/inputs/ontologies/ec.yaml
   note: "KG 2026-12-01: UniProt (all unreviewed TrEMBL) is not a curated source; a UniProt-only GO / EC / Pfam edge never reads `curated`"
+
+- id: asterisk_experiments_have_no_padj
+  cypher: >
+    MATCH (e:Experiment)
+    WHERE 'adjusted_p_value_is_significance_mark' IN coalesce(e.fold_change_provenance, [])
+    OPTIONAL MATCH (e)-[r:Changes_expression_of]->()
+    RETURN count(DISTINCT e) AS experiments,
+           sum(CASE WHEN r.adjusted_p_value IS NOT NULL THEN 1 ELSE 0 END) AS edges_with_padj
+  expect: {experiments: 23, edges_with_padj: 0}
+  quoted:
+    - '23 experiments'
+  used_in:
+    - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/expression.md
+  note: "KG 2026-12-02: asterisk-marked tables (8 papers) carry no adjusted_p_value; the tag names exactly those experiments"

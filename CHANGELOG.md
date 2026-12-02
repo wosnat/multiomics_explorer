@@ -46,6 +46,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - An exact strain name selects only that strain (`AltDE` no longer also matches AltDE1).
   - MCP `gene_response_profile` rows omit rank / log2FC fields that don't apply instead of sending `null`.
   - `evidence=['curated']` returns fewer annotations: UniProt is no longer a curated source (KG alpha.10).
+  - `padj` is null on the 23 asterisk-marked experiments (Tolonen 2006, Thompson 2011, Biller 2016 / 2018, …), so a `padj < 0.05` filter drops their genes; use `significant` / `expression_status` (KG alpha.10).
 
 ### Added
 - **`de_table_qc`**: check DE tables against your target genes before reading values. For each experiment and time point it reports the table's data caveats and statistics (reported genes, fraction negative, largest fold changes, large fold changes called not significant, low-signal rows), how many of your targets it reports, what a missing target means there (by `table_scope` and platform), and paralog hints: a missing target whose paralog is reported, or paralogs with identical values (possibly one probe or one collapsed row). `by_target` lists every target, least covered first. One organism per call. It returns no values, p-values or calls; read those afterwards with `differential_expression_by_gene`.
@@ -77,7 +78,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - EC numbers that Expasy split now map to the successors' common class (e.g. `1.11.1.15` → `1.11.1.-`); 803 genes change EC sets.
   - Clustering analyses count only genes loaded into their clusters, lower on 12 of 26 analyses.
   - UniProt is no longer a curated annotation source: every loaded UniProt entry is unreviewed (TrEMBL), so GO / EC / Pfam calls backed only by UniProt read `family_inferred` (Pfam: `signature`) and `evidence_score` drops on them; `curated` now means NCBI or Cyanorak. No Swiss-Prot entry is loaded yet.
-  - 23 experiments from 8 papers that mark significance with asterisks say in `data_notes` that `adjusted_p_value` is a stand-in for the mark; filter on `significant` / `expression_status` there (`docs://analysis/expression`).
+  - 23 experiments from 8 papers that mark significance with asterisks and print no p-values have no `padj` on their DE rows (earlier builds stored a stand-in: the threshold on marked genes, 1.0 on the rest). They carry `fold_change_provenance` `adjusted_p_value_is_significance_mark`; filter on `significant` / `expression_status` there (`docs://analysis/expression`).
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed

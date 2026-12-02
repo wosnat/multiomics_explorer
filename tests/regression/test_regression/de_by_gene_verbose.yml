@@ -131,7 +131,7 @@ rows:
   log2fc: 1.1985
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 362
   rank_down: null
@@ -278,7 +278,7 @@ rows:
   log2fc: 1.008
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 462
   rank_down: null
@@ -363,7 +363,7 @@ rows:
   log2fc: 0.8628
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 468
   rank_down: null
@@ -569,7 +569,7 @@ rows:
   log2fc: 0.5111
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 722
   rank_down: null
@@ -686,7 +686,7 @@ rows:
   log2fc: 0.334
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 694
   rank_down: null
@@ -745,7 +745,7 @@ rows:
   log2fc: 0.2121
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 936
   rank_down: null
@@ -774,7 +774,7 @@ rows:
   log2fc: 0.1577
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 1299
   rank_down: null
@@ -803,7 +803,7 @@ rows:
   log2fc: 0.1564
   low_signal_reason: null
   omics_type: MICROARRAY
-  padj: 1.0
+  padj: null
   product: DNA polymerase III, beta subunit
   rank: 1275
   rank_down: null

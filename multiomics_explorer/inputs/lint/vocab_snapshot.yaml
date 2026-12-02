@@ -2,7 +2,7 @@
 # Live ControlledVocabulary values for the properties the docs quote.
 # tests/unit/test_docs_lint.py reads this offline; the -m kg test in
 # tests/integration/test_docs_kg_claims.py asserts it matches the live KG.
-kg_built_at: '2026-12-01T21:41:29.031Z'
+kg_built_at: '2026-12-02T10:10:32.452Z'
 vocabularies:
   background_factors:
     ClusteringAnalysis:
@@ -170,6 +170,7 @@ vocabularies:
     Experiment:
       closed: true
       values:
+      - adjusted_p_value_is_significance_mark
       - computed_by_kg
       - sign_reversed_by_kg
       - significance_rule_differs_from_paper

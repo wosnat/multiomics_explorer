@@ -234,9 +234,10 @@ list_experiments(summary=True)
     ...
   ],
   "by_fold_change_provenance": [
+    {"fold_change_provenance": "adjusted_p_value_is_significance_mark", "count": 23},
     {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 12},
     {"fold_change_provenance": "computed_by_kg", "count": 11},
-    {"fold_change_provenance": "sign_reversed_by_kg", "count": 8}
+    ...
   ],
   "by_fold_change_type": [{"fold_change_type": "log2", "count": 177}, {"fold_change_type": "signed_linear", "count": 16}],
   "unreviewed_count": 0,
@@ -343,6 +344,7 @@ list_experiments(control_timing=["baseline", "mixed"], summary=True)
     {"data_caveat": "no_biological_replicates", "count": 1}
   ],
   "by_fold_change_provenance": [
+    {"fold_change_provenance": "adjusted_p_value_is_significance_mark", "count": 5},
     {"fold_change_provenance": "sign_reversed_by_kg", "count": 2},
     {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 1}
   ],

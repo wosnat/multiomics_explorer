@@ -1797,7 +1797,8 @@ rows:
   distinct_gene_count: 112
   experiment_id: 10.1038/ismej.2011.49_iron_rescue_med4_microarray
   experiment_name: MED4 Iron rescue - after vs before iron re-addition (MED4) (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 112
   growth_phases:
@@ -1854,7 +1855,8 @@ rows:
   distinct_gene_count: 112
   experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
   experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 336
   growth_phases:
@@ -2045,7 +2047,8 @@ rows:
   distinct_gene_count: 45
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 360
   growth_phases:
@@ -2270,7 +2273,8 @@ rows:
   distinct_gene_count: 198
   experiment_id: 10.1128/JB.01097-06_light_stress_blue_light_13_umol_med4_microarray
   experiment_name: MED4 Blue light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
@@ -2327,7 +2331,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_dcmu_white_light_13_med4_microarray
   experiment_name: MED4 DCMU + white light (13 umol photons m-2 s-1) vs White light
     (13 umol photons m-2 s-1) (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
@@ -2383,7 +2388,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_green_light_13_umol_med4_microarray
   experiment_name: MED4 Green light (13 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
@@ -2446,7 +2452,8 @@ rows:
   experiment_id: 10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray
   experiment_name: MED4 Growth on cyanate as sole N source (MED4) vs N-replete Pro99
     medium (MED4) (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 1696
   growth_phases:
@@ -2508,7 +2515,8 @@ rows:
   experiment_id: 10.1038/msb4100087_growth_medium_growth_on_urea_as_med4_microarray
   experiment_name: MED4 Growth on urea as sole N source (MED4) vs N-replete Pro99
     medium (MED4) (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 1696
   growth_phases:
@@ -2563,7 +2571,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
   experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
@@ -2624,7 +2633,8 @@ rows:
   experiment_id: 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   gene_count: 10176
   growth_phases:
@@ -2797,7 +2807,8 @@ rows:
   distinct_gene_count: 198
   experiment_id: 10.1128/JB.01097-06_light_stress_red_light_13_umol_med4_microarray
   experiment_name: MED4 Red light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 198
   growth_phases:
@@ -2853,7 +2864,8 @@ rows:
   experiment_id: 10.1128/JB.01097-06_light_stress_white_light_13_umol_med4_microarray
   experiment_name: MED4 White light (13 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   gene_count: 198
   growth_phases:

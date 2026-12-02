@@ -95,15 +95,18 @@ places surface them:
   `data_notes` says what was done. `significance_rule_differs_from_paper`
   means the KG's significant set is not the paper's: compare a significant
   count or list with the paper's own, not with the KG's.
-- **Placeholder `adjusted_p_value`.** Some papers mark significance with
-  asterisks and report no p-values (Tolonen 2006, Thompson 2011, Steglich
-  2006, Lindell 2007, Biller 2016, Biller 2018, Coe 2024, Fang 2019). There
-  `adjusted_p_value` is a stand-in for the mark — a per-paper threshold
-  (0.01, 0.05 or 0.1) on marked genes, 1.0 on the rest — not a measured
-  p-value; the experiment's verbose `data_notes` says so. Filter on
-  `significant` / `expression_status`, never on `adjusted_p_value` (a
-  `padj < 0.05` cut drops every significant gene in Biller 2016 / 2018 and
-  Fang 2019), and don't rank or word strength by it.
+- **`adjusted_p_value_is_significance_mark`** — the paper marks significance
+  with asterisks and prints no p-values (Tolonen 2006, Thompson 2011,
+  Steglich 2006, Lindell 2007, Biller 2016, Biller 2018, Coe 2024, Fang 2019;
+  23 experiments). Their DE rows have no `padj` (null, not 1.0 — earlier KG
+  builds stored a stand-in), so a `padj < 0.05` filter returns nothing
+  there: read `significant` / `expression_status`, the paper's own call. The
+  KG keeps the mark itself on the edge (`significance_mark`, 0 = unmarked,
+  and `adjusted_p_value_below`, the q bound the mark certifies — an
+  inequality, never a value to sort or combine); the explorer does not
+  return them yet (`run_cypher`). Some marks sit below the paper's DE call
+  (Tolonen `*`, Thompson `*`): those genes are weaker evidence, not none, and
+  read `not_significant`. Verbose `data_notes` says what each mark means.
 - **`fold_change_type`** — the scale of the source table's fold-change
   column. The stored `log2_fold_change` is log2 on every edge regardless.
 

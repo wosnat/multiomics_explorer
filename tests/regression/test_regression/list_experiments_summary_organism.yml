@@ -28,6 +28,7 @@ rows:
   - '{''count'': 1, ''item'': ''conditions_not_normalized_to_each_other''}'
   - '{''count'': 1, ''item'': ''fold_change_inflated_at_low_counts''}'
   by_fold_change_provenance:
+  - '{''count'': 12, ''item'': ''adjusted_p_value_is_significance_mark''}'
   - '{''count'': 2, ''item'': ''computed_by_kg''}'
   - '{''count'': 4, ''item'': ''significance_rule_differs_from_paper''}'
   by_fold_change_type:

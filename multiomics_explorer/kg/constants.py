@@ -98,13 +98,17 @@ VALID_OMICS_TYPES: set[str] = {
 # fold_change_type, low_signal_basis} and Changes_expression_of.
 # low_signal_reason vocabularies — additions only, built 2026-11-25T07:39Z;
 # + control-timing leftovers: new treatment_type value lifestyle on all four
-# treatment_type vocabularies (Anjur-Dietrich 2026), built 2026-11-29T07:02Z).
+# treatment_type vocabularies (Anjur-Dietrich 2026), built 2026-11-29T07:02Z;
+# + asterisk marks: new fold_change_provenance value
+# adjusted_p_value_is_significance_mark and open entries for
+# Changes_expression_of.{significance_mark, adjusted_p_value_below}, built
+# 2026-12-02T10:10Z).
 # The recipe lives KG-side (docs/kg-changes/
 # vocabulary-contract.md). A mismatch means baked docs / parameter descriptions
 # may list stale values — filters still validate live. Must equal the live
 # KG's value at release cut.
 EXPECTED_CONTROLLED_VOCABULARIES_HASH: str = (
-    "sha256:a288520fc97bba4f344e0d7e6cbb0cfe481ff875ec4427f8ab511a5fc86635a7"
+    "sha256:2f2a1800ed57637a83346355c5c6813becb1cb0c7c42151e7e9dd68219b6c865"
 )
 
 EXPECTED_KG_SHAPE: dict[str, tuple[str, ...] | str] = {

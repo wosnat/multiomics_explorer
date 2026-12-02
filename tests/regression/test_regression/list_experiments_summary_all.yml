@@ -35,6 +35,7 @@ rows:
   by_fold_change_provenance:
   - '{''count'': 11, ''item'': ''computed_by_kg''}'
   - '{''count'': 12, ''item'': ''significance_rule_differs_from_paper''}'
+  - '{''count'': 23, ''item'': ''adjusted_p_value_is_significance_mark''}'
   - '{''count'': 8, ''item'': ''sign_reversed_by_kg''}'
   by_fold_change_type:
   - '{''count'': 16, ''item'': ''signed_linear''}'

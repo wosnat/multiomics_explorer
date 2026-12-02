@@ -17,6 +17,8 @@ by_data_caveat:
 - count: 1
   data_caveat: fold_change_inflated_at_low_counts
 by_fold_change_provenance:
+- count: 12
+  fold_change_provenance: adjusted_p_value_is_significance_mark
 - count: 4
   fold_change_provenance: significance_rule_differs_from_paper
 - count: 2
@@ -160,7 +162,8 @@ results:
   experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
   experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -189,7 +192,8 @@ results:
   experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
   experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -218,7 +222,8 @@ results:
   experiment_id: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
   experiment_name: MED4 Iron starvation (MED4) vs Iron-replete control (MED4) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -247,7 +252,8 @@ results:
   experiment_id: 10.1038/ismej.2011.49_iron_rescue_med4_microarray
   experiment_name: MED4 Iron rescue - after vs before iron re-addition (MED4) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -516,7 +522,8 @@ results:
   experiment_name: MED4 Growth on cyanate as sole N source (MED4) vs N-replete Pro99
     medium (MED4) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -546,7 +553,8 @@ results:
   experiment_name: MED4 Growth on urea as sole N source (MED4) vs N-replete Pro99
     medium (MED4) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -576,7 +584,8 @@ results:
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -606,7 +615,8 @@ results:
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -636,7 +646,8 @@ results:
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -666,7 +677,8 @@ results:
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -696,7 +708,8 @@ results:
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -726,7 +739,8 @@ results:
   experiment_name: MED4 Nitrogen deprivation (MED4) vs N-replete Pro99 medium (MED4)
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: log2
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -755,7 +769,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -784,7 +799,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -813,7 +829,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -842,7 +859,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -871,7 +889,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -900,7 +919,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -929,7 +949,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -958,7 +979,8 @@ results:
   experiment_id: 10.1038/nature06130_viral_phage_infected_med4_microarray
   experiment_name: MED4 Phage infected vs uninfected spent-medium control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -1610,7 +1632,8 @@ results:
   experiment_id: 10.1128/JB.01097-06_light_stress_blue_light_13_umol_med4_microarray
   experiment_name: MED4 Blue light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -1640,7 +1663,8 @@ results:
   experiment_name: MED4 DCMU + white light (13 umol photons m-2 s-1) vs White light
     (13 umol photons m-2 s-1) (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -1670,7 +1694,8 @@ results:
   experiment_name: MED4 Green light (13 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -1700,7 +1725,8 @@ results:
   experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -1729,7 +1755,8 @@ results:
   experiment_id: 10.1128/JB.01097-06_light_stress_red_light_13_umol_med4_microarray
   experiment_name: MED4 Red light (13 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
@@ -1759,7 +1786,8 @@ results:
   experiment_name: MED4 White light (13 umol photons m-2 s-1) vs Darkness control
     (MICROARRAY)
   extreme_fc_count: 0
-  fold_change_provenance: []
+  fold_change_provenance:
+  - adjusted_p_value_is_significance_mark
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
