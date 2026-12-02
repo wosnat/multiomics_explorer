@@ -95,6 +95,32 @@ def _resolve_batch_limit(locus_tags: list[str], k: int = 1) -> int:
 
 
 # ---------------------------------------------------------------------------
+# shared enrichment models (pathway / cluster / gene_set enrichment)
+# ---------------------------------------------------------------------------
+
+_DE_BACKGROUND_MODE_DESC = (
+    "Background this test used: 'table_scope' (genes the DE table lists), "
+    "'organism' (whole genome), 'annotated' or 'explicit'. Under "
+    "background='auto' a full table uses 'table_scope', a significant-only "
+    "or filtered table 'organism'."
+)
+
+
+class EnrichmentByBackgroundMode(BaseModel):
+    background_mode: str = Field(
+        description="Background used by these tests (e.g. 'table_scope', 'organism', 'cluster_union')."
+    )
+    n_tests: int = Field(description="Fisher tests run with this background")
+    n_significant: int = Field(description="Tests with p_adjust below pvalue_cutoff")
+
+
+_BY_BACKGROUND_MODE_DESC = (
+    "Tests per background mode actually used (one entry per mode). "
+    "See docs://analysis/enrichment."
+)
+
+
+# ---------------------------------------------------------------------------
 # pathway_enrichment response models (module-level for direct importability)
 # ---------------------------------------------------------------------------
 
@@ -125,6 +151,10 @@ class PathwayEnrichmentResult(SparseRow):
     )
     table_scope: str | None = Field(
         default=None, description="Coarse table_scope classifier"
+    )
+    background_mode: str | None = Field(
+        default=None,
+        description=_DE_BACKGROUND_MODE_DESC,
     )
     treatment_type: list[str] | None = Field(
         default=None, description="Treatment-type tags"
@@ -324,6 +354,9 @@ class PathwayEnrichmentResponse(BaseModel):
     by_omics_type: list[PathwayEnrichmentByOmicsType] = Field(
         default_factory=list, description="Per-omics-type aggregates"
     )
+    by_background_mode: list[EnrichmentByBackgroundMode] = Field(
+        default_factory=list, description=_BY_BACKGROUND_MODE_DESC,
+    )
     cluster_summary: PathwayEnrichmentClusterSummary = Field(
         description="Distribution stats across clusters"
     )
@@ -346,8 +379,9 @@ class PathwayEnrichmentResponse(BaseModel):
     warnings: list[str] = Field(
         default_factory=list,
         description="Diagnostic strings: tested experiments that carry data "
-        "caveats, and those whose values the KG changed from the paper "
-        "(fold_change_provenance). [] when clean.",
+        "caveats, those whose values the KG changed from the paper "
+        "(fold_change_provenance), and experiments with no known table_scope "
+        "(tested against the organism under 'auto'). [] when clean.",
     )
     no_expression: list[str] = Field(
         default_factory=list, description="Experiments matching organism but with no DE rows"
@@ -437,6 +471,10 @@ class ClusterEnrichmentResult(SparseRow):
     )
     count: int = Field(description="k — cluster genes in pathway (clusterProfiler: Count)")
     bg_count: int = Field(description="M — pathway members in cluster's background")
+    background_mode: str | None = Field(
+        default=None,
+        description="Background this test used: 'cluster_union', 'organism', 'annotated' or 'explicit'.",
+    )
     # Verbose fields
     cluster_functional_description: str | None = Field(
         default=None, description="Verbose: functional description of cluster"
@@ -502,6 +540,9 @@ class ClusterEnrichmentResponse(BaseModel):
     by_term: list[ClusterEnrichmentByTerm] = Field(
         default_factory=list, description="Top terms by number of clusters"
     )
+    by_background_mode: list[EnrichmentByBackgroundMode] = Field(
+        default_factory=list, description=_BY_BACKGROUND_MODE_DESC,
+    )
     clusters_tested: int = Field(description="Clusters passing size filter")
     not_found: list[str] = Field(default_factory=list, description="Analysis IDs absent from KG")
     not_matched: list[str] = Field(default_factory=list, description="Analysis IDs wrong organism")
@@ -543,6 +584,154 @@ class ClusterEnrichmentResponse(BaseModel):
     )
     results: list[ClusterEnrichmentResult] = Field(
         default_factory=list, description="Long-format result rows"
+    )
+
+
+# ---------------------------------------------------------------------------
+# gene_set_enrichment response models (module-level for direct importability)
+# ---------------------------------------------------------------------------
+
+class GeneSetEnrichmentResult(SparseRow):
+    cluster: str = Field(
+        description="Cluster key '{experiment_id}|{timepoint}|{direction}'"
+    )
+    experiment_id: str = Field(description="Experiment identifier")
+    name: str | None = Field(default=None, description="Experiment display name")
+    timepoint: str = Field(
+        description="Timepoint label; 'NA' for experiments without timepoints"
+    )
+    timepoint_hours: float | None = Field(default=None, description="Numeric time in hours")
+    timepoint_order: int | None = Field(
+        default=None, description="Integer ordinal of the timepoint"
+    )
+    direction: str = Field(description="Expression direction: 'up' or 'down'")
+    omics_type: str | None = Field(
+        default=None,
+        description="Experiment omics type (transcriptomics, proteomics, ...)",
+    )
+    table_scope: str | None = Field(
+        default=None, description="Coarse table_scope classifier"
+    )
+    background_mode: str | None = Field(
+        default=None, description=_DE_BACKGROUND_MODE_DESC,
+    )
+    treatment_type: list[str] | None = Field(default=None, description="Treatment-type tags")
+    background_factors: list[str] | None = Field(
+        default=None, description="Background-condition tags"
+    )
+    is_time_course: bool | None = Field(
+        default=None, description="True for time-course experiments"
+    )
+    growth_phase: str | None = Field(
+        default=None,
+        description="Physiological state of the culture at this timepoint. Timepoint-level, not gene-specific.",
+    )
+    term_id: str = Field(description="Gene-set name (the key you passed in gene_sets)")
+    term_name: str = Field(description="Gene-set name (same as term_id)")
+    gene_ratio: str = Field(
+        description="'k/n' string — DE genes in the set over total DE genes in cluster (clusterProfiler: GeneRatio)"
+    )
+    gene_ratio_numeric: float = Field(description="k/n as float")
+    bg_ratio: str = Field(
+        description="'M/N' string — set members in background over background size (clusterProfiler: BgRatio)"
+    )
+    bg_ratio_numeric: float = Field(description="M/N as float")
+    rich_factor: float = Field(
+        description="k/M — fraction of the set's background members that are DE (clusterProfiler: RichFactor)"
+    )
+    fold_enrichment: float = Field(
+        description="(k/n) / (M/N) — observed over null (clusterProfiler: FoldEnrichment)"
+    )
+    pvalue: float = Field(description="Fisher-exact p-value (one-sided enrichment)")
+    p_adjust: float = Field(
+        description="Benjamini-Hochberg FDR over the family set by p_adjust_across: "
+                    "this set across all tables ('tables') or all sets in this cluster ('terms')."
+    )
+    count: int = Field(description="k — DE genes in the set (clusterProfiler: Count)")
+    bg_count: int = Field(description="M — set members in cluster's background")
+    signed_score: float = Field(
+        description="sign * -log10(p_adjust); sign from direction (up: +, down: -)"
+    )
+
+
+class GeneSetEnrichmentResponse(BaseModel):
+    organism_name: str = Field(description="Single organism")
+    total_matching: int = Field(
+        description="Rows pageable under the active `include_nonsignificant` filter, "
+                    "pre-offset/limit: all Fisher tests run when True, or just "
+                    "`n_significant` when False (the default)."
+    )
+    returned: int = Field(description="Rows in this response")
+    truncated: bool = Field(description="True when total_matching exceeds offset+returned")
+    offset: int = Field(default=0, description="Pagination offset")
+    n_significant: int = Field(description="Rows with p_adjust below pvalue_cutoff")
+    by_experiment: list[PathwayEnrichmentByExperiment] = Field(
+        default_factory=list,
+        description="Per-experiment tests + significance, sorted desc by "
+                    "n_significant. Capped to the first 10 on detail calls; "
+                    "summary=True returns the full list.",
+    )
+    by_experiment_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 — `summary=True` returns the full list.")
+    by_direction: list[PathwayEnrichmentByDirection] = Field(
+        default_factory=list, description="Per-direction aggregates"
+    )
+    by_omics_type: list[PathwayEnrichmentByOmicsType] = Field(
+        default_factory=list, description="Per-omics-type aggregates"
+    )
+    by_background_mode: list[EnrichmentByBackgroundMode] = Field(
+        default_factory=list, description=_BY_BACKGROUND_MODE_DESC,
+    )
+    cluster_summary: PathwayEnrichmentClusterSummary = Field(
+        description="Distribution stats across clusters"
+    )
+    top_clusters_by_min_padj: list[PathwayEnrichmentTopCluster] = Field(
+        default_factory=list, description="Top 5 clusters by smallest p_adjust"
+    )
+    top_pathways_by_padj: list[PathwayEnrichmentTopPathway] = Field(
+        default_factory=list,
+        description="Top 10 (cluster, gene set) tests ranked by p_adjust ascending "
+                    "across all clusters (term_id = set name).",
+    )
+    not_found: list[str] = Field(
+        default_factory=list, description="Requested experiment_ids absent from KG"
+    )
+    not_matched: list[str] = Field(
+        default_factory=list, description="Experiment IDs found but wrong organism"
+    )
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Diagnostic strings: empty gene sets, tested experiments that "
+        "carry data caveats or whose values the KG changed from the paper "
+        "(fold_change_provenance), and experiments with no known table_scope "
+        "(tested against the organism under 'auto'). [] when clean.",
+    )
+    no_expression: list[str] = Field(
+        default_factory=list, description="Experiments matching organism but with no DE rows"
+    )
+    not_found_experiments: list[str] = Field(
+        default_factory=list,
+        description="experiment_ids absent from the KG (partial-batch bucket; "
+                    "raises instead when every requested experiment_id lands here).",
+    )
+    not_found_genes: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description="Per set, the locus tags not found in the organism, {set_name: [locus_tags]}. "
+                    "They are dropped before testing.",
+    )
+    empty_gene_sets: list[str] = Field(
+        default_factory=list,
+        description="Sets left with no gene in the organism; not tested.",
+    )
+    clusters_skipped: list[PathwayEnrichmentClusterSkipped] = Field(
+        default_factory=list, description="Clusters that produced no rows, with reason"
+    )
+    enrichment_params: dict | None = Field(
+        default=None,
+        description="ORA parameters used for this call (incl. background_mode as "
+                    "requested and p_adjust_across). See docs://analysis/enrichment.",
+    )
+    results: list[GeneSetEnrichmentResult] = Field(
+        default_factory=list, description="Long-format result rows (one Fisher test per row)"
     )
 
 
@@ -7721,11 +7910,16 @@ def register_tools(mcp: FastMCP):
             description="If true, only significant DE rows count as foreground.",
         )] = True,
         background: Annotated[str | list[str], Field(
-            description="'table_scope' (default, per-cluster quantified set), 'organism' "
-                        "(full genome — inflates denominator), 'annotated' (table_scope genes "
-                        "with >=1 edge in this ontology under the same filters; pass level=), or explicit "
-                        "locus_tag list. See docs://analysis/enrichment.",
-        )] = "table_scope",
+            description="'auto' (default: a full table's listed genes, else the genome), "
+                        "'table_scope' (the table's rows), 'organism', 'annotated' (auto "
+                        "genes with >=1 edge in this ontology), or a locus_tag list. "
+                        "See docs://analysis/enrichment.",
+        )] = "auto",
+        p_adjust_across: Annotated[Literal["terms", "tables"], Field(
+            description="BH family: 'terms' (default; all terms within one table × "
+                        "timepoint × direction) or 'tables' (one term across every "
+                        "table × timepoint × direction in this call). See docs://analysis/enrichment.",
+        )] = "terms",
         min_gene_set_size: Annotated[int, Field(
             description="Per-cluster M filter: drop pathways with fewer members in the background.",
             ge=0,
@@ -7795,6 +7989,7 @@ def register_tools(mcp: FastMCP):
                 direction=direction,
                 significant_only=significant_only,
                 background=background,
+                p_adjust_across=p_adjust_across,
                 min_gene_set_size=min_gene_set_size,
                 max_gene_set_size=max_gene_set_size,
                 pvalue_cutoff=pvalue_cutoff,
@@ -7862,9 +8057,13 @@ def register_tools(mcp: FastMCP):
                         "`term_validation.resolved_aliases`).")] = None,
         background: Annotated[str | list[str], Field(
             description="'cluster_union' (default — union of all clustered genes; differs "
-                        "from `pathway_enrichment`'s 'table_scope' default), 'organism', "
+                        "from `pathway_enrichment`'s 'auto' default), 'organism', "
                         "'annotated' (clustered genes with >=1 edge in this ontology under the same "
                         "filters; pass level=), or explicit locus_tag list. See docs://analysis/enrichment.")] = "cluster_union",
+        p_adjust_across: Annotated[Literal["terms", "clusters"], Field(
+            description="BH family: 'terms' (default; all terms within one cluster) or "
+                        "'clusters' (one term across every cluster in this call). "
+                        "See docs://analysis/enrichment.")] = "terms",
         min_gene_set_size: Annotated[int, Field(description="Per-cluster M filter: drop pathways with fewer members.", ge=0)] = 5,
         max_gene_set_size: Annotated[int | None, Field(description="Per-cluster M filter upper bound. None disables.", ge=1)] = 500,
         min_cluster_size: Annotated[int, Field(description="Skip clusters with fewer members than this.", ge=0)] = 3,
@@ -7922,6 +8121,7 @@ def register_tools(mcp: FastMCP):
                 term_ids=term_ids,
                 tree=tree,
                 background=background,
+                p_adjust_across=p_adjust_across,
                 min_gene_set_size=min_gene_set_size,
                 max_gene_set_size=max_gene_set_size,
                 min_cluster_size=min_cluster_size,
@@ -7956,6 +8156,125 @@ def register_tools(mcp: FastMCP):
             await ctx.warning("; ".join(log_warnings))
 
         return ClusterEnrichmentResponse(**envelope)
+
+    @mcp.tool(
+        tags={"enrichment", "expression"},
+        annotations={"readOnlyHint": True, "destructiveHint": False,
+                     "idempotentHint": True, "openWorldHint": False},
+    )
+    async def gene_set_enrichment(
+        ctx: Context,
+        organism: OrganismRequiredParam,
+        experiment_ids: Annotated[list[str], Field(
+            description="Experiments to pull DE from. Get IDs from list_experiments "
+                        "or de_table_qc.",
+        )],
+        gene_sets: Annotated[dict[str, list[str]], Field(
+            description="Your gene sets to test, {set_name: [locus_tags]} (>= 1 set, "
+                        "unique non-empty names). Tags not in the organism land in "
+                        "not_found_genes; a set left empty in empty_gene_sets.",
+        )],
+        direction: Annotated[Literal["up", "down", "both"], Field(
+            description="DE direction(s) to test as foreground.",
+        )] = "both",
+        significant_only: Annotated[bool, Field(
+            description="If true, only significant DE rows count as foreground.",
+        )] = True,
+        background: Annotated[str | list[str], Field(
+            description="'auto' (default: a full table's listed genes, else the genome), "
+                        "'table_scope' (the table's rows), 'organism', or a locus_tag "
+                        "list. See docs://analysis/enrichment.",
+        )] = "auto",
+        p_adjust_across: Annotated[Literal["tables", "terms"], Field(
+            description="BH family: 'tables' (default; one set across every table × "
+                        "timepoint × direction in this call) or 'terms' (all sets within "
+                        "one table × timepoint × direction). See docs://analysis/enrichment.",
+        )] = "tables",
+        min_gene_set_size: Annotated[int, Field(
+            description="Per-cluster M filter: skip sets with fewer members in the background.",
+            ge=0,
+        )] = 1,
+        max_gene_set_size: Annotated[int | None, Field(
+            description="Per-cluster M filter upper bound. None disables.",
+            ge=1,
+        )] = None,
+        pvalue_cutoff: Annotated[float, Field(
+            description="Significance threshold for `p_adjust`.",
+            gt=0, lt=1,
+        )] = 0.05,
+        include_nonsignificant: Annotated[bool, Field(
+            description=(
+                "Include rows with `p_adjust >= pvalue_cutoff`. Default False — only "
+                "significant rows are returned and `total_matching` == `n_significant`; "
+                "pass True to page through every tested row."
+            ),
+        )] = False,
+        timepoint_filter: Annotated[list[str] | None, Field(
+            description="Restrict to these timepoint labels. Useful for 10+ timepoint experiments.",
+        )] = None,
+        growth_phases: GrowthPhasesParam = None,
+        summary: SummaryParam = False,
+        limit: LimitParam = 25,
+        offset: OffsetParam = 0,
+    ) -> GeneSetEnrichmentResponse:
+        """Test your own gene sets for over-representation (Fisher + BH) among DE genes in ONE organism, per experiment × timepoint × direction × set.
+
+        Use for sets you supply (a paper list, `genes_by_ontology`, `genes_in_cluster`); KG terms are `pathway_enrichment`. Pick experiment_ids via `de_table_qc` first.
+        Filters: experiment_ids, gene_sets, direction, background, p_adjust_across, set size, timepoints.
+        Returns: n_significant, by_experiment, by_background_mode, not_found_genes, empty_gene_sets; one row = one test.
+        docs://tools/gene_set_enrichment; docs://analysis/enrichment; summary=True first.
+        """
+        await ctx.info(
+            f"gene_set_enrichment organism={organism} experiments={len(experiment_ids)} "
+            f"gene_sets={len(gene_sets)} p_adjust_across={p_adjust_across}"
+        )
+        try:
+            conn = _conn(ctx)
+            result = api.gene_set_enrichment(
+                organism=organism,
+                experiment_ids=experiment_ids,
+                gene_sets=gene_sets,
+                direction=direction,
+                significant_only=significant_only,
+                background=background,
+                p_adjust_across=p_adjust_across,
+                min_gene_set_size=min_gene_set_size,
+                max_gene_set_size=max_gene_set_size,
+                pvalue_cutoff=pvalue_cutoff,
+                include_nonsignificant=include_nonsignificant,
+                timepoint_filter=timepoint_filter,
+                growth_phases=growth_phases,
+                conn=conn,
+            )
+        except ValueError as e:
+            await ctx.warning(f"gene_set_enrichment error: {e}")
+            raise ToolError(str(e)) from e
+
+        envelope = result.to_envelope(summary=summary, limit=limit, offset=offset)
+
+        log_warnings = []
+        if envelope.get("not_found"):
+            log_warnings.append(f"{len(envelope['not_found'])} experiment_ids not_found")
+        if envelope.get("not_matched"):
+            log_warnings.append(f"{len(envelope['not_matched'])} not_matched (wrong organism)")
+        if envelope.get("no_expression"):
+            log_warnings.append(f"{len(envelope['no_expression'])} no_expression (no DE rows)")
+        if envelope.get("not_found_experiments"):
+            log_warnings.append(
+                f"{len(envelope['not_found_experiments'])} not_found_experiments"
+            )
+        nfg = envelope.get("not_found_genes") or {}
+        n_missing = sum(len(v) for v in nfg.values())
+        if n_missing:
+            log_warnings.append(f"{n_missing} locus_tags not_found_genes")
+        if envelope.get("empty_gene_sets"):
+            log_warnings.append(f"{len(envelope['empty_gene_sets'])} empty_gene_sets")
+        if envelope.get("clusters_skipped"):
+            log_warnings.append(f"{len(envelope['clusters_skipped'])} clusters skipped")
+        if log_warnings:
+            await ctx.warning("; ".join(log_warnings))
+
+        return GeneSetEnrichmentResponse(**envelope)
 
     # ── genes_by_numeric_metric breakdowns ─────────────────────────────
 

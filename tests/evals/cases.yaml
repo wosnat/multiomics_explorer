@@ -1689,6 +1689,21 @@
       - "10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq"
       - "10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray"
 
+# ── gene_set_enrichment ──────────────────────────────────────────────────────
+
+- id: gene_set_enrichment_med4_hli_ps2_filtered_and_full
+  tool: gene_set_enrichment
+  desc: MED4 hli + PSII sets over a filtered table (organism background) and a full table (listed genes), BH across tables
+  params:
+    organism: MED4
+    experiment_ids:
+      - "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray"
+      - "10.64898/2026.04.15.718746_extended_light_med4"
+    gene_sets:
+      hli: [PMM0064, PMM0093, PMM0471, PMM0689, PMM0690, PMM0815, PMM0816, PMM0817, PMM0818, PMM1118, PMM1128, PMM1135, PMM1317, PMM1384, PMM1385, PMM1390, PMM1396, PMM1397, PMM1398, PMM1399, PMM1404, PMM1482]
+      photosystem_II: [PMM0223, PMM0228, PMM0315, PMM1157, PMM1158]
+    p_adjust_across: tables
+
 # ── Slice-2 DM-discovery regression cases ───────────────────────────────────
 
 - id: list_organisms_compartment_vesicle

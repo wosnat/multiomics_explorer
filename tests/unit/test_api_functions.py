@@ -7956,7 +7956,7 @@ class TestPathwayEnrichmentInformativeOnly:
                  "timepoint": "T0", "direction": "up",
                  "log2fc": 2.0, "padj": 0.001, "significant": True,
                  "name": "exp1", "omics_type": "transcriptomics",
-                 "table_scope": "rnaseq",
+                 "table_scope": "all_detected_genes",  # a real scope: under background="auto" an unknown one falls back to the organism (live KG)
                  "treatment_type": ["light_dark"],
                  "background_factors": [], "is_time_course": False,
                  "growth_phase": None, "timepoint_hours": 0.0,
@@ -7965,7 +7965,7 @@ class TestPathwayEnrichmentInformativeOnly:
                  "timepoint": "T0", "direction": "up",
                  "log2fc": 1.5, "padj": 0.001, "significant": True,
                  "name": "exp1", "omics_type": "transcriptomics",
-                 "table_scope": "rnaseq",
+                 "table_scope": "all_detected_genes",
                  "treatment_type": ["light_dark"],
                  "background_factors": [], "is_time_course": False,
                  "growth_phase": None, "timepoint_hours": 0.0,
@@ -24629,7 +24629,10 @@ class TestEnrichmentAnnotatedBackground:
             gene_sets={"exp1|T0|up": ["PMM0001", "PMM0007"]},
             background={"exp1|T0|up": list(TestEnrichmentAnnotatedBackground._DEFAULT_BG)},
             cluster_metadata={"exp1|T0|up": {
-                "experiment_id": "exp1", "timepoint": "T0", "direction": "up"}},
+                "experiment_id": "exp1", "timepoint": "T0", "direction": "up",
+                # a full table, so background="auto" keeps the listed genes
+                # (no organism query) and "annotated" intersects with them.
+                "table_scope": "all_detected_genes"}},
             not_found=[], not_matched=[], no_expression=[],
             not_found_experiments=[],
         )
@@ -30631,3 +30634,728 @@ class TestClusterEnrichmentProvenanceWarning:
             analysis_experiments=[])
         out = self._run(monkeypatch, kg)
         assert _pv_warnings(out) == []
+
+
+# ===========================================================================
+# gene_set_enrichment + background='auto' + p_adjust_across
+# (docs/tool-specs/gene-set-enrichment.md, FROZEN 2026-12-02) — RED.
+#
+# DE inputs are stubbed at `analysis.enrichment.de_enrichment_inputs` (the
+# api imports it locally per call, as pathway_enrichment does). The KG is a
+# tiny fake answering by cypher shape:
+#   * the organism gene list (`collect(g.locus_tag)`, the query
+#     pathway_enrichment(background='organism') runs today);
+#   * build_gene_set_members (`g.locus_tag IN $locus_tags`, RETURN
+#     locus_tag / gene_name / product) — answers only organism genes;
+#   * everything else (caveat warnings, analysis experiments) -> [].
+# ===========================================================================
+
+_GSE_ORG_GENES = [f"PMM{i:04d}" for i in range(1, 13)]
+_GSE_LISTED = ["PMM0001", "PMM0002", "PMM0003", "PMM0004"]
+_GSE_MISSING = object()  # sentinel: cluster_metadata has no table_scope key
+
+
+class _GseKG:
+    def __init__(self, organism_genes=None):
+        self.organism_genes = list(organism_genes or _GSE_ORG_GENES)
+        self.calls = []
+
+    def execute_query(self, cypher, *a, **params):
+        self.calls.append((cypher, params))
+        if "$locus_tags" in cypher and "gene_name" in cypher:
+            wanted = set(params.get("locus_tags") or [])
+            return [{"locus_tag": t, "gene_name": f"gn{t[-2:]}",
+                     "product": f"product {t}"}
+                    for t in sorted(wanted) if t in self.organism_genes]
+        if "collect(g.locus_tag)" in cypher:
+            return [{"locus_tags": list(self.organism_genes)}]
+        return []
+
+
+def _gse_de_inputs(scopes, *, gene_set=("PMM0001", "PMM0002"),
+                   listed=tuple(_GSE_LISTED), not_found_experiments=()):
+    """EnrichmentInputs as de_enrichment_inputs builds them: one up cluster
+    per experiment, background = the genes the table lists at T0.
+    `scopes` maps experiment_id -> table_scope (or _GSE_MISSING / None)."""
+    from multiomics_explorer.analysis.enrichment import EnrichmentInputs
+    gene_sets, background, md = {}, {}, {}
+    for exp, scope in scopes.items():
+        c = f"{exp}|T0|up"
+        gene_sets[c] = list(gene_set)
+        background[c] = list(listed)
+        meta = {"experiment_id": exp, "experiment_name": exp,
+                "timepoint": "T0", "timepoint_hours": 0.0,
+                "timepoint_order": 0, "direction": "up",
+                "omics_type": "RNASEQ", "treatment_type": ["light"],
+                "background_factors": [], "is_time_course": False,
+                "growth_phase": None}
+        if scope is not _GSE_MISSING:
+            meta["table_scope"] = scope
+        md[c] = meta
+    return EnrichmentInputs(
+        organism_name="Prochlorococcus MED4",
+        gene_sets=gene_sets, background=background, cluster_metadata=md,
+        not_found=[], not_matched=[], no_expression=[],
+        not_found_experiments=list(not_found_experiments),
+    )
+
+
+_GSE_T2G_ROWS = [
+    {"term_id": "T1", "term_name": "Term1", "locus_tag": "PMM0001", "level": 1,
+     "is_informative": True},
+    {"term_id": "T1", "term_name": "Term1", "locus_tag": "PMM0002", "level": 1,
+     "is_informative": True},
+    {"term_id": "T1", "term_name": "Term1", "locus_tag": "PMM0005", "level": 1,
+     "is_informative": True},
+    {"term_id": "T2", "term_name": "Term2", "locus_tag": "PMM0003", "level": 1,
+     "is_informative": True},
+    {"term_id": "T2", "term_name": "Term2", "locus_tag": "PMM0006", "level": 1,
+     "is_informative": True},
+]
+
+_GSE_SETS = {
+    "hli": ["PMM0001", "PMM0002", "PMM0005"],
+    "psII": ["PMM0003", "PMM0006"],
+}
+
+
+def _wire_de_tool(monkeypatch, scopes, **inputs_kw):
+    """Stub DE inputs + genes_by_ontology for pathway_enrichment /
+    gene_set_enrichment unit runs."""
+    import multiomics_explorer.analysis.enrichment as enr
+    monkeypatch.setattr(
+        enr, "de_enrichment_inputs",
+        lambda *a, **k: _gse_de_inputs(scopes, **inputs_kw))
+    monkeypatch.setattr(
+        api, "genes_by_ontology",
+        lambda **_: TestPathwayEnrichment._stub_gbo_result(
+            rows=[dict(r) for r in _GSE_T2G_ROWS]))
+
+
+def _run_de_tool(tool, *, kg=None, **kw):
+    kg = kg or _GseKG()
+    if tool == "pathway":
+        kw.setdefault("ontology", "cyanorak_role")
+        kw.setdefault("level", 1)
+        kw.setdefault("min_gene_set_size", 0)
+        return api.pathway_enrichment(
+            organism="MED4", experiment_ids=kw.pop("experiment_ids", ["e1"]),
+            conn=kg, **kw)
+    kw.setdefault("gene_sets", {k: list(v) for k, v in _GSE_SETS.items()})
+    return api.gene_set_enrichment(
+        organism="MED4", experiment_ids=kw.pop("experiment_ids", ["e1"]),
+        conn=kg, **kw)
+
+
+class TestBackgroundAutoRule:
+    """Spec § A: per test, table_scope 'all_detected_genes' -> the table's
+    listed genes (mode 'table_scope'); any other known scope -> the
+    organism's genes (mode 'organism'); missing / unknown -> organism + a
+    warning naming the experiment. Same rule on both DE tools."""
+
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_full_table_uses_listed_genes(self, monkeypatch, tool):
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        result = _run_de_tool(tool)
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == _GSE_LISTED
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "table_scope"
+        assert not any("e1" in w for w in result.warnings)
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    @pytest.mark.parametrize("scope", [
+        "significant_only", "significant_any_timepoint", "filtered_subset"])
+    def test_rule_selected_table_uses_organism(self, monkeypatch, tool, scope):
+        _wire_de_tool(monkeypatch, {"e1": scope})
+        result = _run_de_tool(tool)
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == _GSE_ORG_GENES
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "organism"
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    @pytest.mark.parametrize("scope", [_GSE_MISSING, None, "rnaseq"],
+                             ids=["key_missing", "none", "unknown_value"])
+    def test_missing_or_unknown_scope_uses_organism_and_warns(
+            self, monkeypatch, tool, scope):
+        _wire_de_tool(monkeypatch, {"exp_noscope": scope})
+        result = _run_de_tool(tool, experiment_ids=["exp_noscope"])
+        c = "exp_noscope|T0|up"
+        assert sorted(result.inputs.background[c]) == _GSE_ORG_GENES
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "organism"
+        assert any("exp_noscope" in w for w in result.warnings), result.warnings
+        assert any("exp_noscope" in w
+                   for w in result.to_envelope()["warnings"])
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_mixed_call_mode_per_test(self, monkeypatch, tool):
+        _wire_de_tool(monkeypatch, {"e_full": "all_detected_genes",
+                                    "e_sig": "significant_only"})
+        result = _run_de_tool(tool, experiment_ids=["e_full", "e_sig"])
+        md = result.inputs.cluster_metadata
+        assert md["e_full|T0|up"]["background_mode"] == "table_scope"
+        assert md["e_sig|T0|up"]["background_mode"] == "organism"
+        assert sorted(result.inputs.background["e_full|T0|up"]) == _GSE_LISTED
+        assert sorted(result.inputs.background["e_sig|T0|up"]) == _GSE_ORG_GENES
+        # params echo the REQUESTED value, not the per-test one
+        assert result.params["background_mode"] == "auto"
+        env = result.to_envelope()
+        text = repr(env["by_background_mode"])
+        assert "table_scope" in text and "organism" in text
+        row_modes = {r["cluster"]: r["background_mode"] for r in env["results"]}
+        assert row_modes.get("e_full|T0|up", "table_scope") == "table_scope"
+        assert row_modes.get("e_sig|T0|up", "organism") == "organism"
+        assert set(row_modes.values()) <= {"table_scope", "organism"}
+        assert row_modes, "expected at least one tested row"
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_every_row_and_explain_carry_background_mode(self, monkeypatch, tool):
+        _wire_de_tool(monkeypatch, {"e1": "significant_only"})
+        result = _run_de_tool(tool)
+        assert not result.results.empty
+        assert "background_mode" in result.results.columns
+        assert set(result.results["background_mode"]) == {"organism"}
+        row = result.results.iloc[0]
+        exp = result.explain(row["cluster"], row["term_id"])
+        assert exp.cluster_metadata["background_mode"] == "organism"
+
+
+class TestPathwayEnrichmentBackgroundAuto:
+    """Spec § A: pathway_enrichment default 'table_scope' -> 'auto'; the old
+    behaviour stays available as background='table_scope'."""
+
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def test_signature_default_is_auto(self):
+        import inspect
+        sig = inspect.signature(api.pathway_enrichment)
+        assert sig.parameters["background"].default == "auto"
+
+    def test_default_params_echo_auto(self, monkeypatch):
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        result = _run_de_tool("pathway")
+        assert result.params["background_mode"] == "auto"
+
+    def test_table_scope_keeps_listed_genes_on_rule_selected_table(
+            self, monkeypatch):
+        _wire_de_tool(monkeypatch, {"e1": "significant_only"})
+        result = _run_de_tool("pathway", background="table_scope")
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == _GSE_LISTED
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "table_scope"
+        assert result.params["background_mode"] == "table_scope"
+
+    def test_organism_mode_per_test(self, monkeypatch):
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        result = _run_de_tool("pathway", background="organism")
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == _GSE_ORG_GENES
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "organism"
+        assert set(result.results["background_mode"]) == {"organism"}
+
+    def test_explicit_list_mode_per_test(self, monkeypatch):
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        bg = ["PMM0001", "PMM0002", "PMM0005", "PMM0009"]
+        result = _run_de_tool("pathway", background=bg)
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == bg
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "explicit"
+        assert set(result.results["background_mode"]) == {"explicit"}
+
+    def test_annotated_intersects_auto_universe(self, monkeypatch):
+        """'annotated' ∩ the auto universe: on a significant-only table that
+        is annotated ∩ organism, so PMM0005 (annotated, not listed) stays."""
+        _wire_de_tool(monkeypatch, {"e1": "significant_only"})
+        result = _run_de_tool("pathway", background="annotated")
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == [
+            "PMM0001", "PMM0002", "PMM0003", "PMM0005", "PMM0006"]
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "annotated"
+
+    def test_annotated_on_full_table_intersects_listed(self, monkeypatch):
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        result = _run_de_tool("pathway", background="annotated")
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == [
+            "PMM0001", "PMM0002", "PMM0003"]
+
+    def test_bad_background_message_names_auto(self):
+        with pytest.raises(ValueError, match="'auto'"):
+            api.pathway_enrichment(
+                organism="MED4", experiment_ids=["e1"],
+                ontology="cyanorak_role", level=1, background="genome",
+                conn=_GseKG())
+
+
+class TestPAdjustAcrossDeTools:
+    """Spec § B on the DE tools: 'terms' | 'tables'; 'tables' -> BH across
+    every table × time point × direction for each term."""
+
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    _SCOPES = {"e1": "all_detected_genes", "e2": "significant_only",
+               "e3": "filtered_subset"}
+
+    def test_pathway_default_terms(self, monkeypatch):
+        import inspect
+        assert inspect.signature(api.pathway_enrichment).parameters[
+            "p_adjust_across"].default == "terms"
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        result = _run_de_tool("pathway")
+        assert result.params["p_adjust_across"] == "terms"
+        assert result.params["multitest_method"] == "fdr_bh"
+        assert result.to_envelope()["enrichment_params"]["p_adjust_across"] == "terms"
+
+    def test_gene_set_default_tables(self, monkeypatch):
+        import inspect
+        assert inspect.signature(api.gene_set_enrichment).parameters[
+            "p_adjust_across"].default == "tables"
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        result = _run_de_tool("gene_set")
+        assert result.params["p_adjust_across"] == "tables"
+        assert result.to_envelope()["enrichment_params"]["p_adjust_across"] == "tables"
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_tables_is_bh_per_term_across_tables(self, monkeypatch, tool):
+        import statsmodels.stats.multitest as mt
+        _wire_de_tool(monkeypatch, self._SCOPES)
+        result = _run_de_tool(tool, experiment_ids=list(self._SCOPES),
+                              p_adjust_across="tables")
+        assert result.params["p_adjust_across"] == "tables"
+        df = result.results
+        assert df["cluster"].nunique() == 3
+        for term_id, sub in df.groupby("term_id"):
+            expected = mt.multipletests(list(sub["pvalue"]), method="fdr_bh")[1]
+            assert list(sub["p_adjust"]) == pytest.approx(list(expected)), term_id
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_terms_is_bh_within_each_table(self, monkeypatch, tool):
+        import statsmodels.stats.multitest as mt
+        _wire_de_tool(monkeypatch, self._SCOPES)
+        result = _run_de_tool(tool, experiment_ids=list(self._SCOPES),
+                              p_adjust_across="terms")
+        for cluster, sub in result.results.groupby("cluster"):
+            expected = mt.multipletests(list(sub["pvalue"]), method="fdr_bh")[1]
+            assert list(sub["p_adjust"]) == pytest.approx(list(expected)), cluster
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_tables_rows_sorted_after_correction(self, monkeypatch, tool):
+        _wire_de_tool(monkeypatch, self._SCOPES)
+        df = _run_de_tool(tool, experiment_ids=list(self._SCOPES),
+                          p_adjust_across="tables").results
+        keys = list(zip(df["p_adjust"], df["cluster"], df["term_id"]))
+        assert keys == sorted(keys)
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    @pytest.mark.parametrize("bad", ["clusters", "foregrounds", "all"])
+    def test_invalid_value_raises(self, monkeypatch, tool, bad):
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        with pytest.raises(ValueError, match="p_adjust_across"):
+            _run_de_tool(tool, p_adjust_across=bad)
+
+    @pytest.mark.parametrize("tool", ["pathway", "gene_set"])
+    def test_explain_carries_p_adjust_across(self, monkeypatch, tool):
+        _wire_de_tool(monkeypatch, self._SCOPES)
+        result = _run_de_tool(tool, experiment_ids=list(self._SCOPES),
+                              p_adjust_across="tables")
+        row = result.results.iloc[0]
+        assert result.explain(
+            row["cluster"], row["term_id"]).p_adjust_across == "tables"
+
+
+class TestClusterEnrichmentSharedNames:
+    """Spec § C: cluster_enrichment rows carry background_mode
+    (cluster_union | organism | annotated | explicit), the envelope gains
+    by_background_mode, and p_adjust_across takes 'terms' | 'clusters'."""
+
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def _wire(self, monkeypatch, gene_sets=None):
+        import multiomics_explorer.analysis.enrichment as enr
+        from multiomics_explorer.analysis.enrichment import EnrichmentInputs
+
+        def _inputs(**_):
+            sets = gene_sets or {"Cluster A": ["PMM0001", "PMM0002"]}
+            return EnrichmentInputs(
+                organism_name="MED4",
+                gene_sets={k: list(v) for k, v in sets.items()},
+                background={k: ["PMM0001", "PMM0002", "PMM0003", "PMM0006"]
+                            for k in sets},
+                cluster_metadata={k: {"cluster_id": f"gc:{i}",
+                                      "cluster_name": k, "member_count": 2}
+                                  for i, k in enumerate(sets)},
+                not_found=[], not_matched=[], no_expression=[],
+                clusters_skipped=[],
+                analysis_metadata=TestClusterEnrichment._stub_inputs()
+                .analysis_metadata,
+            )
+        monkeypatch.setattr(enr, "cluster_enrichment_inputs", _inputs)
+        monkeypatch.setattr(
+            api, "genes_by_ontology",
+            lambda **_: TestClusterEnrichment._stub_gbo_result(
+                [dict(r) for r in _GSE_T2G_ROWS]))
+
+    def _call(self, **kw):
+        kw.setdefault("min_gene_set_size", 0)
+        return api.cluster_enrichment(
+            analysis_id="ca:test", organism="MED4",
+            ontology="cyanorak_role", level=1, conn=_GseKG(), **kw)
+
+    @pytest.mark.parametrize("background,mode", [
+        ("cluster_union", "cluster_union"),
+        ("organism", "organism"),
+        ("annotated", "annotated"),
+        (["PMM0001", "PMM0002", "PMM0003", "PMM0005", "PMM0006"], "explicit"),
+    ])
+    def test_rows_carry_background_mode(self, monkeypatch, background, mode):
+        self._wire(monkeypatch)
+        result = self._call(background=background)
+        assert not result.results.empty
+        assert set(result.results["background_mode"]) == {mode}
+        assert result.inputs.cluster_metadata["Cluster A"]["background_mode"] == mode
+        env = result.to_envelope()
+        assert {r["background_mode"] for r in env["results"]} == {mode}
+        assert mode in repr(env["by_background_mode"])
+        row = result.results.iloc[0]
+        assert result.explain(row["cluster"], row["term_id"]) \
+            .cluster_metadata["background_mode"] == mode
+
+    def test_default_background_mode_param_unchanged(self, monkeypatch):
+        self._wire(monkeypatch)
+        result = self._call()
+        assert result.params["background_mode"] == "cluster_union"
+
+    def test_auto_not_accepted(self, monkeypatch):
+        self._wire(monkeypatch)
+        with pytest.raises(ValueError, match="background"):
+            self._call(background="auto")
+
+    def test_p_adjust_across_default_terms(self, monkeypatch):
+        import inspect
+        assert inspect.signature(api.cluster_enrichment).parameters[
+            "p_adjust_across"].default == "terms"
+        self._wire(monkeypatch)
+        result = self._call()
+        assert result.params["p_adjust_across"] == "terms"
+
+    def test_p_adjust_across_clusters(self, monkeypatch):
+        import statsmodels.stats.multitest as mt
+        self._wire(monkeypatch, gene_sets={
+            "Cluster A": ["PMM0001", "PMM0002"],
+            "Cluster B": ["PMM0003", "PMM0006"],
+            "Cluster C": ["PMM0001", "PMM0003"],
+        })
+        result = self._call(p_adjust_across="clusters")
+        assert result.params["p_adjust_across"] == "clusters"
+        assert result.to_envelope()["enrichment_params"]["p_adjust_across"] \
+            == "clusters"
+        df = result.results
+        assert df["cluster"].nunique() == 3
+        for term_id, sub in df.groupby("term_id"):
+            expected = mt.multipletests(list(sub["pvalue"]), method="fdr_bh")[1]
+            assert list(sub["p_adjust"]) == pytest.approx(list(expected)), term_id
+
+    @pytest.mark.parametrize("bad", ["tables", "foregrounds", "all"])
+    def test_p_adjust_across_invalid_raises(self, monkeypatch, bad):
+        self._wire(monkeypatch)
+        with pytest.raises(ValueError, match="p_adjust_across"):
+            self._call(p_adjust_across=bad)
+
+
+class TestGeneSetEnrichment:
+    """api.gene_set_enrichment — spec § D."""
+
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def _run(self, monkeypatch, scopes=None, kg=None, **kw):
+        _wire_de_tool(monkeypatch, scopes or {"e1": "all_detected_genes"})
+        return _run_de_tool("gene_set", kg=kg, **kw)
+
+    # --- import / signature ---
+
+    def test_importable(self):
+        from multiomics_explorer.api import gene_set_enrichment
+        assert callable(gene_set_enrichment)
+
+    def test_importable_from_package(self):
+        from multiomics_explorer import gene_set_enrichment
+        assert callable(gene_set_enrichment)
+
+    @pytest.mark.parametrize("param,default", [
+        ("direction", "both"), ("significant_only", True),
+        ("background", "auto"), ("p_adjust_across", "tables"),
+        ("min_gene_set_size", 1), ("max_gene_set_size", None),
+        ("pvalue_cutoff", 0.05), ("include_nonsignificant", True),
+        ("timepoint_filter", None), ("growth_phases", None),
+    ])
+    def test_signature_defaults(self, param, default):
+        import inspect
+        sig = inspect.signature(api.gene_set_enrichment)
+        assert sig.parameters[param].default == default
+
+    def test_no_ontology_params(self):
+        import inspect
+        params = inspect.signature(api.gene_set_enrichment).parameters
+        for p in ("ontology", "level", "term_ids", "tree", "sources",
+                  "evidence", "informative_only"):
+            assert p not in params, p
+        assert params["conn"].kind is inspect.Parameter.KEYWORD_ONLY
+
+    # --- validation ---
+
+    @pytest.mark.parametrize("gene_sets,match", [
+        ({}, "gene_sets"),
+        ({"hli": []}, "hli"),
+        ({"hli": ["PMM0001"], "ctrl": []}, "ctrl"),
+        ({"hli": [1, 2]}, "string|str"),
+        ({"hli": ["PMM0001", None]}, "string|str"),
+        ({"": ["PMM0001"]}, "name"),
+    ], ids=["empty_dict", "empty_set", "one_empty_set", "int_tags",
+            "none_tag", "empty_name"])
+    def test_invalid_gene_sets_raise(self, monkeypatch, gene_sets, match):
+        with pytest.raises(ValueError, match=match):
+            self._run(monkeypatch, gene_sets=gene_sets)
+
+    def test_non_dict_gene_sets_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="gene_sets"):
+            self._run(monkeypatch, gene_sets=["PMM0001"])
+
+    def test_annotated_background_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="annotated"):
+            self._run(monkeypatch, background="annotated")
+
+    def test_bad_background_string_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="background"):
+            self._run(monkeypatch, background="genome")
+
+    def test_empty_background_list_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="background"):
+            self._run(monkeypatch, background=[])
+
+    @pytest.mark.parametrize("bad", ["clusters", "foregrounds", "bogus"])
+    def test_bad_p_adjust_across_raises(self, monkeypatch, bad):
+        with pytest.raises(ValueError, match="p_adjust_across"):
+            self._run(monkeypatch, p_adjust_across=bad)
+
+    def test_bad_direction_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="direction"):
+            self._run(monkeypatch, direction="sideways")
+
+    def test_empty_experiment_ids_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="experiment_id"):
+            self._run(monkeypatch, experiment_ids=[])
+
+    def test_bad_pvalue_cutoff_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="pvalue_cutoff"):
+            self._run(monkeypatch, pvalue_cutoff=1.5)
+
+    def test_max_less_than_min_raises(self, monkeypatch):
+        with pytest.raises(ValueError, match="max_gene_set_size"):
+            self._run(monkeypatch, min_gene_set_size=5, max_gene_set_size=2)
+
+    def test_validate_organism_gets_union_of_tags_and_experiments(
+            self, monkeypatch):
+        seen = {}
+
+        def _validate(organism, locus_tags, experiment_ids, *a, **k):
+            seen["locus_tags"] = set(locus_tags or [])
+            seen["experiment_ids"] = list(experiment_ids or [])
+            return "Prochlorococcus MED4"
+
+        monkeypatch.setattr(api, "_validate_organism_inputs", _validate)
+        _wire_de_tool(monkeypatch, {"e1": "all_detected_genes"})
+        _run_de_tool("gene_set", gene_sets={
+            "a": ["PMM0001", "PMM0002"], "b": ["PMM0002", "PMM0003"]})
+        assert seen["locus_tags"] == {"PMM0001", "PMM0002", "PMM0003"}
+        assert seen["experiment_ids"] == ["e1"]
+
+    def test_mixed_organism_batch_raises(self, monkeypatch):
+        def _raise(*a, **k):
+            raise ValueError("locus_tags span multiple organisms")
+        monkeypatch.setattr(api, "_validate_organism_inputs", _raise)
+        with pytest.raises(ValueError, match="multiple organisms"):
+            self._run(monkeypatch, gene_sets={"a": ["PMM0001", "PMT0419"]})
+
+    def test_all_unknown_experiments_raise(self, monkeypatch):
+        _wire_de_tool(monkeypatch, {}, not_found_experiments=["nope"])
+        with pytest.raises(ValueError, match=r"experiment_ids not found"):
+            _run_de_tool("gene_set", experiment_ids=["nope"])
+
+    # --- not found / empty sets ---
+
+    def test_not_found_genes_per_set(self, monkeypatch):
+        result = self._run(monkeypatch, gene_sets={
+            "hli": ["PMM0001", "FAKE1", "PMM0002"],
+            "ghost": ["FAKE2", "FAKE3"],
+            "psII": ["PMM0003", "PMM0006"],
+        })
+        env = result.to_envelope()
+        nfg = env["not_found_genes"]
+        assert isinstance(nfg, dict)
+        assert nfg["hli"] == ["FAKE1"]
+        assert sorted(nfg["ghost"]) == ["FAKE2", "FAKE3"]
+        assert nfg.get("psII", []) == []
+
+    def test_empty_gene_sets_listed_warned_and_not_tested(self, monkeypatch):
+        result = self._run(monkeypatch, gene_sets={
+            "hli": ["PMM0001", "PMM0002", "PMM0005"],
+            "ghost": ["FAKE2", "FAKE3"],
+        })
+        env = result.to_envelope()
+        assert env["empty_gene_sets"] == ["ghost"]
+        assert any("ghost" in w for w in env["warnings"]), env["warnings"]
+        assert "ghost" not in set(result.term2gene["term_id"])
+        assert "ghost" not in set(result.results["term_id"])
+        assert "hli" in set(result.results["term_id"])
+
+    def test_no_empty_sets_gives_empty_list(self, monkeypatch):
+        env = self._run(monkeypatch).to_envelope()
+        assert env["empty_gene_sets"] == []
+
+    def test_all_sets_empty_returns_empty_result(self, monkeypatch):
+        result = self._run(monkeypatch, gene_sets={
+            "ghost": ["FAKE1"], "ghost2": ["FAKE2"]})
+        env = result.to_envelope()
+        assert env["total_matching"] == 0
+        assert env["results"] == []
+        assert sorted(env["empty_gene_sets"]) == ["ghost", "ghost2"]
+
+    # --- result identity / term table ---
+
+    def test_kind_and_identity(self, monkeypatch):
+        result = self._run(monkeypatch)
+        assert result.kind == "gene_set"
+        assert result.ontology is None
+        assert result.level is None
+        assert result.organism_name == "Prochlorococcus MED4"
+
+    def test_term2gene_from_sets(self, monkeypatch):
+        result = self._run(monkeypatch)
+        t2g = result.term2gene
+        assert set(t2g["term_id"]) == {"hli", "psII"}
+        assert (t2g["term_id"] == t2g["term_name"]).all()
+        for col in ("locus_tag", "gene_name", "product"):
+            assert col in t2g.columns, col
+        hli = sorted(t2g[t2g["term_id"] == "hli"]["locus_tag"])
+        assert hli == ["PMM0001", "PMM0002", "PMM0005"]
+        assert set(t2g[t2g["locus_tag"] == "PMM0001"]["product"]) == {
+            "product PMM0001"}
+
+    def test_members_query_uses_union_and_organism(self, monkeypatch):
+        kg = _GseKG()
+        self._run(monkeypatch, kg=kg)
+        member_calls = [p for c, p in kg.calls
+                        if "$locus_tags" in c and "gene_name" in c]
+        assert member_calls, "build_gene_set_members was not run"
+        tags = set().union(*(set(p["locus_tags"]) for p in member_calls))
+        assert tags == {"PMM0001", "PMM0002", "PMM0005", "PMM0003", "PMM0006"}
+        assert all(p["organism_name"] == "Prochlorococcus MED4"
+                   for p in member_calls)
+
+    def test_rows_term_id_equals_term_name(self, monkeypatch):
+        df = self._run(monkeypatch).results
+        assert not df.empty
+        assert (df["term_id"] == df["term_name"]).all()
+        assert set(df["term_id"]) <= {"hli", "psII"}
+
+    def test_rows_carry_de_metadata_and_signed_score(self, monkeypatch):
+        df = self._run(monkeypatch).results
+        for col in ("experiment_id", "timepoint", "direction", "table_scope",
+                    "background_mode", "signed_score", "pvalue", "p_adjust"):
+            assert col in df.columns, col
+        assert set(df["experiment_id"]) == {"e1"}
+
+    def test_pvalues_match_fisher_ora_on_hand_built_inputs(self, monkeypatch):
+        """Parity with fisher_ora over the same sets and background."""
+        from multiomics_explorer.analysis.enrichment import (
+            EnrichmentInputs, fisher_ora)
+        import pandas as pd
+        result = self._run(monkeypatch, scopes={"e1": "significant_only"})
+        t2g = pd.DataFrame([
+            {"term_id": name, "term_name": name, "locus_tag": lt}
+            for name, tags in _GSE_SETS.items() for lt in tags])
+        inputs = EnrichmentInputs(
+            organism_name="Prochlorococcus MED4",
+            gene_sets={"e1|T0|up": ["PMM0001", "PMM0002"]},
+            background={"e1|T0|up": list(_GSE_ORG_GENES)},
+            cluster_metadata={"e1|T0|up": {}},
+        )
+        expected = fisher_ora(inputs, t2g, min_gene_set_size=1,
+                              max_gene_set_size=None).results
+        got = result.results.set_index("term_id")["pvalue"].to_dict()
+        want = expected.set_index("term_id")["pvalue"].to_dict()
+        assert got.keys() == want.keys()
+        for k in want:
+            assert got[k] == pytest.approx(want[k]), k
+
+    # --- params / envelope ---
+
+    def test_params_echo(self, monkeypatch):
+        result = self._run(monkeypatch)
+        p = result.params
+        assert p["background_mode"] == "auto"
+        assert p["p_adjust_across"] == "tables"
+        assert p["multitest_method"] == "fdr_bh"
+        assert p["min_gene_set_size"] == 1
+        assert p["max_gene_set_size"] is None
+        assert p["experiment_ids"] == ["e1"]
+        assert p["include_nonsignificant"] is True
+
+    def test_params_echo_explicit_values(self, monkeypatch):
+        result = self._run(monkeypatch, background="organism",
+                           p_adjust_across="terms")
+        assert result.params["background_mode"] == "organism"
+        assert result.params["p_adjust_across"] == "terms"
+
+    def test_table_scope_background_accepted(self, monkeypatch):
+        result = self._run(monkeypatch, scopes={"e1": "significant_only"},
+                           background="table_scope")
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == _GSE_LISTED
+        assert result.inputs.cluster_metadata[c]["background_mode"] == "table_scope"
+
+    def test_explicit_background_mode(self, monkeypatch):
+        bg = ["PMM0001", "PMM0002", "PMM0003", "PMM0005", "PMM0006", "PMM0009"]
+        result = self._run(monkeypatch, background=bg)
+        c = "e1|T0|up"
+        assert sorted(result.inputs.background[c]) == bg
+        assert set(result.results["background_mode"]) == {"explicit"}
+
+    def test_envelope_keys(self, monkeypatch):
+        env = self._run(monkeypatch).to_envelope()
+        for key in ("organism_name", "total_matching", "returned",
+                    "truncated", "offset", "n_significant",
+                    "by_experiment", "by_direction", "by_omics_type",
+                    "cluster_summary", "top_clusters_by_min_padj",
+                    "top_pathways_by_padj", "not_found", "not_matched",
+                    "no_expression", "not_found_experiments",
+                    "clusters_skipped", "warnings", "enrichment_params",
+                    "not_found_genes", "empty_gene_sets",
+                    "by_background_mode", "results"):
+            assert key in env, key
+        assert "by_cluster" not in env
+
+    def test_include_nonsignificant_false_filters(self, monkeypatch):
+        result = self._run(monkeypatch, include_nonsignificant=False)
+        env = result.to_envelope()
+        assert env["total_matching"] == env["n_significant"]
+
+    def test_explain_on_gene_set(self, monkeypatch):
+        result = self._run(monkeypatch)
+        row = result.results.iloc[0]
+        exp = result.explain(row["cluster"], row["term_id"])
+        assert exp.cluster_kind == "gene_set"
+        assert exp.p_adjust_across == "tables"
+        assert exp.cluster_metadata["background_mode"] == "table_scope"
+        assert exp.cluster_metadata["experiment_id"] == "e1"

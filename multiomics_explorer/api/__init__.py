@@ -43,6 +43,7 @@ from multiomics_explorer.api.functions import (
     genes_by_numeric_metric,
     genes_in_cluster,
     pathway_enrichment,
+    gene_set_enrichment,
     cluster_enrichment,
 )
 
@@ -89,5 +90,6 @@ __all__ = [
     "genes_by_numeric_metric",
     "genes_in_cluster",
     "pathway_enrichment",
+    "gene_set_enrichment",
     "cluster_enrichment",
 ]

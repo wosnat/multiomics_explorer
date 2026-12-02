@@ -155,6 +155,10 @@ TOOL_BUILDERS = {
     # takes the api-resolved organism_name, so every case uses
     # `dispatch: api` (envelope incl. by_target is the contract).
     "de_table_qc": build_de_table_qc,
+    # gene_set_enrichment (docs/tool-specs/gene-set-enrichment.md): returns
+    # an EnrichmentResult like pathway_enrichment — dispatched via api (L2)
+    # and captured as its full envelope (branch below), not a query builder.
+    "gene_set_enrichment": None,
 }
 
 
@@ -267,6 +271,20 @@ def test_regression(conn, case, data_regression):
         # Capture full envelope — shape changes (new summary fields, etc.)
         # should surface cleanly in the golden file diff.
         data = api.pathway_enrichment(**params, conn=conn).to_envelope()
+        normalized_rows = _normalize(data.get("results", []))
+        envelope = {k: v for k, v in data.items() if k != "results"}
+        envelope["results"] = normalized_rows
+        envelope["row_count"] = len(normalized_rows)
+        data_regression.check(
+            {"case_id": case["id"], **envelope},
+            basename=case["id"],
+        )
+        return
+    elif tool == "gene_set_enrichment":
+        # EnrichmentResult (kind='gene_set'), same capture as
+        # pathway_enrichment: the full envelope incl. not_found_genes /
+        # empty_gene_sets / by_background_mode.
+        data = api.gene_set_enrichment(**params, conn=conn).to_envelope()
         normalized_rows = _normalize(data.get("results", []))
         envelope = {k: v for k, v in data.items() if k != "results"}
         envelope["results"] = normalized_rows

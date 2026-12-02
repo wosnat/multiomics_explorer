@@ -433,6 +433,16 @@ def test_lint_catches_release_note_previously(lint_mod, tmp_path):
     assert len(vs) >= 1
 
 
+def test_lint_catches_release_note_old_default_and_no_longer_needed(lint_mod, tmp_path):
+    """'the old default' / 'no longer needed' in served docs: the reader has no history."""
+    md = tmp_path / "t.md"
+    md.write_text(
+        "`background='table_scope'` uses the listed genes (the old default).\n"
+        "The hand-built route above is no longer needed.\n", encoding="utf-8")
+    vs = lint_mod.lint_about_content([md])
+    assert len(vs) >= 2
+
+
 def test_lint_catches_release_note_are_now_resolved(lint_mod, tmp_path):
     md = tmp_path / "t.md"
     md.write_text("Bare metabolite IDs are now resolved via cross-references.\n", encoding="utf-8")

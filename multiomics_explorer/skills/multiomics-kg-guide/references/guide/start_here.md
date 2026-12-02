@@ -1,6 +1,6 @@
 # Start here — picking the right tool
 
-This MCP server exposes 44 tools over a Prochlorococcus/Alteromonas
+This MCP server exposes 45 tools over a Prochlorococcus/Alteromonas
 multi-omics KG, in ten families below. Match your question to a
 family, then read the entry-point tool's brief at `docs://tools/{name}`
 (append /full for every worked example).
@@ -28,7 +28,7 @@ tested-absent rows, summary/verbose modes, rankable-gated filters,
 | **Literature index** | "What does paper Y name in prose? / Which papers name gene X?" | `list_publications` | `discussed_by_publication`; reverse signals on `gene_overview` (`discussed_in_publication_count`) and `search_ontology(ontology='kegg')` (`discussed_by_n_publications`) |
 | **Orthology** | "I want to compare across organisms" | `search_homolog_groups`, `gene_homologs` | `genes_by_homolog_group`, `differential_expression_by_ortholog` |
 | **Co-expression / clustering** | "I want gene modules from a published clustering" | `list_clustering_analyses` | `genes_in_cluster`, `gene_clusters_by_gene` |
-| **Enrichment** | "I have a gene set or DE result; what pathways / functional categories are enriched?" | `pathway_enrichment` (DE-driven), `cluster_enrichment` (clustering-driven) | Pre-flight: `ontology_landscape` (pick a defensible ontology + level). Methodology: `docs://analysis/enrichment` |
+| **Enrichment** | "I have a gene set or DE result; what pathways / functional categories are enriched?" | `pathway_enrichment` (DE), `gene_set_enrichment` (DE, own sets), `cluster_enrichment` | Pre-flight: `ontology_landscape` (pick ontology + level). Methodology: `docs://analysis/enrichment` |
 | **Derived metrics** | "I want non-DE column-level evidence (rhythmicity, amplitudes, traits)" | `list_derived_metrics` | `gene_derived_metrics`, `genes_by_{numeric,boolean,categorical}_metric` |
 | **Chemistry / metabolomics** | "I have a metabolite, element, transport substrate, or measurement data" | `list_metabolites`, `list_metabolite_assays` | `genes_by_metabolite`, `metabolites_by_gene`, `metabolites_by_{quantifies,flags}_assay`, `assays_by_metabolite`. See `docs://analysis/{metabolites,transport}` |
 | **Sequence & genomic context** | "I have a gene; I want its protein sequence, or what sits next to it on the genome" | `gene_aa_sequence`, `gene_neighbors` | — terminal export / positional lookup; chain neighbor locus_tags into the families above |
@@ -141,7 +141,7 @@ The **literature index** — a recall-biased index of genes and KEGG pathways ea
 
 ## When to call `summary=True` first
 
-38 of 44 tools accept `summary=True`: returns only the envelope rollups
+39 of 45 tools accept `summary=True`: returns only the envelope rollups
 (`by_organism`, `top_*`, counts) over the **full matched set**, with
 `results=[]`. Pattern: summary → read rollups → narrow with filters →
 detail rows. The 6 tools without it,

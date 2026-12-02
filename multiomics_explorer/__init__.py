@@ -55,6 +55,7 @@ from multiomics_explorer.api.functions import (
     genes_in_cluster,
     cluster_enrichment,
     pathway_enrichment,
+    gene_set_enrichment,
     kg_release_info,
 )
 from multiomics_explorer.analysis.expression import (
@@ -117,6 +118,7 @@ __all__ = [
     "genes_in_cluster",
     "cluster_enrichment",
     "pathway_enrichment",
+    "gene_set_enrichment",
     "kg_release_info",
     "response_matrix",
     "gene_set_compare",

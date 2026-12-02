@@ -903,3 +903,184 @@ class TestEnrichmentResultWarnings:
 
     def test_warnings_empty_when_clean(self):
         assert self._build().warnings == []
+
+
+# ---------------------------------------------------------------------------
+# gene_set_enrichment spec § A / B / D — kind="gene_set", per-test
+# `background_mode`, envelope `by_background_mode`,
+# EnrichmentExplanation.p_adjust_across.
+# ---------------------------------------------------------------------------
+
+_GSE_DE_KEYS = (
+    "no_expression", "not_found_experiments", "by_experiment",
+    "by_direction", "by_omics_type", "cluster_summary",
+    "top_clusters_by_min_padj", "top_pathways_by_padj",
+)
+
+
+def _gse_result(kind="gene_set", modes=("table_scope", "organism")):
+    """Two DE clusters (one per background mode), one custom set 'hli'."""
+    from multiomics_explorer.analysis.enrichment import (
+        EnrichmentInputs, fisher_ora,
+    )
+    t2g = pd.DataFrame([
+        {"term_id": "hli", "term_name": "hli", "locus_tag": g,
+         "gene_name": None, "product": None}
+        for g in ("g1", "g2", "g3")
+    ])
+    clusters = ["exp1|T0|up", "exp2|T0|up"]
+    md = {}
+    for c, mode in zip(clusters, modes):
+        md[c] = {
+            "experiment_id": c.split("|")[0], "timepoint": "T0",
+            "direction": "up", "omics_type": "RNASEQ",
+            "table_scope": ("all_detected_genes" if mode == "table_scope"
+                            else "significant_only"),
+            "treatment_type": ["light"], "background_factors": [],
+            "is_time_course": False, "background_mode": mode,
+        }
+    inputs = EnrichmentInputs(
+        organism_name="MED4",
+        gene_sets={c: ["g1", "g2", "g9"] for c in clusters},
+        background={c: [f"g{i}" for i in range(1, 11)] for c in clusters},
+        cluster_metadata=md,
+    )
+    result = fisher_ora(inputs, t2g, min_gene_set_size=0)
+    md_df = pd.DataFrame.from_dict(
+        inputs.cluster_metadata, orient="index"
+    ).reset_index().rename(columns={"index": "cluster"})
+    result.results = result.results.merge(md_df, on="cluster", how="left")
+    result.kind = kind
+    result.ontology = None
+    result.level = None
+    result.params = {"pvalue_cutoff": 0.05, "background_mode": "auto",
+                     "p_adjust_across": "tables"}
+    return result
+
+
+class TestGeneSetKind:
+    def test_explanation_accepts_gene_set_kind(self):
+        from multiomics_explorer import EnrichmentExplanation
+        exp = EnrichmentExplanation(
+            cluster="exp1|T0|up", term_id="hli", term_name="hli",
+            cluster_kind="gene_set",
+            cluster_metadata={"experiment_id": "exp1"},
+            count=2, n_foreground=3, bg_count=3, n_background=10,
+            gene_ratio="2/3", bg_ratio="3/10",
+            fold_enrichment=2.2, rich_factor=0.67,
+            pvalue=0.05, p_adjust=0.1,
+            rank_in_cluster=1, n_terms_in_cluster=1,
+            overlap_genes=[], background_genes=[],
+        )
+        assert exp.cluster_kind == "gene_set"
+
+    def test_explain_on_gene_set_result(self):
+        result = _gse_result()
+        exp = result.explain("exp1|T0|up", "hli")
+        assert exp.cluster_kind == "gene_set"
+
+    def test_gene_set_narrative_matches_pathway_kind(self):
+        """The DE narrative (experiment / direction / timepoint) — not the
+        clustering-analysis one."""
+        exp = _gse_result().explain("exp1|T0|up", "hli")
+        md = exp._repr_markdown_()
+        assert "experiment exp1" in md
+        assert "up-regulated" in md
+        assert "at T0" in md
+
+    def test_to_envelope_gene_set_has_de_keys(self):
+        env = _gse_result().to_envelope()
+        for key in _GSE_DE_KEYS:
+            assert key in env, key
+        for key in ("by_cluster", "by_term", "analysis_id", "clusters_tested"):
+            assert key not in env, key
+
+    def test_generate_summary_gene_set_by_experiment(self):
+        summary = _gse_result().generate_summary()
+        exps = {e["experiment_id"] for e in summary["by_experiment"]}
+        assert exps == {"exp1", "exp2"}
+
+    def test_gene_set_identity(self):
+        env = _gse_result().to_envelope()
+        assert env["ontology"] is None
+        assert env["level"] is None
+
+    def test_accessors_work_on_gene_set(self):
+        result = _gse_result()
+        assert [g.locus_tag for g in result.overlap_genes("exp1|T0|up", "hli")] \
+            == ["g1", "g2"]
+        assert len(result.background_genes("exp1|T0|up", "hli")) == 3
+        frame = result.to_compare_cluster_frame()
+        assert set(frame["ID"]) == {"hli"}
+
+
+class TestByBackgroundMode:
+    """Envelope `by_background_mode` = tests per background mode used."""
+
+    @pytest.mark.parametrize("kind", ["pathway", "gene_set", "cluster"])
+    def test_envelope_has_by_background_mode(self, kind):
+        env = _gse_result(kind=kind).to_envelope()
+        assert "by_background_mode" in env
+
+    def test_by_background_mode_names_modes_used(self):
+        env = _gse_result(modes=("table_scope", "organism")).to_envelope()
+        text = repr(env["by_background_mode"])
+        assert "table_scope" in text
+        assert "organism" in text
+
+    def test_by_background_mode_single_mode(self):
+        env = _gse_result(modes=("organism", "organism")).to_envelope()
+        text = repr(env["by_background_mode"])
+        assert "organism" in text
+        assert "table_scope" not in text
+
+    def test_by_background_mode_in_summary_mode(self):
+        env = _gse_result().to_envelope(summary=True)
+        assert "by_background_mode" in env
+        assert env["results"] == []
+
+
+class TestExplanationPAdjustAcross:
+    _BASE = dict(
+        cluster="exp1|T0|up", term_id="hli", term_name="hli",
+        cluster_kind="pathway",
+        cluster_metadata={"experiment_id": "exp1", "direction": "up"},
+        count=2, n_foreground=3, bg_count=3, n_background=10,
+        gene_ratio="2/3", bg_ratio="3/10",
+        fold_enrichment=2.2, rich_factor=0.67,
+        pvalue=0.05, p_adjust=0.1,
+        rank_in_cluster=1, n_terms_in_cluster=1,
+        overlap_genes=[], background_genes=[],
+    )
+
+    def test_field_declared_with_description(self):
+        from multiomics_explorer import EnrichmentExplanation
+        assert "p_adjust_across" in EnrichmentExplanation.model_fields
+        assert EnrichmentExplanation.model_fields["p_adjust_across"].description
+
+    def test_defaults_to_terms(self):
+        from multiomics_explorer import EnrichmentExplanation
+        assert EnrichmentExplanation(**self._BASE).p_adjust_across == "terms"
+
+    def test_accepts_tables(self):
+        from multiomics_explorer import EnrichmentExplanation
+        exp = EnrichmentExplanation(**self._BASE, p_adjust_across="tables")
+        assert exp.p_adjust_across == "tables"
+
+    def test_p_adjust_description_not_cluster_only(self):
+        """Under 'tables' the family is not 'this cluster's tests'."""
+        from multiomics_explorer import EnrichmentExplanation
+        desc = EnrichmentExplanation.model_fields["p_adjust"].description
+        assert "within this cluster's tests" not in desc
+
+    def test_narrative_names_correction_family(self):
+        from multiomics_explorer import EnrichmentExplanation
+        md_terms = EnrichmentExplanation(
+            **self._BASE, p_adjust_across="terms")._repr_markdown_()
+        md_tables = EnrichmentExplanation(
+            **self._BASE, p_adjust_across="tables")._repr_markdown_()
+        assert md_terms != md_tables
+
+    def test_explain_reads_p_adjust_across_from_params(self):
+        result = _gse_result()  # params p_adjust_across='tables'
+        assert result.explain("exp1|T0|up", "hli").p_adjust_across == "tables"

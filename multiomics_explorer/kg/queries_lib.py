@@ -5745,6 +5745,29 @@ def build_genes_by_ontology_per_gene(
     return f"{head}\n{tail}", params
 
 
+def build_gene_set_members(
+    *,
+    locus_tags: list[str],
+    organism_name: str,
+) -> tuple[str, dict]:
+    """Build identity lookup for gene_set_enrichment's input set members.
+
+    One row per input locus tag that exists in `organism_name`; tags not
+    returned are reported by the caller as `not_found_genes`.
+
+    RETURN keys: locus_tag, gene_name, product.
+    """
+    cypher = (
+        "MATCH (g:Gene {organism_name: $organism_name})\n"
+        "WHERE g.locus_tag IN $locus_tags\n"
+        "RETURN g.locus_tag AS locus_tag,\n"
+        "       g.gene_name AS gene_name,\n"
+        "       g.product AS product\n"
+        "ORDER BY locus_tag"
+    )
+    return cypher, {"locus_tags": locus_tags, "organism_name": organism_name}
+
+
 def _gene_ontology_terms_leaf_filter(
     cfg: dict, *, include_weak_tcdb_hits: bool = False,
 ) -> str:

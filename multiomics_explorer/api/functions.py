@@ -59,6 +59,7 @@ from multiomics_explorer.kg.queries_lib import (
     build_discussed_by_publication,
     build_discussed_by_publication_summary,
     build_gene_aa_sequence,
+    build_gene_set_members,
     build_gene_aa_sequence_summary,
     build_gene_existence_check,
     build_locus_tag_case_matches,
@@ -9768,7 +9769,7 @@ def _apply_annotated_background(
 ) -> None:
     """Set ``inputs.background`` for ``background='annotated'``: per gene set,
     the annotated genes (``_annotated_background``) intersected with that
-    gene set's default universe (table_scope / cluster_union), so genes that could never be in a gene set (unquantified,
+    gene set's default universe (the auto background / cluster_union), so genes that could never be in a gene set (unquantified,
     unclustered) stay out. Warns when ``term_ids`` without ``level`` makes the
     universe just the requested terms' genes (each term then covers most of
     it and the test has no power)."""
@@ -9787,123 +9788,105 @@ def _apply_annotated_background(
 
 
 # ---------------------------------------------------------------------------
-# pathway_enrichment public function
+# Shared DE-enrichment body (pathway_enrichment, gene_set_enrichment)
 # ---------------------------------------------------------------------------
 
+# table_scope values whose rows list every gene the table measured; any other
+# known scope lists only genes selected by a rule (significance, a filter).
+_DE_FULL_TABLE_SCOPES = frozenset({"all_detected_genes"})
+_DE_SELECTED_TABLE_SCOPES = frozenset({
+    "significant_only", "significant_any_timepoint", "filtered_subset",
+    "top_n",
+})
 
-@listify_bare_str
-def pathway_enrichment(
-    organism: str,
-    experiment_ids: list[str],
-    ontology: str,
-    level: int | None = None,
-    term_ids: list[str] | None = None,
-    direction: str = "both",
-    significant_only: bool = True,
-    background: str | list[str] = "table_scope",
-    min_gene_set_size: int = 5,
-    max_gene_set_size: int | None = 500,
-    pvalue_cutoff: float = 0.05,
-    include_nonsignificant: bool = True,
-    timepoint_filter: list[str] | None = None,
-    growth_phases: list[str] | None = None,
-    tree: str | None = None,
-    informative_only: bool = True,
-    sources: list[str] | None = None,
-    evidence: list[str] | None = None,
-    max_tier: int | None = None,
-    min_evidence_score: float | None = None,
-    call_class: list[str] | None = None,
-    tcdb_call: list[str] | None = None,
-    interpro_type: str | None = None,
-    module_type: str | None = None,
-    *,
-    conn: GraphConnection | None = None,
-):
-    """Pathway over-representation analysis from DE results.
 
-    The trust filters (``sources``, ``evidence``, ``max_tier``,
-    ``min_evidence_score``, ``call_class``, ``tcdb_call``,
-    ``interpro_type``) shape the gene-to-term mapping itself, so tested
-    sets and background move together; the envelope echoes that as
-    ``background_filtered``. TCDB gene sets are gated (``tcdb_gate``
-    ``direct`` / ``annotated`` only; weak hits never enter enrichment), and
-    ``min_evidence_score`` raises on TCDB.
-
-    ``interpro_type`` is required when ``ontology='interpro'``: InterPro
-    types are separate strata, not levels of one hierarchy, and pooling
-    them mixes families with domains and superfamilies.
-
-    ``module_type`` (kegg_module only) narrows the tested modules to
-    ``'pathway'`` (routes) or ``'signature'`` (marker sets) and shapes
-    TERM2GENE and the annotated background the same way. It is optional:
-    None tests both kinds together, which is valid (unlike InterPro
-    strata). ``ontology='kegg_module', level=3`` is module ORA; rows carry
-    ``module_type`` and the envelope echoes the requested value.
-
-    ``background``: ``'table_scope'`` (default, the genes each experiment
-    quantified), ``'organism'`` (every gene), ``'annotated'`` (genes with at
-    least one edge in the chosen ontology under the same trust filters /
-    tree / interpro_type / module_type / informative_only as TERM2GENE — counters
-    annotation-coverage bias such as TIGR roles covering only part of the
-    genome; intersected with each gene set's table_scope; with ``level`` +
-    ``term_ids`` it spans every term at that level, with ``term_ids`` alone
-    their union, which warns), or an explicit locus-tag list.
-
-    ``include_nonsignificant`` (default True — the package returns the
-    full ranked list) is stored on ``result.params`` and consumed by
-    ``result.to_envelope(...)``: when False, rows with ``p_adjust >=
-    pvalue_cutoff`` are dropped before the ``offset``/``limit`` slice, and
-    ``total_matching`` counts only that pageable (significant) subset —
-    equal to ``n_significant`` — so an empty ``results`` page always means
-    ``total_matching == 0``. ``n_significant`` and every other summary
-    aggregate (``by_experiment``, ``clusters_skipped``, ...) always reflect
-    the full tested set regardless of this flag.
-
-    Returns an EnrichmentResult. Callers who need the MCP-dict envelope
-    should call result.to_envelope(...).
-
-    The envelope's ``warnings`` names the tested experiments that carry
-    data caveats (see list_filter_values(filter_type='data_caveats') or
-    de_table_qc), and in a separate entry those whose values the KG changed
-    from the paper (warned fold_change_provenance values; see
-    list_filter_values(filter_type='fold_change_provenance') or
-    de_table_qc); experiments that produced no test are not checked.
-
-    Raises ValueError when the ontology cannot carry a filter you set, when
-    an InterPro run omits interpro_type, when a BRITE run omits tree, when
-    every requested experiment_id is unknown, or when level is out of
-    range for ontology.
-    """
-    if ontology not in ALL_ONTOLOGIES:
-        raise ValueError(f"Invalid ontology '{ontology}'. Valid: {ALL_ONTOLOGIES}")
-    _check_enrichment_brite_tree(ontology, tree)
-    trust_filters = _active_trust_filters(
-        sources=sources, evidence=evidence, max_tier=max_tier,
-        min_evidence_score=min_evidence_score, call_class=call_class,
-        tcdb_call=tcdb_call, interpro_type=interpro_type, tree=tree,
-        module_type=module_type,
+def _organism_locus_tags(conn, organism_name: str) -> list[str]:
+    """Every locus tag of `organism_name` (the 'organism' background)."""
+    rows = conn.execute_query(
+        "MATCH (g:Gene {organism_name: $org}) "
+        "RETURN collect(g.locus_tag) AS locus_tags",
+        org=organism_name,
     )
-    _require_interpro_stratum(ontology, interpro_type)
-    _validate_trust_filters(ontology, trust_filters)
-    if level is None and not term_ids:
-        raise ValueError("At least one of `level` or `term_ids` must be provided.")
+    return list(rows[0]["locus_tags"]) if rows else []
+
+
+def _explicit_background_echo(background: list[str]) -> dict:
+    """`params['background_mode']` echo for an explicit locus-tag list."""
+    return {
+        "explicit": list(background)[:5] + (
+            [f"+{len(background) - 5} more"] if len(background) > 5 else []
+        ),
+    }
+
+
+def _resolve_de_background(inputs, background, conn):
+    """Set ``inputs.background`` per DE cluster and record the mode used.
+
+    ``background``: ``'auto'`` (full table → its listed genes, mode
+    ``'table_scope'``; rule-selected table → the organism's genes, mode
+    ``'organism'``; missing / unknown ``table_scope`` → the organism's
+    genes plus one warning naming the experiments), ``'table_scope'``,
+    ``'organism'``, ``'annotated'`` (resolved here to the ``'auto'``
+    universe; the caller intersects it with the annotated genes once
+    TERM2GENE exists), or an explicit locus-tag list.
+
+    Writes ``inputs.cluster_metadata[cluster]['background_mode']`` for every
+    cluster. Returns the ``params['background_mode']`` echo: the requested
+    string, or ``{'explicit': [first 5 tags, '+N more']}`` for a list.
+    """
+    org_cache: list[list[str]] = []
+
+    def _org() -> list[str]:
+        if not org_cache:
+            org_cache.append(_organism_locus_tags(conn, inputs.organism_name))
+        return list(org_cache[0])
+
+    listed = inputs.background
+    resolved: dict[str, list[str]] = {}
+    unknown_scope_experiments: set[str] = set()
+    clusters = list(dict.fromkeys([*inputs.gene_sets, *inputs.cluster_metadata]))
+    for cluster in clusters:
+        md = inputs.cluster_metadata.setdefault(cluster, {})
+        if isinstance(background, list):
+            resolved[cluster], mode = list(background), "explicit"
+        elif background == "table_scope":
+            resolved[cluster], mode = list(listed.get(cluster) or []), "table_scope"
+        elif background == "organism":
+            resolved[cluster], mode = _org(), "organism"
+        else:  # 'auto', or 'annotated' (starts from the auto universe)
+            scope = md.get("table_scope")
+            if scope in _DE_FULL_TABLE_SCOPES:
+                resolved[cluster] = list(listed.get(cluster) or [])
+                mode = "table_scope"
+            else:
+                if scope not in _DE_SELECTED_TABLE_SCOPES:
+                    unknown_scope_experiments.add(
+                        str(md.get("experiment_id") or cluster))
+                resolved[cluster], mode = _org(), "organism"
+            if background == "annotated":
+                mode = "annotated"
+        md["background_mode"] = mode
+    inputs.background = resolved
+    if unknown_scope_experiments:
+        _add_inputs_warning(inputs, (
+            "table_scope missing or unknown for experiment(s) "
+            f"{sorted(unknown_scope_experiments)}; their tests use the "
+            "organism's genes as background. Check the table with "
+            "list_experiments or de_table_qc, or pass background="
+            "'table_scope' to use the genes the table lists."
+        ))
+    if isinstance(background, list):
+        return _explicit_background_echo(background)
+    return background
+
+
+def _check_de_enrichment_common(
+    *, direction, experiment_ids, min_gene_set_size, max_gene_set_size,
+    pvalue_cutoff,
+) -> None:
+    """Validation shared by the DE-driven enrichment tools."""
     if direction not in {"up", "down", "both"}:
         raise ValueError(f"direction must be 'up'|'down'|'both'; got {direction!r}")
-    if isinstance(background, str):
-        if background not in {"table_scope", "organism", "annotated"}:
-            raise ValueError(
-                "background must be 'table_scope', 'organism', 'annotated', "
-                f"or a list; got {background!r}"
-            )
-    elif isinstance(background, list):
-        if not background:
-            raise ValueError("background list must be non-empty")
-    else:
-        raise ValueError(
-            "background must be 'table_scope', 'organism', 'annotated', or a "
-            f"list; got {type(background).__name__}"
-        )
     if min_gene_set_size < 0:
         raise ValueError("min_gene_set_size must be >= 0.")
     if max_gene_set_size is not None and max_gene_set_size < min_gene_set_size:
@@ -9913,15 +9896,24 @@ def pathway_enrichment(
     if not experiment_ids:
         raise ValueError("at least one experiment_id required")
 
-    conn = _default_conn(conn)
-    organism_name = _validate_organism_inputs(organism, None, experiment_ids, conn)
-    _check_enrichment_level(ontology, level, conn)
 
-    from multiomics_explorer.analysis.enrichment import (
-        de_enrichment_inputs, fisher_ora, EnrichmentResult,
-    )
-    import pandas as pd
-    import numpy as np
+def _check_p_adjust_across(p_adjust_across, allowed: tuple[str, str]) -> str:
+    """Validate a wrapper's ``p_adjust_across`` and map it to fisher_ora's
+    ``'terms'`` | ``'foregrounds'``."""
+    if p_adjust_across not in allowed:
+        raise ValueError(
+            f"p_adjust_across must be one of {list(allowed)}; "
+            f"got {p_adjust_across!r}"
+        )
+    return "terms" if p_adjust_across == "terms" else "foregrounds"
+
+
+def _de_enrichment_inputs_checked(
+    *, organism, organism_name, experiment_ids, direction, significant_only,
+    timepoint_filter, growth_phases, conn,
+):
+    """Fetch DE inputs; raise when every requested experiment is unknown."""
+    from multiomics_explorer.analysis.enrichment import de_enrichment_inputs
 
     inputs = de_enrichment_inputs(
         experiment_ids=experiment_ids,
@@ -9932,60 +9924,34 @@ def pathway_enrichment(
         growth_phases=growth_phases,
         conn=conn,
     )
-
     if inputs.not_found_experiments and set(inputs.not_found_experiments) >= set(experiment_ids):
         raise ValueError(
             f"experiment_ids not found: {inputs.not_found_experiments}. "
             f"Get ids from list_experiments(organism='{organism_name}')."
         )
+    return inputs
 
-    default_bg = inputs.background
-    if background == "table_scope":
-        resolved_bg = inputs.background
-        background_mode = "table_scope"
-    elif background == "organism":
-        org_rows = conn.execute_query(
-            "MATCH (g:Gene {organism_name: $org}) "
-            "RETURN collect(g.locus_tag) AS locus_tags",
-            org=inputs.organism_name,
-        )
-        org_locus_tags = org_rows[0]["locus_tags"] if org_rows else []
-        resolved_bg = {c: list(org_locus_tags) for c in inputs.gene_sets}
-        background_mode = "organism"
-    elif background == "annotated":
-        # Filled in once TERM2GENE is built (_annotated_background).
-        resolved_bg = {c: [] for c in inputs.gene_sets}
-        background_mode = "annotated"
-    else:
-        resolved_bg = {c: list(background) for c in inputs.gene_sets}
-        background_mode = {
-            "explicit": list(background)[:5] + (
-                [f"+{len(background) - 5} more"] if len(background) > 5 else []
-            ),
-        }
 
-    inputs.background = resolved_bg
+def _de_enrichment_run(
+    *, kind, inputs, term2gene, ontology, level,
+    min_gene_set_size, max_gene_set_size, fisher_p_adjust_across, conn,
+):
+    """Fisher ORA over DE inputs + the DE result dressing shared by
+    pathway_enrichment and gene_set_enrichment: cluster-metadata merge onto
+    rows, ``signed_score``, ``clusters_skipped`` and the caveat /
+    provenance warnings for the tested experiments.
 
-    gbo_kwargs = dict(
-        ontology=ontology, organism=inputs.organism_name,
-        level=level, term_ids=term_ids,
-        min_gene_set_size=0, max_gene_set_size=None,
-        summary=False, verbose=False,
-        limit=None, offset=0,
-        informative_only=informative_only,
-        conn=conn,
-        **trust_filters,
+    Returns ``(result, produced_clusters, skipped)``.
+    """
+    from multiomics_explorer.analysis.enrichment import (
+        fisher_ora, EnrichmentResult,
     )
-    gbo_result = genes_by_ontology(**gbo_kwargs)
-    from multiomics_explorer.analysis.frames import to_dataframe
-    term2gene = to_dataframe(gbo_result)
-    if background == "annotated":
-        _apply_annotated_background(
-            inputs, term2gene, gbo_kwargs, default_bg)
+    import pandas as pd
+    import numpy as np
 
     if term2gene.empty or not inputs.gene_sets:
         result = EnrichmentResult(
-            kind="pathway", organism_name=inputs.organism_name,
+            kind=kind, organism_name=inputs.organism_name,
             ontology=ontology, level=level,
             results=pd.DataFrame(), inputs=inputs, term2gene=term2gene,
         )
@@ -9994,8 +9960,9 @@ def pathway_enrichment(
             inputs, term2gene,
             min_gene_set_size=min_gene_set_size,
             max_gene_set_size=max_gene_set_size,
+            p_adjust_across=fisher_p_adjust_across,
         )
-        result.kind = "pathway"
+        result.kind = kind
         result.ontology = ontology
         result.level = level
 
@@ -10008,14 +9975,6 @@ def pathway_enrichment(
         result.results["signed_score"] = (
             sign * -np.log10(result.results["p_adjust"].clip(lower=1e-300))
         )
-
-    result.term_validation = {
-        "not_found": list(gbo_result.get("not_found", [])),
-        "wrong_ontology": list(gbo_result.get("wrong_ontology", [])),
-        "wrong_level": list(gbo_result.get("wrong_level", [])),
-        "filtered_out": list(gbo_result.get("filtered_out", [])),
-        "resolved_aliases": dict(gbo_result.get("resolved_aliases", {})),
-    }
 
     produced = set(result.results["cluster"]) if not result.results.empty else set()
     skipped = []
@@ -10037,11 +9996,18 @@ def pathway_enrichment(
         for c in produced} - {None})
     for w in _caveat_warnings(conn, tested_experiments):
         _add_inputs_warning(inputs, w)
+    return result, produced, skipped
 
-    result.params = {
-        "organism": organism, "ontology": ontology,
-        "level": level, "term_ids": term_ids, "tree": tree,
-        "informative_only": informative_only,
+
+def _de_enrichment_params(
+    *, organism, experiment_ids, direction, significant_only,
+    timepoint_filter, growth_phases, background_mode, p_adjust_across,
+    min_gene_set_size, max_gene_set_size, pvalue_cutoff,
+    include_nonsignificant, inputs, produced, skipped, term2gene,
+) -> dict:
+    """``result.params`` keys shared by the DE-driven enrichment tools."""
+    return {
+        "organism": organism,
         "min_gene_set_size": min_gene_set_size,
         "max_gene_set_size": max_gene_set_size,
         "pvalue_cutoff": pvalue_cutoff,
@@ -10058,11 +10024,486 @@ def pathway_enrichment(
         "term2gene_row_count": int(len(term2gene)),
         "n_unique_terms": int(term2gene["term_id"].nunique()) if not term2gene.empty else 0,
         "multitest_method": "fdr_bh",
+        "p_adjust_across": p_adjust_across,
+    }
+
+
+# ---------------------------------------------------------------------------
+# pathway_enrichment public function
+# ---------------------------------------------------------------------------
+
+
+@listify_bare_str
+def pathway_enrichment(
+    organism: str,
+    experiment_ids: list[str],
+    ontology: str,
+    level: int | None = None,
+    term_ids: list[str] | None = None,
+    direction: str = "both",
+    significant_only: bool = True,
+    background: str | list[str] = "auto",
+    min_gene_set_size: int = 5,
+    max_gene_set_size: int | None = 500,
+    pvalue_cutoff: float = 0.05,
+    include_nonsignificant: bool = True,
+    timepoint_filter: list[str] | None = None,
+    growth_phases: list[str] | None = None,
+    tree: str | None = None,
+    informative_only: bool = True,
+    sources: list[str] | None = None,
+    evidence: list[str] | None = None,
+    max_tier: int | None = None,
+    min_evidence_score: float | None = None,
+    call_class: list[str] | None = None,
+    tcdb_call: list[str] | None = None,
+    interpro_type: str | None = None,
+    module_type: str | None = None,
+    p_adjust_across: str = "terms",
+    *,
+    conn: GraphConnection | None = None,
+):
+    """Pathway over-representation analysis from DE results.
+
+    Tests each ontology term (Fisher exact, one-sided) against the
+    significant genes of every DE table x time point x direction of
+    ``experiment_ids``; one foreground ("cluster") per
+    ``{experiment}|{timepoint}|{direction}``.
+
+    The trust filters (``sources``, ``evidence``, ``max_tier``,
+    ``min_evidence_score``, ``call_class``, ``tcdb_call``,
+    ``interpro_type``) shape the gene-to-term mapping itself, so tested
+    sets and background move together; the envelope echoes that as
+    ``background_filtered``. TCDB gene sets are gated (``tcdb_gate``
+    ``direct`` / ``annotated`` only; weak hits never enter enrichment), and
+    ``min_evidence_score`` raises on TCDB.
+
+    ``interpro_type`` is required when ``ontology='interpro'``: InterPro
+    types are separate strata, not levels of one hierarchy, and pooling
+    them mixes families with domains and superfamilies.
+
+    ``module_type`` (kegg_module only) narrows the tested modules to
+    ``'pathway'`` (routes) or ``'signature'`` (marker sets) and shapes
+    TERM2GENE and the annotated background the same way. It is optional:
+    None tests both kinds together, which is valid (unlike InterPro
+    strata). ``ontology='kegg_module', level=3`` is module ORA; rows carry
+    ``module_type`` and the envelope echoes the requested value.
+
+    ``background``, chosen per table:
+
+    - ``'auto'`` (default): a full table (``table_scope`` =
+      ``all_detected_genes``) tests against the genes it lists at that time
+      point; a table that lists only rule-selected genes
+      (``significant_only``, ``significant_any_timepoint``,
+      ``filtered_subset``) tests against the organism's genes, because its
+      own rows are only up + down genes. A missing or unknown
+      ``table_scope`` falls back to the organism's genes and warns.
+    - ``'table_scope'``: the genes each table lists, for every table.
+    - ``'organism'``: every gene of the organism.
+    - ``'annotated'``: genes with at least one edge in the chosen ontology
+      under the same trust filters / tree / interpro_type / module_type /
+      informative_only as TERM2GENE (counters annotation-coverage bias such
+      as TIGR roles covering only part of the genome), intersected with
+      the ``'auto'`` background; with ``level`` + ``term_ids`` it spans
+      every term at that level, with ``term_ids`` alone their union, which
+      warns.
+    - an explicit locus-tag list, shared by every table.
+
+    Each row and ``result.inputs.cluster_metadata[cluster]`` carry
+    ``background_mode``, the background used for that test
+    (``table_scope`` | ``organism`` | ``annotated`` | ``explicit``); the
+    envelope counts them in ``by_background_mode``.
+    ``result.params['background_mode']`` echoes the requested value.
+
+    ``p_adjust_across`` names the Benjamini-Hochberg family: ``'terms'``
+    (default) = all terms tested against one table x time point x
+    direction; ``'tables'`` = one term's tests across every table x time
+    point x direction of this call (so adding experiments changes
+    ``p_adjust``). Echoed in ``result.params['p_adjust_across']``.
+
+    ``include_nonsignificant`` (default True — the package returns the
+    full ranked list) is stored on ``result.params`` and consumed by
+    ``result.to_envelope(...)``: when False, rows with ``p_adjust >=
+    pvalue_cutoff`` are dropped before the ``offset``/``limit`` slice, and
+    ``total_matching`` counts only that pageable (significant) subset —
+    equal to ``n_significant`` — so an empty ``results`` page always means
+    ``total_matching == 0``. ``n_significant`` and every other summary
+    aggregate (``by_experiment``, ``clusters_skipped``, ...) always reflect
+    the full tested set regardless of this flag.
+
+    Returns an EnrichmentResult (``kind='pathway'``). Callers who need the
+    MCP-dict envelope should call result.to_envelope(...).
+
+    The envelope's ``warnings`` names the tested experiments that carry
+    data caveats (see list_filter_values(filter_type='data_caveats') or
+    de_table_qc), and in a separate entry those whose values the KG changed
+    from the paper (warned fold_change_provenance values; see
+    list_filter_values(filter_type='fold_change_provenance') or
+    de_table_qc); experiments that produced no test are not checked.
+
+    Raises ValueError when the ontology cannot carry a filter you set, when
+    an InterPro run omits interpro_type, when a BRITE run omits tree, when
+    ``background`` or ``p_adjust_across`` is not an accepted value, when
+    every requested experiment_id is unknown, or when level is out of
+    range for ontology.
+    """
+    if ontology not in ALL_ONTOLOGIES:
+        raise ValueError(f"Invalid ontology '{ontology}'. Valid: {ALL_ONTOLOGIES}")
+    _check_enrichment_brite_tree(ontology, tree)
+    trust_filters = _active_trust_filters(
+        sources=sources, evidence=evidence, max_tier=max_tier,
+        min_evidence_score=min_evidence_score, call_class=call_class,
+        tcdb_call=tcdb_call, interpro_type=interpro_type, tree=tree,
+        module_type=module_type,
+    )
+    _require_interpro_stratum(ontology, interpro_type)
+    _validate_trust_filters(ontology, trust_filters)
+    if level is None and not term_ids:
+        raise ValueError("At least one of `level` or `term_ids` must be provided.")
+    if direction not in {"up", "down", "both"}:
+        raise ValueError(f"direction must be 'up'|'down'|'both'; got {direction!r}")
+    if isinstance(background, str):
+        if background not in {"auto", "table_scope", "organism", "annotated"}:
+            raise ValueError(
+                "background must be 'auto', 'table_scope', 'organism', "
+                f"'annotated', or a list; got {background!r}"
+            )
+    elif isinstance(background, list):
+        if not background:
+            raise ValueError("background list must be non-empty")
+    else:
+        raise ValueError(
+            "background must be 'auto', 'table_scope', 'organism', "
+            f"'annotated', or a list; got {type(background).__name__}"
+        )
+    fisher_across = _check_p_adjust_across(p_adjust_across, ("terms", "tables"))
+    _check_de_enrichment_common(
+        direction=direction, experiment_ids=experiment_ids,
+        min_gene_set_size=min_gene_set_size,
+        max_gene_set_size=max_gene_set_size, pvalue_cutoff=pvalue_cutoff,
+    )
+
+    conn = _default_conn(conn)
+    organism_name = _validate_organism_inputs(organism, None, experiment_ids, conn)
+    _check_enrichment_level(ontology, level, conn)
+
+    inputs = _de_enrichment_inputs_checked(
+        organism=organism, organism_name=organism_name,
+        experiment_ids=experiment_ids, direction=direction,
+        significant_only=significant_only, timepoint_filter=timepoint_filter,
+        growth_phases=growth_phases, conn=conn,
+    )
+    background_mode = _resolve_de_background(inputs, background, conn)
+
+    gbo_kwargs = dict(
+        ontology=ontology, organism=inputs.organism_name,
+        level=level, term_ids=term_ids,
+        min_gene_set_size=0, max_gene_set_size=None,
+        summary=False, verbose=False,
+        limit=None, offset=0,
+        informative_only=informative_only,
+        conn=conn,
+        **trust_filters,
+    )
+    gbo_result = genes_by_ontology(**gbo_kwargs)
+    from multiomics_explorer.analysis.frames import to_dataframe
+    term2gene = to_dataframe(gbo_result)
+    if background == "annotated":
+        _apply_annotated_background(
+            inputs, term2gene, gbo_kwargs, dict(inputs.background))
+
+    result, produced, skipped = _de_enrichment_run(
+        kind="pathway", inputs=inputs, term2gene=term2gene,
+        ontology=ontology, level=level,
+        min_gene_set_size=min_gene_set_size,
+        max_gene_set_size=max_gene_set_size,
+        fisher_p_adjust_across=fisher_across, conn=conn,
+    )
+
+    result.term_validation = {
+        "not_found": list(gbo_result.get("not_found", [])),
+        "wrong_ontology": list(gbo_result.get("wrong_ontology", [])),
+        "wrong_level": list(gbo_result.get("wrong_level", [])),
+        "filtered_out": list(gbo_result.get("filtered_out", [])),
+        "resolved_aliases": dict(gbo_result.get("resolved_aliases", {})),
+    }
+
+    result.params = {
+        "organism": organism,
+        "ontology": ontology, "level": level, "term_ids": term_ids,
+        "tree": tree, "informative_only": informative_only,
+        **_de_enrichment_params(
+            organism=organism, experiment_ids=experiment_ids,
+            direction=direction, significant_only=significant_only,
+            timepoint_filter=timepoint_filter, growth_phases=growth_phases,
+            background_mode=background_mode, p_adjust_across=p_adjust_across,
+            min_gene_set_size=min_gene_set_size,
+            max_gene_set_size=max_gene_set_size, pvalue_cutoff=pvalue_cutoff,
+            include_nonsignificant=include_nonsignificant, inputs=inputs,
+            produced=produced, skipped=skipped, term2gene=term2gene,
+        ),
     }
     result.params.update(
         _enrichment_trust_params(ontology, trust_filters, interpro_type)
     )
 
+    return result
+
+
+# ---------------------------------------------------------------------------
+# gene_set_enrichment public function
+# ---------------------------------------------------------------------------
+
+
+def _check_gene_sets(gene_sets) -> dict[str, list[str]]:
+    """Validate ``gene_sets`` and return it with each set de-duplicated
+    (first occurrence order kept)."""
+    if not isinstance(gene_sets, dict) or not gene_sets:
+        raise ValueError(
+            "gene_sets must be a non-empty dict of set name -> list of "
+            "locus tags, e.g. {'hli': ['PMM0001', ...]}."
+        )
+    out: dict[str, list[str]] = {}
+    for name, tags in gene_sets.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(
+                f"gene_sets: every set name must be a non-empty string; got {name!r}."
+            )
+        if isinstance(tags, str) or not isinstance(tags, (list, tuple, set)):
+            raise ValueError(
+                f"gene_sets[{name!r}] must be a list of locus tags; "
+                f"got {type(tags).__name__}."
+            )
+        if not tags:
+            raise ValueError(f"gene_sets[{name!r}] is empty; pass at least one locus tag.")
+        bad = [t for t in tags if not isinstance(t, str) or not t]
+        if bad:
+            raise ValueError(
+                f"gene_sets[{name!r}]: locus tags must be non-empty strings; "
+                f"got {bad[:5]!r}."
+            )
+        out[name] = list(dict.fromkeys(tags))
+    return out
+
+
+@listify_bare_str
+def gene_set_enrichment(
+    organism: str,
+    experiment_ids: list[str],
+    gene_sets: dict[str, list[str]],
+    direction: str = "both",
+    significant_only: bool = True,
+    background: str | list[str] = "auto",
+    p_adjust_across: str = "tables",
+    min_gene_set_size: int = 1,
+    max_gene_set_size: int | None = None,
+    pvalue_cutoff: float = 0.05,
+    include_nonsignificant: bool = True,
+    timepoint_filter: list[str] | None = None,
+    growth_phases: list[str] | None = None,
+    *,
+    conn: GraphConnection | None = None,
+):
+    """Test your own gene sets for over-representation among DE genes.
+
+    For each DE table x time point x direction of ``experiment_ids`` (one
+    foreground per ``{experiment}|{timepoint}|{direction}``), runs a
+    one-sided Fisher exact test of every set in ``gene_sets`` against the
+    table's significant genes. Same DE inputs, backgrounds, test, rows and
+    envelope as ``pathway_enrichment``; the tested sets come from the
+    caller instead of an ontology. Sets can come from anywhere —
+    ``genes_by_ontology``, ``genes_by_homolog_group``, ``genes_in_cluster``
+    or a paper's list.
+
+    Parameters
+    ----------
+    organism : str
+        One organism (name match, exact first). Every set member and
+        experiment must belong to it.
+    experiment_ids : list[str]
+        DE experiments to test (from ``list_experiments`` / ``de_table_qc``).
+    gene_sets : dict[str, list[str]]
+        Set name -> locus tags. At least one set; each set non-empty, with
+        string locus tags. Tags absent from the organism are reported in
+        ``not_found_genes``; a set left with no gene is listed in
+        ``empty_gene_sets``, warned about and not tested.
+    direction : {'both', 'up', 'down'}
+        ``'both'`` tests the up and the down genes separately.
+    significant_only : bool
+        Foreground = significant genes only (default True).
+    background : {'auto', 'table_scope', 'organism'} or list[str]
+        ``'auto'`` (default): a full table (``table_scope`` =
+        ``all_detected_genes``) tests against the genes it lists at that
+        time point; a table listing only rule-selected genes tests against
+        the organism's genes; a missing or unknown ``table_scope`` falls
+        back to the organism and warns. ``'table_scope'``: the genes each
+        table lists. ``'organism'``: every gene. A list: an explicit
+        universe shared by every test. ``'annotated'`` is not accepted
+        (there is no ontology).
+    p_adjust_across : {'tables', 'terms'}
+        Benjamini-Hochberg family. ``'tables'`` (default): one set's tests
+        across every table x time point x direction of this call — so
+        adding experiments changes ``p_adjust``. ``'terms'``: all sets
+        tested against one table x time point x direction (with 2-3 sets
+        that is nearly no correction).
+    min_gene_set_size, max_gene_set_size : int, int | None
+        Per-test bounds on a set's size within the background (M); default
+        1 and no upper bound.
+    pvalue_cutoff : float
+        ``p_adjust`` threshold for ``n_significant`` (default 0.05).
+    include_nonsignificant : bool
+        Kept on ``result.params``; when False, ``to_envelope`` pages only
+        rows with ``p_adjust < pvalue_cutoff``.
+    timepoint_filter, growth_phases : list[str] | None
+        Restrict the DE time points tested.
+    conn : GraphConnection, optional
+        Defaults to the configured connection.
+
+    Returns
+    -------
+    EnrichmentResult
+        ``kind='gene_set'``, ``ontology=None``, ``level=None``. Rows
+        (``result.results``) are one per (foreground, set) with
+        ``term_id`` = ``term_name`` = the set name, ``count`` /
+        ``bg_count`` / ``gene_ratio`` / ``bg_ratio`` / ``fold_enrichment``
+        / ``pvalue`` / ``p_adjust`` / ``signed_score``, the DE context
+        (``experiment_id``, ``timepoint``, ``direction``, ``table_scope``,
+        ...) and ``background_mode`` (``table_scope`` | ``organism`` |
+        ``explicit``), sorted by ``p_adjust``, ``cluster``, ``term_id``.
+        ``result.term2gene`` holds ``term_id``, ``term_name``,
+        ``locus_tag``, ``gene_name``, ``product`` for the members found.
+        ``result.to_envelope()`` returns the pathway_enrichment envelope
+        (``by_experiment``, ``by_direction``, ``by_omics_type``,
+        ``cluster_summary``, ``top_clusters_by_min_padj``,
+        ``top_pathways_by_padj``, ``clusters_skipped``, ``warnings``,
+        ``enrichment_params``, ...) plus ``not_found_genes``
+        (``{set_name: [locus_tags]}``), ``empty_gene_sets`` and
+        ``by_background_mode``. ``result.params`` echoes
+        ``background_mode`` (requested) and ``p_adjust_across``.
+
+    Raises
+    ------
+    ValueError
+        When ``gene_sets`` is malformed (not a dict, empty, an empty set,
+        an empty name, a non-string tag), when the set members and
+        experiments span more than one organism, when ``background`` is
+        ``'annotated'`` or not an accepted value, when ``p_adjust_across``
+        is not ``'tables'`` or ``'terms'``, when ``direction`` /
+        ``pvalue_cutoff`` / the size bounds are invalid, when
+        ``experiment_ids`` is empty, or when every experiment_id is
+        unknown.
+
+    Examples
+    --------
+    >>> from multiomics_explorer import gene_set_enrichment
+    >>> result = gene_set_enrichment(  # doctest: +SKIP
+    ...     organism="MED4", experiment_ids=["<experiment_id>"],
+    ...     gene_sets={"hli": ["PMM0817", "PMM1404"]},
+    ... )
+    >>> result.to_envelope(limit=10)["results"]  # doctest: +SKIP
+    """
+    sets = _check_gene_sets(gene_sets)
+    if isinstance(background, str):
+        if background == "annotated":
+            raise ValueError(
+                "background='annotated' is not available in "
+                "gene_set_enrichment (there is no ontology to annotate "
+                "against); use 'auto', 'table_scope', 'organism', or a list."
+            )
+        if background not in {"auto", "table_scope", "organism"}:
+            raise ValueError(
+                "background must be 'auto', 'table_scope', 'organism', or a "
+                f"list; got {background!r}"
+            )
+    elif isinstance(background, list):
+        if not background:
+            raise ValueError("background list must be non-empty")
+    else:
+        raise ValueError(
+            "background must be 'auto', 'table_scope', 'organism', or a "
+            f"list; got {type(background).__name__}"
+        )
+    fisher_across = _check_p_adjust_across(p_adjust_across, ("tables", "terms"))
+    _check_de_enrichment_common(
+        direction=direction, experiment_ids=experiment_ids,
+        min_gene_set_size=min_gene_set_size,
+        max_gene_set_size=max_gene_set_size, pvalue_cutoff=pvalue_cutoff,
+    )
+
+    import pandas as pd
+
+    all_tags = sorted({t for tags in sets.values() for t in tags})
+    conn = _default_conn(conn)
+    organism_name = _validate_organism_inputs(
+        organism, all_tags, experiment_ids, conn)
+
+    cypher, params = build_gene_set_members(
+        locus_tags=all_tags, organism_name=organism_name)
+    members = {r["locus_tag"]: r for r in (conn.execute_query(cypher, **params) or [])}
+
+    t2g_rows: list[dict] = []
+    not_found_genes: dict[str, list[str]] = {}
+    empty_gene_sets: list[str] = []
+    for name, tags in sets.items():
+        missing = [t for t in tags if t not in members]
+        if missing:
+            not_found_genes[name] = missing
+        found = [t for t in tags if t in members]
+        if not found:
+            empty_gene_sets.append(name)
+            continue
+        for t in found:
+            t2g_rows.append({
+                "term_id": name, "term_name": name, "locus_tag": t,
+                "gene_name": members[t].get("gene_name"),
+                "product": members[t].get("product"),
+            })
+    term2gene = pd.DataFrame(
+        t2g_rows,
+        columns=["term_id", "term_name", "locus_tag", "gene_name", "product"],
+    )
+
+    inputs = _de_enrichment_inputs_checked(
+        organism=organism, organism_name=organism_name,
+        experiment_ids=experiment_ids, direction=direction,
+        significant_only=significant_only, timepoint_filter=timepoint_filter,
+        growth_phases=growth_phases, conn=conn,
+    )
+    if empty_gene_sets:
+        _add_inputs_warning(inputs, (
+            f"gene set(s) {empty_gene_sets} have no locus tag in "
+            f"{organism_name} and were not tested; see not_found_genes."
+        ))
+    background_mode = _resolve_de_background(inputs, background, conn)
+
+    result, produced, skipped = _de_enrichment_run(
+        kind="gene_set", inputs=inputs, term2gene=term2gene,
+        ontology=None, level=None,
+        min_gene_set_size=min_gene_set_size,
+        max_gene_set_size=max_gene_set_size,
+        fisher_p_adjust_across=fisher_across, conn=conn,
+    )
+    # gene_name / product describe one member gene, not the set: keep them in
+    # term2gene (overlap_genes / explain read them there), not on the rows.
+    if not result.results.empty:
+        result.results = result.results.drop(
+            columns=["gene_name", "product"], errors="ignore")
+    result.not_found_genes = not_found_genes
+    result.empty_gene_sets = empty_gene_sets
+    result.params = {
+        "gene_set_sizes": {
+            name: int((term2gene["term_id"] == name).sum()) for name in sets},
+        **_de_enrichment_params(
+            organism=organism, experiment_ids=experiment_ids,
+            direction=direction, significant_only=significant_only,
+            timepoint_filter=timepoint_filter, growth_phases=growth_phases,
+            background_mode=background_mode, p_adjust_across=p_adjust_across,
+            min_gene_set_size=min_gene_set_size,
+            max_gene_set_size=max_gene_set_size, pvalue_cutoff=pvalue_cutoff,
+            include_nonsignificant=include_nonsignificant, inputs=inputs,
+            produced=produced, skipped=skipped, term2gene=term2gene,
+        ),
+    }
     return result
 
 
@@ -10100,6 +10541,7 @@ def cluster_enrichment(
     tcdb_call: list[str] | None = None,
     interpro_type: str | None = None,
     module_type: str | None = None,
+    p_adjust_across: str = "terms",
     *,
     conn: GraphConnection | None = None,
 ):
@@ -10116,7 +10558,15 @@ def cluster_enrichment(
     ``background``: ``'cluster_union'`` (default), ``'organism'``,
     ``'annotated'`` (genes with at least one edge in the chosen ontology,
     built as in pathway_enrichment and intersected with the cluster union),
-    or an explicit locus-tag list.
+    or an explicit locus-tag list. Each row and
+    ``result.inputs.cluster_metadata[cluster]`` carry ``background_mode``
+    (``cluster_union`` | ``organism`` | ``annotated`` | ``explicit``); the
+    envelope counts them in ``by_background_mode``.
+
+    ``p_adjust_across`` names the Benjamini-Hochberg family: ``'terms'``
+    (default) = all terms tested against one cluster; ``'clusters'`` = one
+    term's tests across every cluster of the analysis tested in this call.
+    Echoed in ``result.params['p_adjust_across']``.
 
     ``include_nonsignificant`` (default True) behaves exactly as in
     ``pathway_enrichment``: stored on ``result.params``, consumed by
@@ -10126,6 +10576,7 @@ def cluster_enrichment(
 
     Raises ValueError when the ontology cannot carry a filter you set, when
     an InterPro run omits interpro_type, when a BRITE run omits tree, when
+    ``background`` or ``p_adjust_across`` is not an accepted value, when
     analysis_id doesn't exist in the KG at all, or when level is out of
     range for ontology. An analysis_id that EXISTS and matches `organism`
     but yields zero cluster→gene rows does NOT raise — it returns a
@@ -10171,6 +10622,8 @@ def cluster_enrichment(
         raise ValueError("min_gene_set_size must be >= 0.")
     if max_gene_set_size is not None and max_gene_set_size < min_gene_set_size:
         raise ValueError("max_gene_set_size must be >= min_gene_set_size.")
+    fisher_across = _check_p_adjust_across(
+        p_adjust_across, ("terms", "clusters"))
     if min_cluster_size < 0:
         raise ValueError("min_cluster_size must be >= 0.")
     if max_cluster_size is not None and max_cluster_size < min_cluster_size:
@@ -10228,6 +10681,10 @@ def cluster_enrichment(
             ),
         }
     inputs.background = resolved_bg
+    row_mode = (background_mode if isinstance(background_mode, str)
+                else "explicit")
+    for md in inputs.cluster_metadata.values():
+        md["background_mode"] = row_mode
 
     if not inputs.gene_sets:
         result = EnrichmentResult(
@@ -10250,6 +10707,7 @@ def cluster_enrichment(
             pvalue_cutoff=pvalue_cutoff,
             include_nonsignificant=include_nonsignificant,
             inputs=inputs, produced=set(), term2gene=pd.DataFrame(),
+            p_adjust_across=p_adjust_across,
         )
         result.params.update(
             _enrichment_trust_params(ontology, trust_filters, interpro_type)
@@ -10284,6 +10742,7 @@ def cluster_enrichment(
             inputs, term2gene,
             min_gene_set_size=min_gene_set_size,
             max_gene_set_size=max_gene_set_size,
+            p_adjust_across=fisher_across,
         )
         result.kind = "cluster"
         result.ontology = ontology
@@ -10340,6 +10799,7 @@ def cluster_enrichment(
         pvalue_cutoff=pvalue_cutoff,
         include_nonsignificant=include_nonsignificant,
         inputs=inputs, produced=produced, term2gene=term2gene,
+        p_adjust_across=p_adjust_across,
     )
     result.params.update(
         _enrichment_trust_params(ontology, trust_filters, interpro_type)
@@ -10376,6 +10836,7 @@ def _cluster_enrichment_params_dict(
     min_cluster_size, max_cluster_size, pvalue_cutoff,
     inputs, produced, term2gene,
     include_nonsignificant=True,
+    p_adjust_across="terms",
 ):
     return {
         "analysis_id": analysis_id, "organism": organism,
@@ -10394,6 +10855,7 @@ def _cluster_enrichment_params_dict(
         "term2gene_row_count": int(len(term2gene)),
         "n_unique_terms": int(term2gene["term_id"].nunique()) if not term2gene.empty else 0,
         "multitest_method": "fdr_bh",
+        "p_adjust_across": p_adjust_across,
     }
 
 

@@ -2062,6 +2062,80 @@ def de_table_qc_scenarios():
     ]
 
 
+
+# gene_set_enrichment (docs/tool-specs/gene-set-enrichment.md). Same DE
+# inputs as pathway_enrichment; the tested sets are the caller's. A set whose
+# tags are all absent from the organism is listed in `empty_gene_sets` and
+# not tested (warning, no raise); an empty set / empty dict / 'annotated'
+# background / mixed-organism batch raise. `not_found_genes` is a per-set
+# dict, not a flat list, so no `input_ids`.
+# EW15_0002..4 are MIT0801 genes (verified 2026-12-02:
+#   MATCH (g:Gene {organism_name:'Prochlorococcus MIT0801'})
+#   RETURN g.locus_tag ORDER BY g.locus_tag LIMIT 3).
+_GSE_MIT0801_TAGS = ["EW15_0002", "EW15_0003", "EW15_0004"]
+_GSE_MED4_SET = ["PMM0001", "PMM0002", "PMM1375"]
+
+
+def gene_set_enrichment_scenarios():
+    return [
+        Scenario(
+            "experiment_with_no_de_rows",
+            dict(organism=fx.EXPRESSION_LAYER_EMPTY_ORGANISM,
+                 experiment_ids=[_MIT0801_METAB_EXP],
+                 gene_sets={"s": _GSE_MIT0801_TAGS})),
+        Scenario(
+            "set_all_tags_not_found",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"ghost": [fx.UNKNOWN_LOCUS]})),
+        Scenario(
+            "one_set_all_not_found_one_real",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"ghost": [fx.UNKNOWN_LOCUS],
+                            "real": _GSE_MED4_SET})),
+        Scenario(
+            "mixed_found_and_missing_tags",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"s": list(fx.MIXED_LOCUS_BATCH)})),
+        Scenario(
+            "empty_set",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"s": []}),
+            expects_error=ToolError),
+        Scenario(
+            "empty_gene_sets",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP], gene_sets={}),
+            expects_error=ToolError),
+        Scenario(
+            "unknown_experiment",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[fx.UNKNOWN_EXPERIMENT_ID],
+                 gene_sets={"s": _GSE_MED4_SET}),
+            expects_error=ToolError),
+        Scenario(
+            "annotated_background",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"s": _GSE_MED4_SET}, background="annotated"),
+            expects_error=ToolError),
+        Scenario(
+            "mixed_organism_batch",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"s": list(_2D7_MIXED_ORG_BATCH)}),
+            expects_error=ToolError),
+        Scenario(
+            "offset_past_end",
+            dict(organism=fx.CONTROL_ORGANISM,
+                 experiment_ids=[_MED4_DE_EXP],
+                 gene_sets={"s": _GSE_MED4_SET},
+                 offset=fx.OFFSET_PAST_END)),
+    ]
+
 SCENARIO_BUILDERS = {
     "genes_by_ontology": genes_by_ontology_scenarios,
     "gene_overview": gene_overview_scenarios,
@@ -2116,4 +2190,6 @@ SCENARIO_BUILDERS = {
     "kegg_module_completeness": kegg_module_completeness_scenarios,
     # DE table quality surface: pre-flight check against target genes.
     "de_table_qc": de_table_qc_scenarios,
+    # Custom gene-set ORA over DE tables (sibling of pathway_enrichment).
+    "gene_set_enrichment": gene_set_enrichment_scenarios,
 }

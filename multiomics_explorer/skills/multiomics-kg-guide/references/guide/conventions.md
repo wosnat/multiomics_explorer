@@ -1,6 +1,6 @@
 # Cross-tool conventions
 
-Patterns that hold across most or all 44 tools — things you'd otherwise
+Patterns that hold across most or all 45 tools — things you'd otherwise
 re-learn tool by tool.
 
 Node/edge meanings: `docs://guide/concepts`. Tool-by-tool routing
@@ -59,7 +59,7 @@ genuine top-10 in both modes, no `_truncated` companion key.
 
 ### `summary=True` mode
 
-**38 of 44 tools accept `summary=True`** — nearly universal. It returns
+**39 of 45 tools accept `summary=True`** — nearly universal. It returns
 only the envelope (`results=[]`, `returned=0`; `truncated` is `true`
 whenever rows were withheld and `false` when nothing matched). Use it as the **first call** for any
 question that doesn't already specify exact IDs. Pattern: `summary=True`
@@ -446,14 +446,11 @@ Per-ontology semantics: `docs://ontologies/{key}`, index at
 
 ## Background semantics for enrichment
 
-`pathway_enrichment` and `cluster_enrichment` accept three background
-modes: **`table_scope`** (default for `pathway_enrichment`) — per-cluster
-background = the gene universe quantified in that experiment, for a gene
-set that came from a DE table; **`cluster_union`** (default for
-`cluster_enrichment`) — all genes in the parent ClusteringAnalysis;
-**`organism`** — full organism gene set, for whole-genome analyses not
-tied to a quantification table. A **custom list** (`list[str]` of
-locus_tags) is also accepted as `background=`.
+The enrichment tools choose a background per test. **`auto`** (DE default):
+a full table uses its listed genes; a significant-only or filtered table uses
+the organism's genes. **`table_scope`**: always the listed genes.
+**`cluster_union`** (cluster default): genes of the analysis. **`organism`**,
+**`annotated`**, or a locus-tag list. Each row's `background_mode` says which.
 
 The choice of background matters more than the choice of ontology.
 `docs://analysis/enrichment` has the full discussion.

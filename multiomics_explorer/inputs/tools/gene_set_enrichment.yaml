@@ -1,0 +1,338 @@
+# Human-authored content for gene_set_enrichment about page.
+# Auto-generated sections (params, response format, expected-keys) come from
+# Pydantic models via scripts/build_about_content.py.
+
+python_returns: EnrichmentResult
+
+examples:
+  - title: Two named sets over a filtered table and a full table, BH across tables
+    call: 'gene_set_enrichment(organism="MED4", experiment_ids=["10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray", "10.64898/2026.04.15.718746_extended_light_med4"], gene_sets={"hli": ["PMM0064", "PMM0093", "PMM0471", "PMM0689", "PMM0690", "PMM0815", "PMM0816", "PMM0817", "PMM0818", "PMM1118", "PMM1128", "PMM1135", "PMM1317", "PMM1384", "PMM1385", "PMM1390", "PMM1396", "PMM1397", "PMM1398", "PMM1399", "PMM1404", "PMM1482"], "photosystem_II": ["PMM0223", "PMM0228", "PMM0315", "PMM1157", "PMM1158"]}, p_adjust_across="tables")'
+    note: "The first table lists only selected genes, so `background='auto'` tests it against the organism's genes; the second is a full table and tests against the genes it lists. Each row's `background_mode` says which. `term_id` and `term_name` are the set name."
+    keep: [by_background_mode]
+    response: |
+      {
+        "organism_name": "Prochlorococcus MED4",
+        "total_matching": 4,
+        "returned": 4,
+        "truncated": false,
+        "offset": 0,
+        "n_significant": 4,
+        "by_experiment": [
+          {
+            "experiment_id": "10.64898/2026.04.15.718746_extended_light_med4",
+            "name": "MED4 extended light past dusk vs normal dark period (RNA-seq)",
+            "omics_type": "RNASEQ",
+            "table_scope": "all_detected_genes",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic", "diel"],
+            "is_time_course": true,
+            "n_tests": 8,
+            "n_significant": 3,
+            "n_clusters": 4
+          },
+          ...
+        ],
+        "...": "6 empty fields omitted",
+        "by_direction": [
+          {"direction": "down", "n_tests": 6, "n_significant": 3},
+          {"direction": "up", "n_tests": 6, "n_significant": 1}
+        ],
+        "by_omics_type": [
+          {"omics_type": "MICROARRAY", "n_tests": 4, "n_significant": 1},
+          {"omics_type": "RNASEQ", "n_tests": 8, "n_significant": 3}
+        ],
+        "by_background_mode": [
+          {"background_mode": "organism", "n_tests": 4, "n_significant": 1},
+          {"background_mode": "table_scope", "n_tests": 8, "n_significant": 3}
+        ],
+        "cluster_summary": {
+          "n_clusters": 6,
+          "n_tests_min": 2,
+          "n_tests_median": 2.0,
+          "n_tests_max": 2,
+          "n_significant_min": 0,
+          "n_significant_median": 0.5,
+          "...": "+4 more"
+        },
+        "top_clusters_by_min_padj": [
+          {
+            "cluster": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45 min|up",
+            "experiment_id": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray",
+            "name": "MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)",
+            "timepoint": "45 min",
+            "timepoint_hours": 0.75,
+            "timepoint_order": 1,
+            "direction": "up",
+            "omics_type": "MICROARRAY",
+            "table_scope": "filtered_subset",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic"],
+            "is_time_course": false,
+            "n_tests": 2,
+            "n_significant": 1,
+            "universe_size": 1973,
+            "min_padj": 2.6162058378768497e-10
+          },
+          ...
+        ],
+        "top_pathways_by_padj": [
+          {
+            "cluster": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45 min|up",
+            "term_id": "hli",
+            "term_name": "hli",
+            "p_adjust": 2.6162058378768497e-10,
+            "signed_score": 9.582328089576627
+          },
+          {
+            "cluster": "10.64898/2026.04.15.718746_extended_light_med4|14h|down",
+            "term_id": "hli",
+            "term_name": "hli",
+            "p_adjust": 3.1731910209492426e-10,
+            "signed_score": -9.498503783289715
+          },
+          {
+            "cluster": "10.64898/2026.04.15.718746_extended_light_med4|16h|down",
+            "term_id": "hli",
+            "term_name": "hli",
+            "p_adjust": 0.012992389052512716,
+            "signed_score": -1.8863109831129334
+          },
+          ...
+        ],
+        "not_found": [],
+        "not_matched": [],
+        "warnings": ["2 experiment(s) in these results carry values the KG changed from the paper: 10.1128/JB.01097-06_..."],
+        "enrichment_params": {
+          "gene_set_sizes": {"hli": 22, "photosystem_II": 5},
+          "organism": "MED4",
+          "min_gene_set_size": 1,
+          "max_gene_set_size": null,
+          "pvalue_cutoff": 0.05,
+          "include_nonsignificant": false,
+          "...": "+13 more"
+        },
+        "results": [
+          {
+            "cluster": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45 min|up",
+            "experiment_id": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray",
+            "name": "MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)",
+            "timepoint": "45 min",
+            "timepoint_hours": 0.75,
+            "timepoint_order": 1,
+            "direction": "up",
+            "omics_type": "MICROARRAY",
+            "table_scope": "filtered_subset",
+            "background_mode": "organism",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic"],
+            "is_time_course": false,
+            "growth_phase": "acute_stress",
+            "term_id": "hli",
+            "term_name": "hli",
+            "gene_ratio": "12/97",
+            "gene_ratio_numeric": 0.12371134020618557,
+            "bg_ratio": "22/1973",
+            "bg_ratio_numeric": 0.011150532184490624,
+            "rich_factor": 0.5454545454545454,
+            "fold_enrichment": 11.094657919400188,
+            "pvalue": 4.3603430631280823e-11,
+            "p_adjust": 2.6162058378768497e-10,
+            "count": 12,
+            "bg_count": 22,
+            "signed_score": 9.582328089576627
+          },
+          {
+            "cluster": "10.64898/2026.04.15.718746_extended_light_med4|14h|down",
+            "experiment_id": "10.64898/2026.04.15.718746_extended_light_med4",
+            "name": "MED4 extended light past dusk vs normal dark period (RNA-seq)",
+            "timepoint": "14h",
+            "timepoint_hours": 14.0,
+            "timepoint_order": 1,
+            "direction": "down",
+            "omics_type": "RNASEQ",
+            "table_scope": "all_detected_genes",
+            "background_mode": "table_scope",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic", "diel"],
+            "is_time_course": true,
+            "growth_phase": "diel",
+            "term_id": "hli",
+            "term_name": "hli",
+            "gene_ratio": "10/62",
+            "gene_ratio_numeric": 0.16129032258064516,
+            "bg_ratio": "20/1876",
+            "bg_ratio_numeric": 0.010660980810234541,
+            "rich_factor": 0.5,
+            "fold_enrichment": 15.129032258064516,
+            "pvalue": 1.0577303403164141e-10,
+            "p_adjust": 3.1731910209492426e-10,
+            "count": 10,
+            "bg_count": 20,
+            "signed_score": -9.498503783289715
+          },
+          {
+            "cluster": "10.64898/2026.04.15.718746_extended_light_med4|16h|down",
+            "experiment_id": "10.64898/2026.04.15.718746_extended_light_med4",
+            "name": "MED4 extended light past dusk vs normal dark period (RNA-seq)",
+            "timepoint": "16h",
+            "timepoint_hours": 16.0,
+            "timepoint_order": 2,
+            "direction": "down",
+            "omics_type": "RNASEQ",
+            "table_scope": "all_detected_genes",
+            "background_mode": "table_scope",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic", "diel"],
+            "is_time_course": true,
+            "growth_phase": "diel",
+            "term_id": "hli",
+            "term_name": "hli",
+            "gene_ratio": "12/580",
+            "gene_ratio_numeric": 0.020689655172413793,
+            "bg_ratio": "20/1875",
+            "bg_ratio_numeric": 0.010666666666666666,
+            "rich_factor": 0.6,
+            "fold_enrichment": 1.9396551724137931,
+            "pvalue": 0.006496194526256358,
+            "p_adjust": 0.012992389052512716,
+            "count": 12,
+            "bg_count": 20,
+            "signed_score": -1.8863109831129334
+          },
+          ...
+        ]
+      }
+
+  - title: Summary-only (envelope, no rows)
+    call: 'gene_set_enrichment(organism="MED4", experiment_ids=["10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray", "10.64898/2026.04.15.718746_extended_light_med4"], gene_sets={"hli": ["PMM0064", "PMM0093", "PMM0471", "PMM0689", "PMM0690", "PMM0815", "PMM0816", "PMM0817", "PMM0818", "PMM1118", "PMM1128", "PMM1135", "PMM1317", "PMM1384", "PMM1385", "PMM1390", "PMM1396", "PMM1397", "PMM1398", "PMM1399", "PMM1404", "PMM1482"], "photosystem_II": ["PMM0223", "PMM0228", "PMM0315", "PMM1157", "PMM1158"]}, summary=True)'
+    response: |
+      {
+        "organism_name": "Prochlorococcus MED4",
+        "total_matching": 4,
+        "returned": 0,
+        "truncated": true,
+        "offset": 0,
+        "n_significant": 4,
+        "by_experiment": [
+          {
+            "experiment_id": "10.64898/2026.04.15.718746_extended_light_med4",
+            "name": "MED4 extended light past dusk vs normal dark period (RNA-seq)",
+            "omics_type": "RNASEQ",
+            "table_scope": "all_detected_genes",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic", "diel"],
+            "is_time_course": true,
+            "n_tests": 8,
+            "n_significant": 3,
+            "n_clusters": 4
+          },
+          ...
+        ],
+        "...": "6 empty fields omitted",
+        "by_direction": [
+          {"direction": "down", "n_tests": 6, "n_significant": 3},
+          {"direction": "up", "n_tests": 6, "n_significant": 1}
+        ],
+        "by_omics_type": [
+          {"omics_type": "MICROARRAY", "n_tests": 4, "n_significant": 1},
+          {"omics_type": "RNASEQ", "n_tests": 8, "n_significant": 3}
+        ],
+        "by_background_mode": [
+          {"background_mode": "organism", "n_tests": 4, "n_significant": 1},
+          {"background_mode": "table_scope", "n_tests": 8, "n_significant": 3}
+        ],
+        "cluster_summary": {
+          "n_clusters": 6,
+          "n_tests_min": 2,
+          "n_tests_median": 2.0,
+          "n_tests_max": 2,
+          "n_significant_min": 0,
+          "n_significant_median": 0.5,
+          "...": "+4 more"
+        },
+        "top_clusters_by_min_padj": [
+          {
+            "cluster": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45 min|up",
+            "experiment_id": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray",
+            "name": "MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)",
+            "timepoint": "45 min",
+            "timepoint_hours": 0.75,
+            "timepoint_order": 1,
+            "direction": "up",
+            "omics_type": "MICROARRAY",
+            "table_scope": "filtered_subset",
+            "treatment_type": ["light"],
+            "background_factors": ["axenic"],
+            "is_time_course": false,
+            "n_tests": 2,
+            "n_significant": 1,
+            "universe_size": 1973,
+            "min_padj": 2.6162058378768497e-10
+          },
+          ...
+        ],
+        "top_pathways_by_padj": [
+          {
+            "cluster": "10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45 min|up",
+            "term_id": "hli",
+            "term_name": "hli",
+            "p_adjust": 2.6162058378768497e-10,
+            "signed_score": 9.582328089576627
+          },
+          {
+            "cluster": "10.64898/2026.04.15.718746_extended_light_med4|14h|down",
+            "term_id": "hli",
+            "term_name": "hli",
+            "p_adjust": 3.1731910209492426e-10,
+            "signed_score": -9.498503783289715
+          },
+          {
+            "cluster": "10.64898/2026.04.15.718746_extended_light_med4|16h|down",
+            "term_id": "hli",
+            "term_name": "hli",
+            "p_adjust": 0.012992389052512716,
+            "signed_score": -1.8863109831129334
+          },
+          ...
+        ],
+        "not_found": [],
+        "not_matched": [],
+        "warnings": ["2 experiment(s) in these results carry values the KG changed from the paper: 10.1128/JB.01097-06_..."],
+        "enrichment_params": {
+          "gene_set_sizes": {"hli": 22, "photosystem_II": 5},
+          "organism": "MED4",
+          "min_gene_set_size": 1,
+          "max_gene_set_size": null,
+          "pvalue_cutoff": 0.05,
+          "include_nonsignificant": false,
+          "...": "+13 more"
+        },
+        "results": []
+      }
+
+response_notes:
+  - title: "Cluster naming"
+    body: |
+      Cluster IDs in `results[].cluster` follow the same format as
+      `pathway_enrichment`: `{experiment_id}|{timepoint}|{direction}`, with
+      `NA` in the timepoint slot for experiments without time points. The
+      Python accessors take the cluster string and the set name verbatim:
+
+      ```python
+      result.explain("<experiment_id>|NA|up", "hli")
+      result.overlap_genes("<experiment_id>|NA|up", "hli")
+      ```
+
+chaining:
+  - "list_experiments / de_table_qc → gene_set_enrichment(experiment_ids=[<kept tables>]) → differential_expression_by_gene(locus_tags=[<overlap genes>], experiment_ids=[...]) — pick the DE tables first, test the sets, then read the values behind a hit"
+  - "genes_by_ontology / genes_by_homolog_group / genes_in_cluster → gene_set_enrichment(gene_sets={name: [locus_tags]}) — any locus-tag list can be a set (a paper's list too)"
+  - "Same DE inputs, backgrounds, Fisher test, rows and envelope as pathway_enrichment; only the tested sets differ (yours instead of ontology terms). See `docs://analysis/enrichment`."
+
+mistakes:
+  - "Under `p_adjust_across='terms'` BH runs over the sets tested against one table × timepoint × direction. With 2–3 sets that is nearly no correction, which is why the default here is `'tables'`: each set is corrected across every table × timepoint × direction in the call."
+  - "Under `p_adjust_across='tables'` the correction family is the tables and time points of this call, so adding or dropping experiments changes `p_adjust`. Compare runs only when they passed the same `experiment_ids` (both are echoed in `enrichment_params`)."
+  - "Every set's locus tags must belong to `organism`. Tags not found there are listed per set in `not_found_genes` and dropped; a set left with no genes is listed in `empty_gene_sets`, not tested, and named in `warnings`. A batch spanning organisms raises."
+  - "Read `background_mode` on each row rather than assuming one background: under the default `'auto'` a full table tests against the genes it lists (`table_scope`) and a significant-only or filtered table against the organism's genes (`organism`). The envelope counts tests per mode in `by_background_mode`. `background='annotated'` is not accepted (there is no ontology)."
+  - "No rows ≠ nothing tested: read `n_significant` and `clusters_skipped`. A set smaller than `min_gene_set_size` within a table's background is skipped for that table only."
+  - wrong: "gene_set_enrichment(..., gene_sets=['PMM0064', 'PMM0093'])  # a bare list — raises"
+    right: "gene_set_enrichment(..., gene_sets={'hli': ['PMM0064', 'PMM0093']})  # name -> locus tags"

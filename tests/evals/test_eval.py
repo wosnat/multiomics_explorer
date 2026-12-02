@@ -154,6 +154,9 @@ def run_case(conn, tool: str, params: dict, dispatch: str | None = None) -> list
             api_params["limit"] = limit
         return api.pathway_enrichment(**api_params, conn=conn).to_envelope().get("results", [])
 
+    if tool == "gene_set_enrichment":
+        return api.gene_set_enrichment(**params, conn=conn).to_envelope().get("results", [])
+
     if tool == "gene_overview":
         # Dispatch via api (L2) — derived_metric_count + value_kinds are
         # synthesized from per-kind builder counts at the api layer; the

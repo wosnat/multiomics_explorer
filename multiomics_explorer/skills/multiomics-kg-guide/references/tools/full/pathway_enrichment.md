@@ -21,7 +21,8 @@ docs://tools/pathway_enrichment; summary=True first.
 | term_ids | list[string] \| None | None | Specific term IDs to test. Combines with level to scope rollup. Bare ids are accepted (e.g. 'ko00910', 'GO:0006979') and coerced to canonical (see `term_validation.resolved_aliases`). |
 | direction | string ('up', 'down', 'both') | both | DE direction(s) to include in gene_sets. |
 | significant_only | bool | True | If true, only significant DE rows count as foreground. |
-| background | string \| list[string] | table_scope | 'table_scope' (default, per-cluster quantified set), 'organism' (full genome — inflates denominator), 'annotated' (table_scope genes with >=1 edge in this ontology under the same filters; pass level=), or explicit locus_tag list. See docs://analysis/enrichment. |
+| background | string \| list[string] | auto | 'auto' (default: a full table's listed genes, else the genome), 'table_scope' (the table's rows), 'organism', 'annotated' (auto genes with >=1 edge in this ontology), or a locus_tag list. See docs://analysis/enrichment. |
+| p_adjust_across | string ('terms', 'tables') | terms | BH family: 'terms' (default; all terms within one table × timepoint × direction) or 'tables' (one term across every table × timepoint × direction in this call). See docs://analysis/enrichment. |
 | min_gene_set_size | int | 5 | Per-cluster M filter: drop pathways with fewer members in the background. |
 | max_gene_set_size | int \| None | 500 | Per-cluster M filter upper bound. None disables. |
 | pvalue_cutoff | float | 0.05 | Significance threshold for `p_adjust`. |
@@ -48,7 +49,7 @@ docs://tools/pathway_enrichment; summary=True first.
 ### Envelope
 
 ```expected-keys
-organism_name, ontology, level, total_matching, returned, truncated, offset, n_significant, by_experiment, by_direction, by_omics_type, cluster_summary, top_clusters_by_min_padj, top_pathways_by_padj, not_found, not_matched, warnings, no_expression, not_found_experiments, term_validation, clusters_skipped, enrichment_params, filters_applied, trust_axes, background_filtered, interpro_type, module_type, results
+organism_name, ontology, level, total_matching, returned, truncated, offset, n_significant, by_experiment, by_direction, by_omics_type, by_background_mode, cluster_summary, top_clusters_by_min_padj, top_pathways_by_padj, not_found, not_matched, warnings, no_expression, not_found_experiments, term_validation, clusters_skipped, enrichment_params, filters_applied, trust_axes, background_filtered, interpro_type, module_type, results
 ```
 
 - **organism_name** (string): Single organism
@@ -63,12 +64,13 @@ organism_name, ontology, level, total_matching, returned, truncated, offset, n_s
 - **by_experiment_truncated** (bool | None): True when the list was capped at 10 — `summary=True` returns the full list.
 - **by_direction** (list[PathwayEnrichmentByDirection]): Per-direction aggregates
 - **by_omics_type** (list[PathwayEnrichmentByOmicsType]): Per-omics-type aggregates
+- **by_background_mode** (list[EnrichmentByBackgroundMode]): Tests per background mode actually used (one entry per mode). See docs://analysis/enrichment.
 - **cluster_summary** (PathwayEnrichmentClusterSummary): Distribution stats across clusters
 - **top_clusters_by_min_padj** (list[PathwayEnrichmentTopCluster]): Top 5 clusters by smallest p_adjust
 - **top_pathways_by_padj** (list[PathwayEnrichmentTopPathway]): Top 10 pathways ranked by p_adjust ascending across all clusters — a genuine top-10 in both summary and detail calls (unlike `by_experiment`, `summary=True` does not expand this list).
 - **not_found** (list[string]): Requested experiment_ids absent from KG
 - **not_matched** (list[string]): Experiment IDs found but wrong organism
-- **warnings** (list[string]): Diagnostic strings: tested experiments that carry data caveats, and those whose values the KG changed from the paper (fold_change_provenance). [] when clean.
+- **warnings** (list[string]): Diagnostic strings: tested experiments that carry data caveats, those whose values the KG changed from the paper (fold_change_provenance), and experiments with no known table_scope (tested against the organism under 'auto'). [] when clean.
 - **no_expression** (list[string]): Experiments matching organism but with no DE rows
 - **not_found_experiments** (list[string]): experiment_ids absent from the KG (partial-batch bucket; raises instead when every requested experiment_id lands here).
 - **term_validation** (PathwayEnrichmentTermValidation): Namespaced passthrough of term_id validation from genes_by_ontology
@@ -93,6 +95,7 @@ organism_name, ontology, level, total_matching, returned, truncated, offset, n_s
 | direction | string | Expression direction: 'up' or 'down' |
 | omics_type | string \| None (optional) | Experiment omics type (transcriptomics, proteomics, ...) |
 | table_scope | string \| None (optional) | Coarse table_scope classifier |
+| background_mode | string \| None (optional) | Background this test used: 'table_scope' (genes the DE table lists), 'organism' (whole genome), 'annotated' or 'explicit'. Under background='auto' a full table uses 'table_scope', a significant-only or filtered table 'organism'. |
 | treatment_type | list[string] \| None (optional) | Treatment-type tags |
 | background_factors | list[string] \| None (optional) | Background-condition tags |
 | is_time_course | bool \| None (optional) | True for time-course experiments |
@@ -247,6 +250,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
     {"direction": "up", "n_tests": 55, "n_significant": 1}
   ],
   "by_omics_type": [{"omics_type": "RNASEQ", "n_tests": 110, "n_significant": 5}],
+  "by_background_mode": [{"background_mode": "table_scope", "n_tests": 110, "n_significant": 5}],
   "cluster_summary": {
     "n_clusters": 2,
     "n_tests_min": 55,
@@ -305,13 +309,13 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
   "not_matched": [],
   "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
   "enrichment_params": {
-    "organism": "MED4",
     "ontology": "kegg_module",
     "level": 3,
     "term_ids": null,
     "tree": null,
     "informative_only": true,
-    "...": "+21 more"
+    "organism": "MED4",
+    "...": "+22 more"
   },
   "trust_axes": {"kegg_module": ["sources", "evidence"]},
   "background_filtered": false,
@@ -326,6 +330,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
       "direction": "down",
       "omics_type": "RNASEQ",
       "table_scope": "all_detected_genes",
+      "background_mode": "table_scope",
       "treatment_type": ["nitrogen"],
       "background_factors": ["axenic", "light"],
       "is_time_course": false,
@@ -357,6 +362,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
       "direction": "up",
       "omics_type": "RNASEQ",
       "table_scope": "all_detected_genes",
+      "background_mode": "table_scope",
       "treatment_type": ["nitrogen"],
       "background_factors": ["axenic", "light"],
       "is_time_course": false,
@@ -388,6 +394,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
       "direction": "down",
       "omics_type": "RNASEQ",
       "table_scope": "all_detected_genes",
+      "background_mode": "table_scope",
       "treatment_type": ["nitrogen"],
       "background_factors": ["axenic", "light"],
       "is_time_course": false,
@@ -460,6 +467,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
     {"direction": "up", "n_tests": 8, "n_significant": 1}
   ],
   "by_omics_type": [{"omics_type": "RNASEQ", "n_tests": 16, "n_significant": 4}],
+  "by_background_mode": [{"background_mode": "table_scope", "n_tests": 16, "n_significant": 4}],
   "cluster_summary": {
     "n_clusters": 2,
     "n_tests_min": 8,
@@ -518,13 +526,13 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
   "not_matched": [],
   "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
   "enrichment_params": {
-    "organism": "MED4",
     "ontology": "tcdb",
     "level": 2,
     "term_ids": null,
     "tree": null,
     "informative_only": true,
-    "...": "+21 more"
+    "organism": "MED4",
+    "...": "+22 more"
   },
   "filters_applied": {"evidence": ["homology"]},
   "trust_axes": {"tcdb": ["sources", "evidence", "tier"]},
@@ -540,6 +548,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
       "direction": "down",
       "omics_type": "RNASEQ",
       "table_scope": "all_detected_genes",
+      "background_mode": "table_scope",
       "treatment_type": ["nitrogen"],
       "background_factors": ["axenic", "light"],
       "is_time_course": false,
@@ -570,6 +579,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
       "direction": "down",
       "omics_type": "RNASEQ",
       "table_scope": "all_detected_genes",
+      "background_mode": "table_scope",
       "treatment_type": ["nitrogen"],
       "background_factors": ["axenic", "light"],
       "is_time_course": false,
@@ -600,6 +610,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
       "direction": "down",
       "omics_type": "RNASEQ",
       "table_scope": "all_detected_genes",
+      "background_mode": "table_scope",
       "treatment_type": ["nitrogen"],
       "background_factors": ["axenic", "light"],
       "is_time_course": false,
@@ -663,6 +674,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
     {"direction": "up", "n_tests": 67, "n_significant": 2}
   ],
   "by_omics_type": [{"omics_type": "RNASEQ", "n_tests": 134, "n_significant": 9}],
+  "by_background_mode": [{"background_mode": "table_scope", "n_tests": 134, "n_significant": 9}],
   "cluster_summary": {
     "n_clusters": 2,
     "n_tests_min": 67,
@@ -721,17 +733,17 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
   "not_matched": [],
   "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
   "enrichment_params": {
-    "organism": "MED4",
     "ontology": "cyanorak_role",
     "level": 1,
     "term_ids": null,
     "tree": null,
     "informative_only": true,
+    "organism": "MED4",
     "min_gene_set_size": 5,
     "max_gene_set_size": 500,
     "pvalue_cutoff": 0.05,
     "include_nonsignificant": false,
-    "background_mode": "table_scope",
+    "background_mode": "auto",
     "experiment_ids": ["10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_axenic"],
     "direction": "both",
     "significant_only": true,
@@ -743,6 +755,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
     "term2gene_row_count": 1487,
     "n_unique_terms": 106,
     "multitest_method": "fdr_bh",
+    "p_adjust_across": "terms",
     "filters_applied": {},
     "trust_axes": {"cyanorak_role": ["sources", "evidence"]},
     "background_filtered": false,
@@ -772,7 +785,7 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry (which fil
 
 ## Common mistakes
 
-- pathway_enrichment is DE-anchored (needs `experiment_ids`); for a clustering analysis use `cluster_enrichment(analysis_id=...)`, for ortholog groups / custom lists use the Python `fisher_ora` primitive.
+- pathway_enrichment is DE-anchored (needs `experiment_ids`); for a clustering analysis use `cluster_enrichment(analysis_id=...)`, for your own gene sets against DE tables use `gene_set_enrichment(gene_sets=...)`; for ortholog groups / other custom lists use the Python `fisher_ora` primitive.
 
 - No rows ≠ nothing tested: read `n_significant`, always the full tested-set count (also recoverable per-experiment from `by_experiment[].n_tests`). Default `limit=25` + `include_nonsignificant=False` return only significant rows (`p_adjust < pvalue_cutoff`); `total_matching` then counts just that pageable subset (== `n_significant`), so an empty `results` page always means `total_matching=0`. Pass `include_nonsignificant=True` to page through every tested row — `total_matching` then covers all of them; `n_significant` is unaffected either way.
 
@@ -780,9 +793,9 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry (which fil
 
 - `informative_only=True` shrinks the TERM2GENE mapping, and `enrichment_params.term2gene_row_count` shows by how much — MED4 KEGG at `level=3`: 1124 rows with `informative_only=False`, 1094 with the default. Compare `enrichment_params` across runs before comparing p-values. For KEGG the flag also covers the global / overview maps (`kegg.pathway:ko01100` and kin), so a `level=2` run drops those rows too.
 
-- Default background is `table_scope` (per-experiment quantified set). `'organism'` inflates the denominator and underestimates enrichment. `'annotated'` keeps only genes with at least one edge in the chosen ontology (same trust filters / `tree` / `interpro_type` / `informative_only` as the gene sets) — use it when coverage is partial, e.g. `tigr_role`. It is intersected with the `table_scope` set (annotated and quantified); pass `level=` with it. See `docs://analysis/enrichment` for the full methodology note.
+- Default background is `'auto'`, chosen per table: a full table (`table_scope` = `all_detected_genes`) tests against the genes it lists at that time point; a table that lists only selected genes (significant-only or filtered) tests against the organism's genes, because its own rows are only up + down genes and an up test would ask up vs up + down. Read `background_mode` on each row (`table_scope` or `organism`) and `by_background_mode` in the envelope. `background='table_scope'` uses the listed genes for every table, including selected ones. `'annotated'` keeps only genes with at least one edge in the chosen ontology (same trust filters / `tree` / `interpro_type` / `informative_only` as the gene sets) — use it when coverage is partial, e.g. `tigr_role`. It is intersected with the `'auto'` background; pass `level=` with it. See `docs://analysis/enrichment` for the full methodology note.
 
-- BH correction is per-cluster (experiment × timepoint × direction), NOT across clusters. Cross-experiment FDR is biological replication, not statistical.
+- By default (`p_adjust_across='terms'`) BH runs per cluster (experiment × timepoint × direction) over its terms, NOT across clusters. `p_adjust_across='tables'` instead corrects each term across every table × timepoint × direction in the call, so adding experiments changes `p_adjust`. The choice is echoed in `enrichment_params`.
 
 - Single-organism enforced. Run separate calls per organism.
 
@@ -790,11 +803,11 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry (which fil
 
 - Timepoints aren't comparable across experiments — `T0` in exp1 ≠ `T0` in exp2. That's why there's no `by_timepoint` breakdown.
 
-- For cluster-membership / ortholog-group / custom-list enrichment, use the Python `fisher_ora` primitive (see `docs://analysis/enrichment`). The MCP tool is the DE-wired convenience only. Idiom: `term2gene = to_dataframe(genes_by_ontology(...))` then `fisher_ora(gene_sets, background, term2gene)` — no manual column munging.
+- For your own gene sets against DE tables, use `gene_set_enrichment`. For cluster-membership / ortholog-group / other custom-list enrichment, use the Python `fisher_ora` primitive (see `docs://analysis/enrichment`). The MCP tool is the DE-wired convenience only. Idiom: `term2gene = to_dataframe(genes_by_ontology(...))` then `fisher_ora(gene_sets, background, term2gene)` — no manual column munging.
 
 - At least one of `level` or `term_ids` must be provided (matches `genes_by_ontology`).
 
-- `min/max_gene_set_size` here means **M** — pathway size within each cluster's background (clusterProfiler semantics). This differs from `ontology_landscape`'s filter, which is organism-scoped. A pathway may be tested in one cluster and dropped in another when `background='table_scope'`.
+- `min/max_gene_set_size` here means **M** — pathway size within each cluster's background (clusterProfiler semantics). This differs from `ontology_landscape`'s filter, which is organism-scoped. A pathway may be tested in one cluster and dropped in another when the background is a table's listed genes.
 
 - `ontology='brite'` requires `tree=` (raises without it). Pick a specific level: `level=1` (BRITE category) or `level=2` (BRITE sub-category) are the most useful. Use `list_filter_values('brite_tree')` to discover trees → `ontology_landscape(ontology='brite', tree=...)` to pick level → `pathway_enrichment(ontology='brite', tree=..., level=...)` for enrichment.
 
@@ -803,7 +816,7 @@ pathway_enrichment(..., background='genome')  # not a valid string
 ```
 
 ```correction
-pathway_enrichment(..., background='organism')  # or 'table_scope' (default), 'annotated', or a locus_tag list
+pathway_enrichment(..., background='organism')  # or 'auto' (default), 'table_scope', 'annotated', or a locus_tag list
 ```
 
 ```mistake

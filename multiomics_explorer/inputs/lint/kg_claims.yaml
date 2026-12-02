@@ -143,16 +143,16 @@
 
 - id: tool_count
   source: tool_registry
-  expect: {tools: 44}
+  expect: {tools: 45}
   quoted:
-    - '44 tools'
-    - '44 API functions'
+    - '45 tools'
+    - '45 API functions'
   used_in:
     - multiomics_explorer/mcp_server/server.py
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/start_here.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/python_api.md
-  note: "registered @mcp.tool count — '44 tools'"
+  note: "registered @mcp.tool count — '45 tools'"
 
 - id: cynd_tcdb_worked_example
   cypher: >
@@ -704,9 +704,9 @@
 
 - id: summary_param_tools
   source: summary_tools
-  expect: {summary_tools: 38, tools: 44}
+  expect: {summary_tools: 39, tools: 45}
   quoted:
-    - "38 of 44 tools accept `summary=True`"
+    - "39 of 45 tools accept `summary=True`"
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/start_here.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md

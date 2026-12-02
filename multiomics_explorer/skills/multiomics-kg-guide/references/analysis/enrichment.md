@@ -11,8 +11,8 @@ informativeness and trust filters, interpretation, and the field reference.
 Every Python block below runs as written against the live KG; the example
 script is the same code with output.
 
-For the MCP wrappers see `docs://tools/pathway_enrichment` and
-`docs://tools/cluster_enrichment`.
+For the MCP wrappers see `docs://tools/pathway_enrichment`,
+`docs://tools/gene_set_enrichment` and `docs://tools/cluster_enrichment`.
 
 ---
 
@@ -22,7 +22,8 @@ Given a **gene set** (for example the significant DE genes of one experiment ×
 timepoint × direction) and a **background** (the genes that could have appeared
 in that set), ORA asks which functional terms are more represented in the gene
 set than chance predicts. The test is a one-sided Fisher exact test per
-(gene set, term) pair, Benjamini-Hochberg corrected within each gene set.
+(gene set, term) pair, Benjamini-Hochberg corrected within each gene set by
+default (section 9 covers the alternative, `p_adjust_across`).
 
 The primitive (`fisher_ora`) is gene-list-first: it knows nothing about
 experiments or the KG. It takes any gene sets, any backgrounds, any TERM2GENE
@@ -53,7 +54,8 @@ from multiomics_explorer import (
 | `cluster_enrichment_inputs(analysis_id, organism, min_cluster_size=3, max_cluster_size=None)` | Calls `genes_in_cluster(analysis_id=...)`, one gene set per cluster, `cluster_union` background, `clusters_skipped` for size-filtered clusters, `analysis_metadata`. |
 | `genes_by_ontology(ontology, organism, level=None, term_ids=None, ...)` | The canonical TERM2GENE source; `to_dataframe()` of its result has the required `term_id`, `term_name`, `locus_tag` columns. Pass `min_gene_set_size=0, max_gene_set_size=None, limit=None` so the size filter is applied once, by `fisher_ora`, against each gene set's own background. |
 | `signed_enrichment_score(df, direction_col='direction', padj_col='p_adjust')` | Collapses `|up` / `|down` pairs into one row per (stem, term); score is `sign × −log10(min p_adjust)`. |
-| `pathway_enrichment(...)` / `cluster_enrichment(...)` | The two wrappers: inputs helper → `genes_by_ontology` → `fisher_ora` → metadata merge → `EnrichmentResult` with `params`. |
+| `pathway_enrichment(...)` / `cluster_enrichment(...)` | The two ontology wrappers: inputs helper → `genes_by_ontology` → `fisher_ora` → metadata merge → `EnrichmentResult` with `params`. |
+| `gene_set_enrichment(...)` | The DE wrapper for your own gene sets: the `pathway_enrichment` body with `gene_sets={name: [locus_tags]}` in place of `genes_by_ontology` (section 7). |
 
 **`ontology` keys.** GO is three ontologies (`go_bp`, `go_mf`, `go_cc`); there
 is no `"go"`. `list_filter_values` does not enumerate them — the 18 keys are in
@@ -107,7 +109,7 @@ inputs = de_enrichment_inputs(
     direction="both", significant_only=True,
 )
 # inputs.gene_sets      {"<exp>|<timepoint>|up": [...], "<exp>|<timepoint>|down": [...]}
-# inputs.background     same keys -> the experiment's quantified genes (table_scope)
+# inputs.background     same keys -> the genes the table lists (table_scope; section 9)
 # inputs.cluster_metadata[name]["direction"], ["experiment_id"], ["timepoint"], ...
 # inputs.not_found / not_matched / no_expression   -> experiment-level buckets
 
@@ -122,8 +124,11 @@ df["direction"] = df["cluster"].map(lambda c: inputs.cluster_metadata[c]["direct
 collapsed = signed_enrichment_score(df)   # one row per (experiment|timepoint, term)
 ```
 
-The wrapper does exactly this, then merges `cluster_metadata` onto the rows,
-adds `signed_score`, records `result.params`, and fills `clusters_skipped`:
+The wrapper does exactly this, except that under its default
+`background="auto"` it swaps the background of each significant-only or
+filtered table for the organism's genes (section 9). It then merges
+`cluster_metadata` onto the rows (including `background_mode`), adds
+`signed_score`, records `result.params`, and fills `clusters_skipped`:
 
 ```python
 from multiomics_explorer import pathway_enrichment
@@ -249,6 +254,22 @@ with `term_id`, `term_name`, `locus_tag` columns works as `term2gene` — a
 clusterProfiler TERM2GENE frame, a CSV, or a hand-built frame with no KG at all
 (`--scenario custom` in the example script ends with one).
 
+**Your own sets against DE tables — `gene_set_enrichment`.** When the sets
+are yours (hli genes, a regulon, a paper's list, control sets) and the
+foregrounds are the significant genes of DE tables, use the tool instead of the
+hand-built route above:
+`gene_set_enrichment(organism="MED4", experiment_ids=[...], gene_sets={"hli": [...], "photosystem_II": [...]})`
+runs the `pathway_enrichment` body (same DE inputs, `background="auto"`,
+Fisher test, rows, envelope and warnings) with each set as one term:
+`term_id` = `term_name` = the set name. It defaults to
+`p_adjust_across="tables"`, because BH over two or three sets per table is
+nearly no correction. Tags not in the organism are reported per set in
+`not_found_genes`; a set left empty lands in `empty_gene_sets` and is not
+tested. The result is an `EnrichmentResult` with `kind="gene_set"` and
+`ontology` / `level` set to `None`; every accessor works. Use `fisher_ora`
+directly when the foregrounds are not DE tables (clusters, ortholog groups,
+any list).
+
 **Accessors on a bare `fisher_ora` result.** `explain`, `overlap_genes`,
 `background_genes`, `to_compare_cluster_frame`, `cluster_context`,
 `why_skipped` and `missing_terms` all work. `generate_summary()` and
@@ -275,7 +296,7 @@ term2gene = to_dataframe(genes_by_ontology(
 or `pathway_enrichment(..., ontology="brite", tree="transporters", level=1)`.
 
 **InterPro** has 8 entry types that size very differently at the same level;
-`interpro_type=` is **required** on both enrichment tools for
+`interpro_type=` is **required** on both ontology enrichment tools for
 `ontology="interpro"` (raises otherwise). See section 11 and
 `docs://analysis/annotation_evidence`.
 
@@ -318,14 +339,19 @@ the process that produced the gene set? It matters more than the ontology.
 
 | Mode | When | How |
 |---|---|---|
-| `table_scope` (DE default) | Gene sets came from a DE table. Each experiment quantifies a subset of the genome (`distinct_gene_count` on `list_experiments`); unquantified genes cannot be DE and would inflate `N`. | `de_enrichment_inputs` sets it per gene set; `pathway_enrichment(background="table_scope")`. |
+| `auto` (DE default) | Gene sets came from DE tables. Per table: a full table (`table_scope` = `all_detected_genes`) uses the genes it lists at that time point; a table that lists only selected genes (significant-only or filtered) uses the organism's genes. A missing or unknown `table_scope` falls back to the organism, with a warning. Why: a selected table's rows are only its up and down genes, so with that background an up test asks "up vs up + down" — p = 1 on small tables, and most tests fall to the size filter. | `pathway_enrichment` / `gene_set_enrichment` default. Each row's `background_mode` says which was used (`table_scope` or `organism`); the envelope counts them in `by_background_mode`. |
+| `table_scope` | Force the genes each table lists, for every table. For a full table that is the genes the experiment quantified (`distinct_gene_count` on `list_experiments`); unquantified genes cannot be DE and would inflate `N`. For a significant-only or filtered table it is only the genes the table selected — use `auto` instead unless you mean that. | `de_enrichment_inputs` sets it per gene set; `pathway_enrichment(background="table_scope")`. |
 | `cluster_union` (cluster default) | Gene sets are clusters of one analysis; the universe is what was clustered. | `cluster_enrichment_inputs`; `cluster_enrichment(background="cluster_union")`. |
-| `organism` | Genome-wide partitions: ortholog groups, sequence features, curated lists. | `background="organism"` on either wrapper, or the `run_cypher` one-liner in section 6 for the primitives. |
-| `annotated` | The ontology covers only part of the genome and unannotated genes should not count as "drawn but not in any term". | `background="annotated"` on either wrapper. |
-| explicit list | You know the candidate pool. | `background=[...]` on either wrapper (shared across sets), or a per-set dict on `EnrichmentInputs`. |
+| `organism` | Genome-wide partitions: ortholog groups, sequence features, curated lists. | `background="organism"` on any wrapper, or the `run_cypher` one-liner in section 6 for the primitives. |
+| `annotated` | The ontology covers only part of the genome and unannotated genes should not count as "drawn but not in any term". | `background="annotated"` on `pathway_enrichment` / `cluster_enrichment` (not on `gene_set_enrichment`, which has no ontology). |
+| explicit list | You know the candidate pool. | `background=[...]` on any wrapper (shared across sets), or a per-set dict on `EnrichmentInputs`. |
 
 Backgrounds are per gene set, so `N` differs between sets and
 `fold_enrichment` is not comparable across experiments. That is intended.
+Every wrapper row carries `background_mode`, the background actually used for
+its test (`table_scope` / `organism` / `annotated` / `explicit` on the DE
+wrappers, `cluster_union` in place of `table_scope` on `cluster_enrichment`);
+`result.params["background_mode"]` echoes the requested value (e.g. `auto`).
 
 **`annotated` — correcting for annotation coverage.** Under `table_scope` or
 `organism`, a gene with no edge in the ontology still counts in `N` and
@@ -339,11 +365,28 @@ rules as TERM2GENE: the same trust filters, `tree`, `interpro_type`,
 every term at that level, even when `term_ids` narrows the tested terms; with
 `term_ids` alone it is the union of their genes — every tested term then
 covers most of the universe, so the run warns; pass `level`. The annotated
-set is intersected with each gene set's default universe (`table_scope` on
+set is intersected with each gene set's default universe (`auto` on
 `pathway_enrichment`, `cluster_union` on `cluster_enrichment`), so it means
-"annotated and quantified" / "annotated and clustered". Gene-set genes
+"annotated and in the auto background" / "annotated and clustered". Gene-set genes
 outside the universe drop out of `n`. Before this mode existed the workaround
 was an explicit `background=` list.
+
+**BH scope — `p_adjust_across`.** Each wrapper takes `p_adjust_across`, which
+sets what one Benjamini-Hochberg correction runs over:
+
+- `"terms"` — all terms (or sets) tested against one foreground: one DE table
+  × time point × direction, or one cluster. The default on
+  `pathway_enrichment` and `cluster_enrichment`.
+- `"tables"` (DE wrappers) / `"clusters"` (`cluster_enrichment`) — one term's
+  tests across every foreground of the call, over the (foreground, term)
+  pairs that passed the size filter. The default on `gene_set_enrichment`,
+  where two or three sets per table make `"terms"` nearly no correction.
+
+Under `"tables"` the family is the tables and time points of this call, so
+adding or dropping experiments changes `p_adjust`. The primitive spells it
+`fisher_ora(..., p_adjust_across="terms" | "foregrounds")`; the wrappers map
+their value onto it and echo their own in `result.params["p_adjust_across"]`
+and `explain()`.
 
 ---
 
@@ -377,7 +420,7 @@ records the setting; for locked baselines run with `False` and post-filter.
 
 ## 11. Trust filters
 
-Both enrichment tools accept the annotation-trust filters from
+Both ontology enrichment tools accept the annotation-trust filters from
 `docs://analysis/annotation_evidence`: `sources`, `evidence`, `max_tier`,
 `min_evidence_score` (the only numeric cutoff; not on TCDB), `call_class`
 (MEROPS), `tcdb_call` (TCDB) and `interpro_type` (InterPro; required there). They are `None` by default — no
@@ -418,10 +461,11 @@ folds `nonpeptidase_homolog` genes into every gene set.
 - **Catch-all terms.** Cyanorak `R.2` "Conserved hypothetical proteins" and
   `D.1` "Adaptation / acclimation" enrich in many treatments because they are
   large; `fold_enrichment` penalises large `M` better than `p_adjust` does.
-- **FDR is per gene set.** BH controls the false-discovery rate within one
-  experiment × timepoint × direction. The same term significant across many
-  experiments (`by_experiment`) is replication, not a correction artefact; for
-  a run-wide correction collect `pvalue` and apply BH yourself.
+- **FDR is per gene set by default.** Under `p_adjust_across="terms"` BH
+  controls the false-discovery rate within one experiment × timepoint ×
+  direction. The same term significant across many experiments
+  (`by_experiment`) is replication, not a correction artefact; to correct each
+  term across the call's tables pass `p_adjust_across="tables"` (section 9).
 - **Timepoints do not align across experiments** (`T0` ≠ `T0`), so there is no
   `by_timepoint` rollup. Group by `treatment_type`, or use
   `differential_expression_by_ortholog` for cross-organism comparison.
@@ -447,7 +491,7 @@ folds `nonpeptidase_homolog` genes into every gene set.
 - **`limit`.** `genes_by_ontology` defaults to a paged response; pass
   `limit=None` for a complete TERM2GENE frame.
 - **Null timepoints become the gene set `"NA"`** (`"<exp>|NA|up"`), not dropped.
-- **`clusters_skipped` shapes differ.** Pathway kind: `{cluster, reason}` with
+- **`clusters_skipped` shapes differ.** Pathway and gene-set kinds: `{cluster, reason}` with
   `empty_background` / `empty_gene_set` / `no_pathways_in_size_range`. Cluster
   kind: `{cluster_id, cluster_name, member_count, reason}` with
   `below min_cluster_size (n)` / `above max_cluster_size (n)`. `result.why_skipped(name)`
@@ -461,12 +505,12 @@ folds `nonpeptidase_homolog` genes into every gene set.
 
 | Difference | This implementation | clusterProfiler |
 |---|---|---|
-| Background | Per gene set (`table_scope` / `cluster_union` / organism / explicit) | One user-supplied universe |
+| Background | Per gene set (`auto` / `table_scope` / `cluster_union` / organism / explicit) | One user-supplied universe |
 | Ontology selection | `ontology_landscape` coverage ranking | Manual |
 | DAG-level honesty | `level_is_best_effort` on GO terms | Levels used as-is |
 | `min_gene_set_size` default | 5 (≈2k-gene genomes) | 10 |
 | q-value | Not computed — BH only | Optional Storey q |
-| BH scope | Per gene set | Per cluster in compareCluster |
+| BH scope | Per gene set, or per term across gene sets (`p_adjust_across`) | Per cluster in compareCluster |
 
 `gene_ratio`, `bg_ratio`, `rich_factor`, `fold_enrichment`, `count`, `bg_count`
 are clusterProfiler-compatible; `cluster` ↔ `Cluster`, `term_id` / `term_name`
@@ -501,9 +545,10 @@ are clusterProfiler-compatible; `cluster` ↔ `Cluster`, `term_id` / `term_name`
 | `bg_ratio`, `bg_ratio_numeric` | `BgRatio` | `"M/N"`, `M/N` |
 | `rich_factor` | `RichFactor` | `k/M` |
 | `fold_enrichment` | `FoldEnrichment` | `(k/n)/(M/N)` |
-| `pvalue`, `p_adjust` | `pvalue`, `p.adjust` | Fisher p; BH within the gene set |
-| `signed_score` | — | Pathway kind only: `sign × −log10(p_adjust)` |
-| `experiment_id`, `name`, `timepoint`, `timepoint_hours`, `timepoint_order`, `direction`, `omics_type`, `table_scope`, `treatment_type`, `background_factors`, `is_time_course`, `growth_phase` | — | Pathway kind: `cluster_metadata` merged per row |
+| `pvalue`, `p_adjust` | `pvalue`, `p.adjust` | Fisher p; BH within the gene set, or across gene sets per term (`p_adjust_across`) |
+| `signed_score` | — | Pathway and gene-set kinds only: `sign × −log10(p_adjust)` |
+| `background_mode` | — | All wrapper kinds: the background used for this test (section 9) |
+| `experiment_id`, `name`, `timepoint`, `timepoint_hours`, `timepoint_order`, `direction`, `omics_type`, `table_scope`, `treatment_type`, `background_factors`, `is_time_course`, `growth_phase` | — | Pathway and gene-set kinds: `cluster_metadata` merged per row |
 | `cluster_id`, `cluster_name`, `member_count`, `cluster_functional_description`, ... | — | Cluster kind: `cluster_metadata` merged per row |
 
 Edge-level trust columns (`evidence`, `sources`, ...) are deliberately **not**
@@ -511,16 +556,19 @@ passed through — they describe one gene's annotation, not the term.
 
 ### `generate_summary()` / `to_envelope()` keys
 
-Both kinds: `organism_name`, `ontology`, `level`, `total_matching` (rows pageable
+All kinds: `organism_name`, `ontology`, `level`, `total_matching` (rows pageable
 under the active `include_nonsignificant` filter — see below), `n_significant`
 (`p_adjust < pvalue_cutoff`, always the full tested-set count), `not_found`,
 `not_matched`, `term_validation` (`{not_found, wrong_ontology, wrong_level,
 filtered_out, resolved_aliases}` for `term_ids` — `resolved_aliases` is a
 passthrough of `genes_by_ontology`'s bare-term-ID coercion, `{input:
 [canonical]}`, empty when none of your `term_ids` were bare), `clusters_skipped`,
-`warnings` (= `result.warnings`), `enrichment_params` (= `result.params`).
+`warnings` (= `result.warnings`), `enrichment_params` (= `result.params`),
+`by_background_mode` (tests per background used). The gene-set kind has no
+`term_validation` (and no trust block, below) and adds `not_found_genes`
+(`{set_name: [locus_tags]}`) and `empty_gene_sets`.
 
-Pathway kind adds `no_expression`, `not_found_experiments`, `by_experiment[]` (`n_tests`, `n_significant`,
+Pathway and gene-set kinds add `no_expression`, `not_found_experiments`, `by_experiment[]` (`n_tests`, `n_significant`,
 `n_clusters` + experiment metadata, sorted desc by `n_significant`), `by_direction[]`,
 `by_omics_type[]`, `cluster_summary` (`n_clusters`, min/median/max of `n_tests`,
 `n_significant`, `universe_size`), `top_clusters_by_min_padj[]` (5),
@@ -562,7 +610,7 @@ itself, and every other `generate_summary()` aggregate (`by_experiment`,
 `by_cluster`, `clusters_skipped`, `cluster_summary`, ...), are unaffected by
 the flag and always reflect the full tested set — the all-tested count is
 still recoverable there even when `total_matching` has been narrowed (e.g.
-summing `by_experiment[].n_tests` for pathway kind). A cluster with zero
+summing `by_experiment[].n_tests` for the pathway and gene-set kinds). A cluster with zero
 significant rows under the default contributes no rows to `results`, but
 still appears in `by_experiment` / `by_cluster` with
 `n_significant`/`significant_terms == 0` — it is not the same as
@@ -575,8 +623,9 @@ tests at all).
 `min_gene_set_size`, `max_gene_set_size`, `pvalue_cutoff`,
 `include_nonsignificant`, `background_mode`,
 `n_clusters_input`, `n_clusters_tested`, `n_clusters_skipped`,
-`term2gene_row_count`, `n_unique_terms`, `multitest_method` (`fdr_bh`), plus the
-trust block; pathway kind also `experiment_ids`, `direction`, `significant_only`,
+`term2gene_row_count`, `n_unique_terms`, `multitest_method` (`fdr_bh`),
+`p_adjust_across`, plus the trust block; pathway and gene-set kinds also
+`experiment_ids`, `direction`, `significant_only`,
 `timepoint_filter`, `growth_phases`; cluster kind `analysis_id`,
 `min_cluster_size`, `max_cluster_size`. Save it with the frame — it is the
 reproducibility record.
@@ -584,7 +633,7 @@ reproducibility record.
 ### `EnrichmentResult` attributes and accessors
 
 `results` (DataFrame), `inputs` (`EnrichmentInputs`), `term2gene`, `params`,
-`kind` (`"pathway"` / `"cluster"`), `clusters_skipped`, `term_validation`.
+`kind` (`"pathway"` / `"cluster"` / `"gene_set"`), `clusters_skipped`, `term_validation`.
 
 - `explain(cluster, term_id) -> EnrichmentExplanation` — narrative + Fisher
   numbers + gene refs; `_repr_markdown_()` renders in Jupyter.

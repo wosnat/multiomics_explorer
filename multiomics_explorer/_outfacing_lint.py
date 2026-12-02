@@ -69,6 +69,11 @@ LINT_PATTERN = re.compile(
     # bare TCID. Source violation: the GbmTopTcdbFamily / MbgTopTcdbFamily
     # tcdb_family_name descriptions ("falls back to the `tcdb_id` value").
     r"|\bfalls? back to (?:the )?`?tcdb_id\b"
+    # More release-note framing. Source violations: the pathway_enrichment
+    # background mistake ("the old default") and the enrichment analysis doc's
+    # gene_set_enrichment paragraph ("no longer needed").
+    r"|\bthe old default\b"
+    r"|\bno longer (?:needed|required)\b"
 )
 
 # Path-scoped stale-language patterns: keyed by file name, applied only to

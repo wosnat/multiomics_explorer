@@ -843,3 +843,113 @@ class TestDeEnrichmentInputsNullPadj:
         found = [c for c, m in out.gene_stats.items() if "g1" in m]
         assert found
         assert out.gene_stats[found[0]]["g1"].padj == pytest.approx(0.002)
+
+
+# ---------------------------------------------------------------------------
+# gene_set_enrichment spec § B — fisher_ora(p_adjust_across=...).
+# 'terms' (default, today): BH across terms within each foreground.
+# 'foregrounds': BH across foregrounds for each term, over the
+# (foreground, term) pairs that passed the size filter.
+# ---------------------------------------------------------------------------
+
+
+class TestFisherOraPAdjustAcross:
+    _BG = [f"g{i}" for i in range(1, 21)]
+
+    @staticmethod
+    def _t2g():
+        rows = [{"term_id": "A", "term_name": "Term A", "locus_tag": f"g{i}"}
+                for i in range(1, 6)]
+        rows += [{"term_id": "B", "term_name": "Term B", "locus_tag": f"g{i}"}
+                 for i in range(6, 13)]
+        return pd.DataFrame(rows)
+
+    def _inputs(self):
+        from multiomics_explorer import EnrichmentInputs
+        gene_sets = {
+            "f1": ["g1", "g2", "g3", "g6"],
+            "f2": ["g1", "g6", "g7", "g8", "g13"],
+            "f3": ["g2", "g14", "g15"],
+        }
+        return EnrichmentInputs(
+            organism_name="test",
+            gene_sets=gene_sets,
+            background={c: list(self._BG) for c in gene_sets},
+            cluster_metadata={c: {} for c in gene_sets},
+        )
+
+    def _run(self, **kw):
+        from multiomics_explorer import fisher_ora
+        return fisher_ora(self._inputs(), self._t2g(),
+                          min_gene_set_size=0, **kw).results
+
+    def test_default_is_terms_and_unchanged(self):
+        default = self._run()
+        explicit = self._run(p_adjust_across="terms")
+        pd.testing.assert_frame_equal(
+            default.reset_index(drop=True), explicit.reset_index(drop=True))
+
+    def test_terms_is_bh_within_each_foreground(self):
+        import statsmodels.stats.multitest as mt
+        df = self._run(p_adjust_across="terms")
+        for cluster, sub in df.groupby("cluster"):
+            expected = mt.multipletests(list(sub["pvalue"]), method="fdr_bh")[1]
+            assert list(sub["p_adjust"]) == pytest.approx(list(expected))
+
+    def test_foregrounds_is_bh_per_term_across_foregrounds(self):
+        import statsmodels.stats.multitest as mt
+        df = self._run(p_adjust_across="foregrounds")
+        # 2 terms x 3 foregrounds, every pair passes the size filter.
+        assert len(df) == 6
+        assert set(df["term_id"]) == {"A", "B"}
+        assert set(df["cluster"]) == {"f1", "f2", "f3"}
+        for term_id, sub in df.groupby("term_id"):
+            assert len(sub) == 3
+            expected = mt.multipletests(list(sub["pvalue"]), method="fdr_bh")[1]
+            assert list(sub["p_adjust"]) == pytest.approx(list(expected)), term_id
+
+    def test_foregrounds_keeps_raw_pvalues(self):
+        terms = self._run(p_adjust_across="terms")
+        fg = self._run(p_adjust_across="foregrounds")
+        key = ["cluster", "term_id"]
+        a = terms.sort_values(key).reset_index(drop=True)
+        b = fg.sort_values(key).reset_index(drop=True)
+        assert list(a["pvalue"]) == pytest.approx(list(b["pvalue"]))
+
+    def test_foregrounds_differs_from_terms_on_toy_grid(self):
+        """Sanity: the toy grid separates the two families."""
+        key = ["cluster", "term_id"]
+        a = self._run(p_adjust_across="terms").sort_values(key)
+        b = self._run(p_adjust_across="foregrounds").sort_values(key)
+        assert list(a["p_adjust"]) != pytest.approx(list(b["p_adjust"]))
+
+    def test_foregrounds_sorted_after_correction(self):
+        df = self._run(p_adjust_across="foregrounds").reset_index(drop=True)
+        expected = df.sort_values(
+            ["p_adjust", "cluster", "term_id"]).reset_index(drop=True)
+        pd.testing.assert_frame_equal(df, expected)
+
+    def test_foregrounds_only_over_pairs_passing_size_filter(self):
+        """A term dropped by the size filter in one foreground is not part
+        of that term's family there."""
+        import statsmodels.stats.multitest as mt
+        from multiomics_explorer import EnrichmentInputs, fisher_ora
+        gene_sets = {"f1": ["g1", "g2"], "f2": ["g1", "g6"], "f3": ["g2", "g7"]}
+        bg = {c: list(self._BG) for c in gene_sets}
+        # f3's background keeps only 2 members of A -> A dropped at min 3.
+        bg["f3"] = ["g1", "g2"] + [f"g{i}" for i in range(6, 21)]
+        inputs = EnrichmentInputs(
+            organism_name="test", gene_sets=gene_sets, background=bg,
+            cluster_metadata={c: {} for c in gene_sets},
+        )
+        df = fisher_ora(inputs, self._t2g(), min_gene_set_size=3,
+                        p_adjust_across="foregrounds").results
+        a = df[df["term_id"] == "A"]
+        assert set(a["cluster"]) == {"f1", "f2"}
+        expected = mt.multipletests(list(a["pvalue"]), method="fdr_bh")[1]
+        assert list(a["p_adjust"]) == pytest.approx(list(expected))
+
+    @pytest.mark.parametrize("bad", ["tables", "clusters", "all", ""])
+    def test_invalid_value_raises(self, bad):
+        with pytest.raises(ValueError, match="p_adjust_across"):
+            self._run(p_adjust_across=bad)

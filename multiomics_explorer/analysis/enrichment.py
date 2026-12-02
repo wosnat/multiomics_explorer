@@ -79,8 +79,11 @@ class EnrichmentInputs(BaseModel):
         description=(
             "Diagnostic strings, threaded into the envelope by "
             "generate_summary(). de_enrichment_inputs leaves it []; "
-            "both enrichment wrappers append the background='annotated' "
-            "term_ids-without-level note. cluster_enrichment_inputs populates it "
+            "the ontology enrichment wrappers append the background='annotated' "
+            "term_ids-without-level note; the DE wrappers append a note naming "
+            "experiments whose table_scope is missing or unknown under "
+            "background='auto', and gene_set_enrichment one naming gene sets "
+            "with no gene in the organism. cluster_enrichment_inputs populates it "
             "with, e.g., an analysis that exists but yields zero "
             "cluster->gene rows for the requested organism — a normal "
             "empty result, not the `not_found` raise (llm-review 2b.3 "
@@ -199,18 +202,30 @@ class EnrichmentExplanation(BaseModel):
     cluster: str = Field(description="Cluster identifier from EnrichmentInputs.gene_sets.")
     term_id: str = Field(description="Ontology term identifier (e.g. 'GO:0006810').")
     term_name: str = Field(description="Human-readable term name (e.g. 'transport').")
-    cluster_kind: Literal["pathway", "cluster"] = Field(
+    cluster_kind: Literal["pathway", "cluster", "gene_set"] = Field(
         description=(
             "Which enrichment path produced this result — dispatches the narrative "
-            "wording. 'pathway' = DE-driven; 'cluster' = clustering-analysis-driven."
+            "wording. 'pathway' = DE-driven, ontology terms; 'gene_set' = "
+            "DE-driven, caller-supplied gene sets; 'cluster' = "
+            "clustering-analysis-driven."
         ),
     )
     cluster_metadata: dict = Field(
         description=(
-            "Cluster-specific context. For pathway kind: experiment_id, timepoint, "
-            "direction, omics_type, table_scope, treatment_type, background_factors. "
+            "Cluster-specific context. For pathway and gene-set kinds: "
+            "experiment_id, timepoint, direction, omics_type, table_scope, "
+            "treatment_type, background_factors, background_mode. "
             "For cluster kind: analysis_id, analysis_name, cluster_type, treatment, "
-            "experimental_context."
+            "experimental_context, background_mode."
+        ),
+    )
+    p_adjust_across: Literal["terms", "tables", "clusters", "foregrounds"] = Field(
+        default="terms",
+        description=(
+            "The Benjamini-Hochberg family behind p_adjust. 'terms' = all "
+            "terms tested against this cluster; 'tables' / 'clusters' / "
+            "'foregrounds' = this term's tests across every DE table x time "
+            "point x direction / cluster / foreground of the call."
         ),
     )
 
@@ -225,7 +240,13 @@ class EnrichmentExplanation(BaseModel):
         description="k / M — fraction of the term's background that landed in foreground."
     )
     pvalue: float = Field(description="Fisher's exact test one-sided p-value (greater).")
-    p_adjust: float = Field(description="BH-adjusted p-value within this cluster's tests.")
+    p_adjust: float = Field(
+        description=(
+            "BH-adjusted p-value over the family named by p_adjust_across "
+            "(the terms of this cluster, or this term across the call's "
+            "tables / clusters)."
+        ),
+    )
 
     rank_in_cluster: int = Field(
         description=(
@@ -262,7 +283,7 @@ class EnrichmentExplanation(BaseModel):
             return g.locus_tag
 
         md = self.cluster_metadata or {}
-        if self.cluster_kind == "pathway":
+        if self.cluster_kind in ("pathway", "gene_set"):
             parts = []
             if md.get("experiment_id"):
                 parts.append(f"experiment {md['experiment_id']}")
@@ -287,14 +308,27 @@ class EnrichmentExplanation(BaseModel):
         if remainder:
             overlap_str += f", ... (+{remainder} more)"
 
+        family = _P_ADJUST_FAMILY_TEXT.get(
+            self.p_adjust_across, _P_ADJUST_FAMILY_TEXT["terms"])
         return (
             f"**{self.term_id}** ({self.term_name}) is enriched in `{self.cluster}`{context}. "
             f"{self.count} of {self.n_foreground} foreground genes hit this term; "
             f"{self.bg_count} of {self.n_background} background genes carry it "
-            f"(fold {self.fold_enrichment:.2f}, p.adjust {self.p_adjust:.2e}, "
+            f"(fold {self.fold_enrichment:.2f}, p.adjust {self.p_adjust:.2e} "
+            f"{family}, "
             f"rank {self.rank_in_cluster} of {self.n_terms_in_cluster}). "
             f"Overlap: {overlap_str}."
         )
+
+
+_P_ADJUST_FAMILY_TEXT = {
+    "terms": "(BH across the terms tested here)",
+    "tables": "(BH across this term's tests over every table, time point "
+              "and direction of the call)",
+    "clusters": "(BH across this term's tests over every cluster of the call)",
+    "foregrounds": "(BH across this term's tests over every foreground of "
+                   "the call)",
+}
 
 
 _REQUIRED_TERM2GENE_COLS = ("term_id", "term_name", "locus_tag")
@@ -306,6 +340,7 @@ def fisher_ora(
     *,
     min_gene_set_size: int = 5,
     max_gene_set_size: int | None = 500,
+    p_adjust_across: str = "terms",
 ) -> "EnrichmentResult":
     """Run Fisher-exact ORA and return an EnrichmentResult.
 
@@ -329,11 +364,19 @@ def fisher_ora(
     max_gene_set_size : int or None, default 500
         Per-cluster M filter: drop pairs where M exceeds this. ``None``
         disables the upper bound.
+    p_adjust_across : {'terms', 'foregrounds'}, default 'terms'
+        The Benjamini-Hochberg family. ``'terms'``: all terms tested
+        against one foreground (cluster). ``'foregrounds'``: one term's
+        tests across every foreground of the call, over the (foreground,
+        term) pairs that passed the size filter — so adding foregrounds
+        changes ``p_adjust``. Rows are sorted after the correction.
 
     Returns
     -------
     EnrichmentResult
         Holds the Fisher DataFrame plus inputs and term2gene for accessor use.
+        ``result.params`` holds ``p_adjust_across`` and
+        ``multitest_method='fdr_bh'``.
 
     Raises
     ------
@@ -341,6 +384,8 @@ def fisher_ora(
         If ``term2gene`` is missing any of the required columns.
     ValueError
         If ``max_gene_set_size`` is set and less than ``min_gene_set_size``.
+    ValueError
+        If ``p_adjust_across`` is not ``'terms'`` or ``'foregrounds'``.
 
     Examples
     --------
@@ -375,12 +420,18 @@ def fisher_ora(
             f"max_gene_set_size ({max_gene_set_size}) must be >= "
             f"min_gene_set_size ({min_gene_set_size})."
         )
+    if p_adjust_across not in _P_ADJUST_ACROSS_VALUES:
+        raise ValueError(
+            f"p_adjust_across must be one of {list(_P_ADJUST_ACROSS_VALUES)}; "
+            f"got {p_adjust_across!r}."
+        )
     df = _fisher_ora_impl(
         gene_sets=inputs.gene_sets,
         background=inputs.background,
         term2gene=term2gene,
         min_gene_set_size=min_gene_set_size,
         max_gene_set_size=max_gene_set_size,
+        p_adjust_across=p_adjust_across,
     )
     return EnrichmentResult(
         kind="pathway",
@@ -390,10 +441,18 @@ def fisher_ora(
         results=df,
         inputs=inputs,
         term2gene=term2gene,
+        params={"p_adjust_across": p_adjust_across,
+                "multitest_method": "fdr_bh"},
     )
 
 
-def _fisher_ora_impl(gene_sets, background, term2gene, min_gene_set_size, max_gene_set_size):
+_P_ADJUST_ACROSS_VALUES = ("terms", "foregrounds")
+
+
+def _fisher_ora_impl(
+    gene_sets, background, term2gene, min_gene_set_size, max_gene_set_size,
+    p_adjust_across="terms",
+):
     # Build fast lookups: term_id -> frozenset(members), and name/passthrough maps.
     term_members: dict[str, frozenset] = (
         term2gene.groupby("term_id")["locus_tag"].apply(frozenset).to_dict()
@@ -428,7 +487,6 @@ def _fisher_ora_impl(gene_sets, background, term2gene, min_gene_set_size, max_ge
         n = len(gene_set & bg)
         if n == 0 or N == 0:
             continue
-        cluster_rows: list[dict] = []
         for term_id, members in term_members.items():
             pathway_in_bg = members & bg
             M = len(pathway_in_bg)
@@ -460,14 +518,19 @@ def _fisher_ora_impl(gene_sets, background, term2gene, min_gene_set_size, max_ge
                 "bg_count": M,
             }
             row.update(passthrough_by_term.get(term_id, {}))
-            cluster_rows.append(row)
-        if not cluster_rows:
-            continue
-        pvals = [r["pvalue"] for r in cluster_rows]
-        padj = _multitest.multipletests(pvals, method="fdr_bh")[1]
-        for r, pa in zip(cluster_rows, padj):
+            rows.append(row)
+
+    # BH family: 'terms' = per foreground (cluster); 'foregrounds' = per
+    # term across foregrounds. Only pairs that passed the size filter count.
+    family_key = "cluster" if p_adjust_across == "terms" else "term_id"
+    families: dict[str, list[dict]] = {}
+    for r in rows:
+        families.setdefault(r[family_key], []).append(r)
+    for fam_rows in families.values():
+        padj = _multitest.multipletests(
+            [r["pvalue"] for r in fam_rows], method="fdr_bh")[1]
+        for r, pa in zip(fam_rows, padj):
             r["p_adjust"] = float(pa)
-        rows.extend(cluster_rows)
 
     if not rows:
         columns = [
@@ -1221,18 +1284,42 @@ def _envelope_by_term(df, pvalue_cutoff):
     return term_counts.to_dict(orient="records")
 
 
+def _envelope_by_background_mode(df, inputs, pvalue_cutoff):
+    """All kinds: tests (rows) per background mode used, read from
+    ``inputs.cluster_metadata[cluster]["background_mode"]``. ``[]`` when
+    nothing was tested or no cluster records a mode."""
+    if df.empty or "cluster" not in df.columns:
+        return []
+    md = inputs.cluster_metadata or {}
+    modes = df["cluster"].map(
+        lambda c: (md.get(c) or {}).get("background_mode"))
+    work = df.assign(_bg_mode=modes)
+    work = work[work["_bg_mode"].notna()]
+    return [
+        {
+            "background_mode": mode,
+            "n_tests": int(len(sub)),
+            "n_significant": int((sub["p_adjust"] < pvalue_cutoff).sum()),
+        }
+        for mode, sub in work.groupby("_bg_mode", sort=True)
+    ]
+
+
 @dataclass
 class EnrichmentResult:
     """Rich wrapper around Fisher ORA output.
 
-    Returned by ``pathway_enrichment``, ``cluster_enrichment``, and
-    ``fisher_ora``. See ``docs://analysis/enrichment`` for the full
-    accessor reference.
+    Returned by ``pathway_enrichment``, ``gene_set_enrichment``,
+    ``cluster_enrichment``, and ``fisher_ora``. See
+    ``docs://analysis/enrichment`` for the full accessor reference.
 
     Attributes
     ----------
-    kind : Literal["pathway", "cluster"]
-        Tool family this result came from.
+    kind : Literal["pathway", "cluster", "gene_set"]
+        Tool family this result came from. ``"pathway"`` and
+        ``"gene_set"`` are DE-driven and share the DE envelope keys
+        (by_experiment, by_direction, ...); ``"cluster"`` is
+        clustering-analysis-driven.
     organism_name, ontology, level
         Identity of the call.
     results : pd.DataFrame
@@ -1258,10 +1345,18 @@ class EnrichmentResult:
     clusters_skipped : list[dict]
         Per-cluster skip reasons (e.g. zero foreground).
     params : dict
-        ORA parameters echoed for reproducibility.
+        ORA parameters echoed for reproducibility, including
+        ``background_mode`` (the requested background) and
+        ``p_adjust_across`` (the BH family).
+    not_found_genes : dict[str, list[str]]
+        Gene-set kind only: set name -> input locus tags absent from the
+        organism (sets with none missing are omitted).
+    empty_gene_sets : list[str]
+        Gene-set kind only: set names left with no gene in the organism;
+        they are not tested.
     """
 
-    kind: Literal["pathway", "cluster"]
+    kind: Literal["pathway", "cluster", "gene_set"]
     organism_name: str
     ontology: str | None
     level: int | None
@@ -1273,6 +1368,8 @@ class EnrichmentResult:
     term_validation: dict = field(default_factory=dict)
     clusters_skipped: list[dict] = field(default_factory=list)
     params: dict = field(default_factory=dict)
+    not_found_genes: dict = field(default_factory=dict)
+    empty_gene_sets: list = field(default_factory=list)
 
     @property
     def warnings(self) -> list[str]:
@@ -1369,6 +1466,7 @@ class EnrichmentResult:
             n_terms_in_cluster=n_terms,
             overlap_genes=overlap,
             background_genes=background,
+            p_adjust_across=(self.params or {}).get("p_adjust_across", "terms"),
         )
 
     def _build_gene_refs(
@@ -1455,8 +1553,10 @@ class EnrichmentResult:
     def generate_summary(self) -> dict:
         """Aggregate view — no per-row results, no pagination.
 
-        Pathway kind emits by_experiment/by_direction/by_omics_type;
-        cluster kind emits by_cluster/by_term.
+        Pathway and gene-set kinds emit by_experiment/by_direction/
+        by_omics_type; gene-set kind adds not_found_genes and
+        empty_gene_sets; cluster kind emits by_cluster/by_term. Every kind
+        emits by_background_mode (tests per background mode used).
         """
         df = self.results
         pvc = self.params.get("pvalue_cutoff", 0.05)
@@ -1475,9 +1575,15 @@ class EnrichmentResult:
             "term_validation": self.missing_terms(),
             "clusters_skipped": list(self.clusters_skipped),
             "enrichment_params": dict(self.params),
+            "by_background_mode": _envelope_by_background_mode(
+                df, self.inputs, pvc),
         }
 
-        if self.kind == "pathway":
+        if self.kind == "gene_set":
+            base["not_found_genes"] = {
+                k: list(v) for k, v in (self.not_found_genes or {}).items()}
+            base["empty_gene_sets"] = list(self.empty_gene_sets or [])
+        if self.kind in ("pathway", "gene_set"):
             base.update({
                 "no_expression": list(self.inputs.no_expression),
                 "not_found_experiments": list(self.inputs.not_found_experiments),

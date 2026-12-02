@@ -1,6 +1,6 @@
 # Using the Python API
 
-The `multiomics_explorer` package exposes the same 44 tools available
+The `multiomics_explorer` package exposes the same 45 tools available
 via MCP, plus a handful of analysis utilities, as ordinary Python
 functions. Use the package when you need bulk extraction, multi-step
 pipelines, custom plotting, or DataFrame workflows. Use MCP when you
@@ -69,7 +69,7 @@ level.
 
 ```python
 from multiomics_explorer import (
-    # 44 API functions — same names as the MCP tools.
+    # 45 API functions — same names as the MCP tools.
     list_metabolites, gene_overview,
     differential_expression_by_gene, pathway_enrichment,
     discussed_by_publication,  # paper → discussed genes + KEGG pathways
@@ -89,7 +89,7 @@ from multiomics_explorer import (
 ```
 
 That's the contract. `multiomics_explorer.__all__` lists every public
-name (57 total: 44 API + 9 enrichment + 3 analysis utilities + `GraphConnection`).
+name (58 total: 45 API + 9 enrichment + 3 analysis utilities + `GraphConnection`).
 
 Deeper paths (`multiomics_explorer.api`, `multiomics_explorer.analysis`,
 `multiomics_explorer.analysis.frames`,
@@ -104,10 +104,10 @@ contract is what's stable.
 
 ## Three return shapes
 
-The 44 API functions plus the analysis utilities cluster into three
+The 45 API functions plus the analysis utilities cluster into three
 return types:
 
-### 1. `dict` (default — 42 of 44 API functions)
+### 1. `dict` (default — 42 of 45 API functions)
 
 ```python
 result = list_metabolites(organism_names=["Prochlorococcus MED4"], elements=["N"])
@@ -137,7 +137,7 @@ as a one-element list: `list_experiments(omics_type="RNASEQ")` is
 `omics_type=["RNASEQ"]`. (The MCP tools are stricter — their schemas
 require a JSON array.)
 
-### 2. `EnrichmentResult` (2 API functions — `pathway_enrichment`, `cluster_enrichment` — plus the building block `fisher_ora`)
+### 2. `EnrichmentResult` (3 API functions — `pathway_enrichment`, `gene_set_enrichment`, `cluster_enrichment` — plus the building block `fisher_ora`)
 
 ```python
 result = pathway_enrichment(

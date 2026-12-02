@@ -80,6 +80,7 @@ EXPECTED_TOOLS = [
     "ontology_term_details",
     "kegg_module_completeness",
     "de_table_qc",
+    "gene_set_enrichment",
 ]
 
 
@@ -7842,7 +7843,7 @@ class TestExpectedToolsUnchangedForTcdbCazy:
         # PR 3b — term-side drill-down, legitimate new MCP tool).
         # Bumped 42 → 43 by kegg_module_completeness (KEGG module
         # completeness per organism, legitimate new MCP tool).
-        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45, (  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "tcdb/cazy adds NO new tools (it's a Mode-B ontology surface "
             "refresh); MBG legitimately adds one; "
@@ -8482,7 +8483,7 @@ class TestExpectedToolsUnchangedForPhase1Plumbing:
         # PR 3b — term-side drill-down, legitimate new MCP tool).
         # Bumped 42 → 43 by kegg_module_completeness (KEGG module
         # completeness per organism, legitimate new MCP tool).
-        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45, (  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "Phase 1 plumbing adds no new tools — only field additions; "
             "Phase 5 list_metabolite_assays legitimately adds one; "
@@ -10329,7 +10330,7 @@ class TestExpectedToolsUnchangedForPsortbSignalp:
         # PR 3b — term-side drill-down, legitimate new MCP tool).
         # Bumped 42 → 43 by kegg_module_completeness (KEGG module
         # completeness per organism, legitimate new MCP tool).
-        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45, (  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "psortb/signalp adds NO new tools (Mode-B ontology surface refresh); "
             "kg_release_info legitimately adds one."
@@ -11216,7 +11217,7 @@ class TestExpectedToolsUnchangedForAnnotationTrust:
     PR 3b adds exactly one: `ontology_term_details` (41 → 42)."""
 
     def test_expected_tools_size_is_42(self):
-        assert len(EXPECTED_TOOLS) == 44, (  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45, (  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
             f"EXPECTED_TOOLS unexpectedly has {len(EXPECTED_TOOLS)} entries; "
             "the annotation-trust surface adds exactly one tool "
             "(ontology_term_details, PR 3b)"
@@ -12288,7 +12289,7 @@ class TestSlice4NoNewTool:
     """Slice 4 is Mode B — no new tool; EXPECTED_TOOLS stays at 42."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
 
@@ -12323,7 +12324,7 @@ class TestMetaboliteIdCoercionWrappers:
     `resolved_aliases` + `warnings` and its two ID params document bare IDs."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.parametrize("name", _METABOLITE_ID_TOOLS)
@@ -12377,7 +12378,7 @@ class TestBareTermGroupIdCoercionWrappers:
     """`resolved_aliases: dict[str, list[str]]` on the term/group-ID tools."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.parametrize("name", _TERM_ID_TOOLS + _GROUP_ID_TOOLS)
@@ -12437,7 +12438,7 @@ class TestLocusTagCaseMismatchWarningWrappers:
     the 2b.3 Task 2 brief (append-only; never a second key)."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.parametrize("name", _LOCUS_TAG_WARNING_TOOLS)
@@ -13194,7 +13195,7 @@ class TestListMetabolitesIdentitySurfaceWrapper:
     """§B/§C/§C2 at the MCP boundary."""
 
     def test_expected_tools_unchanged(self, tool_fns):
-        assert len(EXPECTED_TOOLS) == 44  # 43 -> 44: de_table_qc
+        assert len(EXPECTED_TOOLS) == 45  # 44 -> 45: gene_set_enrichment (43 -> 44: de_table_qc)
         assert sorted(tool_fns) == sorted(EXPECTED_TOOLS)
 
     @pytest.mark.asyncio
@@ -17158,3 +17159,316 @@ class TestDeTableQcProvenanceDescriptionsWrapper:
         ret = _qcw_api_return(provenance_descriptions={})
         resp, _ = await _qcw_call(tool_fns, mock_ctx, api_return=ret)
         assert resp.provenance_descriptions == {}
+
+
+# ===========================================================================
+# gene_set_enrichment (new tool) + background='auto' / p_adjust_across /
+# background_mode on pathway_enrichment & cluster_enrichment
+# (docs/tool-specs/gene-set-enrichment.md, FROZEN 2026-12-02) — RED.
+# ===========================================================================
+
+import inspect as _inspect_gse  # noqa: E402
+import typing as _typing_gse  # noqa: E402
+
+_GSE_TOOL = "gene_set_enrichment"
+
+
+def _gse_resp_model(tool_fns, name=_GSE_TOOL):
+    return _typing_gse.get_type_hints(tool_fns[name])["return"]
+
+
+def _gse_row_model(tool_fns, name=_GSE_TOOL):
+    resp = _gse_resp_model(tool_fns, name)
+    return _typing_gse.get_args(resp.model_fields["results"].annotation)[0]
+
+
+def _gse_wrapper_result():
+    """A real kind='gene_set' EnrichmentResult: two DE clusters (one per
+    background mode), one custom set 'hli'. `to_envelope` is wrapped to add
+    the api's gene-set buckets so the wrapper test does not depend on where
+    the api stores them."""
+    import pandas as pd
+    from multiomics_explorer.analysis.enrichment import (
+        EnrichmentInputs, fisher_ora,
+    )
+    t2g = pd.DataFrame([
+        {"term_id": "hli", "term_name": "hli", "locus_tag": g,
+         "gene_name": None, "product": None}
+        for g in ("PMM0001", "PMM0002", "PMM0003")
+    ])
+    md = {}
+    for c, mode, scope in (("e1|T0|up", "table_scope", "all_detected_genes"),
+                           ("e2|T0|up", "organism", "significant_only")):
+        md[c] = {"experiment_id": c.split("|")[0], "experiment_name": c,
+                 "timepoint": "T0", "timepoint_hours": 0.0,
+                 "timepoint_order": 0, "direction": "up",
+                 "omics_type": "RNASEQ", "table_scope": scope,
+                 "treatment_type": ["light"], "background_factors": [],
+                 "is_time_course": False, "growth_phase": None,
+                 "background_mode": mode}
+    inputs = EnrichmentInputs(
+        organism_name="Prochlorococcus MED4",
+        gene_sets={c: ["PMM0001", "PMM0002", "PMM0009"] for c in md},
+        background={c: [f"PMM{i:04d}" for i in range(1, 11)] for c in md},
+        cluster_metadata=md,
+    )
+    result = fisher_ora(inputs, t2g, min_gene_set_size=0)
+    md_df = pd.DataFrame.from_dict(md, orient="index").reset_index().rename(
+        columns={"index": "cluster"})
+    result.results = result.results.merge(md_df, on="cluster", how="left")
+    result.results["signed_score"] = 1.0
+    result.results["is_informative"] = True
+    result.kind = "gene_set"
+    result.ontology = None
+    result.level = None
+    result.params = {"pvalue_cutoff": 0.05, "background_mode": "auto",
+                     "p_adjust_across": "tables",
+                     "multitest_method": "fdr_bh",
+                     "include_nonsignificant": True}
+    real = result.to_envelope
+
+    def _to_envelope(**kw):
+        env = real(**kw)
+        env["not_found_genes"] = {"hli": ["FAKE1"], "ghost": ["FAKE2"]}
+        env["empty_gene_sets"] = ["ghost"]
+        return env
+
+    result.to_envelope = MagicMock(side_effect=_to_envelope)
+    return result
+
+
+async def _gse_call(tool_fns, mock_ctx, result=None, **kwargs):
+    kwargs.setdefault("organism", "MED4")
+    kwargs.setdefault("experiment_ids", ["e1", "e2"])
+    kwargs.setdefault("gene_sets", {"hli": ["PMM0001", "PMM0002", "FAKE1"],
+                                    "ghost": ["FAKE2"]})
+    result = result or _gse_wrapper_result()
+    with patch("multiomics_explorer.mcp_server.tools.api.gene_set_enrichment",
+               return_value=result) as m:
+        resp = await tool_fns[_GSE_TOOL](mock_ctx, **kwargs)
+    return resp, m, result
+
+
+class TestGeneSetEnrichmentWrapper:
+    def test_registered(self, tool_fns):
+        assert _GSE_TOOL in tool_fns
+        assert _GSE_TOOL in EXPECTED_TOOLS
+
+    @pytest.mark.parametrize("param,default", [
+        ("direction", "both"), ("significant_only", True),
+        ("background", "auto"), ("p_adjust_across", "tables"),
+        ("min_gene_set_size", 1), ("max_gene_set_size", None),
+        ("pvalue_cutoff", 0.05), ("include_nonsignificant", False),
+        ("timepoint_filter", None), ("growth_phases", None),
+        ("summary", False), ("limit", 25), ("offset", 0),
+    ])
+    def test_signature_defaults(self, tool_fns, param, default):
+        sig = _inspect_gse.signature(tool_fns[_GSE_TOOL])
+        assert sig.parameters[param].default == default
+
+    @pytest.mark.parametrize("param", ["organism", "experiment_ids", "gene_sets"])
+    def test_required_params(self, tool_fns, param):
+        sig = _inspect_gse.signature(tool_fns[_GSE_TOOL])
+        assert sig.parameters[param].default is _inspect_gse.Parameter.empty
+
+    def test_no_verbose_no_ontology_params(self, tool_fns):
+        params = _inspect_gse.signature(tool_fns[_GSE_TOOL]).parameters
+        for p in ("verbose", "ontology", "level", "term_ids", "tree",
+                  "informative_only", "sources", "evidence", "max_tier",
+                  "min_evidence_score", "interpro_type", "module_type"):
+            assert p not in params, p
+
+    def test_p_adjust_across_literal(self, tool_fns):
+        hint = str(_typing_gse.get_type_hints(
+            tool_fns[_GSE_TOOL], include_extras=True)["p_adjust_across"])
+        assert "tables" in hint and "terms" in hint
+        assert "clusters" not in hint
+
+    def test_response_model_fields(self, tool_fns):
+        resp = _gse_resp_model(tool_fns)
+        for f in ("organism_name", "total_matching", "returned", "truncated",
+                  "offset", "n_significant", "by_experiment", "by_direction",
+                  "by_omics_type", "cluster_summary",
+                  "top_clusters_by_min_padj", "top_pathways_by_padj",
+                  "not_found", "not_matched", "no_expression",
+                  "not_found_experiments", "clusters_skipped", "warnings",
+                  "enrichment_params", "not_found_genes", "empty_gene_sets",
+                  "by_background_mode", "results"):
+            assert f in resp.model_fields, f
+
+    def test_response_drops_ontology_only_keys(self, tool_fns):
+        resp = _gse_resp_model(tool_fns)
+        for f in ("term_validation", "filters_applied", "trust_axes",
+                  "background_filtered", "interpro_type", "module_type"):
+            assert f not in resp.model_fields, f
+
+    def test_row_model_fields(self, tool_fns):
+        row = _gse_row_model(tool_fns)
+        for f in ("cluster", "experiment_id", "timepoint", "direction",
+                  "table_scope", "term_id", "term_name", "gene_ratio",
+                  "bg_ratio", "fold_enrichment", "rich_factor", "pvalue",
+                  "p_adjust", "count", "bg_count", "signed_score",
+                  "background_mode"):
+            assert f in row.model_fields, f
+
+    def test_every_field_has_description(self, tool_fns):
+        resp = _gse_resp_model(tool_fns)
+        for model in (resp, _gse_row_model(tool_fns)):
+            for name, fld in model.model_fields.items():
+                assert fld.description, (model.__name__, name)
+
+    def test_docstring_routes(self, tool_fns):
+        doc = _inspect_gse.getdoc(tool_fns[_GSE_TOOL]) or ""
+        assert "pathway_enrichment" in doc
+        assert "docs://tools/gene_set_enrichment" in doc
+
+    @pytest.mark.asyncio
+    async def test_returns_envelope(self, tool_fns, mock_ctx):
+        resp, _, _ = await _gse_call(tool_fns, mock_ctx)
+        assert resp.organism_name == "Prochlorococcus MED4"
+        assert resp.not_found_genes == {"hli": ["FAKE1"], "ghost": ["FAKE2"]}
+        assert resp.empty_gene_sets == ["ghost"]
+        assert resp.by_background_mode
+        assert resp.enrichment_params["p_adjust_across"] == "tables"
+        assert resp.enrichment_params["background_mode"] == "auto"
+        dumped = resp.model_dump()
+        assert dumped["results"], "expected rows"
+        modes = {r["cluster"]: r["background_mode"] for r in dumped["results"]}
+        assert modes == {"e1|T0|up": "table_scope", "e2|T0|up": "organism"}
+        for r in dumped["results"]:
+            assert r["term_id"] == r["term_name"] == "hli"
+
+    @pytest.mark.asyncio
+    async def test_params_forwarded(self, tool_fns, mock_ctx):
+        sets = {"hli": ["PMM0001"], "ctrl": ["PMM0002", "PMM0003"]}
+        _, m, _ = await _gse_call(
+            tool_fns, mock_ctx, gene_sets=sets, direction="up",
+            significant_only=False, background="organism",
+            p_adjust_across="terms", min_gene_set_size=2,
+            max_gene_set_size=50, pvalue_cutoff=0.01,
+            include_nonsignificant=True, timepoint_filter=["T0"],
+            growth_phases=["exponential"])
+        kw = m.call_args.kwargs
+        assert kw["organism"] == "MED4"
+        assert kw["experiment_ids"] == ["e1", "e2"]
+        assert kw["gene_sets"] == sets
+        assert kw["direction"] == "up"
+        assert kw["significant_only"] is False
+        assert kw["background"] == "organism"
+        assert kw["p_adjust_across"] == "terms"
+        assert kw["min_gene_set_size"] == 2
+        assert kw["max_gene_set_size"] == 50
+        assert kw["pvalue_cutoff"] == 0.01
+        assert kw["include_nonsignificant"] is True
+        assert kw["timepoint_filter"] == ["T0"]
+        assert kw["growth_phases"] == ["exponential"]
+        assert "conn" in kw
+
+    @pytest.mark.asyncio
+    async def test_defaults_forwarded(self, tool_fns, mock_ctx):
+        _, m, result = await _gse_call(tool_fns, mock_ctx)
+        kw = m.call_args.kwargs
+        assert kw["background"] == "auto"
+        assert kw["p_adjust_across"] == "tables"
+        assert kw["include_nonsignificant"] is False
+        env_kw = result.to_envelope.call_args.kwargs
+        assert env_kw["limit"] == 25
+        assert env_kw.get("offset", 0) == 0
+        assert env_kw.get("summary", False) is False
+
+    @pytest.mark.asyncio
+    async def test_summary_and_paging_forwarded(self, tool_fns, mock_ctx):
+        _, _, result = await _gse_call(tool_fns, mock_ctx, summary=True,
+                                       limit=5, offset=2)
+        env_kw = result.to_envelope.call_args.kwargs
+        assert env_kw["summary"] is True
+        assert env_kw["limit"] == 5
+        assert env_kw["offset"] == 2
+
+    @pytest.mark.asyncio
+    async def test_summary_returns_no_rows(self, tool_fns, mock_ctx):
+        resp, _, _ = await _gse_call(tool_fns, mock_ctx, summary=True)
+        assert resp.results == []
+        assert resp.returned == 0
+        assert resp.by_background_mode
+
+    @pytest.mark.asyncio
+    async def test_value_error_to_tool_error(self, tool_fns, mock_ctx):
+        with patch("multiomics_explorer.mcp_server.tools.api.gene_set_enrichment",
+                   side_effect=ValueError("gene_sets must not be empty")):
+            with pytest.raises(ToolError, match="gene_sets must not be empty"):
+                await tool_fns[_GSE_TOOL](
+                    mock_ctx, organism="MED4", experiment_ids=["e1"],
+                    gene_sets={})
+
+
+class TestEnrichmentWrappersBackgroundModeSurface:
+    """pathway_enrichment: background default 'auto', p_adjust_across
+    'terms' | 'tables'; cluster_enrichment: p_adjust_across 'terms' |
+    'clusters'; both: row background_mode + envelope by_background_mode."""
+
+    def test_pathway_background_default_auto(self, tool_fns):
+        sig = _inspect_gse.signature(tool_fns["pathway_enrichment"])
+        assert sig.parameters["background"].default == "auto"
+
+    def test_pathway_p_adjust_across(self, tool_fns):
+        sig = _inspect_gse.signature(tool_fns["pathway_enrichment"])
+        assert sig.parameters["p_adjust_across"].default == "terms"
+        hint = str(_typing_gse.get_type_hints(
+            tool_fns["pathway_enrichment"], include_extras=True)["p_adjust_across"])
+        assert "tables" in hint and "terms" in hint
+        assert "clusters" not in hint
+
+    def test_cluster_p_adjust_across(self, tool_fns):
+        sig = _inspect_gse.signature(tool_fns["cluster_enrichment"])
+        assert sig.parameters["p_adjust_across"].default == "terms"
+        hint = str(_typing_gse.get_type_hints(
+            tool_fns["cluster_enrichment"], include_extras=True)["p_adjust_across"])
+        assert "clusters" in hint and "terms" in hint
+        assert "tables" not in hint
+
+    def test_cluster_background_default_unchanged(self, tool_fns):
+        sig = _inspect_gse.signature(tool_fns["cluster_enrichment"])
+        assert sig.parameters["background"].default == "cluster_union"
+
+    @pytest.mark.parametrize("tool", ["pathway_enrichment", "cluster_enrichment"])
+    def test_row_and_envelope_fields(self, tool_fns, tool):
+        resp = _gse_resp_model(tool_fns, tool)
+        assert "by_background_mode" in resp.model_fields
+        row = _gse_row_model(tool_fns, tool)
+        assert "background_mode" in row.model_fields
+        assert row.model_fields["background_mode"].description
+
+    @pytest.mark.asyncio
+    async def test_pathway_forwards_p_adjust_across_and_auto(
+            self, tool_fns, mock_ctx):
+        result = TestEnrichmentDefaults._bare_result("pathway")
+        captured = {}
+
+        def fake(**kwargs):
+            captured.update(kwargs)
+            return result
+
+        with patch("multiomics_explorer.mcp_server.tools.api.pathway_enrichment",
+                   side_effect=fake):
+            await tool_fns["pathway_enrichment"](
+                mock_ctx, organism="MED4", experiment_ids=["exp1"],
+                ontology="cyanorak_role", level=1, p_adjust_across="tables")
+        assert captured["p_adjust_across"] == "tables"
+        assert captured["background"] == "auto"
+
+    @pytest.mark.asyncio
+    async def test_cluster_forwards_p_adjust_across(self, tool_fns, mock_ctx):
+        result = TestEnrichmentDefaults._bare_result("cluster")
+        captured = {}
+
+        def fake(**kwargs):
+            captured.update(kwargs)
+            return result
+
+        with patch("multiomics_explorer.mcp_server.tools.api.cluster_enrichment",
+                   side_effect=fake):
+            await tool_fns["cluster_enrichment"](
+                mock_ctx, analysis_id="ca:1", organism="MED4",
+                ontology="cyanorak_role", level=1, p_adjust_across="clusters")
+        assert captured["p_adjust_across"] == "clusters"

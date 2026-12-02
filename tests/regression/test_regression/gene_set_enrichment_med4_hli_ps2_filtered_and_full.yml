@@ -1,0 +1,643 @@
+background_filtered: false
+by_background_mode:
+- background_mode: organism
+  n_significant: 1
+  n_tests: 4
+- background_mode: table_scope
+  n_significant: 3
+  n_tests: 8
+by_direction:
+- direction: down
+  n_significant: 3
+  n_tests: 6
+- direction: up
+  n_significant: 1
+  n_tests: 6
+by_experiment:
+- background_factors:
+  - axenic
+  - diel
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  is_time_course: true
+  n_clusters: 4
+  n_significant: 3
+  n_tests: 8
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  table_scope: all_detected_genes
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  is_time_course: false
+  n_clusters: 2
+  n_significant: 1
+  n_tests: 4
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  table_scope: filtered_subset
+  treatment_type:
+  - light
+by_omics_type:
+- n_significant: 1
+  n_tests: 4
+  omics_type: MICROARRAY
+- n_significant: 3
+  n_tests: 8
+  omics_type: RNASEQ
+case_id: gene_set_enrichment_med4_hli_ps2_filtered_and_full
+cluster_summary:
+  n_clusters: 6
+  n_significant_max: 2
+  n_significant_median: 0.5
+  n_significant_min: 0
+  n_tests_max: 2
+  n_tests_median: 2.0
+  n_tests_min: 2
+  universe_size_max: 1973
+  universe_size_median: 1876.0
+  universe_size_min: 1875
+clusters_skipped: []
+empty_gene_sets: []
+enrichment_params:
+  background_mode: auto
+  direction: both
+  experiment_ids:
+  - 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  - 10.64898/2026.04.15.718746_extended_light_med4
+  gene_set_sizes:
+    hli: 22
+    photosystem_II: 5
+  growth_phases: null
+  include_nonsignificant: true
+  max_gene_set_size: null
+  min_gene_set_size: 1
+  multitest_method: fdr_bh
+  n_clusters_input: 6
+  n_clusters_skipped: 0
+  n_clusters_tested: 6
+  n_unique_terms: 2
+  organism: MED4
+  p_adjust_across: tables
+  pvalue_cutoff: 0.05
+  significant_only: true
+  term2gene_row_count: 27
+  timepoint_filter: null
+filters_applied: {}
+interpro_type: null
+level: null
+module_type: null
+n_significant: 4
+no_expression: []
+not_found: []
+not_found_experiments: []
+not_found_genes: {}
+not_matched: []
+offset: 0
+ontology: null
+organism_name: Prochlorococcus MED4
+results:
+- background_factors:
+  - axenic
+  background_mode: organism
+  bg_count: 22
+  bg_ratio: 22/1973
+  bg_ratio_numeric: 0.0112
+  cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|up
+  count: 12
+  direction: up
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  fold_enrichment: 11.0947
+  gene_ratio: 12/97
+  gene_ratio_numeric: 0.1237
+  growth_phase: acute_stress
+  is_time_course: false
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  p_adjust: 0.0
+  pvalue: 0.0
+  rich_factor: 0.5455
+  signed_score: 9.5823
+  table_scope: filtered_subset
+  term_id: hli
+  term_name: hli
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 20
+  bg_ratio: 20/1876
+  bg_ratio_numeric: 0.0107
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|down
+  count: 10
+  direction: down
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 15.129
+  gene_ratio: 10/62
+  gene_ratio_numeric: 0.1613
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 0.0
+  pvalue: 0.0
+  rich_factor: 0.5
+  signed_score: -9.4985
+  table_scope: all_detected_genes
+  term_id: hli
+  term_name: hli
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 20
+  bg_ratio: 20/1875
+  bg_ratio_numeric: 0.0107
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|down
+  count: 12
+  direction: down
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 1.9397
+  gene_ratio: 12/580
+  gene_ratio_numeric: 0.0207
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 0.013
+  pvalue: 0.0065
+  rich_factor: 0.6
+  signed_score: -1.8863
+  table_scope: all_detected_genes
+  term_id: hli
+  term_name: hli
+  timepoint: 16h
+  timepoint_hours: 16.0
+  timepoint_order: 2
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 5
+  bg_ratio: 5/1875
+  bg_ratio_numeric: 0.0027
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|down
+  count: 5
+  direction: down
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 3.2328
+  gene_ratio: 5/580
+  gene_ratio_numeric: 0.0086
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 0.0168
+  pvalue: 0.0028
+  rich_factor: 1.0
+  signed_score: -1.7749
+  table_scope: all_detected_genes
+  term_id: photosystem_II
+  term_name: photosystem_II
+  timepoint: 16h
+  timepoint_hours: 16.0
+  timepoint_order: 2
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  background_mode: organism
+  bg_count: 22
+  bg_ratio: 22/1973
+  bg_ratio_numeric: 0.0112
+  cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|down
+  count: 0
+  direction: down
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  fold_enrichment: 0.0
+  gene_ratio: 0/62
+  gene_ratio_numeric: 0.0
+  growth_phase: acute_stress
+  is_time_course: false
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: 0.0
+  table_scope: filtered_subset
+  term_id: hli
+  term_name: hli
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  background_mode: organism
+  bg_count: 5
+  bg_ratio: 5/1973
+  bg_ratio_numeric: 0.0025
+  cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|down
+  count: 0
+  direction: down
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  fold_enrichment: 0.0
+  gene_ratio: 0/62
+  gene_ratio_numeric: 0.0
+  growth_phase: acute_stress
+  is_time_course: false
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: 0.0
+  table_scope: filtered_subset
+  term_id: photosystem_II
+  term_name: photosystem_II
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  background_mode: organism
+  bg_count: 5
+  bg_ratio: 5/1973
+  bg_ratio_numeric: 0.0025
+  cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|up
+  count: 0
+  direction: up
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  experiment_name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control
+    (MICROARRAY)
+  fold_enrichment: 0.0
+  gene_ratio: 0/97
+  gene_ratio_numeric: 0.0
+  growth_phase: acute_stress
+  is_time_course: false
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: -0.0
+  table_scope: filtered_subset
+  term_id: photosystem_II
+  term_name: photosystem_II
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 5
+  bg_ratio: 5/1876
+  bg_ratio_numeric: 0.0027
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|down
+  count: 0
+  direction: down
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 0.0
+  gene_ratio: 0/62
+  gene_ratio_numeric: 0.0
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: 0.0
+  table_scope: all_detected_genes
+  term_id: photosystem_II
+  term_name: photosystem_II
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 20
+  bg_ratio: 20/1876
+  bg_ratio_numeric: 0.0107
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|up
+  count: 0
+  direction: up
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 0.0
+  gene_ratio: 0/73
+  gene_ratio_numeric: 0.0
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: -0.0
+  table_scope: all_detected_genes
+  term_id: hli
+  term_name: hli
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 5
+  bg_ratio: 5/1876
+  bg_ratio_numeric: 0.0027
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|up
+  count: 0
+  direction: up
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 0.0
+  gene_ratio: 0/73
+  gene_ratio_numeric: 0.0
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: -0.0
+  table_scope: all_detected_genes
+  term_id: photosystem_II
+  term_name: photosystem_II
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 20
+  bg_ratio: 20/1875
+  bg_ratio_numeric: 0.0107
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|up
+  count: 4
+  direction: up
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 0.6477
+  gene_ratio: 4/579
+  gene_ratio_numeric: 0.0069
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 1.0
+  pvalue: 0.9086
+  rich_factor: 0.2
+  signed_score: -0.0
+  table_scope: all_detected_genes
+  term_id: hli
+  term_name: hli
+  timepoint: 16h
+  timepoint_hours: 16.0
+  timepoint_order: 2
+  treatment_type:
+  - light
+- background_factors:
+  - axenic
+  - diel
+  background_mode: table_scope
+  bg_count: 5
+  bg_ratio: 5/1875
+  bg_ratio_numeric: 0.0027
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|up
+  count: 0
+  direction: up
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  experiment_name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  fold_enrichment: 0.0
+  gene_ratio: 0/579
+  gene_ratio_numeric: 0.0
+  growth_phase: diel
+  is_time_course: true
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  p_adjust: 1.0
+  pvalue: 1.0
+  rich_factor: 0.0
+  signed_score: -0.0
+  table_scope: all_detected_genes
+  term_id: photosystem_II
+  term_name: photosystem_II
+  timepoint: 16h
+  timepoint_hours: 16.0
+  timepoint_order: 2
+  treatment_type:
+  - light
+returned: 12
+row_count: 12
+term_validation:
+  filtered_out: []
+  not_found: []
+  resolved_aliases: {}
+  wrong_level: []
+  wrong_ontology: []
+top_clusters_by_min_padj:
+- background_factors:
+  - axenic
+  cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|up
+  direction: up
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  is_time_course: false
+  min_padj: 2.6162058378768497e-10
+  n_significant: 1
+  n_tests: 2
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  table_scope: filtered_subset
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+  universe_size: 1973
+- background_factors:
+  - axenic
+  - diel
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|down
+  direction: down
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  is_time_course: true
+  min_padj: 3.1731910209492426e-10
+  n_significant: 1
+  n_tests: 2
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  table_scope: all_detected_genes
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+  universe_size: 1876
+- background_factors:
+  - axenic
+  - diel
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|down
+  direction: down
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  is_time_course: true
+  min_padj: 0.012992389052512716
+  n_significant: 2
+  n_tests: 2
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  table_scope: all_detected_genes
+  timepoint: 16h
+  timepoint_hours: 16.0
+  timepoint_order: 2
+  treatment_type:
+  - light
+  universe_size: 1875
+- background_factors:
+  - axenic
+  cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|down
+  direction: down
+  experiment_id: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  is_time_course: false
+  min_padj: 1.0
+  n_significant: 0
+  n_tests: 2
+  name: MED4 High white light (55 umol photons m-2 s-1) vs Darkness control (MICROARRAY)
+  omics_type: MICROARRAY
+  table_scope: filtered_subset
+  timepoint: 45 min
+  timepoint_hours: 0.75
+  timepoint_order: 1
+  treatment_type:
+  - light
+  universe_size: 1973
+- background_factors:
+  - axenic
+  - diel
+  cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|up
+  direction: up
+  experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
+  is_time_course: true
+  min_padj: 1.0
+  n_significant: 0
+  n_tests: 2
+  name: MED4 extended light past dusk vs normal dark period (RNA-seq)
+  omics_type: RNASEQ
+  table_scope: all_detected_genes
+  timepoint: 14h
+  timepoint_hours: 14.0
+  timepoint_order: 1
+  treatment_type:
+  - light
+  universe_size: 1876
+top_pathways_by_padj:
+- cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|up
+  p_adjust: 2.6162058378768497e-10
+  signed_score: 9.582328089576627
+  term_id: hli
+  term_name: hli
+- cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|down
+  p_adjust: 3.1731910209492426e-10
+  signed_score: -9.498503783289715
+  term_id: hli
+  term_name: hli
+- cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|down
+  p_adjust: 0.012992389052512716
+  signed_score: -1.8863109831129334
+  term_id: hli
+  term_name: hli
+- cluster: 10.64898/2026.04.15.718746_extended_light_med4|16h|down
+  p_adjust: 0.01679173898253087
+  signed_score: -1.7749043252193413
+  term_id: photosystem_II
+  term_name: photosystem_II
+- cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|down
+  p_adjust: 1.0
+  signed_score: 0.0
+  term_id: hli
+  term_name: hli
+- cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|down
+  p_adjust: 1.0
+  signed_score: 0.0
+  term_id: photosystem_II
+  term_name: photosystem_II
+- cluster: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray|45
+    min|up
+  p_adjust: 1.0
+  signed_score: -0.0
+  term_id: photosystem_II
+  term_name: photosystem_II
+- cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|down
+  p_adjust: 1.0
+  signed_score: 0.0
+  term_id: photosystem_II
+  term_name: photosystem_II
+- cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|up
+  p_adjust: 1.0
+  signed_score: -0.0
+  term_id: hli
+  term_name: hli
+- cluster: 10.64898/2026.04.15.718746_extended_light_med4|14h|up
+  p_adjust: 1.0
+  signed_score: -0.0
+  term_id: photosystem_II
+  term_name: photosystem_II
+total_matching: 12
+truncated: false
+trust_axes: {}
+warnings:
+- '2 experiment(s) in these results carry values the KG changed from the paper: 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.64898/2026.04.15.718746_extended_light_med4
+  (significance_rule_differs_from_paper) — see list_filter_values(filter_type=''fold_change_provenance'')
+  or de_table_qc.'

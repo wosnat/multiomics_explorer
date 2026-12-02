@@ -19682,3 +19682,60 @@ class TestBuildExperimentCaveatsProvenance:
     def test_order_by_experiment_id(self):
         cypher, _ = self._build()
         assert "ORDER BY experiment_id" in _mk_norm(cypher)
+
+
+# ---------------------------------------------------------------------------
+# gene_set_enrichment (docs/tool-specs/gene-set-enrichment.md, KG
+# dependencies): identity of the caller's set members in one organism.
+# Locus tags the builder does not return -> api `not_found_genes`.
+# Imported inside each test so the module imports before the builder exists.
+# ---------------------------------------------------------------------------
+
+
+class TestBuildGeneSetMembers:
+    _TAGS = ["PMM0001", "PMM1375", "FAKE_TAG"]
+    _ORG = "Prochlorococcus MED4"
+
+    def _build(self, **kw):
+        from multiomics_explorer.kg.queries_lib import build_gene_set_members
+        kw.setdefault("locus_tags", list(self._TAGS))
+        kw.setdefault("organism_name", self._ORG)
+        return build_gene_set_members(**kw)
+
+    def test_returns_cypher_and_params(self):
+        cypher, params = self._build()
+        assert isinstance(cypher, str)
+        assert isinstance(params, dict)
+
+    def test_params_carry_both_inputs(self):
+        _, params = self._build()
+        assert params["locus_tags"] == self._TAGS
+        assert params["organism_name"] == self._ORG
+
+    def test_inputs_are_parameters_not_literals(self):
+        cypher, _ = self._build()
+        assert self._ORG not in cypher
+        assert "PMM1375" not in cypher
+        assert "$locus_tags" in cypher
+        assert "$organism_name" in cypher
+
+    def test_matches_gene_in_organism(self):
+        cypher, _ = self._build()
+        assert "MATCH (g:Gene" in cypher
+        assert "organism_name" in cypher
+        assert "g.locus_tag IN $locus_tags" in cypher
+
+    def test_return_columns(self):
+        cypher, _ = self._build()
+        ret = cypher.split("RETURN", 1)[1]
+        for col in ("AS locus_tag", "AS gene_name", "AS product"):
+            assert col in ret, col
+
+    def test_order_by_locus_tag(self):
+        cypher, _ = self._build()
+        assert re.search(r"ORDER BY\s+locus_tag", cypher), cypher
+
+    def test_read_only(self):
+        cypher, _ = self._build()
+        for kw in ("CREATE", "MERGE", "SET ", "DELETE"):
+            assert kw not in cypher.upper().replace("OFFSET", ""), kw
