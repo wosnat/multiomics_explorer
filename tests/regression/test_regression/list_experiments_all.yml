@@ -3419,14 +3419,14 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
-  distinct_gene_count: 3856
+  distinct_gene_count: 3901
   experiment_id: 10.1093/ismeco/ycae131_darkness_darktolerant_coculture_under_1311_mit1002_rnaseq
   experiment_name: MIT1002 Dark-tolerant co-culture under 13:11 diel light:dark cycle
     vs Parental co-culture under 13:11 diel light:dark cycle (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 26992
+  gene_count: 27307
   growth_phases:
   - diel
   is_time_course: time_course
@@ -3436,8 +3436,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Alteromonas macleodii MIT1002
   publication_doi: 10.1093/ismeco/ycae131
-  significant_down_count: 350
-  significant_up_count: 298
+  significant_down_count: 355
+  significant_up_count: 299
   table_scope: all_detected_genes
   table_scope_detail: Table S4 lists all 4,128 MIT1002 genes; 364 are starred (BH
     padj < 0.01) at >= 1 time point
@@ -3476,28 +3476,28 @@ rows:
   - '7'
   time_point_significant_down:
   - '27'
-  - '36'
-  - '39'
-  - '46'
-  - '49'
-  - '60'
+  - '37'
+  - '40'
+  - '47'
+  - '50'
+  - '61'
   - '93'
   time_point_significant_up:
   - '12'
-  - '18'
+  - '19'
   - '20'
   - '39'
   - '54'
   - '64'
   - '91'
   time_point_totals:
-  - '3856'
-  - '3856'
-  - '3856'
-  - '3856'
-  - '3856'
-  - '3856'
-  - '3856'
+  - '3901'
+  - '3901'
+  - '3901'
+  - '3901'
+  - '3901'
+  - '3901'
+  - '3901'
   treatment_type:
   - darkness
 - authors:
@@ -10323,13 +10323,13 @@ rows:
   design_notes: 'HDPE exposure: the paper gives 120 min, while the GEO GSE118155 protocol
     says the HDPE and control cultures were harvested after 180 min; the timepoint
     follows the paper.'
-  distinct_gene_count: 396
+  distinct_gene_count: 401
   experiment_id: 10.1038/s42003-019-0410-x_plastic_hdpe_plastic_leachate_50_mit9312_rnaseq
   experiment_name: MIT9312 HDPE plastic leachate (50% dilution) vs AMP1 media control
     (no leachate) (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 396
+  gene_count: 401
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -10339,8 +10339,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus MIT9312
   publication_doi: 10.1038/s42003-019-0410-x
-  significant_down_count: 196
-  significant_up_count: 200
+  significant_down_count: 197
+  significant_up_count: 204
   table_scope: filtered_subset
   table_scope_detail: Genes significant for HDPE or PVC or both, both in single table
   time_point_count: 1
@@ -10353,11 +10353,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '196'
+  - '197'
   time_point_significant_up:
-  - '200'
+  - '204'
   time_point_totals:
-  - '396'
+  - '401'
   treatment_type:
   - plastic
 - authors:
@@ -10386,13 +10386,13 @@ rows:
     are parallel exponential cultures and the exposure length is part of the treatment.
     The same three control libraries serve as control for the HDPE experiment of this
     strain.'
-  distinct_gene_count: 583
+  distinct_gene_count: 586
   experiment_id: 10.1038/s42003-019-0410-x_plastic_pvc_plastic_leachate_2_mit9312_rnaseq
   experiment_name: MIT9312 PVC plastic leachate (2% dilution) vs AMP1 media control
     (no leachate) (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 583
+  gene_count: 586
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -10402,8 +10402,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus MIT9312
   publication_doi: 10.1038/s42003-019-0410-x
-  significant_down_count: 283
-  significant_up_count: 300
+  significant_down_count: 284
+  significant_up_count: 302
   table_scope: filtered_subset
   table_scope_detail: Genes significant for HDPE or PVC or both, both in single table
   time_point_count: 1
@@ -10416,11 +10416,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '283'
+  - '284'
   time_point_significant_up:
-  - '300'
+  - '302'
   time_point_totals:
-  - '583'
+  - '586'
   treatment_type:
   - plastic
 - authors:
@@ -10571,13 +10571,13 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
-  distinct_gene_count: 72
+  distinct_gene_count: 73
   experiment_id: 10.1073/pnas.2213271120_chitosan_addition_mit9313_rnaseq
   experiment_name: MIT9313 chitosan addition RNA-seq (secondary degrader, partial
     pathway)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 72
+  gene_count: 73
   growth_phases:
   - exponential
   is_time_course: single_time_point
@@ -10588,7 +10588,7 @@ rows:
   organism_name: Prochlorococcus MIT9313
   publication_doi: 10.1073/pnas.2213271120
   significant_down_count: 30
-  significant_up_count: 42
+  significant_up_count: 43
   table_scope: significant_only
   table_scope_detail: ''
   time_point_count: 1
@@ -10603,9 +10603,9 @@ rows:
   time_point_significant_down:
   - '30'
   time_point_significant_up:
-  - '42'
+  - '43'
   time_point_totals:
-  - '72'
+  - '73'
   treatment_type:
   - carbon
 - authors:
@@ -12148,14 +12148,14 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
-  distinct_gene_count: 2015
+  distinct_gene_count: 2031
   experiment_id: 10.1093/ismeco/ycae131_darkness_darktolerant_coculture_under_1311_natl2a_rnaseq
   experiment_name: NATL2A Dark-tolerant co-culture under 13:11 diel light:dark cycle
     vs Parental co-culture under 13:11 diel light:dark cycle (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 14105
+  gene_count: 14217
   growth_phases:
   - diel
   is_time_course: time_course
@@ -12165,8 +12165,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1093/ismeco/ycae131
-  significant_down_count: 4233
-  significant_up_count: 3875
+  significant_down_count: 4251
+  significant_up_count: 3893
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 7
@@ -12203,29 +12203,29 @@ rows:
   - '6'
   - '7'
   time_point_significant_down:
-  - '291'
-  - '446'
-  - '483'
-  - '691'
-  - '746'
-  - '772'
-  - '804'
+  - '292'
+  - '447'
+  - '485'
+  - '693'
+  - '751'
+  - '775'
+  - '808'
   time_point_significant_up:
-  - '263'
-  - '322'
-  - '421'
-  - '662'
-  - '678'
-  - '725'
-  - '804'
+  - '265'
+  - '325'
+  - '424'
+  - '664'
+  - '681'
+  - '726'
+  - '808'
   time_point_totals:
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
   treatment_type:
   - darkness
 - authors:
@@ -12302,13 +12302,13 @@ rows:
   design_notes: 'HDPE exposure: the paper gives 120 min, while the GEO GSE118155 protocol
     says the HDPE and control cultures were harvested after 180 min; the timepoint
     follows the paper.'
-  distinct_gene_count: 131
+  distinct_gene_count: 135
   experiment_id: 10.1038/s42003-019-0410-x_plastic_hdpe_plastic_leachate_50_natl2a_rnaseq
   experiment_name: NATL2A HDPE plastic leachate (50% dilution) vs AMP1 media control
     (no leachate) (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 131
+  gene_count: 135
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -12318,8 +12318,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1038/s42003-019-0410-x
-  significant_down_count: 67
-  significant_up_count: 64
+  significant_down_count: 68
+  significant_up_count: 67
   table_scope: filtered_subset
   table_scope_detail: Genes significant for HDPE or PVC or both, both in single table
   time_point_count: 1
@@ -12332,11 +12332,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '67'
+  - '68'
   time_point_significant_up:
-  - '64'
+  - '67'
   time_point_totals:
-  - '131'
+  - '135'
   treatment_type:
   - plastic
 - authors:
@@ -12365,13 +12365,13 @@ rows:
     are parallel exponential cultures and the exposure length is part of the treatment.
     The same three control libraries serve as control for the HDPE experiment of this
     strain.'
-  distinct_gene_count: 64
+  distinct_gene_count: 65
   experiment_id: 10.1038/s42003-019-0410-x_plastic_pvc_plastic_leachate_2_natl2a_rnaseq
   experiment_name: NATL2A PVC plastic leachate (2% dilution) vs AMP1 media control
     (no leachate) (RNASEQ)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 64
+  gene_count: 65
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -12382,7 +12382,7 @@ rows:
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1038/s42003-019-0410-x
   significant_down_count: 33
-  significant_up_count: 31
+  significant_up_count: 32
   table_scope: filtered_subset
   table_scope_detail: Genes significant for HDPE or PVC or both, both in single table
   time_point_count: 1
@@ -12397,9 +12397,9 @@ rows:
   time_point_significant_down:
   - '33'
   time_point_significant_up:
-  - '31'
+  - '32'
   time_point_totals:
-  - '64'
+  - '65'
   treatment_type:
   - plastic
 - authors:
@@ -12424,14 +12424,14 @@ rows:
   - categorical
   design_notes: Dark and diel arms were split from the same bottles at 24 h and sampled
     at the same times at every timepoint.
-  distinct_gene_count: 1954
+  distinct_gene_count: 1972
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_axenic
   experiment_name: Axenic NATL2A Extended darkness vs 13:11 diel light:dark cycle
     control (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 5862
+  gene_count: 5916
   growth_phases:
   - darkness
   is_time_course: time_course
@@ -12441,8 +12441,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1128/mSystems.00040-18
-  significant_down_count: 2067
-  significant_up_count: 1176
+  significant_down_count: 2084
+  significant_up_count: 1182
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 3
@@ -12463,17 +12463,17 @@ rows:
   - '2'
   - '3'
   time_point_significant_down:
-  - '1104'
+  - '1114'
   - '174'
-  - '789'
+  - '796'
   time_point_significant_up:
-  - '134'
-  - '472'
-  - '570'
+  - '136'
+  - '473'
+  - '573'
   time_point_totals:
-  - '1954'
-  - '1954'
-  - '1954'
+  - '1972'
+  - '1972'
+  - '1972'
   treatment_type:
   - darkness
 - authors:
@@ -12497,14 +12497,14 @@ rows:
   - boolean
   design_notes: Dark and diel arms were split from the same bottles at 24 h and sampled
     at the same times at every timepoint.
-  distinct_gene_count: 1954
+  distinct_gene_count: 1972
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_coculture
   experiment_name: NATL2A in coculture with MIT1002, Extended darkness vs 13:11 diel
     light:dark cycle control (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 5862
+  gene_count: 5916
   growth_phases:
   - darkness
   is_time_course: time_course
@@ -12514,8 +12514,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1128/mSystems.00040-18
-  significant_down_count: 1410
-  significant_up_count: 791
+  significant_down_count: 1418
+  significant_up_count: 798
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 3
@@ -12537,16 +12537,16 @@ rows:
   - '3'
   time_point_significant_down:
   - '129'
-  - '460'
-  - '821'
+  - '464'
+  - '825'
   time_point_significant_up:
-  - '108'
-  - '272'
-  - '411'
+  - '109'
+  - '273'
+  - '416'
   time_point_totals:
-  - '1954'
-  - '1954'
-  - '1954'
+  - '1972'
+  - '1972'
+  - '1972'
   treatment_type:
   - darkness
 - authors:
@@ -12569,14 +12569,14 @@ rows:
     same starter cultures and sampled at the same time. At -12h Alteromonas had not
     yet been added (added at 0 h), so that contrast is a pre-treatment baseline check
     between two axenic sets of bottles.
-  distinct_gene_count: 353
+  distinct_gene_count: 358
   experiment_id: 10.1038/ismej.2016.82_coculture_alteromonas_macleodii_mit1002_natl2a_rnaseq
   experiment_name: NATL2A Co-culture with Alteromonas macleodii MIT1002 vs Axenic
     Prochlorococcus NATL2A (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 2471
+  gene_count: 2506
   growth_phases:
   - exponential
   is_time_course: time_course
@@ -12586,8 +12586,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1038/ismej.2016.82
-  significant_down_count: 352
-  significant_up_count: 221
+  significant_down_count: 362
+  significant_up_count: 222
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 7
@@ -12628,9 +12628,9 @@ rows:
   - '0'
   - '0'
   - '12'
-  - '122'
-  - '141'
-  - '77'
+  - '125'
+  - '145'
+  - '80'
   time_point_significant_up:
   - '0'
   - '0'
@@ -12638,15 +12638,15 @@ rows:
   - '0'
   - '117'
   - '8'
-  - '96'
+  - '97'
   time_point_totals:
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
   treatment_type:
   - coculture
 - authors:

@@ -338,13 +338,13 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
-  distinct_gene_count: 72
+  distinct_gene_count: 73
   experiment_id: 10.1073/pnas.2213271120_chitosan_addition_mit9313_rnaseq
   experiment_name: MIT9313 chitosan addition RNA-seq (secondary degrader, partial
     pathway)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 72
+  gene_count: 73
   growth_phases:
   - exponential
   is_time_course: single_time_point
@@ -355,7 +355,7 @@ rows:
   organism_name: Prochlorococcus MIT9313
   publication_doi: 10.1073/pnas.2213271120
   significant_down_count: 30
-  significant_up_count: 42
+  significant_up_count: 43
   table_scope: significant_only
   table_scope_detail: ''
   time_point_count: 1
@@ -370,9 +370,9 @@ rows:
   time_point_significant_down:
   - '30'
   time_point_significant_up:
-  - '42'
+  - '43'
   time_point_totals:
-  - '72'
+  - '73'
   treatment_type:
   - carbon
 - authors:
@@ -505,14 +505,14 @@ rows:
   - categorical
   design_notes: Dark and diel arms were split from the same bottles at 24 h and sampled
     at the same times at every timepoint.
-  distinct_gene_count: 1954
+  distinct_gene_count: 1972
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_axenic
   experiment_name: Axenic NATL2A Extended darkness vs 13:11 diel light:dark cycle
     control (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 5862
+  gene_count: 5916
   growth_phases:
   - darkness
   is_time_course: time_course
@@ -522,8 +522,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1128/mSystems.00040-18
-  significant_down_count: 2067
-  significant_up_count: 1176
+  significant_down_count: 2084
+  significant_up_count: 1182
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 3
@@ -544,17 +544,17 @@ rows:
   - '2'
   - '3'
   time_point_significant_down:
-  - '1104'
+  - '1114'
   - '174'
-  - '789'
+  - '796'
   time_point_significant_up:
-  - '134'
-  - '472'
-  - '570'
+  - '136'
+  - '473'
+  - '573'
   time_point_totals:
-  - '1954'
-  - '1954'
-  - '1954'
+  - '1972'
+  - '1972'
+  - '1972'
   treatment_type:
   - darkness
 - authors:

@@ -1969,14 +1969,14 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
-  distinct_gene_count: 2015
+  distinct_gene_count: 2031
   experiment_id: 10.1093/ismeco/ycae131_darkness_darktolerant_coculture_under_1311_natl2a_rnaseq
   experiment_name: NATL2A Dark-tolerant co-culture under 13:11 diel light:dark cycle
     vs Parental co-culture under 13:11 diel light:dark cycle (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 14105
+  gene_count: 14217
   growth_phases:
   - diel
   is_time_course: time_course
@@ -1986,8 +1986,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1093/ismeco/ycae131
-  significant_down_count: 4233
-  significant_up_count: 3875
+  significant_down_count: 4251
+  significant_up_count: 3893
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 7
@@ -2024,29 +2024,29 @@ rows:
   - '6'
   - '7'
   time_point_significant_down:
-  - '291'
-  - '446'
-  - '483'
-  - '691'
-  - '746'
-  - '772'
-  - '804'
+  - '292'
+  - '447'
+  - '485'
+  - '693'
+  - '751'
+  - '775'
+  - '808'
   time_point_significant_up:
-  - '263'
-  - '322'
-  - '421'
-  - '662'
-  - '678'
-  - '725'
-  - '804'
+  - '265'
+  - '325'
+  - '424'
+  - '664'
+  - '681'
+  - '726'
+  - '808'
   time_point_totals:
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
-  - '2015'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
+  - '2031'
   treatment_type:
   - darkness
 - authors:
@@ -2070,14 +2070,14 @@ rows:
   - boolean
   design_notes: Dark and diel arms were split from the same bottles at 24 h and sampled
     at the same times at every timepoint.
-  distinct_gene_count: 1954
+  distinct_gene_count: 1972
   experiment_id: 10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_coculture
   experiment_name: NATL2A in coculture with MIT1002, Extended darkness vs 13:11 diel
     light:dark cycle control (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 5862
+  gene_count: 5916
   growth_phases:
   - darkness
   is_time_course: time_course
@@ -2087,8 +2087,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1128/mSystems.00040-18
-  significant_down_count: 1410
-  significant_up_count: 791
+  significant_down_count: 1418
+  significant_up_count: 798
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 3
@@ -2110,16 +2110,16 @@ rows:
   - '3'
   time_point_significant_down:
   - '129'
-  - '460'
-  - '821'
+  - '464'
+  - '825'
   time_point_significant_up:
-  - '108'
-  - '272'
-  - '411'
+  - '109'
+  - '273'
+  - '416'
   time_point_totals:
-  - '1954'
-  - '1954'
-  - '1954'
+  - '1972'
+  - '1972'
+  - '1972'
   treatment_type:
   - darkness
 - authors:
@@ -2142,14 +2142,14 @@ rows:
     same starter cultures and sampled at the same time. At -12h Alteromonas had not
     yet been added (added at 0 h), so that contrast is a pre-treatment baseline check
     between two axenic sets of bottles.
-  distinct_gene_count: 353
+  distinct_gene_count: 358
   experiment_id: 10.1038/ismej.2016.82_coculture_alteromonas_macleodii_mit1002_natl2a_rnaseq
   experiment_name: NATL2A Co-culture with Alteromonas macleodii MIT1002 vs Axenic
     Prochlorococcus NATL2A (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 2471
+  gene_count: 2506
   growth_phases:
   - exponential
   is_time_course: time_course
@@ -2159,8 +2159,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1038/ismej.2016.82
-  significant_down_count: 352
-  significant_up_count: 221
+  significant_down_count: 362
+  significant_up_count: 222
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 7
@@ -2201,9 +2201,9 @@ rows:
   - '0'
   - '0'
   - '12'
-  - '122'
-  - '141'
-  - '77'
+  - '125'
+  - '145'
+  - '80'
   time_point_significant_up:
   - '0'
   - '0'
@@ -2211,15 +2211,15 @@ rows:
   - '0'
   - '117'
   - '8'
-  - '96'
+  - '97'
   time_point_totals:
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
   treatment_type:
   - coculture
 - authors:

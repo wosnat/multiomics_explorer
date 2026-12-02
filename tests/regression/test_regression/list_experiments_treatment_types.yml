@@ -803,14 +803,14 @@ rows:
     same starter cultures and sampled at the same time. At -12h Alteromonas had not
     yet been added (added at 0 h), so that contrast is a pre-treatment baseline check
     between two axenic sets of bottles.
-  distinct_gene_count: 353
+  distinct_gene_count: 358
   experiment_id: 10.1038/ismej.2016.82_coculture_alteromonas_macleodii_mit1002_natl2a_rnaseq
   experiment_name: NATL2A Co-culture with Alteromonas macleodii MIT1002 vs Axenic
     Prochlorococcus NATL2A (RNASEQ)
   fold_change_provenance:
   - adjusted_p_value_is_significance_mark
   fold_change_type: log2
-  gene_count: 2471
+  gene_count: 2506
   growth_phases:
   - exponential
   is_time_course: time_course
@@ -820,8 +820,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus NATL2A
   publication_doi: 10.1038/ismej.2016.82
-  significant_down_count: 352
-  significant_up_count: 221
+  significant_down_count: 362
+  significant_up_count: 222
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 7
@@ -862,9 +862,9 @@ rows:
   - '0'
   - '0'
   - '12'
-  - '122'
-  - '141'
-  - '77'
+  - '125'
+  - '145'
+  - '80'
   time_point_significant_up:
   - '0'
   - '0'
@@ -872,15 +872,15 @@ rows:
   - '0'
   - '117'
   - '8'
-  - '96'
+  - '97'
   time_point_totals:
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
-  - '353'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
+  - '358'
   treatment_type:
   - coculture
 - authors:
