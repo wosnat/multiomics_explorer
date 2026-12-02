@@ -337,7 +337,7 @@ df = response_matrix(genes=locus_tags, organism="MED4")
 | Expecting numeric values (log2FC, p-values) in cells | `response_matrix` cells are categorical strings. Use `gene_response_profile` for rank/log2FC, or `differential_expression_by_gene` for per-timepoint numerics |
 | Calling for a single gene | `gene_response_profile` directly returns richer per-group statistics |
 | Assuming `"not_responded"` always means edge-based | Can also come from `groups_tested_not_responded` (no row in a significant-only table — not a tested negative). Use `gene_response_profile` to distinguish |
-| Reading `"paralog_reported"` as the paralog's response transferred to the gene | It only says a paralog is reported where the gene is missing. Check the paper's methods (or `de_table_qc`'s paralog hints) before using the paralog's value |
+| Reading `"paralog_reported"` as the paralog's response transferred to the gene | It only says a paralog is reported where the gene is missing. Most such cells are not twins. Whether a paper can tell two paralogs apart depends on how it measured them (its probes, its read mapping, shared peptides). So treat the missing gene as an unresolvable twin only when another table of the same paper and omics type lists both genes with identical values (log2FC and padj) at every time point where both have rows. A paper where the pair matches at some time points and differs at others shows a chance tie, not a twin. Otherwise read the cell as the table's `absent_gene_means` (`de_table_qc`). |
 
 ### `gene_set_compare(set_a, set_b, ...)` — two-set partition
 
