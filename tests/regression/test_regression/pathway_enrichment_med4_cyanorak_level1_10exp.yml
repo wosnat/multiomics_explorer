@@ -95009,4 +95009,8 @@ trust_axes:
   cyanorak_role:
   - sources
   - evidence
-warnings: []
+warnings:
+- '2 experiment(s) in these results carry values the KG changed from the paper: 10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_growth_medium_growth_on_urea_as_med4_microarray
+  (adjusted_p_value_is_significance_mark) — see list_filter_values(filter_type=''fold_change_provenance'')
+  or de_table_qc.'

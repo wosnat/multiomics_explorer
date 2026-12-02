@@ -1,7 +1,8 @@
 case_id: de_by_gene_significant_only
 row_count: 12
 rows:
-- control_timing: matched
+- adjusted_p_value_below: null
+  control_timing: matched
   experiment_id: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
   expression_status: significant_down
   gene_name: dnaN
@@ -14,12 +15,14 @@ rows:
   rank: 581
   rank_down: 277
   rank_up: null
+  significance_mark: null
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
   treatment_type:
   - coculture
-- control_timing: matched
+- adjusted_p_value_below: null
+  control_timing: matched
   experiment_id: 10.1038/ismej.2017.88_nitrogen_stress_ndepleted_pro99_medium_med4_rnaseq
   expression_status: significant_up
   gene_name: dnaN
@@ -32,12 +35,14 @@ rows:
   rank: 75
   rank_down: null
   rank_up: 50
+  significance_mark: null
   timepoint: 3h
   timepoint_hours: 3.0
   timepoint_order: 1
   treatment_type:
   - nitrogen
-- control_timing: baseline
+- adjusted_p_value_below: null
+  control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_axenic
   expression_status: significant_up
   gene_name: dnaN
@@ -50,12 +55,14 @@ rows:
   rank: 459
   rank_down: null
   rank_up: 184
+  significance_mark: null
   timepoint: day 14
   timepoint_hours: 336.0
   timepoint_order: 1
   treatment_type:
   - nitrogen
-- control_timing: mixed
+- adjusted_p_value_below: null
+  control_timing: mixed
   experiment_id: 10.1101/2025.11.24.690089_coculture_alteromonas_hot1a3_med4_rnaseq
   expression_status: significant_down
   gene_name: dnaN
@@ -68,12 +75,14 @@ rows:
   rank: 583
   rank_down: 222
   rank_up: null
+  significance_mark: null
   timepoint: day 18
   timepoint_hours: 432.0
   timepoint_order: 2
   treatment_type:
   - coculture
-- control_timing: matched
+- adjusted_p_value_below: null
+  control_timing: matched
   experiment_id: 10.64898/2026.04.15.718746_extended_light_med4
   expression_status: significant_up
   gene_name: dnaN
@@ -86,12 +95,14 @@ rows:
   rank: 544
   rank_down: null
   rank_up: 313
+  significance_mark: null
   timepoint: 16h
   timepoint_hours: 16.0
   timepoint_order: 2
   treatment_type:
   - light
-- control_timing: baseline
+- adjusted_p_value_below: null
+  control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   expression_status: significant_up
   gene_name: dnaN
@@ -104,12 +115,14 @@ rows:
   rank: 213
   rank_down: null
   rank_up: 84
+  significance_mark: null
   timepoint: day 31
   timepoint_hours: 744.0
   timepoint_order: 2
   treatment_type:
   - nitrogen
-- control_timing: matched
+- adjusted_p_value_below: null
+  control_timing: matched
   experiment_id: 10.64898/2026.04.15.718746_extended_darkness_med4
   expression_status: significant_up
   gene_name: dnaN
@@ -122,12 +135,14 @@ rows:
   rank: 562
   rank_down: null
   rank_up: 296
+  significance_mark: null
   timepoint: 4h
   timepoint_hours: 4.0
   timepoint_order: 2
   treatment_type:
   - darkness
-- control_timing: matched
+- adjusted_p_value_below: null
+  control_timing: matched
   experiment_id: 10.64898/2026.04.15.718746_extended_darkness_med4
   expression_status: significant_up
   gene_name: dnaN
@@ -140,12 +155,14 @@ rows:
   rank: 605
   rank_down: null
   rank_up: 318
+  significance_mark: null
   timepoint: 2h
   timepoint_hours: 2.0
   timepoint_order: 1
   treatment_type:
   - darkness
-- control_timing: baseline
+- adjusted_p_value_below: null
+  control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   expression_status: significant_up
   gene_name: dnaN
@@ -158,12 +175,14 @@ rows:
   rank: 211
   rank_down: null
   rank_up: 70
+  significance_mark: null
   timepoint: day 18
   timepoint_hours: 432.0
   timepoint_order: 1
   treatment_type:
   - nitrogen
-- control_timing: baseline
+- adjusted_p_value_below: null
+  control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   expression_status: significant_up
   gene_name: dnaN
@@ -176,12 +195,14 @@ rows:
   rank: 574
   rank_down: null
   rank_up: 225
+  significance_mark: null
   timepoint: day 89
   timepoint_hours: 2136.0
   timepoint_order: 4
   treatment_type:
   - nitrogen
-- control_timing: baseline
+- adjusted_p_value_below: null
+  control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   expression_status: significant_up
   gene_name: dnaN
@@ -194,12 +215,14 @@ rows:
   rank: 549
   rank_down: null
   rank_up: 234
+  significance_mark: null
   timepoint: days 60+89
   timepoint_hours: null
   timepoint_order: 5
   treatment_type:
   - nitrogen
-- control_timing: baseline
+- adjusted_p_value_below: null
+  control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_proteomics_coculture
   expression_status: significant_up
   gene_name: dnaN
@@ -212,6 +235,7 @@ rows:
   rank: 570
   rank_down: null
   rank_up: 208
+  significance_mark: null
   timepoint: day 60
   timepoint_hours: 1440.0
   timepoint_order: 3

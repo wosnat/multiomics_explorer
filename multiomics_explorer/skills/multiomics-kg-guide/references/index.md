@@ -61,7 +61,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/assays_by_metabolite/full` — ~5367 tok
 - `docs://tools/cluster_enrichment/full` — ~4787 tok
 - `docs://tools/de_table_qc/full` — ~4610 tok
-- `docs://tools/differential_expression_by_gene/full` — ~7598 tok
+- `docs://tools/differential_expression_by_gene/full` — ~8480 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3540 tok
 - `docs://tools/discussed_by_publication/full` — ~3478 tok
 - `docs://tools/gene_aa_sequence/full` — ~2386 tok

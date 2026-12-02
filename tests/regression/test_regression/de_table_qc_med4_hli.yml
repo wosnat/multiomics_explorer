@@ -92,6 +92,20 @@ not_matched: []
 not_matched_experiments: []
 offset: 0
 organism_name: Prochlorococcus MED4
+provenance_descriptions:
+  adjusted_p_value_is_significance_mark: The paper table marks significance with asterisks
+    and prints no p-values, so these edges carry no adjusted_p_value. The paper call
+    is in significant / expression_status; each edge carries the printed mark as significance_mark
+    and, where the legend of the paper defines it, the q bound that mark certifies
+    as adjusted_p_value_below. data_notes says what each mark means.
+  computed_by_kg: The KG computed the stored fold change itself instead of taking
+    one published value as is, for example recomputed from the expression columns
+    of the paper or averaged over several published ratios (see note). Values will
+    not match any single column of the paper table; the published values are only
+    in the paper. A plain unit conversion, such as linear to log2, does not count.
+  significance_rule_differs_from_paper: The KG significant / not-significant call
+    uses a different rule from the paper, so its counts differ from the paper (see
+    note).
 results:
 - absent_gene_means: not_detected
   absent_genes_with_reported_paralog: 1
@@ -2596,3 +2610,14 @@ warnings:
 - '1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq
   (fold_change_inflated_at_low_counts, conditions_not_normalized_to_each_other, comparison_direction_unclear)
   — see caveat_descriptions.'
+- '16 experiment(s) in these results carry values the KG changed from the paper: 10.1021/pr060460c_light_HL_vs_LL_med4_proteomics
+  (significance_rule_differs_from_paper); 10.1021/pr060460c_light_ML_vs_LL_med4_proteomics
+  (significance_rule_differs_from_paper); 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
+  (adjusted_p_value_is_significance_mark); 10.1038/ismej.2011.49_iron_rescue_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_growth_medium_growth_on_urea_as_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/nature06130_viral_phage_infected_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1128/JB.01097-06_light_stress_blue_light_13_umol_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1128/JB.01097-06_light_stress_dcmu_white_light_13_med4_microarray
+  (adjusted_p_value_is_significance_mark); … and 6 more — see provenance_descriptions.'

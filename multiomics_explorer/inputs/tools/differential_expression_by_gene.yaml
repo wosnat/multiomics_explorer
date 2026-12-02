@@ -72,7 +72,10 @@ examples:
         "...": "6 empty fields omitted",
         "low_signal_row_count": 568,
         "not_found": [],
-        "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
+        "warnings": [
+          "1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_...",
+          "16 experiment(s) in these results carry values the KG changed from the paper: 10.1021/pr060460c_l..."
+        ],
         "returned": 0,
         "offset": 0,
         "truncated": true,
@@ -219,6 +222,103 @@ examples:
   - title: A gene in an asterisk-marked table (no p-values printed)
     call: differential_expression_by_gene(locus_tags=["PMM0246"], experiment_ids=["10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray"])
     note: "ntcA under N deprivation: the paper marks genes with asterisks instead of printing p-values, so padj is null on every row. Rows called significant carry significance_mark=2 and adjusted_p_value_below=0.01 (q below 0.01); unmarked rows carry significance_mark=0 and no bound. experiments[].rows_by_significance_mark counts rows per mark, and warnings names the experiment's fold_change_provenance (adjusted_p_value_is_significance_mark)."
+    response: |
+      {
+        "organism_name": "Prochlorococcus MED4",
+        "matching_genes": 1,
+        "total_matching": 6,
+        "rows_by_status": {"significant_up": 3, "significant_down": 0, "not_significant": 3},
+        "median_abs_log2fc": 3.01927772296539,
+        "max_abs_log2fc": 4.45086478182776,
+        "experiment_count": 1,
+        "rows_by_treatment_type": {"nitrogen": 6},
+        "rows_by_background_factors": {"axenic": 6, "light": 6},
+        "rows_by_growth_phase": {"acute_stress": 4, "nutrient_limited": 2},
+        "by_table_scope": {"all_detected_genes": 6},
+        "top_categories": [{"category": "Stress response and adaptation", "total_genes": 1, "significant_genes": 1}],
+        "experiments": [
+          {
+            "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+            "treatment_type": ["nitrogen"],
+            "omics_type": "MICROARRAY",
+            "is_time_course": "time_course",
+            "table_scope": "all_detected_genes",
+            "control_timing": "matched",
+            "data_caveats": [],
+            "fold_change_provenance": ["adjusted_p_value_is_significance_mark"],
+            "matching_genes": 1,
+            "rows_by_status": {"significant_up": 3, "significant_down": 0, "not_significant": 3},
+            "rows_by_significance_mark": {"0": 3, "2": 3}
+          }
+        ],
+        "...": "6 empty fields omitted",
+        "low_signal_row_count": 0,
+        "not_found": [],
+        "warnings": ["1 experiment(s) in these results carry values the KG changed from the paper: 10.1038/msb4100087_n..."],
+        "returned": 5,
+        "offset": 0,
+        "truncated": true,
+        "results": [
+          {
+            "locus_tag": "PMM0246",
+            "gene_name": "ntcA",
+            "product": "global nitrogen regulatory protein",
+            "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+            "treatment_type": ["nitrogen"],
+            "timepoint": "6h",
+            "timepoint_hours": 6.0,
+            "timepoint_order": 3,
+            "control_timing": "matched",
+            "log2fc": 4.45086478182776,
+            "padj": null,
+            "significance_mark": 2,
+            "adjusted_p_value_below": 0.01,
+            "rank": 7,
+            "rank_up": 6,
+            "rank_down": null,
+            "expression_status": "significant_up",
+            "growth_phase": "acute_stress"
+          },
+          {
+            "locus_tag": "PMM0246",
+            "gene_name": "ntcA",
+            "product": "global nitrogen regulatory protein",
+            "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+            "treatment_type": ["nitrogen"],
+            "timepoint": "3h",
+            "timepoint_hours": 3.0,
+            "timepoint_order": 2,
+            "control_timing": "matched",
+            "log2fc": 3.038840754,
+            "significance_mark": 0,
+            "rank": 7,
+            "expression_status": "not_significant",
+            "growth_phase": "acute_stress",
+            "...": "3 null fields omitted (padj, rank_up, rank_down)"
+          },
+          {
+            "locus_tag": "PMM0246",
+            "gene_name": "ntcA",
+            "product": "global nitrogen regulatory protein",
+            "experiment_id": "10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray",
+            "treatment_type": ["nitrogen"],
+            "timepoint": "12h",
+            "timepoint_hours": 12.0,
+            "timepoint_order": 4,
+            "control_timing": "matched",
+            "log2fc": 3.01927772296539,
+            "padj": null,
+            "significance_mark": 2,
+            "adjusted_p_value_below": 0.01,
+            "rank": 30,
+            "rank_up": 13,
+            "rank_down": null,
+            "expression_status": "significant_up",
+            "growth_phase": "acute_stress"
+          },
+          ...
+        ]
+      }
 
   - title: Chaining — find genes then check expression
     steps: |

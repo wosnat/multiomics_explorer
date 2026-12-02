@@ -41,6 +41,12 @@ not_matched: []
 not_matched_experiments: []
 offset: 0
 organism_name: Prochlorococcus MED4
+provenance_descriptions:
+  adjusted_p_value_is_significance_mark: The paper table marks significance with asterisks
+    and prints no p-values, so these edges carry no adjusted_p_value. The paper call
+    is in significant / expression_status; each edge carries the printed mark as significance_mark
+    and, where the legend of the paper defines it, the q bound that mark certifies
+    as adjusted_p_value_below. data_notes says what each mark means.
 results:
 - absent_gene_means: not_significant_or_not_on_array
   absent_genes_with_reported_paralog: null
@@ -1105,4 +1111,15 @@ targets_never_reported: []
 total_matching: 35
 truncated: false
 unreviewed_experiment_count: 0
-warnings: []
+warnings:
+- '12 experiment(s) in these results carry values the KG changed from the paper: 10.1038/ismej.2011.49_iron_iron_starvation_med4_med4_microarray_light
+  (adjusted_p_value_is_significance_mark); 10.1038/ismej.2011.49_iron_rescue_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_growth_medium_growth_on_cyanate_as_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_growth_medium_growth_on_urea_as_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1038/nature06130_viral_phage_infected_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1128/JB.01097-06_light_stress_blue_light_13_umol_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1128/JB.01097-06_light_stress_dcmu_white_light_13_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1128/JB.01097-06_light_stress_green_light_13_umol_med4_microarray
+  (adjusted_p_value_is_significance_mark); 10.1128/JB.01097-06_light_stress_high_white_light_55_med4_microarray
+  (adjusted_p_value_is_significance_mark); … and 2 more — see provenance_descriptions.'
