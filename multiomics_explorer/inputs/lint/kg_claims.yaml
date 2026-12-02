@@ -26,17 +26,17 @@
     WITH count(e) AS total,
          sum(CASE WHEN e.detection_status = 'not_detected' THEN 1 ELSE 0 END) AS nd
     RETURN total, nd, round(100.0 * nd / total, 1) AS not_detected_pct
-  expect: {total: 1480, nd: 1046, not_detected_pct: 70.7}
+  expect: {total: 1162, nd: 744, not_detected_pct: 64.0}
   tolerance: {rel: 0.02}
   quoted:
-    - '70.7%'
-    - 'About 70% of numeric'
-    - 'about 70% of numeric'
+    - '64.0%'
+    - 'About 64% of numeric'
+    - 'about 64% of numeric'
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
     - multiomics_explorer/inputs/tools/metabolites_by_quantifies_assay.yaml
     - multiomics_explorer/mcp_server/tools.py
-  note: "share of numeric Assay_quantifies_metabolite edges that are tested-absent (docs: '~71%')"
+  note: "share of numeric Assay_quantifies_metabolite edges that are tested-absent (docs: 'about 64%'; was ~71% before the 2026-12-02 Kujawinski extraction-efficiency withholding)"
 
 - id: boolean_assay_false_share
   cypher: >
@@ -678,13 +678,12 @@
     RETURN count(e) AS measurements,
            sum(CASE WHEN e.detection_status = 'not_detected' OR e.flag_value = 'not_detected' THEN 1 ELSE 0 END) AS tested_absent,
            count(DISTINCT a) AS assays
-  expect: {measurements: 20, tested_absent: 14, assays: 10}
+  expect: {measurements: 14, tested_absent: 8, assays: 7}
   quoted:
-    - "14 of 20 measurements (70%) are tested-absent across the 10 assays"
-    - "covered by 10 of the 14 assays"
+    - "covered by 7 of the 14 assays"
   used_in:
     - multiomics_explorer/inputs/tools/list_metabolite_assays.yaml
-  note: "PEP: 20 measurement edges over 10 assays, 14 tested-absent (12 numeric not_detected + 2 boolean false)"
+  note: "PEP: 14 measurement edges over 7 assays (5 numeric + 2 boolean), 8 tested-absent"
 
 - id: dm_worked_example_counts
   cypher: >

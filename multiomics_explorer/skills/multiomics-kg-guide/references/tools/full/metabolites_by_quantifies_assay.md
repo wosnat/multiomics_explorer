@@ -48,7 +48,7 @@ total_matching, by_detection_status, by_stereo_assignment, by_metric_bucket, by_
 ```
 
 - **total_matching** (int): Row count in the filtered slice.
-- **by_detection_status** (list[MqaByDetectionStatus]): Counts per detection_status — primary qualitative headline. 'not_detected' rows are tested-absent (real biology, kept by default — about 70% of numeric edges).
+- **by_detection_status** (list[MqaByDetectionStatus]): Counts per detection_status — primary qualitative headline. 'not_detected' rows are tested-absent (real biology, kept by default — about 64% of numeric edges).
 - **by_stereo_assignment** (list[MqaByStereoAssignment]): Rows per stereo_assignment over the matched set. 'dominant_form_assumed' rows had no form named by the paper; filter stereo_assignment=['as_reported'] to drop them.
 - **by_metric_bucket** (list[MqaByMetricBucket]): Counts per rank-bucket on rankable rows.
 - **by_assay** (list[MqaByAssay]): Counts per assay_id. Pass these `assay_id`s to `metabolites_by_flags_assay(assay_ids=[...])` for the boolean complement.
@@ -379,7 +379,7 @@ Apply min_value=0.001 by default to 'clean' the data.
 
 ```correction
 `min_value > 0` strips tested-absent rows (`value=0` /
-`detection_status='not_detected'`). About 70% of numeric edges are
+`detection_status='not_detected'`). About 64% of numeric edges are
 not_detected — min_value would discard the majority of measured
 biology. Surface as caller choice, never default-on. See
 `docs://guide/conventions`.
@@ -430,7 +430,7 @@ metabolites_by_quantifies_assay(metabolite_ids=['C00064'])  # then treating `C00
 IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'.
 ```
 
-- See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (about 70% of numeric edges are not_detected, kept by default).
+- See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (about 64% of numeric edges are not_detected, kept by default).
 
 - `organism` resolves like the gene tools' (by name, exact first; a genus word pools its strains); cross-organism is the default.
 

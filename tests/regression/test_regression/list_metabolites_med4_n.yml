@@ -276,7 +276,7 @@ results:
   kegg_functional_categories:
   - Nucleic acids
   mass: 345.208
-  measured_assay_count: 12
+  measured_assay_count: 9
   measured_compartments:
   - extracellular
   - vesicle

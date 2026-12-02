@@ -476,8 +476,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Alteromonas macleodii HOT1A3
   publication_doi: 10.1038/ismej.2016.70
-  significant_down_count: 179
-  significant_up_count: 188
+  significant_down_count: 194
+  significant_up_count: 209
   table_scope: all_detected_genes
   table_scope_detail: ''
   time_point_count: 1
@@ -490,9 +490,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '179'
+  - '194'
   time_point_significant_up:
-  - '188'
+  - '209'
   time_point_totals:
   - '1848'
   treatment_type:
@@ -532,8 +532,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Alteromonas macleodii HOT1A3
   publication_doi: 10.1038/ismej.2016.70
-  significant_down_count: 82
-  significant_up_count: 30
+  significant_down_count: 101
+  significant_up_count: 37
   table_scope: all_detected_genes
   table_scope_detail: ''
   time_point_count: 1
@@ -546,9 +546,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '82'
+  - '101'
   time_point_significant_up:
-  - '30'
+  - '37'
   time_point_totals:
   - '2295'
   treatment_type:
@@ -1297,8 +1297,7 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_longterm_coculture_rpom_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome in coculture with Synechococcus WH7803
     (natural seawater, 10 days)
-  fold_change_provenance:
-  - significance_rule_differs_from_paper
+  fold_change_provenance: []
   fold_change_type: signed_linear
   gene_count: 1724
   growth_phases:
@@ -1310,8 +1309,8 @@ rows:
   omics_type: PROTEOMICS
   organism_name: Ruegeria pomeroyi DSS-3
   publication_doi: 10.1038/nmicrobiol.2017.100
-  significant_down_count: 216
-  significant_up_count: 79
+  significant_down_count: 191
+  significant_up_count: 72
   table_scope: all_detected_genes
   table_scope_detail: All 1724 R. pomeroyi proteins detected in seawater mono-culture
     and/or co-culture with Synechococcus
@@ -1325,9 +1324,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '216'
+  - '191'
   time_point_significant_up:
-  - '79'
+  - '72'
   time_point_totals:
   - '1724'
   treatment_type:
@@ -2224,7 +2223,7 @@ rows:
   omics_type: PROTEOMICS
   organism_name: Synechococcus WH7803
   publication_doi: 10.1038/nmicrobiol.2017.100
-  significant_down_count: 211
+  significant_down_count: 196
   significant_up_count: 20
   table_scope: all_detected_genes
   table_scope_detail: All 1050 Synechococcus proteins detected in seawater axenic
@@ -2239,7 +2238,7 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '211'
+  - '196'
   time_point_significant_up:
   - '20'
   time_point_totals:

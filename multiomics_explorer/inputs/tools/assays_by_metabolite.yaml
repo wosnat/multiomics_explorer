@@ -11,25 +11,6 @@ examples:
           {
             "metabolite_id": "kegg.compound:C00074",
             "metabolite_name": "Phosphoenolpyruvate",
-            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_0801_extracellular:extracellular_conce...",
-            "assay_name": "MIT0801 extracellular metabolite concentration (mol/cell)",
-            "evidence_kind": "quantifies",
-            "n_replicates": 1,
-            "metric_type": "extracellular_concentration",
-            "condition_label": "replete_light_10",
-            "organism_name": "Prochlorococcus MIT0801",
-            "compartment": "extracellular",
-            "experiment_id": "10.1128/msystems.01261-22_kujawinski_metabolomics_0801_extracellular",
-            "publication_doi": "10.1128/msystems.01261-22",
-            "stereo_assignment": "as_reported",
-            "value": 0.0,
-            "value_sd": 0.0,
-            "detection_status": "not_detected",
-            "...": "12 null fields omitted"
-          },
-          {
-            "metabolite_id": "kegg.compound:C00074",
-            "metabolite_name": "Phosphoenolpyruvate",
             "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_0801_intracellular:cellular_concentration",
             "assay_name": "MIT0801 intracellular metabolite concentration (mol/cell)",
             "evidence_kind": "quantifies",
@@ -49,15 +30,34 @@ examples:
           {
             "metabolite_id": "kegg.compound:C00074",
             "metabolite_name": "Phosphoenolpyruvate",
-            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_extracellular:extracellular_conce...",
-            "assay_name": "MIT9301 extracellular metabolite concentration (mol/cell)",
+            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_intracellular:cellular_concentration",
+            "assay_name": "MIT9301 intracellular metabolite concentration (mol/cell)",
             "evidence_kind": "quantifies",
             "n_replicates": 1,
-            "metric_type": "extracellular_concentration",
+            "metric_type": "cellular_concentration",
             "condition_label": "replete_light_10",
             "organism_name": "Prochlorococcus MIT9301",
-            "compartment": "extracellular",
-            "experiment_id": "10.1128/msystems.01261-22_kujawinski_metabolomics_9301_extracellular",
+            "compartment": "whole_cell",
+            "experiment_id": "10.1128/msystems.01261-22_kujawinski_metabolomics_9301_whole_cell",
+            "publication_doi": "10.1128/msystems.01261-22",
+            "stereo_assignment": "as_reported",
+            "value": 0.0,
+            "value_sd": 0.0,
+            "detection_status": "not_detected",
+            "...": "12 null fields omitted"
+          },
+          {
+            "metabolite_id": "kegg.compound:C00074",
+            "metabolite_name": "Phosphoenolpyruvate",
+            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_intracellular:cellular_concentration",
+            "assay_name": "MIT9301 intracellular metabolite concentration (mol/cell)",
+            "evidence_kind": "quantifies",
+            "n_replicates": 1,
+            "metric_type": "cellular_concentration",
+            "condition_label": "replete_light_50",
+            "organism_name": "Prochlorococcus MIT9301",
+            "compartment": "whole_cell",
+            "experiment_id": "10.1128/msystems.01261-22_kujawinski_metabolomics_9301_whole_cell",
             "publication_doi": "10.1128/msystems.01261-22",
             "stereo_assignment": "as_reported",
             "value": 0.0,
@@ -67,37 +67,37 @@ examples:
           },
           ...
         ],
-        "total_matching": 20,
-        "by_evidence_kind": [{"evidence_kind": "quantifies", "count": 18}, {"evidence_kind": "flags", "count": 2}],
+        "total_matching": 14,
+        "by_evidence_kind": [{"evidence_kind": "quantifies", "count": 12}, {"evidence_kind": "flags", "count": 2}],
         "by_organism": [
-          {"organism_name": "Prochlorococcus MIT9301", "count": 8},
-          {"organism_name": "Prochlorococcus MIT9313", "count": 8},
-          {"organism_name": "Prochlorococcus MIT0801", "count": 2},
+          {"organism_name": "Prochlorococcus MIT9313", "count": 6},
+          {"organism_name": "Prochlorococcus MIT9301", "count": 5},
+          {"organism_name": "Prochlorococcus MIT9303", "count": 2},
           ...
         ],
-        "by_compartment": [{"compartment": "whole_cell", "count": 13}, {"compartment": "extracellular", "count": 7}],
+        "by_compartment": [{"compartment": "whole_cell", "count": 13}, {"compartment": "extracellular", "count": 1}],
         "by_assay": [
           {
             "assay_id": "metabolite_assay:pnas.2213271120:metabolites_intracellular_mit9313:cellular_concentration",
             "count": 4
           },
           {
-            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_extracellular:extracellular_conce...",
+            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_intracellular:cellular_concentration",
             "count": 3
           },
           {
-            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_intracellular:cellular_concentration",
-            "count": 3
+            "assay_id": "metabolite_assay:msystems.01261-22:metabolites_kegg_export_9313_intracellular:cellular_concentration",
+            "count": 2
           },
           ...
         ],
         "by_detection_status": [
-          {"detection_status": "not_detected", "count": 12},
+          {"detection_status": "not_detected", "count": 6},
           {"detection_status": "detected", "count": 3},
           {"detection_status": "sporadic", "count": 3}
         ],
         "by_flag_value": [{"flag_value": false, "count": 2}],
-        "by_stereo_assignment": [{"stereo_assignment": "as_reported", "count": 20}],
+        "by_stereo_assignment": [{"stereo_assignment": "as_reported", "count": 14}],
         "metabolites_with_evidence": ["kegg.compound:C00074"],
         "...": "3 empty fields omitted (metabolites_without_evidence, resolved_aliases, warnings)",
         "metabolites_matched": 1,

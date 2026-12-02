@@ -52,28 +52,28 @@ examples:
           },
           ...
         ],
-        "total_matching": 93,
-        "by_value": [{"flag_value": false, "count": 58}, {"flag_value": true, "count": 35}],
+        "total_matching": 92,
+        "by_value": [{"flag_value": false, "count": 57}, {"flag_value": true, "count": 35}],
         "by_stereo_assignment": [
           {"stereo_assignment": "as_reported", "count": 64},
-          {"stereo_assignment": "dominant_form_assumed", "count": 29}
+          {"stereo_assignment": "dominant_form_assumed", "count": 28}
         ],
         "by_assay": [
           {
             "assay_id": "metabolite_assay:msystems.01261-22:presence_flags_table_s2:presence_flag_intracellular",
-            "count": 93
+            "count": 92
           }
         ],
-        "by_compartment": [{"compartment": "whole_cell", "count": 93}],
-        "by_organism": [{"organism_name": "Prochlorococcus MIT9301", "count": 93}],
+        "by_compartment": [{"compartment": "whole_cell", "count": 92}],
+        "by_organism": [{"organism_name": "Prochlorococcus MIT9301", "count": 92}],
         "by_metric": [
           {
             "assay_id": "metabolite_assay:msystems.01261-22:presence_flags_table_s2:presence_flag_intracellular",
-            "count": 93
+            "count": 92
           }
         ],
         "excluded_assays": [],
-        "warnings": ["29 of 93 rows assume the dominant stereo form — the paper named no form (e.g. 'Alanine' placed on..."],
+        "warnings": ["28 of 92 rows assume the dominant stereo form — the paper named no form (e.g. 'Alanine' placed on..."],
         "resolved_aliases": {},
         "not_found": {"assay_ids": [], "metabolite_ids": [], "experiment_ids": [], "publication_dois": []},
         "returned": 5,

@@ -1,30 +1,6 @@
 case_id: abm_pep_top5
-row_count: 20
+row_count: 14
 rows:
-- assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_0801_extracellular:extracellular_concentration
-  assay_name: MIT0801 extracellular metabolite concentration (mol/cell)
-  compartment: extracellular
-  condition_label: replete_light_10
-  detection_status: not_detected
-  evidence_kind: quantifies
-  experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_0801_extracellular
-  flag_value: null
-  growth_phase: null
-  metabolite_id: kegg.compound:C00074
-  metabolite_name: Phosphoenolpyruvate
-  metric_bucket: mid
-  metric_percentile: 68.1319
-  metric_type: extracellular_concentration
-  n_positive: null
-  n_replicates: 1
-  organism_name: Prochlorococcus MIT0801
-  publication_doi: 10.1128/msystems.01261-22
-  stereo_assignment: as_reported
-  timepoint: null
-  timepoint_hours: null
-  timepoint_order: null
-  value: 0.0
-  value_sd: 0.0
 - assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_0801_intracellular:cellular_concentration
   assay_name: MIT0801 intracellular metabolite concentration (mol/cell)
   compartment: whole_cell
@@ -42,78 +18,6 @@ rows:
   n_positive: null
   n_replicates: 1
   organism_name: Prochlorococcus MIT0801
-  publication_doi: 10.1128/msystems.01261-22
-  stereo_assignment: as_reported
-  timepoint: null
-  timepoint_hours: null
-  timepoint_order: null
-  value: 0.0
-  value_sd: 0.0
-- assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_extracellular:extracellular_concentration
-  assay_name: MIT9301 extracellular metabolite concentration (mol/cell)
-  compartment: extracellular
-  condition_label: replete_light_10
-  detection_status: not_detected
-  evidence_kind: quantifies
-  experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9301_extracellular
-  flag_value: null
-  growth_phase: null
-  metabolite_id: kegg.compound:C00074
-  metabolite_name: Phosphoenolpyruvate
-  metric_bucket: mid
-  metric_percentile: 70.5455
-  metric_type: extracellular_concentration
-  n_positive: null
-  n_replicates: 1
-  organism_name: Prochlorococcus MIT9301
-  publication_doi: 10.1128/msystems.01261-22
-  stereo_assignment: as_reported
-  timepoint: null
-  timepoint_hours: null
-  timepoint_order: null
-  value: 0.0
-  value_sd: 0.0
-- assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_extracellular:extracellular_concentration
-  assay_name: MIT9301 extracellular metabolite concentration (mol/cell)
-  compartment: extracellular
-  condition_label: replete_light_50
-  detection_status: not_detected
-  evidence_kind: quantifies
-  experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9301_extracellular
-  flag_value: null
-  growth_phase: null
-  metabolite_id: kegg.compound:C00074
-  metabolite_name: Phosphoenolpyruvate
-  metric_bucket: mid
-  metric_percentile: 70.9091
-  metric_type: extracellular_concentration
-  n_positive: null
-  n_replicates: 1
-  organism_name: Prochlorococcus MIT9301
-  publication_doi: 10.1128/msystems.01261-22
-  stereo_assignment: as_reported
-  timepoint: null
-  timepoint_hours: null
-  timepoint_order: null
-  value: 0.0
-  value_sd: 0.0
-- assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_9301_extracellular:extracellular_concentration
-  assay_name: MIT9301 extracellular metabolite concentration (mol/cell)
-  compartment: extracellular
-  condition_label: P_limited_light_50
-  detection_status: not_detected
-  evidence_kind: quantifies
-  experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9301_extracellular
-  flag_value: null
-  growth_phase: null
-  metabolite_id: kegg.compound:C00074
-  metabolite_name: Phosphoenolpyruvate
-  metric_bucket: mid
-  metric_percentile: 71.2727
-  metric_type: extracellular_concentration
-  n_positive: null
-  n_replicates: 1
-  organism_name: Prochlorococcus MIT9301
   publication_doi: 10.1128/msystems.01261-22
   stereo_assignment: as_reported
   timepoint: null
@@ -289,54 +193,6 @@ rows:
   timepoint_order: 1
   value: 0.0086
   value_sd: 0.015
-- assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_9313_extracellular:extracellular_concentration
-  assay_name: MIT9313 extracellular metabolite concentration (mol/cell)
-  compartment: extracellular
-  condition_label: replete_light_5
-  detection_status: not_detected
-  evidence_kind: quantifies
-  experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9313_extracellular
-  flag_value: null
-  growth_phase: null
-  metabolite_id: kegg.compound:C00074
-  metabolite_name: Phosphoenolpyruvate
-  metric_bucket: mid
-  metric_percentile: 67.7596
-  metric_type: extracellular_concentration
-  n_positive: null
-  n_replicates: 1
-  organism_name: Prochlorococcus MIT9313
-  publication_doi: 10.1128/msystems.01261-22
-  stereo_assignment: as_reported
-  timepoint: null
-  timepoint_hours: null
-  timepoint_order: null
-  value: 0.0
-  value_sd: 0.0
-- assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_9313_extracellular:extracellular_concentration
-  assay_name: MIT9313 extracellular metabolite concentration (mol/cell)
-  compartment: extracellular
-  condition_label: replete_light_10
-  detection_status: not_detected
-  evidence_kind: quantifies
-  experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9313_extracellular
-  flag_value: null
-  growth_phase: null
-  metabolite_id: kegg.compound:C00074
-  metabolite_name: Phosphoenolpyruvate
-  metric_bucket: mid
-  metric_percentile: 68.306
-  metric_type: extracellular_concentration
-  n_positive: null
-  n_replicates: 1
-  organism_name: Prochlorococcus MIT9313
-  publication_doi: 10.1128/msystems.01261-22
-  stereo_assignment: as_reported
-  timepoint: null
-  timepoint_hours: null
-  timepoint_order: null
-  value: 0.0
-  value_sd: 0.0
 - assay_id: metabolite_assay:msystems.01261-22:metabolites_kegg_export_9313_intracellular:cellular_concentration
   assay_name: MIT9313 intracellular metabolite concentration (mol/cell)
   compartment: whole_cell

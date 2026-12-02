@@ -1500,8 +1500,9 @@ rows:
   publication_doi: 10.1038/nature06130
   significant_down_count: 0
   significant_up_count: 117
-  table_scope: significant_only
-  table_scope_detail: Upregulated genes only
+  table_scope: significant_any_timepoint
+  table_scope_detail: Genes significantly up at one or more time points, with all
+    8 time points shown
   time_point_count: 8
   time_point_growth_phases:
   - infected
@@ -1912,7 +1913,7 @@ rows:
   organism_name: Prochlorococcus MIT9313
   publication_doi: 10.1038/ismej.2011.49
   significant_down_count: 45
-  significant_up_count: 64
+  significant_up_count: 65
   table_scope: significant_any_timepoint
   table_scope_detail: ''
   time_point_count: 3
@@ -1937,7 +1938,7 @@ rows:
   - '34'
   - '8'
   time_point_significant_up:
-  - '14'
+  - '15'
   - '41'
   - '9'
   time_point_totals:
@@ -2063,12 +2064,12 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: null
-  distinct_gene_count: 177
+  distinct_gene_count: 176
   experiment_id: 10.1073/pnas.0601301103_phosphorus_phosphate_starvation_mit9313_microarray
   experiment_name: MIT9313 Phosphate starvation vs P-replete Pro99 medium (MICROARRAY)
   fold_change_provenance: []
   fold_change_type: signed_linear
-  gene_count: 708
+  gene_count: 704
   growth_phases:
   - acute_stress
   - exponential
@@ -2080,7 +2081,7 @@ rows:
   organism_name: Prochlorococcus MIT9313
   publication_doi: 10.1073/pnas.0601301103
   significant_down_count: 143
-  significant_up_count: 39
+  significant_up_count: 37
   table_scope: filtered_subset
   table_scope_detail: Genes with q < 0.05 at t=24h, all timepoints reported
   time_point_count: 4
@@ -2112,13 +2113,13 @@ rows:
   time_point_significant_up:
   - '0'
   - '0'
-  - '35'
-  - '4'
+  - '3'
+  - '34'
   time_point_totals:
-  - '177'
-  - '177'
-  - '177'
-  - '177'
+  - '176'
+  - '176'
+  - '176'
+  - '176'
   treatment_type:
   - phosphorus
 - authors:

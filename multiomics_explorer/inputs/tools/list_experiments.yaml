@@ -47,7 +47,7 @@ examples:
         "by_publication_truncated": true,
         "by_table_scope": [
           {"table_scope": "all_detected_genes", "count": 129},
-          {"table_scope": "significant_only", "count": 40},
+          {"table_scope": "significant_only", "count": 39},
           {"table_scope": "filtered_subset", "count": 35},
           ...
         ],
@@ -95,8 +95,8 @@ examples:
         ],
         "by_fold_change_provenance": [
           {"fold_change_provenance": "adjusted_p_value_is_significance_mark", "count": 23},
-          {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 12},
-          {"fold_change_provenance": "computed_by_kg", "count": 11},
+          {"fold_change_provenance": "computed_by_kg", "count": 12},
+          {"fold_change_provenance": "significance_rule_differs_from_paper", "count": 11},
           ...
         ],
         "by_fold_change_type": [{"fold_change_type": "log2", "count": 177}, {"fold_change_type": "signed_linear", "count": 16}],
@@ -165,7 +165,7 @@ examples:
         "by_table_scope": [
           {"table_scope": "all_detected_genes", "count": 18},
           {"table_scope": "filtered_subset", "count": 4},
-          {"table_scope": "significant_any_timepoint", "count": 3},
+          {"table_scope": "significant_any_timepoint", "count": 4},
           ...
         ],
         "by_control_timing": [{"control_timing": "baseline", "count": 22}, {"control_timing": "mixed", "count": 5}],
@@ -387,7 +387,7 @@ examples:
             "derived_metric_count": 0,
             "derived_metric_value_kinds": [],
             "compartment": "whole_cell",
-            "metabolite_count": 96,
+            "metabolite_count": 95,
             "metabolite_assay_count": 2,
             "metabolite_compartments": ["whole_cell"],
             "...": "7 null fields omitted"

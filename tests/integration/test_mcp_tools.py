@@ -3194,7 +3194,7 @@ class TestListMetaboliteAssays:
         result = list_metabolite_assays(conn=conn)
         assert result["total_entries"] == 14
         assert result["total_matching"] == 14
-        assert result["metabolite_count_total"] == 1050  # cumulative-across-assays (1044 → 1050: 2026-10-15 GSH/GSSG split + repoints)
+        assert result["metabolite_count_total"] == 890  # cumulative-across-assays (1044 → 1050: 2026-10-15 GSH/GSSG split + repoints; 1050 → 890 2026-12-02: KG paper review withheld Kujawinski extracellular values < 1% extraction efficiency)
         assert len(result["results"]) == 14
 
     def test_value_kind_numeric(self, conn):
@@ -3231,11 +3231,11 @@ class TestListMetaboliteAssays:
             assert "MIT9301" in r["organism_name"]
 
     def test_metabolite_ids_filter_pep(self, conn):
-        """Phosphoenolpyruvate (C00074) is measured in all 10 assays."""
+        """Phosphoenolpyruvate (C00074) is measured in 7 assays (10 → 7 2026-12-02: KG paper review withheld Kujawinski extracellular values < 1% extraction efficiency)."""
         from multiomics_explorer.api import list_metabolite_assays
         result = list_metabolite_assays(
             metabolite_ids=["kegg.compound:C00074"], conn=conn)
-        assert result["total_matching"] == 10
+        assert result["total_matching"] == 7
 
     def test_search_text_chitosan(self, conn):
         from multiomics_explorer.api import list_metabolite_assays
@@ -3264,9 +3264,9 @@ class TestListMetaboliteAssays:
         # Envelope rollups populated regardless of summary flag
         assert len(result["by_organism"]) > 0
         assert len(result["by_value_kind"]) == 2  # numeric, boolean
-        # by_detection_status: tested-absent dominates (75%+)
+        # by_detection_status: tested-absent dominates (~64% since 2026-12-02: KG paper review withheld Kujawinski extracellular values < 1% extraction efficiency; 1046 → 744)
         det_counts = {b["detection_status"]: b["count"] for b in result["by_detection_status"]}
-        assert det_counts.get("not_detected", 0) >= 800
+        assert det_counts.get("not_detected", 0) >= 700
 
     def test_verbose_adds_text_columns(self, conn):
         from multiomics_explorer.api import list_metabolite_assays
@@ -3466,14 +3466,14 @@ class TestMetabolitesByFlagsAssayKG:
         result = metabolites_by_flags_assay(
             assay_ids=[_MSYSTEMS_PRESENCE_FLAGS_ASSAY],
             summary=True, conn=conn)
-        assert result["total_matching"] == 93
+        assert result["total_matching"] == 92  # 93 → 92 2026-12-02: oxidized glutathione no longer flags intracellular "not detected"
         # API surfaces flag_value as bool (coerced from KG 'detected'/'not_detected').
         # Pydantic coerces to bool downstream (verified in contract test).
         by_val = {b["flag_value"]: b["count"] for b in result["by_value"]}
         # Accept either string or bool key per Pydantic-coercion-tolerance.
         false_count = by_val.get("false", by_val.get(False, 0))
         true_count = by_val.get("true", by_val.get(True, 0))
-        assert false_count == 58
+        assert false_count == 57  # 58 → 57 2026-12-02: oxidized glutathione no longer flags "not detected"
         assert true_count == 35
         assert result["results"] == []
         # Always-empty envelope-shape (no rankable gates on boolean arm).
@@ -3482,7 +3482,7 @@ class TestMetabolitesByFlagsAssayKG:
         assert len(result["warnings"]) == 1
         # 21 → 23 2026-10-24T17:33Z: stereo_assignment now judged from the node's own ChEBI enantiomer links
         # 23 → 29 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names
-        assert result["warnings"][0].startswith("29 of 93 rows assume the dominant stereo form")
+        assert result["warnings"][0].startswith("28 of 92 rows assume the dominant stereo form")  # 29/93 → 28/92 2026-12-02: glutathione flag dropped
 
     def test_msystems_top5_alphabetical_true(self, conn):
         """§7: top-5 detail rows are flag_value=true; expected names
@@ -3515,7 +3515,7 @@ class TestMetabolitesByFlagsAssayKG:
         result = metabolites_by_flags_assay(
             assay_ids=[_MSYSTEMS_PRESENCE_FLAGS_ASSAY],
             flag_value=False, summary=True, conn=conn)
-        assert result["total_matching"] == 58
+        assert result["total_matching"] == 57  # 58 → 57 2026-12-02: oxidized glutathione no longer flags intracellular "not detected"
 
     def test_no_by_detection_status_envelope(self, conn):
         """Boolean arm has no `detection_status` field — envelope MUST NOT
@@ -3564,21 +3564,21 @@ class TestAssaysByMetaboliteKG:
     reverse-lookup). Baselines from slice spec §7 (PEP / kegg.compound:C00074)."""
 
     def test_pep_polymorphic_summary(self, conn):
-        """§7 fixture: total_matching=20 (18 quantifies + 2 flags),
-        metabolites_matched=1, by_evidence_kind={quantifies:18, flags:2},
-        by_detection_status={not_detected:12, detected:3, sporadic:3},
+        """§7 fixture: total_matching=14 (12 quantifies + 2 flags; 20 → 14 2026-12-02),
+        metabolites_matched=1, by_evidence_kind={quantifies:12, flags:2},
+        by_detection_status={not_detected:6, detected:3, sporadic:3},
         by_flag_value={false:2}."""
         from multiomics_explorer.api import assays_by_metabolite
         result = assays_by_metabolite(
             metabolite_ids=[_PEP_ID], summary=True, conn=conn)
-        assert result["total_matching"] == 20
+        assert result["total_matching"] == 14  # 20 → 14 2026-12-02: KG paper review withheld Kujawinski extracellular values < 1% extraction efficiency
         assert result["metabolites_matched"] == 1
         ek = {b["evidence_kind"]: b["count"]
               for b in result["by_evidence_kind"]}
-        assert ek == {"quantifies": 18, "flags": 2}
+        assert ek == {"quantifies": 12, "flags": 2}
         det = {b["detection_status"]: b["count"]
                for b in result["by_detection_status"]}
-        assert det == {"not_detected": 12, "detected": 3, "sporadic": 3}
+        assert det == {"not_detected": 6, "detected": 3, "sporadic": 3}  # not_detected 12 → 6 2026-12-02: Kujawinski extracellular withheld
         # by_flag_value stores api-layer string flag values (apoc passthrough).
         fv = {b["flag_value"]: b["count"] for b in result["by_flag_value"]}
         false_count = fv.get("false", fv.get(False, 0))
@@ -3603,7 +3603,7 @@ class TestAssaysByMetaboliteKG:
         result = assays_by_metabolite(
             metabolite_ids=[_PEP_ID], evidence_kind="quantifies",
             summary=True, conn=conn)
-        assert result["total_matching"] == 18
+        assert result["total_matching"] == 12  # 18 → 12 2026-12-02: KG paper review withheld Kujawinski extracellular values < 1% extraction efficiency
         # by_flag_value rollup is empty when evidence_kind='quantifies'
         assert result["by_flag_value"] == []
 
@@ -4963,7 +4963,7 @@ class TestMetaboliteIdentitySurface:
             stereo_assignment=["dominant_form_assumed"], summary=True,
             conn=conn)
         assert {b["assay_id"]: b["count"] for b in out["by_assay"]} == {
-            a: 29 for a in _MIS_MSYSTEMS_FLAG_ASSAYS}  # 21 → 23 2026-10-24T17:33Z: stereo rule change; 23 → 29 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names
+            _MIS_MSYSTEMS_FLAG_ASSAYS[0]: 29, _MIS_MSYSTEMS_FLAG_ASSAYS[1]: 28}  # 21 → 23 2026-10-24T17:33Z: stereo rule change; 23 → 29 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names; intracellular 29 → 28 2026-12-02: oxidized glutathione no longer flags intracellular "not detected"
 
     def test_flags_by_stereo_assignment_sums_and_warns(self, conn):
         out = api.metabolites_by_flags_assay(
@@ -4972,7 +4972,7 @@ class TestMetaboliteIdentitySurface:
             == out["total_matching"]
         assert {b["stereo_assignment"]: b["count"]
                 for b in out["by_stereo_assignment"]} == {
-            "as_reported": 128, "dominant_form_assumed": 58}  # 2026-10-24T17:33Z: stereo rule change; 140/46 → 128/58 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names
+            "as_reported": 128, "dominant_form_assumed": 57}  # 2026-10-24T17:33Z: stereo rule change; 140/46 → 128/58 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names; 58 → 57 2026-12-02: oxidized glutathione no longer flags intracellular "not detected"
         assert any("dominant stereo form" in w for w in out["warnings"])
 
     def test_quantifies_by_stereo_assignment_sums(self, conn):

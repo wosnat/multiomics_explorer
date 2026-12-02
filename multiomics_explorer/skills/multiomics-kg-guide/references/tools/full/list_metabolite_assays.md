@@ -52,7 +52,7 @@ total_entries, total_matching, metabolite_count_total, by_organism, by_value_kin
 - **by_treatment_type** (list[LmaTreatmentTypeBreakdown])
 - **by_background_factors** (list[LmaBackgroundFactorBreakdown])
 - **by_growth_phase** (list[LmaGrowthPhaseBreakdown]): Currently unpopulated — KG-side backfill pending.
-- **by_detection_status** (list[LmaDetectionStatusBreakdown]): Envelope-level rollup of detection_status across all numeric edges of matching assays. Primary qualitative headline — about 70% of numeric edges are not_detected (tested-absent: assayed and not found, real biology). See `docs://guide/conventions`.
+- **by_detection_status** (list[LmaDetectionStatusBreakdown]): Envelope-level rollup of detection_status across all numeric edges of matching assays. Primary qualitative headline — about 64% of numeric edges are not_detected (tested-absent: assayed and not found, real biology). See `docs://guide/conventions`.
 - **score_max** (float | None): Max Lucene score (only with search_text)
 - **score_median** (float | None): Median Lucene score (only with search_text)
 - **returned** (int): Rows in this response
@@ -113,7 +113,7 @@ list_metabolite_assays(summary=True)
 {
   "total_entries": 14,
   "total_matching": 14,
-  "metabolite_count_total": 1050,
+  "metabolite_count_total": 890,
   "by_organism": [
     {"organism_name": "Prochlorococcus MIT9313", "count": 5},
     {"organism_name": "Prochlorococcus MIT9301", "count": 4},
@@ -141,8 +141,8 @@ list_metabolite_assays(summary=True)
   "by_background_factors": [{"background_factor": "axenic", "count": 14}, {"background_factor": "light", "count": 6}],
   "...": "5 empty fields omitted",
   "by_detection_status": [
-    {"detection_status": "not_detected", "count": 1046},
-    {"detection_status": "detected", "count": 360},
+    {"detection_status": "not_detected", "count": 744},
+    {"detection_status": "detected", "count": 344},
     {"detection_status": "sporadic", "count": 74}
   ],
   "returned": 0,

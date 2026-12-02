@@ -353,7 +353,7 @@ list_metabolites(kegg_functional_categories=["Peptides"], limit=3)
       "chebi_id": "16015",
       "pathway_ids": ["kegg.pathway:ko00220", "kegg.pathway:ko00250", "kegg.pathway:ko00330", ...],
       "pathway_count": 31,
-      "measured_assay_count": 12,
+      "measured_assay_count": 9,
       "measured_paper_count": 2,
       "measured_organisms": ["Prochlorococcus MIT0801", "Prochlorococcus MIT9301", "Prochlorococcus MIT9312", ...],
       "measured_compartments": ["extracellular", "vesicle", "whole_cell"],
@@ -392,7 +392,7 @@ list_metabolites(kegg_functional_categories=["Peptides"], limit=3)
       "chebi_id": "18050",
       "pathway_ids": ["kegg.pathway:ko00220", "kegg.pathway:ko00230", "kegg.pathway:ko00240", ...],
       "pathway_count": 17,
-      "measured_assay_count": 12,
+      "measured_assay_count": 9,
       "measured_paper_count": 2,
       "measured_organisms": ["Prochlorococcus MIT0801", "Prochlorococcus MIT9301", "Prochlorococcus MIT9312", ...],
       "measured_compartments": ["extracellular", "vesicle", "whole_cell"],
@@ -717,7 +717,7 @@ list_metabolites(evidence_sources=["metabolomics"], summary=True)
   "by_measurement_coverage": {
     "by_paper_count": [{"paper_count": 1, "count": 93}, {"paper_count": 2, "count": 37}, {"paper_count": 3, "count": 5}],
     "by_compartment": [
-      {"compartment": "extracellular", "count": 96},
+      {"compartment": "extracellular", "count": 95},
       {"compartment": "vesicle", "count": 70},
       {"compartment": "whole_cell", "count": 135}
     ]

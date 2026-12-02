@@ -342,7 +342,7 @@ results:
   - Hormones and transmitters
   - Peptides
   mass: 146.122
-  measured_assay_count: 12
+  measured_assay_count: 9
   measured_compartments:
   - extracellular
   - vesicle
@@ -463,7 +463,7 @@ results:
   kegg_functional_categories:
   - Peptides
   mass: 146.146
-  measured_assay_count: 12
+  measured_assay_count: 9
   measured_compartments:
   - extracellular
   - vesicle

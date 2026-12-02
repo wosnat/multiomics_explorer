@@ -527,8 +527,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +100 nM glucose vs darkness (control)'
@@ -585,8 +586,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +5 mM glucose vs darkness (control)'
@@ -643,8 +645,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +100 nM glucose vs light (control)'
@@ -701,8 +704,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +5 mM glucose vs light (control)'
@@ -2062,8 +2066,9 @@ rows:
   publication_doi: 10.1038/nature06130
   significant_down_count: 0
   significant_up_count: 117
-  table_scope: significant_only
-  table_scope_detail: Upregulated genes only
+  table_scope: significant_any_timepoint
+  table_scope_detail: Genes significantly up at one or more time points, with all
+    8 time points shown
   time_point_count: 8
   time_point_growth_phases:
   - infected
@@ -2286,8 +2291,8 @@ rows:
   omics_type: MICROARRAY
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1128/JB.01097-06
-  significant_down_count: 40
-  significant_up_count: 64
+  significant_down_count: 36
+  significant_up_count: 66
   table_scope: filtered_subset
   table_scope_detail: Genes significant in any of 6 light conditions, all conditions
     in single table
@@ -2301,9 +2306,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '40'
+  - '36'
   time_point_significant_up:
-  - '64'
+  - '66'
   time_point_totals:
   - '198'
   treatment_type:
@@ -2344,8 +2349,8 @@ rows:
   omics_type: MICROARRAY
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1128/JB.01097-06
-  significant_down_count: 7
-  significant_up_count: 2
+  significant_down_count: 3
+  significant_up_count: 1
   table_scope: filtered_subset
   table_scope_detail: Genes significant in any of 6 light conditions, all conditions
     in single table
@@ -2359,9 +2364,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '7'
+  - '3'
   time_point_significant_up:
-  - '2'
+  - '1'
   time_point_totals:
   - '198'
   treatment_type:
@@ -2402,7 +2407,7 @@ rows:
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1128/JB.01097-06
   significant_down_count: 1
-  significant_up_count: 1
+  significant_up_count: 0
   table_scope: filtered_subset
   table_scope_detail: Genes significant in any of 6 light conditions, all conditions
     in single table
@@ -2418,7 +2423,7 @@ rows:
   time_point_significant_down:
   - '1'
   time_point_significant_up:
-  - '1'
+  - '0'
   time_point_totals:
   - '198'
   treatment_type:
@@ -2584,8 +2589,8 @@ rows:
   omics_type: MICROARRAY
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1128/JB.01097-06
-  significant_down_count: 59
-  significant_up_count: 115
+  significant_down_count: 62
+  significant_up_count: 97
   table_scope: filtered_subset
   table_scope_detail: Genes significant in any of 6 light conditions, all conditions
     in single table
@@ -2599,9 +2604,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '59'
+  - '62'
   time_point_significant_up:
-  - '115'
+  - '97'
   time_point_totals:
   - '198'
   treatment_type:
@@ -2820,8 +2825,8 @@ rows:
   omics_type: MICROARRAY
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1128/JB.01097-06
-  significant_down_count: 3
-  significant_up_count: 22
+  significant_down_count: 2
+  significant_up_count: 7
   table_scope: filtered_subset
   table_scope_detail: Genes significant in any of 6 light conditions, all conditions
     in single table
@@ -2835,9 +2840,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '3'
+  - '2'
   time_point_significant_up:
-  - '22'
+  - '7'
   time_point_totals:
   - '198'
   treatment_type:
@@ -2877,8 +2882,8 @@ rows:
   omics_type: MICROARRAY
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1128/JB.01097-06
-  significant_down_count: 3
-  significant_up_count: 69
+  significant_down_count: 2
+  significant_up_count: 71
   table_scope: filtered_subset
   table_scope_detail: Genes significant in any of 6 light conditions, all conditions
     in single table
@@ -2892,9 +2897,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '3'
+  - '2'
   time_point_significant_up:
-  - '69'
+  - '71'
   time_point_totals:
   - '198'
   treatment_type:

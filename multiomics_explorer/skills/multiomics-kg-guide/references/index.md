@@ -58,10 +58,10 @@
 
 Append /full for the complete page — all worked examples + full response format.
 
-- `docs://tools/assays_by_metabolite/full` — ~5373 tok
+- `docs://tools/assays_by_metabolite/full` — ~5367 tok
 - `docs://tools/cluster_enrichment/full` — ~4721 tok
 - `docs://tools/de_table_qc/full` — ~4375 tok
-- `docs://tools/differential_expression_by_gene/full` — ~7023 tok
+- `docs://tools/differential_expression_by_gene/full` — ~7001 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3451 tok
 - `docs://tools/discussed_by_publication/full` — ~3478 tok
 - `docs://tools/gene_aa_sequence/full` — ~2386 tok
@@ -89,7 +89,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/list_experiments/full` — ~10975 tok
 - `docs://tools/list_filter_values/full` — ~7866 tok
 - `docs://tools/list_metabolite_assays/full` — ~3667 tok
-- `docs://tools/list_metabolites/full` — ~12595 tok
+- `docs://tools/list_metabolites/full` — ~12594 tok
 - `docs://tools/list_organisms/full` — ~15924 tok
 - `docs://tools/list_publications/full` — ~8199 tok
 - `docs://tools/metabolites_by_flags_assay/full` — ~4422 tok

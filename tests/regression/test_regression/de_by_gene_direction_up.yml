@@ -1,5 +1,5 @@
 case_id: de_by_gene_direction_up
-row_count: 6810
+row_count: 6838
 rows:
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_axenic
@@ -1032,6 +1032,24 @@ rows:
   timepoint_order: 4
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: coaD
+  growth_phase: exponential
+  locus_tag: ACZ81_00285
+  log2fc: 2.0713
+  low_signal_reason: null
+  padj: 0.0181
+  product: pantetheine-phosphate adenylyltransferase
+  rank: 194
+  rank_down: null
+  rank_up: 35
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -2754,7 +2772,7 @@ rows:
   product: GGDEF domain-containing protein
   rank: 567
   rank_down: null
-  rank_up: 185
+  rank_up: 188
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -3160,6 +3178,42 @@ rows:
   timepoint: day 18
   timepoint_hours: 432.0
   timepoint_order: 2
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: ribA
+  growth_phase: exponential
+  locus_tag: ACZ81_00760
+  log2fc: 2.7244
+  low_signal_reason: null
+  padj: 0.0128
+  product: GTP cyclohydrolase II
+  rank: 568
+  rank_down: null
+  rank_up: 189
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_00765
+  log2fc: 2.663
+  low_signal_reason: null
+  padj: 0.0393
+  product: EAL domain-containing protein
+  rank: 575
+  rank_down: null
+  rank_up: 192
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
   treatment_type:
   - coculture
 - control_timing: matched
@@ -3774,6 +3828,24 @@ rows:
   timepoint_order: 3
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: rraA
+  growth_phase: exponential
+  locus_tag: ACZ81_00865
+  log2fc: 2.433
+  low_signal_reason: null
+  padj: 0.0436
+  product: ribonuclease E activity regulator RraA
+  rank: 152
+  rank_down: null
+  rank_up: 29
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -6636,6 +6708,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_01435
+  log2fc: 2.4549
+  low_signal_reason: null
+  padj: 0.017
+  product: methyl-accepting chemotaxis protein
+  rank: 647
+  rank_down: null
+  rank_up: 201
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_axenic
   expression_status: significant_up
@@ -14359,6 +14449,24 @@ rows:
   timepoint_order: 2
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: rpmA
+  growth_phase: exponential
+  locus_tag: ACZ81_02690
+  log2fc: 2.5046
+  low_signal_reason: null
+  padj: 0.0206
+  product: 50S ribosomal protein L27
+  rank: 636
+  rank_down: null
+  rank_up: 198
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -15227,6 +15335,24 @@ rows:
   timepoint_order: 5
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: rppH
+  growth_phase: exponential
+  locus_tag: ACZ81_02815
+  log2fc: 2.2634
+  low_signal_reason: null
+  padj: 0.048
+  product: RNA pyrophosphohydrolase
+  rank: 719
+  rank_down: null
+  rank_up: 208
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -16994,6 +17120,24 @@ rows:
 - control_timing: matched
   experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
   expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_03065
+  log2fc: 2.433
+  low_signal_reason: null
+  padj: 0.0157
+  product: GNAT family N-acetyltransferase
+  rank: 650
+  rank_down: null
+  rank_up: 202
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
   gene_name: ppiA
   growth_phase: exponential
   locus_tag: ACZ81_03070
@@ -18089,6 +18233,24 @@ rows:
   timepoint_order: 4
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_03215
+  log2fc: 2.3458
+  low_signal_reason: null
+  padj: 0.0364
+  product: acyl-CoA dehydrogenase family protein
+  rank: 661
+  rank_down: null
+  rank_up: 206
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -19356,6 +19518,24 @@ rows:
   treatment_type:
   - nitrogen
 - control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_03330
+  log2fc: 2.5276
+  low_signal_reason: null
+  padj: 0.0132
+  product: HDOD domain-containing protein
+  rank: 634
+  rank_down: null
+  rank_up: 196
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
   experiment_id: 10.1101/2025.11.24.690089_coculture_prochlorococcus_med4_hot1a3_rnaseq
   expression_status: significant_up
   gene_name: benE
@@ -20579,6 +20759,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_03415
+  log2fc: 2.4218
+  low_signal_reason: null
+  padj: 0.0251
+  product: PAS domain-containing hybrid sensor histidine kinase/response regulator
+  rank: 652
+  rank_down: null
+  rank_up: 203
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -20937,6 +21135,24 @@ rows:
   timepoint: day 18
   timepoint_hours: 432.0
   timepoint_order: 2
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_03485
+  log2fc: 2.3551
+  low_signal_reason: null
+  padj: 0.0306
+  product: HAMP domain-containing methyl-accepting chemotaxis protein
+  rank: 660
+  rank_down: null
+  rank_up: 205
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
   treatment_type:
   - coculture
 - control_timing: baseline
@@ -26303,6 +26519,24 @@ rows:
   timepoint_order: 2
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: ccmC
+  growth_phase: exponential
+  locus_tag: ACZ81_04635
+  log2fc: 2.2895
+  low_signal_reason: null
+  padj: 0.0414
+  product: heme ABC transporter permease
+  rank: 176
+  rank_down: null
+  rank_up: 34
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -28373,6 +28607,24 @@ rows:
   timepoint_order: 5
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: yaeT
+  growth_phase: exponential
+  locus_tag: ACZ81_04875
+  log2fc: 2.4594
+  low_signal_reason: null
+  padj: 0.0261
+  product: outer membrane protein assembly factor BamA
+  rank: 148
+  rank_down: null
+  rank_up: 28
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_axenic
   expression_status: significant_up
@@ -29052,6 +29304,24 @@ rows:
   rank: 140
   rank_down: null
   rank_up: 24
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: cheV
+  growth_phase: exponential
+  locus_tag: ACZ81_04990
+  log2fc: 2.3599
+  low_signal_reason: null
+  padj: 0.0309
+  product: chemotaxis protein CheV
+  rank: 659
+  rank_down: null
+  rank_up: 204
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -30155,6 +30425,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: fliK
+  growth_phase: exponential
+  locus_tag: ACZ81_05195
+  log2fc: 2.6818
+  low_signal_reason: null
+  padj: 0.0144
+  product: flagellar hook-length control protein FliK
+  rank: 572
+  rank_down: null
+  rank_up: 190
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -30227,6 +30515,42 @@ rows:
   timepoint_order: 2
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: flhA
+  growth_phase: exponential
+  locus_tag: ACZ81_05250
+  log2fc: 2.8074
+  low_signal_reason: null
+  padj: 0.015
+  product: flagellar biosynthesis protein FlhA
+  rank: 522
+  rank_down: null
+  rank_up: 182
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: flhF
+  growth_phase: exponential
+  locus_tag: ACZ81_05255
+  log2fc: 2.4657
+  low_signal_reason: null
+  padj: 0.0219
+  product: flagellar biosynthesis GTPase FlhF
+  rank: 644
+  rank_down: null
+  rank_up: 200
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -30257,7 +30581,7 @@ rows:
   product: chemotaxis protein CheW
   rank: 562
   rank_down: null
-  rank_up: 183
+  rank_up: 184
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -33143,6 +33467,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_05715
+  log2fc: 2.0291
+  low_signal_reason: null
+  padj: 0.0326
+  product: tetratricopeptide repeat-containing sulfotransferase family protein
+  rank: 198
+  rank_down: null
+  rank_up: 36
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -37250,6 +37592,24 @@ rows:
 - control_timing: matched
   experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
   expression_status: significant_up
+  gene_name: tolB
+  growth_phase: exponential
+  locus_tag: ACZ81_06430
+  log2fc: 2.5066
+  low_signal_reason: null
+  padj: 0.0125
+  product: Tol-Pal system beta propeller repeat protein TolB
+  rank: 635
+  rank_down: null
+  rank_up: 197
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
   gene_name: pal
   growth_phase: exponential
   locus_tag: ACZ81_06435
@@ -40974,7 +41334,7 @@ rows:
   product: bifunctional diguanylate cyclase/phosphodiesterase
   rank: 631
   rank_down: null
-  rank_up: 188
+  rank_up: 195
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -44682,7 +45042,7 @@ rows:
   product: hybrid sensor histidine kinase/response regulator
   rank: 628
   rank_down: null
-  rank_up: 187
+  rank_up: 194
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -46056,6 +46416,24 @@ rows:
   timepoint_order: 3
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: ihfA
+  growth_phase: exponential
+  locus_tag: ACZ81_08110
+  log2fc: 2.4707
+  low_signal_reason: null
+  padj: 0.0162
+  product: integration host factor subunit alpha
+  rank: 643
+  rank_down: null
+  rank_up: 199
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -46086,7 +46464,7 @@ rows:
   product: Cys-tRNA(Pro) deacylase
   rank: 154
   rank_down: null
-  rank_up: 28
+  rank_up: 30
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -46104,7 +46482,7 @@ rows:
   product: beta-N-acetylhexosaminidase
   rank: 561
   rank_down: null
-  rank_up: 182
+  rank_up: 183
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -51162,7 +51540,7 @@ rows:
   product: hypothetical protein
   rank: 563
   rank_down: null
-  rank_up: 184
+  rank_up: 185
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -53904,6 +54282,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_09465
+  log2fc: 2.6062
+  low_signal_reason: null
+  padj: 0.0124
+  product: HNH endonuclease
+  rank: 580
+  rank_down: null
+  rank_up: 193
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -54312,7 +54708,7 @@ rows:
   product: MFS transporter
   rank: 573
   rank_down: null
-  rank_up: 186
+  rank_up: 191
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -57396,6 +57792,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: rrmA
+  growth_phase: exponential
+  locus_tag: ACZ81_09955
+  log2fc: 2.3923
+  low_signal_reason: null
+  padj: 0.0332
+  product: putative RNA methyltransferase
+  rank: 155
+  rank_down: null
+  rank_up: 31
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_proteomics_coculture
   expression_status: significant_up
@@ -78456,7 +78870,7 @@ rows:
   product: rhomboid family intramembrane serine protease
   rank: 158
   rank_down: null
-  rank_up: 30
+  rank_up: 33
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -79254,6 +79668,24 @@ rows:
   timepoint_order: 3
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_13825
+  log2fc: 1.8804
+  low_signal_reason: null
+  padj: 0.0495
+  product: hypothetical protein
+  rank: 251
+  rank_down: null
+  rank_up: 37
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_axenic
   expression_status: significant_up
@@ -88225,6 +88657,24 @@ rows:
   timepoint_order: 3
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_15170
+  log2fc: 2.2479
+  low_signal_reason: null
+  padj: 0.0467
+  product: SRPBCC family protein
+  rank: 721
+  rank_down: null
+  rank_up: 209
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -100861,6 +101311,24 @@ rows:
   timepoint_order: 1
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: null
+  growth_phase: exponential
+  locus_tag: ACZ81_16805
+  log2fc: 2.3219
+  low_signal_reason: null
+  padj: 0.0138
+  product: DUF4212 domain-containing protein
+  rank: 664
+  rank_down: null
+  rank_up: 207
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: baseline
   experiment_id: 10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_hot1a3_rnaseq_coculture
   expression_status: significant_up
@@ -121299,7 +121767,7 @@ rows:
   product: hypothetical protein
   rank: 156
   rank_down: null
-  rank_up: 29
+  rank_up: 32
   timepoint: 20h
   timepoint_hours: 20.0
   timepoint_order: 1
@@ -122136,6 +122604,24 @@ rows:
 - control_timing: matched
   experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
   expression_status: significant_up
+  gene_name: ecnAB
+  growth_phase: exponential
+  locus_tag: ACZ81_RS20815
+  log2fc: 2.748
+  low_signal_reason: null
+  padj: 0.0146
+  product: entericidin A/B family lipoprotein
+  rank: 564
+  rank_down: null
+  rank_up: 186
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
   gene_name: yqaE
   growth_phase: exponential
   locus_tag: ACZ81_RS20845
@@ -122601,6 +123087,24 @@ rows:
   timepoint_order: 5
   treatment_type:
   - nitrogen
+- control_timing: matched
+  experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
+  expression_status: significant_up
+  gene_name: bdlA
+  growth_phase: exponential
+  locus_tag: ACZ81_RS21455
+  log2fc: 2.7412
+  low_signal_reason: null
+  padj: 0.0127
+  product: hypothetical protein
+  rank: 566
+  rank_down: null
+  rank_up: 187
+  timepoint: 20h
+  timepoint_hours: 20.0
+  timepoint_order: 1
+  treatment_type:
+  - coculture
 - control_timing: matched
   experiment_id: 10.1038/ismej.2016.70_coculture_prochlorococcus_mit9313_high_alteromonas_hot1a3_rnaseq
   expression_status: significant_up

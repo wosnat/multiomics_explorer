@@ -9969,7 +9969,7 @@ def register_tools(mcp: FastMCP):
             default_factory=list,
             description="Envelope-level rollup of detection_status across "
             "all numeric edges of matching assays. Primary qualitative "
-            "headline — about 70% of numeric edges are not_detected "
+            "headline — about 64% of numeric edges are not_detected "
             "(tested-absent: assayed and not found, real biology). See "
             "`docs://guide/conventions`.")
         score_max: float | None = Field(
@@ -10354,7 +10354,7 @@ def register_tools(mcp: FastMCP):
             default_factory=list,
             description="Counts per detection_status — primary qualitative "
             "headline. 'not_detected' rows are tested-absent (real "
-            "biology, kept by default — about 70% of numeric edges).")
+            "biology, kept by default — about 64% of numeric edges).")
         by_stereo_assignment: list[MqaByStereoAssignment] = Field(
             default_factory=list,
             description="Rows per stereo_assignment over the matched set. "

@@ -74,7 +74,7 @@ by_kegg_functional_category:
 by_measurement_coverage:
   by_compartment:
   - compartment: extracellular
-    count: 76
+    count: 75
   - compartment: vesicle
     count: 54
   - compartment: whole_cell
@@ -308,7 +308,7 @@ results:
   kegg_functional_categories:
   - Nucleic acids
   mass: 345.208
-  measured_assay_count: 12
+  measured_assay_count: 9
   measured_compartments:
   - extracellular
   - vesicle

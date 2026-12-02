@@ -2067,11 +2067,12 @@
 
 - id: list_metabolite_assays_metabolite_ids_pep
   tool: list_metabolite_assays
-  desc: PEP measured in every assay
+  desc: PEP measured in every assay that reports it
   params: {metabolite_ids: ["kegg.compound:C00074"]}
   expect:
-    min_rows: 10
-    max_rows: 10
+    # 10 -> 7 (verified live 2026-12-02): KG paper review withheld Kujawinski 2023 extracellular values with extraction efficiency < 1%.
+    min_rows: 7
+    max_rows: 7
 
 # ---------------------------------------------------------------------------
 # metabolites-by-assay 3-tool slice — Phase 5
@@ -2142,7 +2143,9 @@
   expect:
     min_rows: 1
     max_rows: 1
-    row0_check: "total_matching == 93"
+    # 93 -> 92 (verified live 2026-12-02): KG paper review — oxidized
+    # glutathione's "not available" no longer reads not detected.
+    row0_check: "total_matching == 92"
 
 # ── assays_by_metabolite ──
 - id: abm_pep_top5
@@ -2169,7 +2172,8 @@
   expect:
     min_rows: 1
     max_rows: 1
-    row0_check: "total_matching == 20 and metabolites_matched == 1"
+    # 20 -> 14 (verified live 2026-12-02): KG paper review withheld Kujawinski 2023 extracellular values with extraction efficiency < 1%.
+    row0_check: "total_matching == 14 and metabolites_matched == 1"
 
 - id: abm_pep_quantifies_only_summary
   tool: assays_by_metabolite_summary
@@ -2182,7 +2186,8 @@
   expect:
     min_rows: 1
     max_rows: 1
-    row0_check: "total_matching == 18"
+    # 18 -> 12 (verified live 2026-12-02): KG paper review withheld Kujawinski 2023 extracellular values with extraction efficiency < 1%.
+    row0_check: "total_matching == 12"
 
 # ── Sequence & genomic context ──────────────────────────
 

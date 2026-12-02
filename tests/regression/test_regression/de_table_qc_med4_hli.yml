@@ -33,11 +33,11 @@ by_omics_type:
 by_table_scope:
 - count: 36
   table_scope: all_detected_genes
-- count: 25
-  table_scope: significant_only
 - count: 18
   table_scope: filtered_subset
-- count: 4
+- count: 17
+  table_scope: significant_only
+- count: 12
   table_scope: significant_any_timepoint
 by_target:
 - locus_tag: PMM0815
@@ -46,18 +46,18 @@ by_target:
   tables_low_signal: 0
   tables_missing_with_reported_paralog: 20
   tables_reported: 14
-- locus_tag: PMM1384
-  tables_duplicated_with_paralog: 1
-  tables_in_scope: 83
-  tables_low_signal: 0
-  tables_missing_with_reported_paralog: 20
-  tables_reported: 28
 - locus_tag: PMM1396
   tables_duplicated_with_paralog: 9
   tables_in_scope: 83
   tables_low_signal: 1
   tables_missing_with_reported_paralog: 1
   tables_reported: 33
+- locus_tag: PMM1384
+  tables_duplicated_with_paralog: 2
+  tables_in_scope: 83
+  tables_low_signal: 0
+  tables_missing_with_reported_paralog: 14
+  tables_reported: 34
 - locus_tag: PMM0958
   tables_duplicated_with_paralog: 0
   tables_in_scope: 83
@@ -782,7 +782,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -812,7 +812,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -842,7 +842,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -872,7 +872,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -902,7 +902,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -932,7 +932,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -962,7 +962,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -992,7 +992,7 @@ results:
   paralog_identical_groups: 4
   publication_doi: 10.1038/nature06130
   reported_gene_count: 45
-  table_scope: significant_only
+  table_scope: significant_any_timepoint
   targets_duplicated_with_paralog: 3
   targets_low_signal: null
   targets_reported: 3
@@ -1638,9 +1638,9 @@ results:
   large_fc_not_significant_count: 0
   low_signal_count: null
   max_abs_log2fc: 5.2172
-  median_log2fc: 0.4854
-  missing_targets_with_reported_paralog: 2
-  negative_fraction: 0.3434
+  median_log2fc: 0.585
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.3687
   omics_type: MICROARRAY
   paralog_identical_groups: 0
   publication_doi: 10.1128/JB.01097-06
@@ -1648,7 +1648,7 @@ results:
   table_scope: filtered_subset
   targets_duplicated_with_paralog: 0
   targets_low_signal: null
-  targets_reported: 3
+  targets_reported: 4
   targets_total: 6
   timepoint: 45 min
   timepoint_hours: 0.75
@@ -1670,8 +1670,8 @@ results:
   low_signal_count: null
   max_abs_log2fc: 2.0704
   median_log2fc: -0.3785
-  missing_targets_with_reported_paralog: 2
-  negative_fraction: 0.8283
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.798
   omics_type: MICROARRAY
   paralog_identical_groups: 0
   publication_doi: 10.1128/JB.01097-06
@@ -1679,7 +1679,7 @@ results:
   table_scope: filtered_subset
   targets_duplicated_with_paralog: 0
   targets_low_signal: null
-  targets_reported: 3
+  targets_reported: 4
   targets_total: 6
   timepoint: 45 min
   timepoint_hours: 0.75
@@ -1699,10 +1699,10 @@ results:
   fold_change_type: signed_linear
   large_fc_not_significant_count: 0
   low_signal_count: null
-  max_abs_log2fc: 1.2016
-  median_log2fc: 0.1375
-  missing_targets_with_reported_paralog: 2
-  negative_fraction: 0.2778
+  max_abs_log2fc: 1.5361
+  median_log2fc: 0.0
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.303
   omics_type: MICROARRAY
   paralog_identical_groups: 0
   publication_doi: 10.1128/JB.01097-06
@@ -1710,7 +1710,7 @@ results:
   table_scope: filtered_subset
   targets_duplicated_with_paralog: 0
   targets_low_signal: null
-  targets_reported: 3
+  targets_reported: 4
   targets_total: 6
   timepoint: 45 min
   timepoint_hours: 0.75
@@ -1731,9 +1731,9 @@ results:
   large_fc_not_significant_count: 0
   low_signal_count: null
   max_abs_log2fc: 5.9355
-  median_log2fc: 1.1375
-  missing_targets_with_reported_paralog: 2
-  negative_fraction: 0.3232
+  median_log2fc: 1.2016
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.3485
   omics_type: MICROARRAY
   paralog_identical_groups: 0
   publication_doi: 10.1128/JB.01097-06
@@ -1741,7 +1741,7 @@ results:
   table_scope: filtered_subset
   targets_duplicated_with_paralog: 0
   targets_low_signal: null
-  targets_reported: 3
+  targets_reported: 4
   targets_total: 6
   timepoint: 45 min
   timepoint_hours: 0.75
@@ -1761,9 +1761,9 @@ results:
   large_fc_not_significant_count: 0
   low_signal_count: null
   max_abs_log2fc: 2.6781
-  median_log2fc: 0.3785
-  missing_targets_with_reported_paralog: 2
-  negative_fraction: 0.2929
+  median_log2fc: 0.263
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.3283
   omics_type: MICROARRAY
   paralog_identical_groups: 0
   publication_doi: 10.1128/JB.01097-06
@@ -1771,7 +1771,7 @@ results:
   table_scope: filtered_subset
   targets_duplicated_with_paralog: 0
   targets_low_signal: null
-  targets_reported: 3
+  targets_reported: 4
   targets_total: 6
   timepoint: 45 min
   timepoint_hours: 0.75
@@ -1793,16 +1793,16 @@ results:
   low_signal_count: null
   max_abs_log2fc: 4.121
   median_log2fc: 0.7655
-  missing_targets_with_reported_paralog: 2
-  negative_fraction: 0.2576
+  missing_targets_with_reported_paralog: 1
+  negative_fraction: 0.298
   omics_type: MICROARRAY
-  paralog_identical_groups: 0
+  paralog_identical_groups: 1
   publication_doi: 10.1128/JB.01097-06
   reported_gene_count: 198
   table_scope: filtered_subset
-  targets_duplicated_with_paralog: 0
+  targets_duplicated_with_paralog: 1
   targets_low_signal: null
-  targets_reported: 3
+  targets_reported: 4
   targets_total: 6
   timepoint: 45 min
   timepoint_hours: 0.75

@@ -1927,8 +1927,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 195
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: darkness +100 nM glucose vs darkness
@@ -1987,8 +1988,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 195
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: darkness +5 mM glucose vs darkness
@@ -2046,8 +2048,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 195
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: light +100 nM glucose vs light
@@ -2105,8 +2108,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 195
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_marino_in_ss120_proteomics
   experiment_name: 'Marinobacter in SS120 coculture: light +5 mM glucose vs light
@@ -2792,8 +2796,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +100 nM glucose vs darkness (control)'
@@ -2850,8 +2855,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: darkness +5 mM glucose vs darkness (control)'
@@ -2908,8 +2914,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +100 nM glucose vs light (control)'
@@ -2966,8 +2973,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 327
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_med4_proteomics
   experiment_name: 'MED4 proteomics: light +5 mM glucose vs light (control)'
@@ -3257,8 +3265,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 930
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: darkness +100 nM glucose vs darkness (control)'
@@ -3316,8 +3325,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 929
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: darkness +5 mM glucose vs darkness (control)'
@@ -3374,8 +3384,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 930
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: light +100 nM glucose vs light (control)'
@@ -3433,8 +3444,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 928
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_ss120_proteomics
   experiment_name: 'SS120 proteomics: light +5 mM glucose vs light (control)'
@@ -3910,8 +3922,7 @@ rows:
   experiment_id: 10.1038/nmicrobiol.2017.100_longterm_coculture_rpom_dss3_proteomics
   experiment_name: R. pomeroyi DSS-3 proteome in coculture with Synechococcus WH7803
     (natural seawater, 10 days)
-  fold_change_provenance:
-  - significance_rule_differs_from_paper
+  fold_change_provenance: []
   fold_change_type: signed_linear
   gene_count: 1724
   growth_phases:
@@ -3923,8 +3934,8 @@ rows:
   omics_type: PROTEOMICS
   organism_name: Ruegeria pomeroyi DSS-3
   publication_doi: 10.1038/nmicrobiol.2017.100
-  significant_down_count: 216
-  significant_up_count: 79
+  significant_down_count: 191
+  significant_up_count: 72
   table_scope: all_detected_genes
   table_scope_detail: All 1724 R. pomeroyi proteins detected in seawater mono-culture
     and/or co-culture with Synechococcus
@@ -3938,9 +3949,9 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '216'
+  - '191'
   time_point_significant_up:
-  - '79'
+  - '72'
   time_point_totals:
   - '1724'
   treatment_type:
@@ -4274,7 +4285,7 @@ rows:
   omics_type: PROTEOMICS
   organism_name: Synechococcus WH7803
   publication_doi: 10.1038/nmicrobiol.2017.100
-  significant_down_count: 211
+  significant_down_count: 196
   significant_up_count: 20
   table_scope: all_detected_genes
   table_scope_detail: All 1050 Synechococcus proteins detected in seawater axenic
@@ -4289,7 +4300,7 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '211'
+  - '196'
   time_point_significant_up:
   - '20'
   time_point_totals:
@@ -4667,8 +4678,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 163
   experiment_id: 10.1128/spectrum.03275-22_dark_low_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: darkness +100 nM glucose vs darkness (control)'
@@ -4725,8 +4737,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 163
   experiment_id: 10.1128/spectrum.03275-22_dark_high_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: darkness +5 mM glucose vs darkness (control)'
@@ -4783,8 +4796,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 163
   experiment_id: 10.1128/spectrum.03275-22_light_low_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: light +100 nM glucose vs light (control)'
@@ -4841,8 +4855,9 @@ rows:
   derived_metric_count: 0
   derived_metric_value_kinds: []
   design_notes: adjusted_p_value on these edges is the unadjusted p-value reported
-    by the paper (no multiple-testing correction). The p-values are one-tailed (half
-    the two-tailed value) from an unpaired Student t-test.
+    by the paper (no multiple-testing correction). The p-values are one-tailed Student
+    t-test values; where the workbook keeps its formulas (the WH8102 sheet of Table
+    S2, T.TEST type 1) the test is paired.
   distinct_gene_count: 162
   experiment_id: 10.1128/spectrum.03275-22_light_high_glucose_bl107_proteomics
   experiment_name: 'BL107 proteomics: light +5 mM glucose vs light (control)'

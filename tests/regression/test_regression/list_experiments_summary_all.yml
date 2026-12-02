@@ -33,8 +33,8 @@ rows:
   - '{''count'': 13, ''item'': ''fold_change_inflated_at_low_counts''}'
   - '{''count'': 2, ''item'': ''conditions_not_normalized_to_each_other''}'
   by_fold_change_provenance:
-  - '{''count'': 11, ''item'': ''computed_by_kg''}'
-  - '{''count'': 12, ''item'': ''significance_rule_differs_from_paper''}'
+  - '{''count'': 11, ''item'': ''significance_rule_differs_from_paper''}'
+  - '{''count'': 12, ''item'': ''computed_by_kg''}'
   - '{''count'': 23, ''item'': ''adjusted_p_value_is_significance_mark''}'
   - '{''count'': 8, ''item'': ''sign_reversed_by_kg''}'
   by_fold_change_type:
@@ -304,11 +304,11 @@ rows:
   - '{''count'': 60, ''item'': ''10.1128/spectrum.03275-22''}'
   - '{''count'': 95, ''item'': ''10.1042/BST20200244''}'
   by_table_scope:
+  - '{''count'': 10, ''item'': ''significant_any_timepoint''}'
   - '{''count'': 129, ''item'': ''all_detected_genes''}'
   - '{''count'': 35, ''item'': ''filtered_subset''}'
-  - '{''count'': 40, ''item'': ''significant_only''}'
+  - '{''count'': 39, ''item'': ''significant_only''}'
   - '{''count'': 7, ''item'': ''top_n''}'
-  - '{''count'': 9, ''item'': ''significant_any_timepoint''}'
   by_treatment_type:
   - '{''count'': 1, ''item'': ''essentiality''}'
   - '{''count'': 1, ''item'': ''lifestyle''}'

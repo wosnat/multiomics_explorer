@@ -7,8 +7,8 @@ rows:
   - axenic
   compartment: extracellular
   detection_status_counts:
-  - '{''count'': 14, ''detection_status'': ''detected''}'
-  - '{''count'': 78, ''detection_status'': ''not_detected''}'
+  - '{''count'': 11, ''detection_status'': ''detected''}'
+  - '{''count'': 28, ''detection_status'': ''not_detected''}'
   experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_0801_extracellular
   field_description: Per-cell-equivalent extracellular concentration. Kujawinski 2023
     cellSpecific KEGG export.
@@ -21,7 +21,7 @@ rows:
   publication_doi: 10.1128/msystems.01261-22
   rankable: true
   timepoints: []
-  total_metabolite_count: 92
+  total_metabolite_count: 39
   treatment_type:
   - growth_phase
   unit: mol/cell
@@ -80,7 +80,7 @@ rows:
   publication_doi: 10.1128/msystems.01261-22
   rankable: false
   timepoints: []
-  total_metabolite_count: 93
+  total_metabolite_count: 92
   treatment_type:
   - phosphorus
   unit: ''
@@ -125,8 +125,8 @@ rows:
   - axenic
   compartment: extracellular
   detection_status_counts:
-  - '{''count'': 241, ''detection_status'': ''not_detected''}'
-  - '{''count'': 35, ''detection_status'': ''detected''}'
+  - '{''count'': 27, ''detection_status'': ''detected''}'
+  - '{''count'': 90, ''detection_status'': ''not_detected''}'
   experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9301_extracellular
   field_description: Per-cell-equivalent extracellular concentration. Kujawinski 2023
     cellSpecific KEGG export.
@@ -139,7 +139,7 @@ rows:
   publication_doi: 10.1128/msystems.01261-22
   rankable: true
   timepoints: []
-  total_metabolite_count: 92
+  total_metabolite_count: 39
   treatment_type:
   - phosphorus
   unit: mol/cell
@@ -351,8 +351,8 @@ rows:
   - axenic
   compartment: extracellular
   detection_status_counts:
-  - '{''count'': 154, ''detection_status'': ''not_detected''}'
-  - '{''count'': 30, ''detection_status'': ''detected''}'
+  - '{''count'': 25, ''detection_status'': ''detected''}'
+  - '{''count'': 53, ''detection_status'': ''not_detected''}'
   experiment_id: 10.1128/msystems.01261-22_kujawinski_metabolomics_9313_extracellular
   field_description: Per-cell-equivalent extracellular concentration. Kujawinski 2023
     cellSpecific KEGG export.
@@ -365,7 +365,7 @@ rows:
   publication_doi: 10.1128/msystems.01261-22
   rankable: true
   timepoints: []
-  total_metabolite_count: 92
+  total_metabolite_count: 39
   treatment_type:
   - growth_phase
   unit: mol/cell

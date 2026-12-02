@@ -10,8 +10,8 @@ examples:
         "organism_name": "Prochlorococcus MED4",
         "matching_genes": 1967,
         "total_matching": 58155,
-        "rows_by_status": {"significant_up": 7264, "significant_down": 7596, "not_significant": 43295},
-        "median_abs_log2fc": 1.2377848844721449,
+        "rows_by_status": {"significant_up": 7233, "significant_down": 7589, "not_significant": 43333},
+        "median_abs_log2fc": 1.2421090884948118,
         "max_abs_log2fc": 15.38872366,
         "experiment_count": 37,
         "rows_by_treatment_type": {
@@ -44,8 +44,8 @@ examples:
         "by_table_scope": {
           "all_detected_genes": 52587,
           "filtered_subset": 4599,
-          "significant_only": 521,
-          "significant_any_timepoint": 448
+          "significant_any_timepoint": 808,
+          "significant_only": 161
         },
         "top_categories": [
           {"category": "Unknown", "total_genes": 647, "significant_genes": 584},
@@ -137,9 +137,10 @@ examples:
             "log2fc": 0.8560175767959709,
             "padj": 0.2588535702469227,
             "rank": 1103,
+            "rank_up": null,
+            "rank_down": null,
             "expression_status": "not_significant",
-            "growth_phase": "nutrient_limited",
-            "...": "3 null fields omitted (rank_up, rank_down, low_signal_reason)"
+            "growth_phase": "nutrient_limited"
           },
           {
             "locus_tag": "ACZ81_01830",
@@ -154,9 +155,10 @@ examples:
             "log2fc": 0.5554277673766344,
             "padj": 0.5104041330731693,
             "rank": 1715,
+            "rank_up": null,
+            "rank_down": null,
             "expression_status": "not_significant",
-            "growth_phase": "nutrient_limited",
-            "...": "3 null fields omitted (rank_up, rank_down, low_signal_reason)"
+            "growth_phase": "nutrient_limited"
           },
           {
             "locus_tag": "ACZ81_15555",
@@ -171,9 +173,10 @@ examples:
             "log2fc": 0.4591817421638743,
             "padj": 0.5046507150018495,
             "rank": 2012,
+            "rank_up": null,
+            "rank_down": null,
             "expression_status": "not_significant",
-            "growth_phase": "nutrient_limited",
-            "...": "3 null fields omitted (rank_up, rank_down, low_signal_reason)"
+            "growth_phase": "nutrient_limited"
           },
           ...
         ]

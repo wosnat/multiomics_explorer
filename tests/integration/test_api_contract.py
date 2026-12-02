@@ -1658,20 +1658,22 @@ class TestMetabolitesByFlagsAssayContract:
         result = api.metabolites_by_flags_assay(
             assay_ids=[_MSYSTEMS_PRESENCE_FLAGS_ASSAY], limit=5, conn=conn)
         validated = ResponseCls(**result)
-        assert validated.total_matching == 93
+        # 93 -> 92 (2026-12-02 rebuild: oxidized glutathione no longer "not detected")
+        assert validated.total_matching == 92
         assert validated.returned == 5
         # by_value: 2 buckets (true / false). Pydantic coerces str→bool.
         assert len(validated.by_value) == 2
         bv = {b.flag_value: b.count for b in validated.by_value}
         assert bv[True] == 35
-        assert bv[False] == 58
+        assert bv[False] == 57  # 58 -> 57 2026-12-02: glutathione no longer "not detected"
         # excluded_assays always [] on boolean arm (§5.3).
         assert validated.excluded_assays == []
         # warnings carries only the dominant-form stereo warning (metabolite-
-        # identity-surface spec D): 29 of the 93 msystems presence-flag rows
-        # (21 → 23 2026-10-24T17:33Z: stereo rule change; 23 → 29 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names).
+        # identity-surface spec D): 28 of the 92 msystems presence-flag rows
+        # (21 → 23 2026-10-24T17:33Z: stereo rule change; 23 → 29 2026-10-31T12:27Z: KEGG-filed stereo rule + 6 msystems names;
+        # 29/93 → 28/92 2026-12-02: oxidized glutathione flag dropped).
         assert len(validated.warnings) == 1
-        assert validated.warnings[0].startswith("29 of 93 rows assume the dominant stereo form")
+        assert validated.warnings[0].startswith("28 of 92 rows assume the dominant stereo form")
         # Detail rows surface flag_value as Python bool.
         for r in validated.results:
             assert isinstance(r.flag_value, bool)
@@ -1716,12 +1718,13 @@ class TestAssaysByMetaboliteContract:
         result = api.assays_by_metabolite(
             metabolite_ids=[_PEP_ID], limit=5, conn=conn)
         validated = ResponseCls(**result)
-        assert validated.total_matching == 20
+        # 20 -> 14 (2026-12-02 rebuild: Kujawinski extracellular values < 1% efficiency withheld)
+        assert validated.total_matching == 14
         assert validated.metabolites_matched == 1
         assert validated.returned == 5
-        # by_evidence_kind: quantifies 18 + flags 2.
+        # by_evidence_kind: quantifies 12 + flags 2 (18 -> 12 2026-12-02: Kujawinski extracellular withheld).
         ek = {b.evidence_kind: b.count for b in validated.by_evidence_kind}
-        assert ek == {"quantifies": 18, "flags": 2}
+        assert ek == {"quantifies": 12, "flags": 2}
         # by_detection_status populated (numeric subset).
         assert len(validated.by_detection_status) == 3
         # by_flag_value populated (boolean subset).

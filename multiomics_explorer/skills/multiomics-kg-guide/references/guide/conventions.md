@@ -225,7 +225,7 @@ from poor annotation.
 In the metabolomics layer (`MetaboliteAssay` edges), the KG stores
 **tested-and-not-detected** rows alongside tested-and-detected ones:
 `Assay_quantifies_metabolite.detection_status ∈ {detected, not_detected,
-sporadic}` (about 70% of numeric edges are `not_detected`) and
+sporadic}` (about 64% of numeric edges are `not_detected`) and
 `Assay_flags_metabolite.flag_value` (`detected`/`not_detected` in the KG,
 surfaced as `True`/`False`; about 69% of boolean edges are `False`). Both
 are a deliberate biological signal — looked for and not found, in
