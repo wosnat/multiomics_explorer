@@ -68,7 +68,7 @@ organism_name, ontology, level, total_matching, returned, truncated, offset, n_s
 - **top_pathways_by_padj** (list[PathwayEnrichmentTopPathway]): Top 10 pathways ranked by p_adjust ascending across all clusters — a genuine top-10 in both summary and detail calls (unlike `by_experiment`, `summary=True` does not expand this list).
 - **not_found** (list[string]): Requested experiment_ids absent from KG
 - **not_matched** (list[string]): Experiment IDs found but wrong organism
-- **warnings** (list[string]): Diagnostic strings. Always [] for pathway_enrichment — the field exists for envelope-shape parity with cluster_enrichment, which populates it (e.g. an analysis that exists but yields zero cluster→gene rows).
+- **warnings** (list[string]): Diagnostic strings: tested experiments that carry data caveats, and those whose values the KG changed from the paper (fold_change_provenance). [] when clean.
 - **no_expression** (list[string]): Experiments matching organism but with no DE rows
 - **not_found_experiments** (list[string]): experiment_ids absent from the KG (partial-batch bucket; raises instead when every requested experiment_id lands here).
 - **term_validation** (PathwayEnrichmentTermValidation): Namespaced passthrough of term_id validation from genes_by_ontology
@@ -786,7 +786,7 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry (which fil
 
 - Single-organism enforced. Run separate calls per organism.
 
-- A `warnings` entry naming experiments with data caveats means some tested gene sets come from DE tables with a known problem — a table whose conditions were not normalized to each other, for instance, puts most genes in one direction and inflates that direction's gene set. Meanings: list_filter_values(filter_type='data_caveats'); choose tables first with de_table_qc or list_experiments(exclude_data_caveats=[...]). Only experiments that produced tests are named.
+- A `warnings` entry naming experiments with data caveats means some tested gene sets come from DE tables with a known problem — a table whose conditions were not normalized to each other, for instance, puts most genes in one direction and inflates that direction's gene set. Meanings: list_filter_values(filter_type='data_caveats'); choose tables first with de_table_qc or list_experiments(exclude_data_caveats=[...]). Only experiments that produced tests are named. A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
 
 - Timepoints aren't comparable across experiments — `T0` in exp1 ≠ `T0` in exp2. That's why there's no `by_timepoint` breakdown.
 

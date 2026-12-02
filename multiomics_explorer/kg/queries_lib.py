@@ -6759,7 +6759,11 @@ def build_differential_expression_by_gene_summary_by_experiment(
     timepoints include growth_phase from the edge.
     Each experiment dict also carries control_timing and design_notes
     (sparse; null when absent — api/ drops the key), data_caveats and
-    fold_change_provenance (lists; [] when none).
+    fold_change_provenance (lists; [] when none), and
+    rows_by_significance_mark (APOC frequencies list of the edges'
+    significance_mark values under the same filters; nulls drop out of
+    collect, so [] on experiments without marks — api/ drops it). Per
+    experiment only; timepoint maps carry no marks.
     """
     conditions, params = _differential_expression_where(
         organism_names=organism_names, locus_tags=locus_tags,
@@ -6776,12 +6780,15 @@ def build_differential_expression_by_gene_summary_by_experiment(
         "WITH e, r.time_point AS tp, r.time_point_order AS tpo,"
         " r.time_point_hours AS tph, r.growth_phase AS gp,\n"
         "     collect(DISTINCT g.locus_tag) AS tp_genes,\n"
-        "     collect(r.expression_status) AS tp_calls\n"
+        "     collect(r.expression_status) AS tp_calls,\n"
+        "     collect(r.significance_mark) AS tp_marks\n"
         "WITH e,\n"
         "     size(apoc.coll.toSet(apoc.coll.flatten(collect(tp_genes))))"
         " AS matching_genes,\n"
         "     apoc.coll.frequencies(apoc.coll.flatten(collect(tp_calls)))"
         " AS rows_by_status,\n"
+        "     apoc.coll.frequencies(apoc.coll.flatten(collect(tp_marks)))"
+        " AS rows_by_significance_mark,\n"
         "     collect({timepoint: tp, timepoint_hours: tph,"
         " timepoint_order: tpo, growth_phase: gp,\n"
         "              matching_genes: size(tp_genes),\n"
@@ -6802,6 +6809,7 @@ def build_differential_expression_by_gene_summary_by_experiment(
         " coalesce(e.fold_change_provenance, []),\n"
         "              matching_genes: matching_genes,\n"
         "              rows_by_status: rows_by_status,\n"
+        "              rows_by_significance_mark: rows_by_significance_mark,\n"
         "              timepoints: timepoints}) AS experiments,\n"
         "     e.organism_name AS organism_name\n"
         "RETURN organism_name, experiments"
@@ -7022,10 +7030,14 @@ def build_differential_expression_by_gene(
 ) -> tuple[str, dict]:
     """Build detail Cypher for differential_expression_by_gene.
 
-    RETURN keys (compact — 17): locus_tag, gene_name, product,
+    RETURN keys (compact — 19): locus_tag, gene_name, product,
     experiment_id, treatment_type, timepoint, timepoint_hours, timepoint_order,
     log2fc, padj, rank, rank_up, rank_down, expression_status, growth_phase,
-    control_timing, low_signal_reason (sparse; null = passed or not assessed).
+    control_timing, low_signal_reason (sparse; null = passed or not assessed),
+    significance_mark (sparse int; asterisks the source table printed, 0 =
+    unmarked; null on unmarked experiments), adjusted_p_value_below (sparse
+    float; q bound the mark certifies; null off marked rows). Both are
+    returned raw (never coalesced) so api/ can drop them when null.
     exclude_low_signal: drop edges carrying low_signal_reason.
     RETURN keys (verbose): adds experiment_name, treatment,
     gene_category, omics_type, coculture_partner, table_scope,
@@ -7083,6 +7095,8 @@ def build_differential_expression_by_gene(
         ",\n       r.growth_phase AS growth_phase"
         ",\n       e.control_timing AS control_timing"
         ",\n       r.low_signal_reason AS low_signal_reason"
+        ",\n       r.significance_mark AS significance_mark"
+        ",\n       r.adjusted_p_value_below AS adjusted_p_value_below"
         f"{verbose_cols}\n"
         "ORDER BY ABS(r.log2_fold_change) DESC, g.locus_tag ASC,"
         " e.id ASC, r.time_point_order ASC"
@@ -7382,25 +7396,45 @@ def build_de_table_qc_absent_with_paralog(
     return cypher, {"experiment_ids": experiment_ids}
 
 
+# fold_change_provenance values that change a stored value's meaning relative
+# to the paper (D1, docs/tool-specs/2026-12-02-de-marks-provenance-surface.md).
+# computed_by_kg is deliberately absent: only the derivation differs.
+WARNED_FOLD_CHANGE_PROVENANCE: tuple[str, ...] = (
+    "adjusted_p_value_is_significance_mark",
+    "significance_rule_differs_from_paper",
+    "sign_reversed_by_kg",
+)
+
+
 def build_experiment_caveats(
     *,
     experiment_ids: list[str],
 ) -> tuple[str, dict]:
-    """Caveated experiments among experiment_ids.
+    """Caveated or provenance-warned experiments among experiment_ids.
 
-    Shared by the caveat warnings of the DE, profile and enrichment tools.
-    Rows only for experiments with a non-empty data_caveats list.
+    Shared by the caveat and provenance warnings of the DE, profile and
+    enrichment tools. Rows only for experiments with a non-empty data_caveats
+    list OR at least one fold_change_provenance value in
+    WARNED_FOLD_CHANGE_PROVENANCE (passed as $warned_provenance).
 
-    RETURN keys: experiment_id, data_caveats.
+    RETURN keys: experiment_id, data_caveats (raw; may be null),
+    fold_change_provenance (raw full list; may be null — api/ filters to the
+    warned values).
     """
     cypher = (
         "MATCH (e:Experiment)\n"
         "WHERE e.id IN $experiment_ids"
-        " AND size(coalesce(e.data_caveats, [])) > 0\n"
-        "RETURN e.id AS experiment_id, e.data_caveats AS data_caveats\n"
+        " AND (size(coalesce(e.data_caveats, [])) > 0"
+        " OR any(fp IN coalesce(e.fold_change_provenance, [])"
+        " WHERE fp IN $warned_provenance))\n"
+        "RETURN e.id AS experiment_id, e.data_caveats AS data_caveats,"
+        " e.fold_change_provenance AS fold_change_provenance\n"
         "ORDER BY experiment_id"
     )
-    return cypher, {"experiment_ids": experiment_ids}
+    return cypher, {
+        "experiment_ids": experiment_ids,
+        "warned_provenance": list(WARNED_FOLD_CHANGE_PROVENANCE),
+    }
 
 
 def build_search_homolog_groups_summary(

@@ -773,3 +773,73 @@ class TestDocstringCoverage:
                 assert re.search(rf"\b{re.escape(param)}\b", doc), (
                     f"{name} signature parameter '{param}' not documented in docstring"
                 )
+
+
+# ---------------------------------------------------------------------------
+# DE asterisk marks + provenance surface (RED) — 2e.5: keep null-padj rows
+# docs/tool-specs/2026-12-02-de-marks-provenance-surface.md §4
+# ---------------------------------------------------------------------------
+
+
+class TestDeEnrichmentInputsNullPadj:
+    @pytest.fixture(autouse=True)
+    def _stub_list_experiments(self, monkeypatch):
+        import multiomics_explorer.analysis.enrichment as enr
+        monkeypatch.setattr(enr, "_call_list_experiments", lambda **_: {"results": []})
+
+    @staticmethod
+    def _row(locus_tag, **kw):
+        row = {"locus_tag": locus_tag, "experiment_id": "exp1", "timepoint": "T0",
+               "direction": None, "expression_status": "significant_up",
+               "log2fc": 2.0, "padj": None, "rank": 1,
+               "omics_type": "transcriptomics", "table_scope": "all_detected_genes",
+               "treatment_type": ["N"], "background_factors": None,
+               "is_time_course": True, "experiment_name": "n1"}
+        row.update(kw)
+        return row
+
+    def _run(self, monkeypatch, rows):
+        from multiomics_explorer import de_enrichment_inputs
+        import multiomics_explorer.analysis.enrichment as enr
+        de_result = {"organism_name": "MED4", "results": rows,
+                     "not_found": [], "no_expression": []}
+        monkeypatch.setattr(enr, "_call_de", lambda **_: de_result)
+        return de_enrichment_inputs(
+            experiment_ids=["exp1"], organism="MED4",
+            direction="both", significant_only=True)
+
+    def test_destats_accepts_null_padj(self):
+        from multiomics_explorer.analysis.enrichment import DEStats
+        s = DEStats(log2fc=1.0, padj=None, rank=None, direction="up",
+                    significant=True)
+        assert s.padj is None
+
+    def test_null_padj_row_kept_in_gene_stats(self, monkeypatch):
+        out = self._run(monkeypatch, [
+            self._row("g_mark", padj=None, log2fc=2.5),
+            self._row("g_ns", padj=None, log2fc=0.1,
+                      expression_status="not_significant", rank=50),
+        ])
+        found = [c for c, m in out.gene_stats.items() if "g_mark" in m]
+        assert found, out.gene_stats
+        stats = out.gene_stats[found[0]]["g_mark"]
+        assert stats.padj is None
+        assert stats.log2fc == 2.5
+        assert stats.direction == "up"
+        assert stats.significant is True
+        # not_significant null-padj genes keep stats too (every measured gene)
+        assert any("g_ns" in m for m in out.gene_stats.values())
+
+    def test_null_log2fc_row_still_skipped(self, monkeypatch):
+        out = self._run(monkeypatch, [
+            self._row("g_ok", padj=None, log2fc=1.5),
+            self._row("g_nofc", padj=0.01, log2fc=None),
+        ])
+        assert any("g_ok" in m for m in out.gene_stats.values())
+        assert not any("g_nofc" in m for m in out.gene_stats.values())
+
+    def test_present_padj_unchanged(self, monkeypatch):
+        out = self._run(monkeypatch, [self._row("g1", padj=0.002, log2fc=3.0)])
+        found = [c for c, m in out.gene_stats.items() if "g1" in m]
+        assert found
+        assert out.gene_stats[found[0]]["g1"].padj == pytest.approx(0.002)

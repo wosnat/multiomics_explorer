@@ -11,8 +11,8 @@
 
 - `docs://tools/assays_by_metabolite` — ~1368 tok
 - `docs://tools/cluster_enrichment` — ~1925 tok
-- `docs://tools/de_table_qc` — ~1351 tok
-- `docs://tools/differential_expression_by_gene` — ~1309 tok
+- `docs://tools/de_table_qc` — ~1398 tok
+- `docs://tools/differential_expression_by_gene` — ~1312 tok
 - `docs://tools/differential_expression_by_ortholog` — ~1326 tok
 - `docs://tools/discussed_by_publication` — ~814 tok
 - `docs://tools/gene_aa_sequence` — ~604 tok
@@ -59,10 +59,10 @@
 Append /full for the complete page — all worked examples + full response format.
 
 - `docs://tools/assays_by_metabolite/full` — ~5367 tok
-- `docs://tools/cluster_enrichment/full` — ~4721 tok
-- `docs://tools/de_table_qc/full` — ~4375 tok
-- `docs://tools/differential_expression_by_gene/full` — ~7001 tok
-- `docs://tools/differential_expression_by_ortholog/full` — ~3451 tok
+- `docs://tools/cluster_enrichment/full` — ~4787 tok
+- `docs://tools/de_table_qc/full` — ~4610 tok
+- `docs://tools/differential_expression_by_gene/full` — ~7598 tok
+- `docs://tools/differential_expression_by_ortholog/full` — ~3540 tok
 - `docs://tools/discussed_by_publication/full` — ~3478 tok
 - `docs://tools/gene_aa_sequence/full` — ~2386 tok
 - `docs://tools/gene_clusters_by_gene/full` — ~2334 tok
@@ -72,7 +72,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_neighbors/full` — ~3354 tok
 - `docs://tools/gene_ontology_terms/full` — ~9754 tok
 - `docs://tools/gene_overview/full` — ~9799 tok
-- `docs://tools/gene_response_profile/full` — ~7448 tok
+- `docs://tools/gene_response_profile/full` — ~7526 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
 - `docs://tools/genes_by_categorical_metric/full` — ~5291 tok
 - `docs://tools/genes_by_function/full` — ~2785 tok
@@ -97,7 +97,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/metabolites_by_quantifies_assay/full` — ~6095 tok
 - `docs://tools/ontology_landscape/full` — ~7578 tok
 - `docs://tools/ontology_term_details/full` — ~8754 tok
-- `docs://tools/pathway_enrichment/full` — ~11920 tok
+- `docs://tools/pathway_enrichment/full` — ~11984 tok
 - `docs://tools/resolve_gene/full` — ~1689 tok
 - `docs://tools/run_cypher/full` — ~943 tok
 - `docs://tools/search_homolog_groups/full` — ~2194 tok
@@ -108,7 +108,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://analysis/annotation_evidence` — ~7711 tok — Read before trusting, filtering or ranking gene→term annotations: evidence…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes): discover…
 - `docs://analysis/enrichment` — ~8094 tok — Read before pathway_enrichment / cluster_enrichment: building blocks…
-- `docs://analysis/expression` — ~5449 tok — Read for DE questions: the DE tool family, plus response_matrix /…
+- `docs://analysis/expression` — ~5636 tok — Read for DE questions: the DE tool family, plus response_matrix /…
 - `docs://analysis/metabolite_ids` — ~4447 tok — Read when an id didn't resolve, an answer splits across stereo forms, or a row…
 - `docs://analysis/metabolites` — ~9157 tok — Read before any metabolite question: which pipeline answers it, then the drill.
 - `docs://analysis/transport` — ~4629 tok — What transports compound X in organism Y, or what does gene Z move? The KG…

@@ -39,7 +39,7 @@ de_table_qc(locus_tags=["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "
 ## Response sketch
 
 ```expected-keys
-organism_name, total_matching, experiment_count, targets_found, by_data_caveat, by_fold_change_provenance, by_table_scope, by_omics_type, by_absent_gene_means, unreviewed_experiment_count, caveat_descriptions, by_target, targets_never_reported, not_found, not_matched, not_found_experiments, not_matched_experiments, warnings, returned, truncated, offset, results
+organism_name, total_matching, experiment_count, targets_found, by_data_caveat, by_fold_change_provenance, by_table_scope, by_omics_type, by_absent_gene_means, unreviewed_experiment_count, caveat_descriptions, provenance_descriptions, by_target, targets_never_reported, not_found, not_matched, not_found_experiments, not_matched_experiments, warnings, returned, truncated, offset, results
 ```
 
 Result row: `experiment_id, experiment_name, publication_doi, omics_type, table_scope, treatment_type, timepoint, timepoint_order, timepoint_hours, data_caveats, fold_change_provenance, fold_change_type, …`
@@ -76,6 +76,7 @@ None means the table was not assessed for low signal (the experiment has no `low
 - de_table_qc → pathway_enrichment(experiment_ids=[...]) — enrich only over the tables you kept
 - list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) when the experiments are already chosen
 - de_table_qc (caveat names) → list_filter_values(filter_type='data_caveats') for every caveat's meaning, including those not in scope
+- de_table_qc (provenance values) → list_filter_values(filter_type='fold_change_provenance') for every provenance value's meaning, including those not in scope
 - gene_homologs → de_table_qc once per strain — orthologs of the targets in each organism, then one check per organism
 - See docs://analysis/expression for how caveats, table statistics, absent_gene_means and paralog hints combine
 

@@ -40,7 +40,7 @@ organism_name, genes_queried, genes_with_response, not_found, no_expression, fil
 - **not_found** (list[string]): Input locus_tags not found in KG
 - **no_expression** (list[string]): Gene exists but has NO Changes_expression_of edge at all in the organism
 - **filtered_out** (list[string]): Gene has expression edges but none survive the active experiment_ids / treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression. These genes (and no_expression genes) still get a result row, with empty response_summary and groups triaged by table scope.
-- **warnings** (list[string]): One entry per treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming contributing experiments that carry data caveats. Empty when clean.
+- **warnings** (list[string]): Entries for filter values not in the live vocabulary, not_found locus_tags differing only by case, contributing experiments carrying data caveats, and those whose values the KG changed from the paper. Empty when clean.
 - **low_signal_excluded_count** (int | None): Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.
 - **returned** (int): Genes in results after pagination (e.g. 15)
 - **offset** (int): Offset into paginated gene list (e.g. 0)
@@ -631,7 +631,7 @@ Reading a group in `groups_tested_not_responded` under `exclude_low_signal=True`
 With `exclude_low_signal=True`, a gene whose only edges in a group are low-signal is listed under `groups_tested_not_responded`: excluded edges count as not responded, and ranks are not recomputed. Rerun with `exclude_low_signal=False` (or check `low_signal_reason` in differential_expression_by_gene) to tell a low-signal gene from a non-responder.
 ```
 
-- A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction.
+- A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction. A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
 
 - Results are sorted by response breadth — genes responding to more treatments appear first
 

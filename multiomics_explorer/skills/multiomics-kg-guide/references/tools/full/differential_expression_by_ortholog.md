@@ -63,7 +63,7 @@ total_matching, matching_genes, matching_groups, experiment_count, median_abs_lo
 - **resolved_aliases** (object): Bare group_ids (e.g. 'CK_00000570', 'COG0592@2') coerced to canonical prefixed form, {input: [canonical]}. Empty when none were coerced.
 - **low_signal_row_count** (int): Matching gene rows the KG flags low signal (e.g. 0). Tables without a low_signal_basis are never flagged.
 - **low_signal_excluded_count** (int | None): Gene rows dropped by exclude_low_signal=True (e.g. 0). Present only when exclude_low_signal is on.
-- **warnings** (list[string]): Advisory diagnostics (incl. one naming result experiments that carry data caveats); empty when clean. Never changes which rows are returned.
+- **warnings** (list[string]): Advisory diagnostics (incl. one naming result experiments that carry data caveats, one naming those whose values the KG changed from the paper); empty when clean. Never changes which rows are returned.
 
 ### Per-result fields
 
@@ -150,7 +150,7 @@ differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) 
 
 - This tool does NOT enforce single organism — that is the point
 
-- A `warnings` entry naming experiments with data caveats means some group × experiment rows come from tables with a known problem; `top_experiments[].data_caveats` / `fold_change_provenance` carry the curation per experiment (meanings: list_filter_values(filter_type='data_caveats')). Provenance is not a warning.
+- A `warnings` entry naming experiments with data caveats means some group × experiment rows come from tables with a known problem; `top_experiments[].data_caveats` / `fold_change_provenance` carry the curation per experiment (meanings: list_filter_values(filter_type='data_caveats')). A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — significant counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
 
 - `exclude_low_signal=True` drops edges carrying `low_signal_reason` before the per-status gene counts are made (`low_signal_excluded_count` says how many). An unflagged edge passed the check or sits in an experiment with no `low_signal_basis` (never assessed); `low_signal_row_count` counts flagged edges in scope.
 

@@ -101,14 +101,27 @@ places surface them:
   23 experiments). Their DE rows have no `padj` (null, not 1.0 — earlier KG
   builds stored a stand-in), so a `padj < 0.05` filter returns nothing
   there: read `significant` / `expression_status`, the paper's own call. The
-  KG keeps the mark itself on the edge (`significance_mark`, 0 = unmarked,
-  and `adjusted_p_value_below`, the q bound the mark certifies — an
-  inequality, never a value to sort or combine); the explorer does not
-  return them yet (`run_cypher`). Some marks sit below the paper's DE call
-  (Tolonen `*`, Thompson `*`): those genes are weaker evidence, not none, and
-  read `not_significant`. Verbose `data_notes` says what each mark means.
+  mark itself comes on the `differential_expression_by_gene` rows of those
+  experiments (`significance_mark`, 0 = unmarked, and
+  `adjusted_p_value_below`, the q bound the mark certifies — an inequality,
+  never a value to sort or combine; compare marks only within one
+  experiment). A `summary=True` call shows them as
+  `experiments[].rows_by_significance_mark` (rows per mark). Some marks sit
+  below the paper's DE call (Tolonen `*`, Thompson `*`): those genes are
+  weaker evidence, not none, and read `not_significant`. Verbose
+  `data_notes` says what each mark means.
 - **`fold_change_type`** — the scale of the source table's fold-change
   column. The stored `log2_fold_change` is log2 on every edge regardless.
+
+Results of `differential_expression_by_gene`,
+`differential_expression_by_ortholog`, `gene_response_profile`,
+`pathway_enrichment` and `cluster_enrichment` add a `warnings` line naming
+the experiments whose provenance changes what values or significance mean
+(`significance_rule_differs_from_paper`, `sign_reversed_by_kg`,
+`adjusted_p_value_is_significance_mark`), separate from the caveat line.
+`computed_by_kg` is not warned: the value means the same, only its
+derivation differs. `de_table_qc` returns `provenance_descriptions` (the
+meaning of each provenance value in scope) next to `caveat_descriptions`.
 
 ### The statistics, read against `table_scope`
 

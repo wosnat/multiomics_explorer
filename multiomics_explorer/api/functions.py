@@ -52,6 +52,7 @@ from multiomics_explorer.kg.queries_lib import (
     build_gene_response_profile_edge_keys,
     build_de_table_qc_targets,
     build_experiment_caveats,
+    WARNED_FOLD_CHANGE_PROVENANCE,
     build_clustering_analysis_experiments,
     build_vocab_pivot_values,
     build_vocab_values,
@@ -5836,17 +5837,80 @@ def _format_caveat_warning(
     )
 
 
+# fold_change_provenance values that change what a stored value means
+# relative to the paper (warned); computed_by_kg only changes how it was
+# derived, so it is described but never warned. Same set the caveat query
+# matches on.
+_WARNED_FOLD_CHANGE_PROVENANCE = tuple(WARNED_FOLD_CHANGE_PROVENANCE)
+
+
+def _format_provenance_warning(
+    entries: list[tuple[str, list[str]]],
+    pointer: str = ("list_filter_values(filter_type='fold_change_provenance') "
+                    "or de_table_qc"),
+) -> str | None:
+    """One warning naming the experiments whose values the KG changed from
+    the paper, or None when none does. `entries` is
+    [(experiment_id, fold_change_provenance)]; only the warned values
+    (adjusted_p_value_is_significance_mark,
+    significance_rule_differs_from_paper, sign_reversed_by_kg) are listed,
+    in stored order; computed_by_kg alone never warns. Ids are sorted and
+    capped like the data-caveat warning. `pointer` is where the warning
+    sends the reader for the meanings."""
+    warned: dict[str, list[str]] = {}
+    for eid, values in entries:
+        hits = [v for v in (values or [])
+                if v in _WARNED_FOLD_CHANGE_PROVENANCE]
+        if eid and hits:
+            warned[eid] = hits
+    if not warned:
+        return None
+    ordered = sorted(warned.items())
+    shown = "; ".join(
+        f"{eid} ({', '.join(vs)})" for eid, vs in ordered[:_CAVEAT_WARNING_MAX])
+    more = len(ordered) - _CAVEAT_WARNING_MAX
+    if more > 0:
+        shown += f"; … and {more} more"
+    return (
+        f"{len(ordered)} experiment(s) in these results carry values the KG "
+        f"changed from the paper: {shown} — see {pointer}."
+    )
+
+
+def _experiment_caveat_rows(conn, experiment_ids: list[str] | None) -> list[dict]:
+    """Rows of build_experiment_caveats for `experiment_ids` (experiments
+    with a data caveat or a warned fold_change_provenance value). No query
+    when `experiment_ids` is empty."""
+    ids = sorted({e for e in (experiment_ids or []) if e})
+    if not ids:
+        return []
+    cypher, params = build_experiment_caveats(experiment_ids=ids)
+    return conn.execute_query(cypher, **params) or []
+
+
 def _caveat_warning(conn, experiment_ids: list[str] | None) -> str | None:
     """The data-caveat warning for the experiments that contributed rows or
     tests to a result, or None when none of them carries a caveat. No query
     when `experiment_ids` is empty."""
-    ids = sorted({e for e in (experiment_ids or []) if e})
-    if not ids:
-        return None
-    cypher, params = build_experiment_caveats(experiment_ids=ids)
-    rows = conn.execute_query(cypher, **params) or []
+    rows = _experiment_caveat_rows(conn, experiment_ids)
     return _format_caveat_warning(
         [(r.get("experiment_id"), r.get("data_caveats") or []) for r in rows])
+
+
+def _caveat_warnings(conn, experiment_ids: list[str] | None) -> list[str]:
+    """The data-caveat warning and the provenance warning (each only when it
+    applies) for the experiments that contributed rows or tests to a
+    result, from one query. [] when `experiment_ids` is empty."""
+    rows = _experiment_caveat_rows(conn, experiment_ids)
+    out = [
+        _format_caveat_warning(
+            [(r.get("experiment_id"), r.get("data_caveats") or [])
+             for r in rows]),
+        _format_provenance_warning(
+            [(r.get("experiment_id"), r.get("fold_change_provenance") or [])
+             for r in rows]),
+    ]
+    return [w for w in out if w]
 
 
 def _append_caveat_warning(warnings: list[str], warning: str | None) -> list[str]:
@@ -5866,7 +5930,17 @@ _DE_EXPERIMENT_COMPACT_KEYS = (
     "experiment_id", "treatment_type", "table_scope",
     "is_time_course", "matching_genes", "rows_by_status", "omics_type",
     "control_timing", "design_notes", "data_caveats", "fold_change_provenance",
+    "rows_by_significance_mark",
 )
+
+
+def _apoc_freq_to_mark_dict(freq_list: list[dict] | None) -> dict[str, int]:
+    """apoc.coll.frequencies of significance marks [{item: int, count}] ->
+    {"0": n, "1": n, ...} (string keys, ascending mark); {} when empty."""
+    pairs = sorted(
+        (int(f["item"]), f["count"]) for f in (freq_list or [])
+        if f.get("item") is not None)
+    return {str(mark): count for mark, count in pairs}
 
 
 def _apoc_freq_to_dict(freq_list: list[dict]) -> dict[str, int]:
@@ -6101,7 +6175,12 @@ def differential_expression_by_gene(
         treatment_type, timepoint, timepoint_hours, timepoint_order,
         log2fc, padj, rank, rank_up, rank_down, expression_status,
         growth_phase, control_timing, low_signal_reason (omitted unless the KG
-        flagged the edge). Per result (verbose): adds
+        flagged the edge), significance_mark and adjusted_p_value_below
+        (omitted unless the experiment's paper marks significance with
+        asterisks; significance_mark 0 = unmarked; adjusted_p_value_below is
+        the q bound the mark certifies — an inequality, not a p-value).
+        padj is None when the source reports no p-value (e.g. asterisk-
+        marked tables). Per result (verbose): adds
         experiment_name, treatment, gene_category, omics_type,
         coculture_partner, table_scope, table_scope_detail,
         background_factors.
@@ -6124,8 +6203,8 @@ def differential_expression_by_gene(
         experiment entry is compact by default ({experiment_id,
         treatment_type, table_scope, is_time_course, matching_genes,
         rows_by_status, omics_type, control_timing, design_notes,
-        data_caveats, fold_change_provenance});
-        design_notes is omitted when the KG has none. verbose=True restores
+        data_caveats, fold_change_provenance, rows_by_significance_mark});
+        design_notes and rows_by_significance_mark are omitted when empty. verbose=True restores
         experiment_name, background_factors, coculture_partner,
         table_scope_detail, timepoints.
         low_signal_row_count: matching rows whose edge carries
@@ -6133,7 +6212,18 @@ def differential_expression_by_gene(
         match that exclude_low_signal dropped.
         warnings also carries one entry naming the experiments in these
         results that carry data caveats (see list_filter_values(
-        filter_type='data_caveats') or de_table_qc).
+        filter_type='data_caveats') or de_table_qc), and a separate one
+        naming the experiments whose values the KG changed from the paper
+        (fold_change_provenance adjusted_p_value_is_significance_mark,
+        significance_rule_differs_from_paper or sign_reversed_by_kg; see
+        list_filter_values(filter_type='fold_change_provenance') or
+        de_table_qc). computed_by_kg alone never warns.
+        rows_by_significance_mark: on an experiments[] entry only when its
+        paper marks significance with asterisks instead of printing
+        p-values — {"0": n, "1": n, ...} rows per mark (string keys,
+        ascending; 0 = unmarked), counted under the call's filters. Marks
+        are comparable only within one experiment, so there is no
+        top-level rollup.
 
     exclude_low_signal: drop edges the KG flagged with low_signal_reason.
     An absent flag means the edge passed or was not assessed; check the
@@ -6271,6 +6361,9 @@ def differential_expression_by_gene(
     caveat_warning = _format_caveat_warning(
         [(e.get("experiment_id"), e.get("data_caveats") or [])
          for e in experiments])
+    provenance_warning = _format_provenance_warning(
+        [(e.get("experiment_id"), e.get("fold_change_provenance") or [])
+         for e in experiments])
     if not verbose:
         experiments = [
             {k: v for k, v in e.items() if k in _DE_EXPERIMENT_COMPACT_KEYS}
@@ -6280,6 +6373,11 @@ def differential_expression_by_gene(
     for e in experiments:
         if e.get("design_notes") is None:
             e.pop("design_notes", None)
+        # Sparse in both modes: only on experiments whose paper marks
+        # significance with asterisks.
+        marks = _apoc_freq_to_mark_dict(e.pop("rows_by_significance_mark", None))
+        if marks:
+            e["rows_by_significance_mark"] = marks
 
     # --- Summary query 3: categories + batch diagnostics ---
     diag_cypher, diag_params = (
@@ -6295,6 +6393,7 @@ def differential_expression_by_gene(
     filtered_out = diag_raw["filtered_out"]
     warnings = warnings + _case_mismatch_warnings(conn, not_found)
     _append_caveat_warning(warnings, caveat_warning)
+    _append_caveat_warning(warnings, provenance_warning)
 
     # --- Experiment diagnostics (only when experiment_ids provided) ---
     if experiment_ids:
@@ -6329,10 +6428,14 @@ def differential_expression_by_gene(
             verbose=verbose, limit=limit, offset=offset,
         )
         results = conn.execute_query(det_cypher, **det_params)
-        # Sparse: low_signal_reason only on edges the KG flagged.
+        # Sparse: low_signal_reason only on edges the KG flagged;
+        # significance_mark / adjusted_p_value_below only on asterisk-marked
+        # experiments (mark 0 = unmarked is kept).
         for r in results:
-            if r.get("low_signal_reason") is None:
-                r.pop("low_signal_reason", None)
+            for key in ("low_signal_reason", "significance_mark",
+                        "adjusted_p_value_below"):
+                if r.get(key) is None:
+                    r.pop(key, None)
 
     returned = len(results)
     envelope = {
@@ -6416,7 +6519,10 @@ def differential_expression_by_ortholog(
     top_experiments entries carry the experiment's data_caveats and
     fold_change_provenance. warnings carries one entry naming every
     experiment in these results that carries data caveats (see
-    list_filter_values(filter_type='data_caveats') or de_table_qc).
+    list_filter_values(filter_type='data_caveats') or de_table_qc), and a
+    separate one naming those whose values the KG changed from the paper
+    (warned fold_change_provenance values; see
+    list_filter_values(filter_type='fold_change_provenance') or de_table_qc).
     low_signal_row_count: matching rows whose edge carries
     low_signal_reason; low_signal_excluded_count: rows the other filters
     match that exclude_low_signal dropped.
@@ -6606,8 +6712,8 @@ def differential_expression_by_ortholog(
     by_organism = _rename_freq(global_raw["by_organism"], "organism_name")
     top_experiments = top_exp_raw[0]["top_experiments"] if top_exp_raw else []
     # Every experiment that contributed rows (uncapped, from the summary).
-    caveat_warning = _caveat_warning(conn, global_raw.get("experiment_ids") or [])
-    _append_caveat_warning(warnings, caveat_warning)
+    warnings.extend(
+        _caveat_warnings(conn, global_raw.get("experiment_ids") or []))
 
     envelope = {
         "total_matching": global_raw["total_matching"],
@@ -6717,7 +6823,10 @@ def gene_response_profile(
         by case from a real Gene.locus_tag (locus_tags are never
         case-normalised), plus one naming the experiments in these results
         that carry data caveats (see list_filter_values(
-        filter_type='data_caveats') or de_table_qc).
+        filter_type='data_caveats') or de_table_qc), plus one naming those
+        whose values the KG changed from the paper (warned
+        fold_change_provenance values; see list_filter_values(
+        filter_type='fold_change_provenance') or de_table_qc).
         low_signal_excluded_count: edges on the found genes, under the
         filters, that exclude_low_signal dropped.
 
@@ -6956,8 +7065,8 @@ def gene_response_profile(
     )
 
     # Every experiment that contributed an edge (envelope, unpaged).
-    _append_caveat_warning(
-        warnings, _caveat_warning(conn, env_row.get("experiment_ids") or []))
+    warnings.extend(
+        _caveat_warnings(conn, env_row.get("experiment_ids") or []))
 
     return {
         "organism_name": organism_name,
@@ -7169,7 +7278,8 @@ def de_table_qc(
     Returns dict with keys: organism_name, total_matching, experiment_count,
     targets_found, by_data_caveat, by_fold_change_provenance,
     by_table_scope, by_omics_type, by_absent_gene_means,
-    unreviewed_experiment_count, caveat_descriptions, by_target,
+    unreviewed_experiment_count, caveat_descriptions,
+    provenance_descriptions, by_target,
     targets_never_reported, not_found, not_matched, not_found_experiments,
     not_matched_experiments, warnings, returned, truncated, offset, results.
 
@@ -7179,7 +7289,9 @@ def de_table_qc(
     by_absent_gene_means [{absent_gene_means, count}] count rows; all count
     desc. unreviewed_experiment_count: experiments in scope without a
     data_caveats_reviewed_on date. caveat_descriptions: {caveat: text} for
-    each caveat present in scope ({} when none).
+    each caveat present in scope ({} when none). provenance_descriptions:
+    {fold_change_provenance: text} for each provenance value present in
+    scope, computed_by_kg included ({} when none).
     by_target: every found target (no cap), each {locus_tag,
     tables_in_scope, tables_reported, tables_low_signal,
     tables_duplicated_with_paralog, tables_missing_with_reported_paralog},
@@ -7191,8 +7303,12 @@ def de_table_qc(
     not_matched_experiments: `experiment_ids` entries that are unknown /
     known but not a DE experiment of the organism ([] without
     experiment_ids). warnings: closed-vocabulary filter values matching
-    nothing, the caveated experiments in scope, tags differing from a real
-    locus_tag only by case.
+    nothing, the caveated experiments in scope, the experiments in scope
+    whose values the KG changed from the paper
+    (adjusted_p_value_is_significance_mark,
+    significance_rule_differs_from_paper, sign_reversed_by_kg; never
+    computed_by_kg alone; pointing at provenance_descriptions), tags
+    differing from a real locus_tag only by case.
 
     Per row (compact): experiment_id, experiment_name, publication_doi,
     omics_type, table_scope, treatment_type, timepoint, timepoint_order,
@@ -7444,6 +7560,19 @@ def de_table_qc(
     _append_caveat_warning(warnings, _format_caveat_warning(
         [(e["experiment_id"], e.get("data_caveats") or []) for e in exps],
         pointer="caveat_descriptions"))
+    provenance_present = list(dict.fromkeys(
+        v for e in exps for v in (e.get("fold_change_provenance") or [])))
+    provenance_descriptions: dict[str, str] = {}
+    if provenance_present:
+        pdescs = _read_vocab_values(
+            conn, "Experiment", "fold_change_provenance",
+            "node")["value_descriptions"]
+        provenance_descriptions = {
+            v: pdescs[v] for v in sorted(provenance_present) if v in pdescs}
+    _append_caveat_warning(warnings, _format_provenance_warning(
+        [(e["experiment_id"], e.get("fold_change_provenance") or [])
+         for e in exps],
+        pointer="provenance_descriptions"))
 
     by_target = sorted(
         per_target.values() if results else [],
@@ -7476,6 +7605,7 @@ def de_table_qc(
         "unreviewed_experiment_count": sum(
             1 for e in exps if not e.get("data_caveats_reviewed_on")),
         "caveat_descriptions": caveat_descriptions,
+        "provenance_descriptions": provenance_descriptions,
         "by_target": by_target,
         "targets_never_reported": [
             lt for lt in found if results
@@ -9735,6 +9865,9 @@ def pathway_enrichment(
 
     The envelope's ``warnings`` names the tested experiments that carry
     data caveats (see list_filter_values(filter_type='data_caveats') or
+    de_table_qc), and in a separate entry those whose values the KG changed
+    from the paper (warned fold_change_provenance values; see
+    list_filter_values(filter_type='fold_change_provenance') or
     de_table_qc); experiments that produced no test are not checked.
 
     Raises ValueError when the ontology cannot carry a filter you set, when
@@ -9902,7 +10035,8 @@ def pathway_enrichment(
     tested_experiments = sorted({
         (inputs.cluster_metadata.get(c) or {}).get("experiment_id")
         for c in produced} - {None})
-    _add_inputs_warning(inputs, _caveat_warning(conn, tested_experiments))
+    for w in _caveat_warnings(conn, tested_experiments):
+        _add_inputs_warning(inputs, w)
 
     result.params = {
         "organism": organism, "ontology": ontology,
@@ -10000,8 +10134,11 @@ def cluster_enrichment(
 
     The envelope's ``warnings`` names the DE experiments the analysis was
     built from that carry data caveats (see list_filter_values(
-    filter_type='data_caveats') or de_table_qc). An analysis with no linked
-    experiment (e.g. a genomic-island analysis) is not checked.
+    filter_type='data_caveats') or de_table_qc), and in a separate entry
+    those whose values the KG changed from the paper (warned
+    fold_change_provenance values; see list_filter_values(
+    filter_type='fold_change_provenance') or de_table_qc). An analysis with
+    no linked experiment (e.g. a genomic-island analysis) is not checked.
     """
     if ontology not in ALL_ONTOLOGIES:
         raise ValueError(f"Invalid ontology '{ontology}'. Valid: {ALL_ONTOLOGIES}")
@@ -10063,7 +10200,8 @@ def cluster_enrichment(
             f"analysis_id not found: '{analysis_id}'. "
             f"Get ids from list_clustering_analyses(organism='{organism_name}')."
         )
-    _add_inputs_warning(inputs, _analysis_caveat_warning(conn, analysis_id))
+    for w in _caveat_warnings(conn, _analysis_experiment_ids(conn, analysis_id)):
+        _add_inputs_warning(inputs, w)
 
     default_bg = inputs.background
     if background == "cluster_union":
@@ -10216,13 +10354,19 @@ def _add_inputs_warning(inputs, warning: str | None) -> None:
         inputs.warnings = [*(getattr(inputs, "warnings", None) or []), warning]
 
 
-def _analysis_caveat_warning(conn, analysis_id: str) -> str | None:
-    """Caveat warning for the experiments a clustering analysis was built
-    from (ExperimentHasClusteringAnalysis); None when none is linked."""
+def _analysis_experiment_ids(conn, analysis_id: str) -> list[str]:
+    """Experiments a clustering analysis was built from
+    (ExperimentHasClusteringAnalysis); [] when none is linked."""
     cypher, params = build_clustering_analysis_experiments(
         analysis_id=analysis_id)
     rows = conn.execute_query(cypher, **params) or []
-    return _caveat_warning(conn, rows[0]["experiment_ids"] if rows else [])
+    return rows[0]["experiment_ids"] if rows else []
+
+
+def _analysis_caveat_warning(conn, analysis_id: str) -> str | None:
+    """Caveat warning for the experiments a clustering analysis was built
+    from (ExperimentHasClusteringAnalysis); None when none is linked."""
+    return _caveat_warning(conn, _analysis_experiment_ids(conn, analysis_id))
 
 
 def _cluster_enrichment_params_dict(

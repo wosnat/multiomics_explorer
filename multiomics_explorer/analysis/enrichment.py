@@ -122,8 +122,12 @@ class DEStats(BaseModel):
     log2fc: float = Field(
         description="log2 fold change from DE analysis."
     )
-    padj: float = Field(
-        description="BH-adjusted p-value from the source DE table."
+    padj: float | None = Field(
+        description=(
+            "BH-adjusted p-value from the source DE table. None when the "
+            "source reports no p-value (e.g. tables that mark significance "
+            "with asterisks)."
+        ),
     )
     rank: int | None = Field(
         default=None,
@@ -171,7 +175,11 @@ class GeneRef(BaseModel):
         default=None, description="log2 fold change; None outside the DE path."
     )
     padj: float | None = Field(
-        default=None, description="BH-adjusted p-value; None outside the DE path."
+        default=None,
+        description=(
+            "BH-adjusted p-value; None outside the DE path or when the source "
+            "reports no p-value (e.g. asterisk-marked tables)."
+        ),
     )
     rank: int | None = Field(
         default=None,
@@ -782,7 +790,9 @@ def de_enrichment_inputs(
             continue
         log2fc = row.get("log2fc") if row.get("log2fc") is not None else row.get("log2_fc")
         padj = row.get("padj") if row.get("padj") is not None else row.get("p_adjust")
-        if log2fc is None or padj is None:
+        # padj may be null (source reports no p-value): keep the gene's
+        # stats; only a missing log2fc drops the row.
+        if log2fc is None:
             continue
         row_direction = row.get("direction") or _STATUS_TO_DIR.get(
             row.get("expression_status", ""), None
@@ -796,7 +806,7 @@ def de_enrichment_inputs(
         )
         stats = DEStats(
             log2fc=float(log2fc),
-            padj=float(padj),
+            padj=float(padj) if padj is not None else None,
             rank=row.get("rank"),
             direction=de_direction,
             significant=is_significant,

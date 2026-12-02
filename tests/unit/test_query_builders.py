@@ -4184,8 +4184,9 @@ class TestBuildDifferentialExpressionByGeneCompactProduct:
         cypher, _ = build_differential_expression_by_gene(verbose=True)
         assert cypher.count("g.product AS product") == 1
 
-    def test_compact_has_17_return_keys(self):
+    def test_compact_has_19_return_keys(self):
         # 16 -> 17: low_signal_reason (DE table quality surface)
+        # 17 -> 19: significance_mark, adjusted_p_value_below (asterisk marks)
         cypher, _ = build_differential_expression_by_gene(verbose=False)
         ret = cypher.split("RETURN", 1)[1].split("ORDER BY", 1)[0]
         aliases = re.findall(r"\bAS (\w+)", ret)
@@ -4195,6 +4196,7 @@ class TestBuildDifferentialExpressionByGeneCompactProduct:
             "timepoint_order", "log2fc", "padj", "rank", "rank_up",
             "rank_down", "expression_status", "growth_phase",
             "control_timing", "low_signal_reason",
+            "significance_mark", "adjusted_p_value_below",
         ]
 
 
@@ -19540,3 +19542,143 @@ class TestBuildListOrganismsAssemblyQuality:
             assembly_levels=["complete_genome"])
         for col in _LOAQ_VERBOSE_COLS:
             assert f"AS {col}" not in cypher, col
+
+
+# ---------------------------------------------------------------------------
+# DE asterisk marks + provenance surface (RED) —
+# docs/tool-specs/2026-12-02-de-marks-provenance-surface.md
+# ---------------------------------------------------------------------------
+
+import multiomics_explorer.kg.queries_lib as _qlmk  # noqa: E402
+
+_MK_WARNED_PROVENANCE = {
+    "adjusted_p_value_is_significance_mark",
+    "significance_rule_differs_from_paper",
+    "sign_reversed_by_kg",
+}
+
+
+def _mk_norm(cypher):
+    return " ".join(cypher.split())
+
+
+class TestBuildDifferentialExpressionByGeneSignificanceMark:
+    """Detail rows carry the asterisk mark + its q bound (compact and verbose)."""
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_detail_returns_mark_columns(self, verbose):
+        cypher, _ = _qlmk.build_differential_expression_by_gene(
+            organism_names=["MED4"], verbose=verbose)
+        n = _mk_norm(cypher)
+        assert "r.significance_mark AS significance_mark" in n
+        assert "r.adjusted_p_value_below AS adjusted_p_value_below" in n
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_detail_mark_columns_once_and_not_coalesced(self, verbose):
+        """Sparse: null must reach the api pop, not become 0."""
+        cypher, _ = _qlmk.build_differential_expression_by_gene(
+            organism_names=["MED4"], verbose=verbose)
+        n = _mk_norm(cypher)
+        assert n.count("AS significance_mark") == 1
+        assert n.count("AS adjusted_p_value_below") == 1
+        assert "coalesce(r.significance_mark" not in n
+        assert "coalesce(r.adjusted_p_value_below" not in n
+
+    def test_padj_column_unchanged(self):
+        cypher, _ = _qlmk.build_differential_expression_by_gene(
+            organism_names=["MED4"])
+        assert "r.adjusted_p_value AS padj" in _mk_norm(cypher)
+
+
+class TestBuildDifferentialExpressionByGeneSummaryByExperimentMarks:
+    """Per-experiment rows_by_significance_mark (APOC frequencies of the
+    per-time-point mark lists; nulls drop out of collect)."""
+
+    def _cypher(self, **kw):
+        kw.setdefault("organism_names", ["MED4"])
+        cypher, _ = (
+            _qlmk.build_differential_expression_by_gene_summary_by_experiment(**kw))
+        return _mk_norm(cypher)
+
+    def test_collects_marks_per_timepoint(self):
+        n = self._cypher()
+        assert "collect(r.significance_mark) AS tp_marks" in n
+
+    def test_experiment_map_has_rows_by_significance_mark(self):
+        n = self._cypher()
+        assert "rows_by_significance_mark" in n
+        assert re.search(
+            r"apoc\.coll\.frequencies\(\s*apoc\.coll\.flatten\(\s*"
+            r"collect\(\s*tp_marks\s*\)\s*\)\s*\)", n), n
+        assert re.search(
+            r"rows_by_significance_mark\s*:\s*rows_by_significance_mark", n) or (
+            "AS rows_by_significance_mark" in n), n
+
+    def test_no_per_timepoint_mark_rollup(self):
+        """Per experiment only: timepoint maps do not carry marks."""
+        n = self._cypher()
+        m = re.search(r"collect\(\{timepoint:.*?\}\)\s*AS timepoints", n)
+        assert m, n
+        assert "mark" not in m.group(0)
+
+    def test_marks_respect_filters(self):
+        """Same WHERE as rows_by_status: the significant_only filter applies."""
+        cypher, params = (
+            _qlmk.build_differential_expression_by_gene_summary_by_experiment(
+                organism_names=["MED4"], significant_only=True))
+        n = _mk_norm(cypher)
+        assert "collect(r.significance_mark) AS tp_marks" in n
+        assert "expression_status" in n.split("collect(r.significance_mark)")[0]
+
+    def test_existing_rows_by_status_kept(self):
+        n = self._cypher()
+        assert "rows_by_status" in n
+
+
+class TestBuildExperimentCaveatsProvenance:
+    """build_experiment_caveats: also returns fold_change_provenance and
+    matches a caveat OR a warned provenance value (D1)."""
+
+    def _build(self, ids=("e1", "e2")):
+        return _qlmk.build_experiment_caveats(experiment_ids=list(ids))
+
+    def test_returns_fold_change_provenance(self):
+        cypher, _ = self._build()
+        n = _mk_norm(cypher)
+        assert "AS fold_change_provenance" in n
+        assert "AS data_caveats" in n
+        assert "AS experiment_id" in n
+
+    def test_warned_values_passed_as_param(self):
+        cypher, params = self._build()
+        hits = [k for k, v in params.items()
+                if k != "experiment_ids" and isinstance(v, (list, tuple, set))
+                and set(v) == _MK_WARNED_PROVENANCE]
+        assert len(hits) == 1, params
+        assert f"${hits[0]}" in cypher
+
+    def test_computed_by_kg_not_warned(self):
+        cypher, params = self._build()
+        assert "computed_by_kg" not in cypher
+        for v in params.values():
+            if isinstance(v, (list, tuple, set)):
+                assert "computed_by_kg" not in v
+        for value in _MK_WARNED_PROVENANCE:
+            # values come from the param, not inlined literals
+            assert value not in cypher
+
+    def test_where_caveat_or_provenance(self):
+        cypher, params = self._build()
+        n = _mk_norm(cypher)
+        assert "e.id IN $experiment_ids" in n
+        assert "size(coalesce(e.data_caveats, [])) > 0" in n
+        assert "coalesce(e.fold_change_provenance, [])" in n
+        assert " OR " in n
+        # the OR is inside the experiment_ids conjunction, not around it
+        where = n.split("WHERE", 1)[1].split("RETURN", 1)[0]
+        assert re.search(r"AND\s*\(", where), where
+        assert params["experiment_ids"] == ["e1", "e2"]
+
+    def test_order_by_experiment_id(self):
+        cypher, _ = self._build()
+        assert "ORDER BY experiment_id" in _mk_norm(cypher)

@@ -30164,3 +30164,470 @@ class TestListFilterValuesAssemblyVocabs:
         msg = str(exc_info.value)
         assert "assembly_level" in msg
         assert "assembly_status" in msg
+
+
+# ---------------------------------------------------------------------------
+# DE asterisk marks + provenance surface (RED) —
+# docs/tool-specs/2026-12-02-de-marks-provenance-surface.md
+# ---------------------------------------------------------------------------
+
+_PV_TAIL = ("— see list_filter_values(filter_type='fold_change_provenance') "
+            "or de_table_qc.")
+_PV_HEAD = "carry values the KG changed from the paper: "
+_PV_WARNED = ("adjusted_p_value_is_significance_mark",
+              "significance_rule_differs_from_paper", "sign_reversed_by_kg")
+
+
+def _pv_warnings(out):
+    return [w for w in out["warnings"] if _PV_HEAD in w]
+
+
+def _pv_is_caveat_query(cypher):
+    """build_experiment_caveats after the change (returns both lists)."""
+    return "AS fold_change_provenance" in cypher and "AS data_caveats" in cypher
+
+
+def _pv_caveat_rows(params, caveats, provenance):
+    ids = params.get("experiment_ids") or []
+    keys = sorted(set(caveats) | set(provenance))
+    return [{"experiment_id": e, "data_caveats": list(caveats.get(e, [])),
+             "fold_change_provenance": list(provenance.get(e, []))}
+            for e in keys if e in ids]
+
+
+def _pv_de_kg(caveats=None, provenance=None, marks=None, detail=None):
+    """_DeByGeneKG with per-experiment provenance / mark rollups."""
+    kg = _DeByGeneKG(caveats=caveats if caveats is not None else {})
+    provenance = provenance or {}
+    for e in kg.exp_summary[0]["experiments"]:
+        e["fold_change_provenance"] = list(provenance.get(e["experiment_id"], []))
+        if marks is not None:
+            e["rows_by_significance_mark"] = list(marks.get(e["experiment_id"], []))
+    if detail is not None:
+        kg.detail = detail
+    return kg
+
+
+class TestDifferentialExpressionByGeneSignificanceMarkRows:
+    """Sparse row fields: kept when present, popped when None; mark 0 kept."""
+
+    def _detail(self):
+        base = TestDifferentialExpressionByGeneControlTiming()._detail_rows()
+        marked = {**base[0], "padj": None, "significance_mark": 2,
+                  "adjusted_p_value_below": 0.01, "low_signal_reason": None}
+        unmarked = {**base[0], "locus_tag": "PMM0002", "padj": None,
+                    "significance_mark": 0, "adjusted_p_value_below": None,
+                    "expression_status": "not_significant",
+                    "low_signal_reason": None}
+        untagged = {**base[1], "significance_mark": None,
+                    "adjusted_p_value_below": None, "low_signal_reason": None}
+        return [marked, unmarked, untagged]
+
+    def _run(self, **kw):
+        kg = _pv_de_kg(detail=self._detail())
+        return api.differential_expression_by_gene(
+            locus_tags=["PMM0001", "PMM0002"], conn=kg, **kw)
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_marked_row_keeps_mark_and_bound(self, verbose):
+        out = self._run(verbose=verbose)
+        r = out["results"][0]
+        assert r["significance_mark"] == 2
+        assert r["adjusted_p_value_below"] == 0.01
+        assert r["padj"] is None  # padj itself is never popped
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_mark_zero_kept_bound_popped(self, verbose):
+        out = self._run(verbose=verbose)
+        r = out["results"][1]
+        assert "significance_mark" in r
+        assert r["significance_mark"] == 0
+        assert "adjusted_p_value_below" not in r
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_untagged_row_pops_both(self, verbose):
+        out = self._run(verbose=verbose)
+        r = out["results"][2]
+        assert "significance_mark" not in r
+        assert "adjusted_p_value_below" not in r
+        assert r["padj"] == 1e-5
+
+
+class TestDifferentialExpressionByGeneRowsBySignificanceMark:
+    """experiments[].rows_by_significance_mark: APOC [{item:int, count}] ->
+    {"0": n, ...} (string keys, ascending mark); dropped when empty."""
+
+    _FREQ = [{"item": 2, "count": 619}, {"item": 0, "count": 9308},
+             {"item": 1, "count": 249}]
+
+    def _run(self, marks, **kw):
+        kg = _pv_de_kg(marks=marks)
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0001"], conn=kg, **kw)
+        return {e["experiment_id"]: e for e in out["experiments"]}
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_converted_to_string_keyed_dict(self, verbose):
+        by_id = self._run({"exp_matched": self._FREQ, "exp_baseline": []},
+                          verbose=verbose)
+        rbm = by_id["exp_matched"]["rows_by_significance_mark"]
+        assert rbm == {"0": 9308, "1": 249, "2": 619}
+        assert list(rbm) == ["0", "1", "2"]
+        assert all(isinstance(k, str) for k in rbm)
+
+    @pytest.mark.parametrize("verbose", [False, True])
+    def test_dropped_when_empty(self, verbose):
+        by_id = self._run({"exp_matched": self._FREQ, "exp_baseline": []},
+                          verbose=verbose)
+        assert "rows_by_significance_mark" not in by_id["exp_baseline"]
+
+    def test_dropped_when_null(self):
+        kg = _pv_de_kg()
+        for e in kg.exp_summary[0]["experiments"]:
+            e["rows_by_significance_mark"] = None
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0001"], conn=kg)
+        for e in out["experiments"]:
+            assert "rows_by_significance_mark" not in e
+
+    def test_single_mark_experiment(self):
+        """Biller 2018 style: mark 3 is the only mark besides unmarked."""
+        by_id = self._run({"exp_matched": [{"item": 3, "count": 5},
+                                           {"item": 0, "count": 100}]})
+        assert by_id["exp_matched"]["rows_by_significance_mark"] == {
+            "0": 100, "3": 5}
+        assert list(by_id["exp_matched"]["rows_by_significance_mark"]) == [
+            "0", "3"]
+
+    def test_no_top_level_rollup(self):
+        kg = _pv_de_kg(marks={"exp_matched": self._FREQ})
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0001"], conn=kg)
+        assert "rows_by_significance_mark" not in out
+
+
+class TestFormatProvenanceWarning:
+    """Assumed helper: api._format_provenance_warning(entries, pointer=...),
+    entries = [(experiment_id, fold_change_provenance)]."""
+
+    def _fmt(self, *a, **kw):
+        fn = getattr(api, "_format_provenance_warning", None)
+        assert fn is not None, "api._format_provenance_warning missing"
+        return fn(*a, **kw)
+
+    def test_none_when_no_warned_value(self):
+        assert self._fmt([]) is None
+        assert self._fmt([("e1", []), ("e2", ["computed_by_kg"])]) is None
+
+    def test_lists_only_warned_values(self):
+        w = self._fmt([
+            ("e2", ["computed_by_kg", "significance_rule_differs_from_paper"]),
+            ("e1", ["adjusted_p_value_is_significance_mark",
+                    "sign_reversed_by_kg"]),
+            ("e3", ["computed_by_kg"]),
+        ])
+        assert w == (
+            "2 experiment(s) in these results " + _PV_HEAD
+            + "e1 (adjusted_p_value_is_significance_mark, sign_reversed_by_kg); "
+            + "e2 (significance_rule_differs_from_paper) " + _PV_TAIL)
+        assert "computed_by_kg" not in w
+        assert "e3" not in w
+
+    def test_more_than_ten_truncated(self):
+        entries = [(f"e{i:02d}", ["sign_reversed_by_kg"]) for i in range(12)]
+        w = self._fmt(entries)
+        assert w.startswith("12 experiment(s) in these results " + _PV_HEAD)
+        listed = [e for e, _ in entries if f"{e} (" in w]
+        assert listed == [f"e{i:02d}" for i in range(10)]
+        assert "; … and 2 more" in w
+        assert w.endswith(_PV_TAIL)
+
+    def test_custom_pointer(self):
+        w = self._fmt([("e1", ["sign_reversed_by_kg"])],
+                      pointer="provenance_descriptions")
+        assert w.endswith("— see provenance_descriptions.")
+        assert "list_filter_values" not in w
+
+    def test_caveat_wording_unchanged(self):
+        w = api._format_caveat_warning([("e1", ["no_biological_replicates"])])
+        assert w == ("1 experiment(s) in these results carry data caveats: "
+                     "e1 (no_biological_replicates) — see "
+                     "list_filter_values(filter_type='data_caveats') or "
+                     "de_table_qc.")
+
+
+class TestDifferentialExpressionByGeneProvenanceWarning:
+    def test_warning_names_warned_experiment(self):
+        kg = _pv_de_kg(provenance={
+            "exp_matched": ["computed_by_kg", "significance_rule_differs_from_paper"],
+            "exp_baseline": ["computed_by_kg"]})
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        (w,) = _pv_warnings(out)
+        assert w == ("1 experiment(s) in these results " + _PV_HEAD
+                     + "exp_matched (significance_rule_differs_from_paper) "
+                     + _PV_TAIL)
+
+    def test_computed_by_kg_alone_no_warning(self):
+        kg = _pv_de_kg(provenance={"exp_matched": ["computed_by_kg"],
+                                   "exp_baseline": ["computed_by_kg"]})
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        assert _pv_warnings(out) == []
+
+    def test_separate_from_caveat_warning(self):
+        kg = _pv_de_kg(
+            caveats={"exp_matched": ["no_biological_replicates"]},
+            provenance={"exp_baseline": ["adjusted_p_value_is_significance_mark"]})
+        out = api.differential_expression_by_gene(locus_tags=["PMM0001"], conn=kg)
+        (cw,) = _cw_warnings(out)
+        (pw,) = _pv_warnings(out)
+        assert cw != pw
+        assert cw == ("1 experiment(s) in these results carry data caveats: "
+                      "exp_matched (no_biological_replicates) — see "
+                      "list_filter_values(filter_type='data_caveats') or "
+                      "de_table_qc.")
+        assert "exp_baseline (adjusted_p_value_is_significance_mark)" in pw
+        assert "exp_matched" not in pw
+        assert "exp_baseline" not in cw
+
+    def test_warning_in_summary_mode(self):
+        kg = _pv_de_kg(provenance={"exp_matched": ["sign_reversed_by_kg"]})
+        out = api.differential_expression_by_gene(
+            locus_tags=["PMM0001"], summary=True, conn=kg)
+        (w,) = _pv_warnings(out)
+        assert "exp_matched (sign_reversed_by_kg)" in w
+
+
+class _PvOrthologKG(_DeByOrthologKG):
+    def __init__(self, caveats=None, provenance=None):
+        super().__init__(caveats=caveats)
+        self.provenance = provenance or {}
+
+    def execute_query(self, cypher, *a, **params):
+        if _pv_is_caveat_query(cypher):
+            self.calls.append((cypher, params))
+            return _pv_caveat_rows(params, self.caveats, self.provenance)
+        return super().execute_query(cypher, *a, **params)
+
+
+class TestDifferentialExpressionByOrthologProvenanceWarning:
+    def test_warning(self):
+        kg = _PvOrthologKG(caveats={}, provenance={
+            "exp_cav": ["sign_reversed_by_kg", "computed_by_kg"],
+            "exp_not_contrib": ["significance_rule_differs_from_paper"]})
+        out = api.differential_expression_by_ortholog(group_ids=["g1"], conn=kg)
+        (w,) = _pv_warnings(out)
+        assert w == ("1 experiment(s) in these results " + _PV_HEAD
+                     + "exp_cav (sign_reversed_by_kg) " + _PV_TAIL)
+        assert _cw_warnings(out) == []
+
+    def test_computed_by_kg_alone_no_warning(self):
+        kg = _PvOrthologKG(caveats={}, provenance={"exp_cav": ["computed_by_kg"]})
+        out = api.differential_expression_by_ortholog(group_ids=["g1"], conn=kg)
+        assert _pv_warnings(out) == []
+
+    def test_both_warnings_separate(self):
+        kg = _PvOrthologKG(
+            caveats={"exp_cav": ["no_biological_replicates"]},
+            provenance={"exp_cav": ["adjusted_p_value_is_significance_mark"]})
+        out = api.differential_expression_by_ortholog(group_ids=["g1"], conn=kg)
+        (cw,) = _cw_warnings(out)
+        (pw,) = _pv_warnings(out)
+        assert "exp_cav (no_biological_replicates)" in cw
+        assert "exp_cav (adjusted_p_value_is_significance_mark)" in pw
+
+
+class _PvProfileKG(_ProfileKG):
+    def __init__(self, caveats=None, provenance=None):
+        super().__init__(caveats=caveats)
+        self.provenance = provenance or {}
+
+    def execute_query(self, cypher, *a, **params):
+        if _pv_is_caveat_query(cypher):
+            self.calls.append((cypher, params))
+            return _pv_caveat_rows(params, self.caveats, self.provenance)
+        return super().execute_query(cypher, *a, **params)
+
+
+class TestGeneResponseProfileProvenanceWarning:
+    def test_warning(self):
+        kg = _PvProfileKG(caveats={}, provenance={
+            "exp_cav": ["adjusted_p_value_is_significance_mark"],
+            "exp_not_contrib": ["sign_reversed_by_kg"]})
+        out = api.gene_response_profile(locus_tags=["PMM0815"], conn=kg)
+        (w,) = _pv_warnings(out)
+        assert w == ("1 experiment(s) in these results " + _PV_HEAD
+                     + "exp_cav (adjusted_p_value_is_significance_mark) "
+                     + _PV_TAIL)
+        assert _cw_warnings(out) == []
+
+    def test_computed_by_kg_alone_no_warning(self):
+        kg = _PvProfileKG(caveats={}, provenance={"exp_cav": ["computed_by_kg"]})
+        out = api.gene_response_profile(locus_tags=["PMM0815"], conn=kg)
+        assert _pv_warnings(out) == []
+
+    def test_caveat_warning_unchanged_alongside(self):
+        kg = _PvProfileKG(provenance={"exp_cav": ["sign_reversed_by_kg"]})
+        out = api.gene_response_profile(locus_tags=["PMM0815"], conn=kg)
+        (cw,) = _cw_warnings(out)
+        assert cw == ("1 experiment(s) in these results carry data caveats: "
+                      "exp_cav (no_biological_replicates) — see "
+                      "list_filter_values(filter_type='data_caveats') or "
+                      "de_table_qc.")
+        (pw,) = _pv_warnings(out)
+        assert "exp_cav (sign_reversed_by_kg)" in pw
+
+
+_PV_PROV_TEXT = {
+    "computed_by_kg": "computed by kg (text)",
+    "significance_rule_differs_from_paper": "rule differs (text)",
+    "adjusted_p_value_is_significance_mark": "mark (text)",
+    "sign_reversed_by_kg": "sign reversed (text)",
+}
+
+
+def _pv_qc_fake_vocab(conn, applies_to, prop, kind, *, cache=True):
+    if (applies_to, prop) == ("Experiment", "fold_change_provenance"):
+        return {"values": list(_PV_PROV_TEXT),
+                "value_descriptions": dict(_PV_PROV_TEXT),
+                "description": "provenance", "source": "vocabulary",
+                "warning": None}
+    return _qc_fake_vocab(conn, applies_to, prop, kind, cache=cache)
+
+
+def _pv_qc_run(monkeypatch, **kw):
+    monkeypatch.setattr(api, "_read_vocab_values", _pv_qc_fake_vocab)
+    monkeypatch.setattr(api, "_closed_vocab_warnings", lambda *a, **k: [])
+    return api.de_table_qc(locus_tags=list(_QC_TARGETS), conn=_QcKG(), **kw)
+
+
+class TestDeTableQcProvenanceDescriptions:
+    def test_descriptions_for_values_in_scope(self, monkeypatch):
+        out = _pv_qc_run(monkeypatch)
+        assert out["provenance_descriptions"] == {
+            "computed_by_kg": _PV_PROV_TEXT["computed_by_kg"],
+            "significance_rule_differs_from_paper":
+                _PV_PROV_TEXT["significance_rule_differs_from_paper"],
+        }
+
+    def test_computed_by_kg_described(self, monkeypatch):
+        out = _pv_qc_run(monkeypatch, omics_type=["MICROARRAY"])
+        assert out["provenance_descriptions"] == {
+            "computed_by_kg": _PV_PROV_TEXT["computed_by_kg"]}
+        # computed_by_kg alone: described, never warned
+        assert _pv_warnings(out) == []
+
+    def test_empty_when_none(self, monkeypatch):
+        out = _pv_qc_run(monkeypatch, omics_type=["RNASEQ"])
+        assert out["provenance_descriptions"] == {}
+        assert _pv_warnings(out) == []
+
+    def test_provenance_warning_points_at_descriptions(self, monkeypatch):
+        out = _pv_qc_run(monkeypatch)
+        (w,) = _pv_warnings(out)
+        assert w == ("1 experiment(s) in these results " + _PV_HEAD
+                     + f"{_QC_E_PROT} (significance_rule_differs_from_paper)"
+                     + " — see provenance_descriptions.")
+
+    def test_caveat_warning_unchanged(self, monkeypatch):
+        out = _pv_qc_run(monkeypatch)
+        hits = [w for w in out["warnings"] if "carry data caveats" in w]
+        assert len(hits) == 1
+        assert hits[0].endswith("— see caveat_descriptions.")
+        assert _QC_E_PROT not in hits[0]
+
+
+class _PvEnrichmentKG(_EnrichmentCaveatKG):
+    def __init__(self, caveats, provenance=None, analysis_experiments=()):
+        super().__init__(caveats, analysis_experiments=analysis_experiments)
+        self.provenance = provenance or {}
+
+    def execute_query(self, cypher, *a, **params):
+        if _pv_is_caveat_query(cypher):
+            return _pv_caveat_rows(params, self.caveats, self.provenance)
+        return super().execute_query(cypher, *a, **params)
+
+
+class TestPathwayEnrichmentProvenanceWarning:
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def _run(self, monkeypatch, kg):
+        from multiomics_explorer.api import pathway_enrichment
+        import multiomics_explorer.api.functions as f
+        import multiomics_explorer.analysis.enrichment as enr
+        monkeypatch.setattr(
+            f, "differential_expression_by_gene",
+            lambda **_: TestPathwayEnrichmentInformativeOnly._stub_de_result())
+        monkeypatch.setattr(
+            f, "genes_by_ontology",
+            lambda **_: TestPathwayEnrichment._stub_gbo_result(rows=[
+                {"term_id": "T1", "term_name": "Term1", "locus_tag": "PMM0001"}]))
+        monkeypatch.setattr(enr, "fisher_ora", _fake_fisher_ora_three_rows("exp1|T0|up"))
+        result = pathway_enrichment(
+            organism="MED4", experiment_ids=["exp1", "exp_not_contrib"],
+            ontology="cyanorak_role", level=1, min_gene_set_size=0, conn=kg)
+        return result.to_envelope()
+
+    def test_warning_tested_experiments_only(self, monkeypatch):
+        kg = _PvEnrichmentKG({}, provenance={
+            "exp1": ["computed_by_kg", "sign_reversed_by_kg"],
+            "exp_not_contrib": ["significance_rule_differs_from_paper"]})
+        out = self._run(monkeypatch, kg)
+        (w,) = _pv_warnings(out)
+        assert w == ("1 experiment(s) in these results " + _PV_HEAD
+                     + "exp1 (sign_reversed_by_kg) " + _PV_TAIL)
+        assert _cw_warnings(out) == []
+
+    def test_computed_by_kg_alone_no_warning(self, monkeypatch):
+        kg = _PvEnrichmentKG({}, provenance={"exp1": ["computed_by_kg"]})
+        out = self._run(monkeypatch, kg)
+        assert _pv_warnings(out) == []
+
+    def test_both_warnings_separate(self, monkeypatch):
+        kg = _PvEnrichmentKG(
+            {"exp1": ["no_biological_replicates"]},
+            provenance={"exp1": ["adjusted_p_value_is_significance_mark"]})
+        out = self._run(monkeypatch, kg)
+        (cw,) = _cw_warnings(out)
+        (pw,) = _pv_warnings(out)
+        assert "exp1 (no_biological_replicates)" in cw
+        assert "exp1 (adjusted_p_value_is_significance_mark)" in pw
+
+
+class TestClusterEnrichmentProvenanceWarning:
+    @pytest.fixture(autouse=True)
+    def _enrichment_preflight(self, monkeypatch):
+        _patch_enrichment_preflight(monkeypatch)
+
+    def _run(self, monkeypatch, kg):
+        return TestDeTableQualityClusterEnrichment()._run(monkeypatch, kg)
+
+    def test_warning_from_linked_experiments(self, monkeypatch):
+        kg = _PvEnrichmentKG(
+            {}, provenance={"exp_ca": ["significance_rule_differs_from_paper"]},
+            analysis_experiments=["exp_ca"])
+        out = self._run(monkeypatch, kg)
+        (w,) = _pv_warnings(out)
+        assert w == ("1 experiment(s) in these results " + _PV_HEAD
+                     + "exp_ca (significance_rule_differs_from_paper) "
+                     + _PV_TAIL)
+        assert _cw_warnings(out) == []
+
+    def test_both_warnings_separate(self, monkeypatch):
+        kg = _PvEnrichmentKG(
+            {"exp_ca": ["no_biological_replicates"]},
+            provenance={"exp_ca": ["sign_reversed_by_kg"]},
+            analysis_experiments=["exp_ca"])
+        out = self._run(monkeypatch, kg)
+        (cw,) = _cw_warnings(out)
+        (pw,) = _pv_warnings(out)
+        assert "exp_ca (no_biological_replicates)" in cw
+        assert "exp_ca (sign_reversed_by_kg)" in pw
+
+    def test_unlinked_analysis_no_warning(self, monkeypatch):
+        kg = _PvEnrichmentKG(
+            {}, provenance={"exp_ca": ["sign_reversed_by_kg"]},
+            analysis_experiments=[])
+        out = self._run(monkeypatch, kg)
+        assert _pv_warnings(out) == []

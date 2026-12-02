@@ -17023,3 +17023,138 @@ class TestListFilterValuesAssemblyVocabsWrapper:
                 mock_ctx, filter_type=filter_type)
         assert mock_api.call_args[1]["filter_type"] == filter_type
         assert [r.value for r in result.results] == values
+
+
+# ---------------------------------------------------------------------------
+# DE asterisk marks + provenance surface (RED) —
+# docs/tool-specs/2026-12-02-de-marks-provenance-surface.md
+# ---------------------------------------------------------------------------
+
+import typing as _typing_mk  # noqa: E402
+
+
+def _mk_de_models(tool_fns):
+    resp = _typing_mk.get_type_hints(
+        tool_fns["differential_expression_by_gene"])["return"]
+    row = _typing_mk.get_args(resp.model_fields["results"].annotation)[0]
+    exp = _typing_mk.get_args(resp.model_fields["experiments"].annotation)[0]
+    return resp, row, exp
+
+
+def _mk_de_data():
+    data = TestDifferentialExpressionByGeneControlTimingWrapper._data()
+    data["results"][0]["significance_mark"] = 2
+    data["results"][0]["adjusted_p_value_below"] = 0.01
+    data["results"][0]["padj"] = None
+    if len(data["results"]) > 1:
+        data["results"][1]["significance_mark"] = 0
+    data["experiments"][0]["rows_by_significance_mark"] = {
+        "0": 9308, "1": 249, "2": 619}
+    return data
+
+
+class TestDifferentialExpressionByGeneSignificanceMarkWrapper:
+    def test_row_model_declares_mark_fields(self, tool_fns):
+        _, row, _ = _mk_de_models(tool_fns)
+        for name, typ in (("significance_mark", int),
+                          ("adjusted_p_value_below", float)):
+            assert name in row.model_fields, name
+            fld = row.model_fields[name]
+            args = set(_typing_mk.get_args(fld.annotation))
+            assert args == {typ, type(None)}, (name, fld.annotation)
+            assert fld.default is None
+            assert fld.description and len(fld.description) <= 250
+
+    def test_mark_descriptions(self, tool_fns):
+        _, row, _ = _mk_de_models(tool_fns)
+        mark = row.model_fields["significance_mark"].description
+        assert "0 = unmarked" in mark
+        bound = row.model_fields["adjusted_p_value_below"].description
+        assert "not a p-value" in bound
+        assert "<=" in bound
+
+    def test_padj_description_points_at_mark(self, tool_fns):
+        _, row, _ = _mk_de_models(tool_fns)
+        desc = row.model_fields["padj"].description
+        assert "significance_mark" in desc
+        assert "Null if not computed" not in desc
+        assert len(desc) <= 250
+
+    def test_experiment_model_declares_rows_by_significance_mark(self, tool_fns):
+        _, _, exp = _mk_de_models(tool_fns)
+        assert "rows_by_significance_mark" in exp.model_fields
+        fld = exp.model_fields["rows_by_significance_mark"]
+        assert fld.default is None
+        args = _typing_mk.get_args(fld.annotation)
+        assert type(None) in args
+        dict_t = [a for a in args if a is not type(None)][0]
+        assert _typing_mk.get_origin(dict_t) is dict
+        assert _typing_mk.get_args(dict_t) == (str, int)
+        assert fld.description and len(fld.description) <= 250
+
+    @pytest.mark.asyncio
+    async def test_marks_pass_through_and_sparse_dump(self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.differential_expression_by_gene",
+            return_value=_mk_de_data(),
+        ):
+            result = await tool_fns["differential_expression_by_gene"](
+                mock_ctx, organism="MED4",
+            )
+        r0 = result.results[0]
+        assert r0.significance_mark == 2
+        assert r0.adjusted_p_value_below == 0.01
+        assert r0.padj is None
+        dumped = result.model_dump()
+        assert dumped["results"][0]["significance_mark"] == 2
+        assert dumped["results"][0]["adjusted_p_value_below"] == 0.01
+        if len(dumped["results"]) > 1:
+            # mark 0 is kept (0 = unmarked); no bound on unmarked rows
+            assert dumped["results"][1]["significance_mark"] == 0
+            assert "adjusted_p_value_below" not in dumped["results"][1]
+        e1, e2 = result.experiments
+        assert e1.rows_by_significance_mark == {"0": 9308, "1": 249, "2": 619}
+        assert e2.rows_by_significance_mark is None
+        assert dumped["experiments"][0]["rows_by_significance_mark"] == {
+            "0": 9308, "1": 249, "2": 619}
+        assert "rows_by_significance_mark" not in dumped["experiments"][1]
+
+    @pytest.mark.asyncio
+    async def test_untagged_rows_omit_mark_fields(self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.differential_expression_by_gene",
+            return_value=TestDifferentialExpressionByGeneControlTimingWrapper._data(),
+        ):
+            result = await tool_fns["differential_expression_by_gene"](
+                mock_ctx, organism="MED4",
+            )
+        dumped = result.model_dump()
+        for r in dumped["results"]:
+            assert "significance_mark" not in r
+            assert "adjusted_p_value_below" not in r
+
+
+class TestDeTableQcProvenanceDescriptionsWrapper:
+    def test_response_declares_provenance_descriptions(self, tool_fns):
+        resp = _qcw_resp_model(tool_fns)
+        assert "provenance_descriptions" in resp.model_fields
+        fld = resp.model_fields["provenance_descriptions"]
+        assert _typing_mk.get_origin(fld.annotation) is dict
+        assert _typing_mk.get_args(fld.annotation) == (str, str)
+        assert fld.description and len(fld.description) <= 250
+
+    @pytest.mark.asyncio
+    async def test_provenance_descriptions_pass_through(self, tool_fns, mock_ctx):
+        ret = _qcw_api_return(provenance_descriptions={
+            "computed_by_kg": "computed_by_kg text"})
+        resp, _ = await _qcw_call(tool_fns, mock_ctx, api_return=ret)
+        assert resp.provenance_descriptions == {
+            "computed_by_kg": "computed_by_kg text"}
+        assert resp.model_dump()["provenance_descriptions"] == {
+            "computed_by_kg": "computed_by_kg text"}
+
+    @pytest.mark.asyncio
+    async def test_provenance_descriptions_empty(self, tool_fns, mock_ctx):
+        ret = _qcw_api_return(provenance_descriptions={})
+        resp, _ = await _qcw_call(tool_fns, mock_ctx, api_return=ret)
+        assert resp.provenance_descriptions == {}

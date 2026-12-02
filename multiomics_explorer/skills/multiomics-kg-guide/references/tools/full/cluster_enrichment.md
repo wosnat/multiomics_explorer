@@ -72,7 +72,7 @@ analysis_id, analysis_name, organism_name, cluster_method, cluster_type, omics_t
 - **clusters_tested** (int): Clusters passing size filter
 - **not_found** (list[string]): Analysis IDs absent from KG
 - **not_matched** (list[string]): Analysis IDs wrong organism
-- **warnings** (list[string]): Diagnostic strings. Currently emitted: the analysis exists and matches the organism but yields zero cluster→gene rows (a normal empty result — total_matching=0 — not the `not_found` raise; that still fires only when the analysis_id doesn't exist at all).
+- **warnings** (list[string]): Diagnostic strings: an analysis with zero cluster→gene rows (a normal empty result, not the not_found raise); its experiments that carry data caveats, or whose values the KG changed from the paper. [] when clean.
 - **clusters_skipped** (list[ClusterEnrichmentClusterSkipped]): Clusters filtered out or producing no rows
 - **term_validation** (PathwayEnrichmentTermValidation): Namespaced passthrough of term_id validation from genes_by_ontology
 - **enrichment_params** (object | None): ORA parameters used for this call. See docs://analysis/enrichment.
@@ -210,7 +210,7 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry and rank-v
 
 - Single-organism enforced.
 
-- A `warnings` entry naming experiments with data caveats means the clustering was built from DE / expression tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')). An analysis with no linked experiment — the sequence-based genomic-island analyses, built from no DE table — has nothing to check and never warns; that silence is not a clean bill.
+- A `warnings` entry naming experiments with data caveats means the clustering was built from DE / expression tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')). An analysis with no linked experiment — the sequence-based genomic-island analyses, built from no DE table — has nothing to check and never warns; that silence is not a clean bill. A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
 
 - No signed_score — clusters aren't directional. For direction-aware enrichment, use pathway_enrichment with DE experiments.
 

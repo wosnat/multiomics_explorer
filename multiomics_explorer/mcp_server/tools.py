@@ -345,10 +345,9 @@ class PathwayEnrichmentResponse(BaseModel):
     )
     warnings: list[str] = Field(
         default_factory=list,
-        description="Diagnostic strings. Always [] for pathway_enrichment — "
-        "the field exists for envelope-shape parity with "
-        "cluster_enrichment, which populates it (e.g. an analysis that "
-        "exists but yields zero cluster→gene rows).",
+        description="Diagnostic strings: tested experiments that carry data "
+        "caveats, and those whose values the KG changed from the paper "
+        "(fold_change_provenance). [] when clean.",
     )
     no_expression: list[str] = Field(
         default_factory=list, description="Experiments matching organism but with no DE rows"
@@ -508,11 +507,10 @@ class ClusterEnrichmentResponse(BaseModel):
     not_matched: list[str] = Field(default_factory=list, description="Analysis IDs wrong organism")
     warnings: list[str] = Field(
         default_factory=list,
-        description="Diagnostic strings. Currently emitted: the analysis "
-        "exists and matches the organism but yields zero cluster→gene rows "
-        "(a normal empty result — total_matching=0 — not the `not_found` "
-        "raise; that still fires only when the analysis_id doesn't exist "
-        "at all).")
+        description="Diagnostic strings: an analysis with zero cluster→gene "
+        "rows (a normal empty result, not the not_found raise); its "
+        "experiments that carry data caveats, or whose values the KG "
+        "changed from the paper. [] when clean.")
     clusters_skipped: list[ClusterEnrichmentClusterSkipped] = Field(
         default_factory=list, description="Clusters filtered out or producing no rows"
     )
@@ -4917,6 +4915,12 @@ def register_tools(mcp: FastMCP):
         rows_by_status: ExpressionStatusBreakdown = Field(
             description="Row counts by expression_status across all timepoints",
         )
+        rows_by_significance_mark: dict[str, int] | None = Field(
+            default=None,
+            description="Rows per asterisk mark (e.g. {'0': 9308, '1': 249,"
+            " '2': 619}); only on experiments whose paper marks significance"
+            " with asterisks. Marks are comparable only within one experiment.",
+        )
         timepoints: list[ExpressionTimepoint] | None = Field(
             default=None,
             description="Per-timepoint breakdown, sorted by timepoint_order."
@@ -4978,7 +4982,20 @@ def register_tools(mcp: FastMCP):
         )
         padj: float | None = Field(
             description="Adjusted p-value (e.g. 1.13e-12)."
-            " Null if not computed.",
+            " Null when the source reports no p-value (e.g. asterisk-marked"
+            " tables: see significance_mark).",
+        )
+        significance_mark: int | None = Field(
+            default=None,
+            description="Asterisks the source table printed (0 = unmarked);"
+            " only on experiments whose paper marks significance instead of"
+            " printing p-values. Compare marks within one experiment.",
+        )
+        adjusted_p_value_below: float | None = Field(
+            default=None,
+            description="q bound the gene's mark certifies (the paper reports"
+            " q below it). An inequality, not a p-value: filter with <=, never"
+            " sort or combine. Only on marked rows.",
         )
         rank: int = Field(
             description="Rank by |log2FC| within experiment x timepoint;"
@@ -5156,10 +5173,10 @@ def register_tools(mcp: FastMCP):
         )
         warnings: list[str] = Field(
             default_factory=list,
-            description="One entry per growth_phases / treatment_type /"
-            " background_factors value not in the live vocabulary, one per"
-            " not_found locus_tag differing only by case, and one naming"
-            " result experiments that carry data caveats. Empty when clean.",
+            description="Entries for filter values not in the live"
+            " vocabulary, not_found locus_tags differing only by case,"
+            " result experiments carrying data caveats, and those whose"
+            " values the KG changed from the paper. Empty when clean.",
         )
         not_found_experiments: list[str] = Field(
             default_factory=list,
@@ -5908,7 +5925,7 @@ def register_tools(mcp: FastMCP):
             " Present only when exclude_low_signal is on.",
         )
         warnings: list[str] = Field(default_factory=list,
-            description="Advisory diagnostics (incl. one naming result experiments that carry data caveats); empty when clean. Never changes which rows are returned.")
+            description="Advisory diagnostics (incl. one naming result experiments that carry data caveats, one naming those whose values the KG changed from the paper); empty when clean. Never changes which rows are returned.")
 
     @mcp.tool(
         tags={"expression", "homology"},
@@ -6085,7 +6102,7 @@ def register_tools(mcp: FastMCP):
         not_found: list[str] = Field(default_factory=list, description="Input locus_tags not found in KG")
         no_expression: list[str] = Field(default_factory=list, description="Gene exists but has NO Changes_expression_of edge at all in the organism")
         filtered_out: list[str] = Field(default_factory=list, description="Gene has expression edges but none survive the active experiment_ids / treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression. These genes (and no_expression genes) still get a result row, with empty response_summary and groups triaged by table scope.")
-        warnings: list[str] = Field(default_factory=list, description="One entry per treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming contributing experiments that carry data caveats. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="Entries for filter values not in the live vocabulary, not_found locus_tags differing only by case, contributing experiments carrying data caveats, and those whose values the KG changed from the paper. Empty when clean.")
         low_signal_excluded_count: int | None = Field(default=None, description="Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.")
         returned: int = Field(description="Genes in results after pagination (e.g. 15)")
         offset: int = Field(description="Offset into paginated gene list (e.g. 0)")
@@ -6240,13 +6257,14 @@ def register_tools(mcp: FastMCP):
         by_absent_gene_means: list[DeTableQcAbsentMeansBreakdown] = Field(default_factory=list, description="Rows in scope per absent_gene_means value, count desc.")
         unreviewed_experiment_count: int = Field(default=0, description="Experiments in scope with no data_caveats_reviewed_on date.")
         caveat_descriptions: dict[str, str] = Field(default_factory=dict, description="One description per caveat present in scope (e.g. {'comparison_direction_unclear': '...'}); full list: list_filter_values('data_caveats').")
+        provenance_descriptions: dict[str, str] = Field(default_factory=dict, description="One description per fold_change_provenance value present in scope (e.g. {'sign_reversed_by_kg': '...'}); full list: list_filter_values('fold_change_provenance').")
         by_target: list[DeTableQcByTarget] = Field(default_factory=list, description="Every found target (no cap), least covered first: tables_reported asc, then paralog flags desc.")
         targets_never_reported: list[str] = Field(default_factory=list, description="Found targets no table in scope reports (e.g. ['PMM0958']).")
         not_found: list[str] = Field(default_factory=list, description="Input locus tags with no gene in the KG.")
         not_matched: list[str] = Field(default_factory=list, description="Genes that exist, but their organism has no DE experiment in scope (e.g. genome-only strains); zero rows.")
         not_found_experiments: list[str] = Field(default_factory=list, description="Input experiment_ids unknown to the KG.")
         not_matched_experiments: list[str] = Field(default_factory=list, description="Input experiment_ids that exist but are not DE experiments of the targets' organism.")
-        warnings: list[str] = Field(default_factory=list, description="Filter values not in the live vocabulary, caveated experiments in scope, and not_found tags differing only by case. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="Filter values not in the live vocabulary, caveated experiments in scope, experiments whose values the KG changed from the paper, and not_found tags differing only by case. Empty when clean.")
         returned: int = Field(description="Rows in results (e.g. 50).")
         truncated: bool = Field(description="True if total_matching > offset + returned.")
         offset: int = Field(default=0, description="Offset into the full row list (e.g. 0).")

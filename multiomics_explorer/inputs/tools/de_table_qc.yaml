@@ -14,7 +14,7 @@ examples:
 
   - title: One caveated experiment picked from list_experiments
     call: de_table_qc(locus_tags=["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "PMM0958"], experiment_ids=["10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"])
-    note: "The row carries the experiment's data_caveats and the table statistics (negative_fraction, max_abs_log2fc, extreme_fc_count) without any target value; caveat_descriptions says how each caveat changes the reading."
+    note: "The row carries the experiment's data_caveats and the table statistics (negative_fraction, max_abs_log2fc, extreme_fc_count) without any target value; caveat_descriptions says how each caveat changes the reading; provenance_descriptions does the same for the fold_change_provenance values in scope."
 
   - title: "Plan step: targets → table check → values"
     steps: |
@@ -52,6 +52,7 @@ chaining:
   - "de_table_qc → pathway_enrichment(experiment_ids=[...]) — enrich only over the tables you kept"
   - "list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) when the experiments are already chosen"
   - "de_table_qc (caveat names) → list_filter_values(filter_type='data_caveats') for every caveat's meaning, including those not in scope"
+  - "de_table_qc (provenance values) → list_filter_values(filter_type='fold_change_provenance') for every provenance value's meaning, including those not in scope"
   - "gene_homologs → de_table_qc once per strain — orthologs of the targets in each organism, then one check per organism"
   - "See docs://analysis/expression for how caveats, table statistics, absent_gene_means and paralog hints combine"
 
@@ -64,7 +65,7 @@ mistakes:
     right: "None means the table was not assessed for low signal (the experiment has no `low_signal_basis`); 0 means it was assessed and no gene was flagged. The same holds for `targets_low_signal` and `by_target[].tables_low_signal`."
   - "Paralog hints are an inference from ortholog-group membership and identical values, not a probe map: `duplicated` = a paralog pair with identical log2FC and adjusted p-value at that time point (may be one shared probe, or coincidence in a rounded table); `collapsed` = the target is missing while a paralog is reported (one feature may stand for both). Confirm against the paper's methods before discarding a target."
   - wrong: "Dropping experiments because `fold_change_provenance` is non-empty."
-    right: "`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`."
+    right: "`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule, asterisk marks in place of p-values) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`. Meanings of the values in scope come in `provenance_descriptions` (like `caveat_descriptions`); a separate `warnings` entry names the experiments whose provenance changes what values or significance mean (`significance_rule_differs_from_paper`, `sign_reversed_by_kg`, `adjusted_p_value_is_significance_mark`) and points at `provenance_descriptions`."
   - wrong: "de_table_qc(locus_tags=['PMM0815', 'ACZ81_09590'])  # MED4 + HOT1A3 tags in one call"
     right: "One organism per call (a mixed batch raises). For several strains, map the targets with gene_homologs first and call once per strain."
   - "No thresholds and no verdicts: the tool returns counts and statistics (negative fraction, median and max |log2FC|, large-but-not-significant and extreme fold-change counts) per experiment × time point. What counts as too skewed or too sparse is the analysis's call; read the statistics against `table_scope` — a significant-only table holds no near-zero fold changes, so its statistics describe the significant tail, not the whole transcriptome."

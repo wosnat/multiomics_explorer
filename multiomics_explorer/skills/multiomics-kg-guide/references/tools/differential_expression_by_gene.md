@@ -43,7 +43,7 @@ differential_expression_by_gene(organism="MED4", summary=True)
 organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc, max_abs_log2fc, experiment_count, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_categories, experiments, low_signal_row_count, low_signal_excluded_count, not_found, no_expression, filtered_out, warnings, not_found_experiments, not_matched_experiments, returned, offset, truncated, results
 ```
 
-Result row: `locus_tag, gene_name, product, experiment_id, treatment_type, timepoint, timepoint_hours, timepoint_order, control_timing, log2fc, padj, rank, …`
+Result row: `locus_tag, gene_name, product, experiment_id, treatment_type, timepoint, timepoint_hours, timepoint_order, control_timing, log2fc, padj, significance_mark, …`
 
 ## Common mistakes
 

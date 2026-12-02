@@ -33,7 +33,7 @@ docs://tools/de_table_qc; docs://analysis/expression
 ### Envelope
 
 ```expected-keys
-organism_name, total_matching, experiment_count, targets_found, by_data_caveat, by_fold_change_provenance, by_table_scope, by_omics_type, by_absent_gene_means, unreviewed_experiment_count, caveat_descriptions, by_target, targets_never_reported, not_found, not_matched, not_found_experiments, not_matched_experiments, warnings, returned, truncated, offset, results
+organism_name, total_matching, experiment_count, targets_found, by_data_caveat, by_fold_change_provenance, by_table_scope, by_omics_type, by_absent_gene_means, unreviewed_experiment_count, caveat_descriptions, provenance_descriptions, by_target, targets_never_reported, not_found, not_matched, not_found_experiments, not_matched_experiments, warnings, returned, truncated, offset, results
 ```
 
 - **organism_name** (string | None): The one organism of the targets (e.g. 'Prochlorococcus MED4'); null when no tag is found.
@@ -47,13 +47,14 @@ organism_name, total_matching, experiment_count, targets_found, by_data_caveat, 
 - **by_absent_gene_means** (list[DeTableQcAbsentMeansBreakdown]): Rows in scope per absent_gene_means value, count desc.
 - **unreviewed_experiment_count** (int): Experiments in scope with no data_caveats_reviewed_on date.
 - **caveat_descriptions** (object): One description per caveat present in scope (e.g. {'comparison_direction_unclear': '...'}); full list: list_filter_values('data_caveats').
+- **provenance_descriptions** (object): One description per fold_change_provenance value present in scope (e.g. {'sign_reversed_by_kg': '...'}); full list: list_filter_values('fold_change_provenance').
 - **by_target** (list[DeTableQcByTarget]): Every found target (no cap), least covered first: tables_reported asc, then paralog flags desc.
 - **targets_never_reported** (list[string]): Found targets no table in scope reports (e.g. ['PMM0958']).
 - **not_found** (list[string]): Input locus tags with no gene in the KG.
 - **not_matched** (list[string]): Genes that exist, but their organism has no DE experiment in scope (e.g. genome-only strains); zero rows.
 - **not_found_experiments** (list[string]): Input experiment_ids unknown to the KG.
 - **not_matched_experiments** (list[string]): Input experiment_ids that exist but are not DE experiments of the targets' organism.
-- **warnings** (list[string]): Filter values not in the live vocabulary, caveated experiments in scope, and not_found tags differing only by case. Empty when clean.
+- **warnings** (list[string]): Filter values not in the live vocabulary, caveated experiments in scope, experiments whose values the KG changed from the paper, and not_found tags differing only by case. Empty when clean.
 - **returned** (int): Rows in results (e.g. 50).
 - **truncated** (bool): True if total_matching > offset + returned.
 - **offset** (int): Offset into the full row list (e.g. 0).
@@ -127,7 +128,7 @@ de_table_qc(locus_tags=["PMM0815", "PMM1396"], omics_type=["MICROARRAY"], public
 de_table_qc(locus_tags=["PMM0815", "PMM1396", "PMM1404", "PMM0817", "PMM1384", "PMM0958"], experiment_ids=["10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq"])
 ```
 
-*The row carries the experiment's data_caveats and the table statistics (negative_fraction, max_abs_log2fc, extreme_fc_count) without any target value; caveat_descriptions says how each caveat changes the reading.*
+*The row carries the experiment's data_caveats and the table statistics (negative_fraction, max_abs_log2fc, extreme_fc_count) without any target value; caveat_descriptions says how each caveat changes the reading; provenance_descriptions does the same for the fold_change_provenance values in scope.*
 
 ### Example 4: Plan step: targets → table check → values
 
@@ -162,6 +163,7 @@ genes_by_function / resolve_gene / genes_by_homolog_group → de_table_qc(locus_
 de_table_qc → pathway_enrichment(experiment_ids=[...]) — enrich only over the tables you kept
 list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) when the experiments are already chosen
 de_table_qc (caveat names) → list_filter_values(filter_type='data_caveats') for every caveat's meaning, including those not in scope
+de_table_qc (provenance values) → list_filter_values(filter_type='fold_change_provenance') for every provenance value's meaning, including those not in scope
 gene_homologs → de_table_qc once per strain — orthologs of the targets in each organism, then one check per organism
 See docs://analysis/expression for how caveats, table statistics, absent_gene_means and paralog hints combine
 ```
@@ -199,7 +201,7 @@ Dropping experiments because `fold_change_provenance` is non-empty.
 ```
 
 ```correction
-`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`.
+`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule, asterisk marks in place of p-values) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`. Meanings of the values in scope come in `provenance_descriptions` (like `caveat_descriptions`); a separate `warnings` entry names the experiments whose provenance changes what values or significance mean (`significance_rule_differs_from_paper`, `sign_reversed_by_kg`, `adjusted_p_value_is_significance_mark`) and points at `provenance_descriptions`.
 ```
 
 ```mistake
@@ -224,7 +226,7 @@ One organism per call (a mixed batch raises). For several strains, map the targe
 from multiomics_explorer import de_table_qc
 
 result = de_table_qc(locus_tags=...)
-# returns dict with keys: organism_name, total_matching, experiment_count, targets_found, by_data_caveat, by_fold_change_provenance, by_table_scope, by_omics_type, by_absent_gene_means, unreviewed_experiment_count, caveat_descriptions, by_target, targets_never_reported, not_found, not_matched, not_found_experiments, not_matched_experiments, warnings, returned, truncated, offset, results
+# returns dict with keys: organism_name, total_matching, experiment_count, targets_found, by_data_caveat, by_fold_change_provenance, by_table_scope, by_omics_type, by_absent_gene_means, unreviewed_experiment_count, caveat_descriptions, provenance_descriptions, by_target, targets_never_reported, not_found, not_matched, not_found_experiments, not_matched_experiments, warnings, returned, truncated, offset, results
 ```
 
 Use package import for bulk data extraction in scripts.

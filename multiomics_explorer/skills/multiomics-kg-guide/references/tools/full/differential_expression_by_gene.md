@@ -56,7 +56,7 @@ organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc
 - **not_found** (list[string]): Input locus_tags not found in KG
 - **no_expression** (list[string]): Locus tags in KG with NO Changes_expression_of edge at all in the organism
 - **filtered_out** (list[string]): Locus tags that DO have expression edges but none survive the active experiment_ids / direction / significant_only / growth_phases / treatment_type / background_factors filters — e.g. a growth_phases vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression.
-- **warnings** (list[string]): One entry per growth_phases / treatment_type / background_factors value not in the live vocabulary, one per not_found locus_tag differing only by case, and one naming result experiments that carry data caveats. Empty when clean.
+- **warnings** (list[string]): Entries for filter values not in the live vocabulary, not_found locus_tags differing only by case, result experiments carrying data caveats, and those whose values the KG changed from the paper. Empty when clean.
 - **not_found_experiments** (list[string]): Input experiment_ids not found in KG (empty unless experiment_ids was provided)
 - **not_matched_experiments** (list[string]): experiment_ids in KG but with no Changes_expression_of edges satisfying the active filters (e.g. vesicle proteomics / metabolomics experiments that never wire up DE edges; or experiments where no row passes direction / significant_only / growth_phases / treatment_type / background_factors). Empty unless experiment_ids was provided.
 - **returned** (int): Rows in results (e.g. 5)
@@ -77,7 +77,9 @@ organism_name, matching_genes, total_matching, rows_by_status, median_abs_log2fc
 | timepoint_order | int | Sort key for time course order (e.g. 3) |
 | control_timing | string \| None (optional) | Experiment's control-arm timing: 'matched' (same time or growth state), 'baseline' (control sampled at another time) or 'mixed'. timepoint / growth_phase are the treatment arm's; see experiments[].design_notes. |
 | log2fc | float | Log2 fold change (e.g. 3.591). Positive = up. |
-| padj | float \| None | Adjusted p-value (e.g. 1.13e-12). Null if not computed. |
+| padj | float \| None | Adjusted p-value (e.g. 1.13e-12). Null when the source reports no p-value (e.g. asterisk-marked tables: see significance_mark). |
+| significance_mark | int \| None (optional) | Asterisks the source table printed (0 = unmarked); only on experiments whose paper marks significance instead of printing p-values. Compare marks within one experiment. |
+| adjusted_p_value_below | float \| None (optional) | q bound the gene's mark certifies (the paper reports q below it). An inequality, not a p-value: filter with <=, never sort or combine. Only on marked rows. |
 | rank | int | Rank by |log2FC| within experiment x timepoint; 1 = strongest (e.g. 77). KG property `rank_by_effect`. Direction-blind and populated on EVERY reported edge — the only genome-wide rank on this row (see rank_up / rank_down). |
 | rank_up | int \| None (optional) | Rank by |log2FC| among significant_up genes within experiment x timepoint. Null if not significant_up. 1 = strongest. NOT a genome-wide directional rank — it is populated only on the significant-up subset, so it cannot serve as a ranked list over all detected genes (e.g. for GSEA); sort `log2fc` yourself for that. |
 | rank_down | int \| None (optional) | Rank by |log2FC| among significant_down genes within experiment x timepoint. Null if not significant_down. 1 = strongest. NOT a genome-wide directional rank — populated only on the significant-down subset (see rank_up). |
@@ -333,7 +335,15 @@ differential_expression_by_gene(experiment_ids=["10.1038/ismej.2016.70_coculture
 
 *Edges whose fold change rests on too little signal carry low_signal_reason; exclude_low_signal=True drops them and low_signal_excluded_count says how many. The experiment's caveats come back as one entry in warnings and on experiments[].data_caveats.*
 
-### Example 8: Chaining — find genes then check expression
+### Example 8: A gene in an asterisk-marked table (no p-values printed)
+
+```example-call
+differential_expression_by_gene(locus_tags=["PMM0246"], experiment_ids=["10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray"])
+```
+
+*ntcA under N deprivation: the paper marks genes with asterisks instead of printing p-values, so padj is null on every row. Rows called significant carry significance_mark=2 and adjusted_p_value_below=0.01 (q below 0.01); unmarked rows carry significance_mark=0 and no bound. experiments[].rows_by_significance_mark counts rows per mark, and warnings names the experiment's fold_change_provenance (adjusted_p_value_is_significance_mark).*
+
+### Example 9: Chaining — find genes then check expression
 
 ```
 Step 1: genes_by_function(search_text="nitrogen transport", organism="HOT1A3")
@@ -429,7 +439,17 @@ Treating `rank_up` / `rank_down` as genome-wide directional ranks (e.g. as the r
 They are populated ONLY on the significant subset — `rank_up` is non-null on significant_up genes, `rank_down` on significant_down genes; every non-significant gene is null and silently drops out. The one rank present on every reported edge is `rank` (KG property `rank_by_effect`, surfaced here under the shorter name), which is |log2FC|-based and direction-blind. For a signed genome-wide ranking sort the rows by `log2fc` yourself over an `all_detected_genes` experiment (check `table_scope` first), and use `rank_up` / `rank_down` only as validation handles for the significant tail.
 ```
 
-- A `warnings` entry naming experiments with data caveats means some rows come from tables with a known problem (e.g. fold changes inflated for genes with almost no reads, which then sort to the top by |log2FC|). Read the caveats on `experiments[].data_caveats`, their meanings via list_filter_values(filter_type='data_caveats'), and decide per table; de_table_qc checks the tables before any values are read. `fold_change_provenance` (what the KG did to the table) is not a warning.
+- A `warnings` entry naming experiments with data caveats means some rows come from tables with a known problem (e.g. fold changes inflated for genes with almost no reads, which then sort to the top by |log2FC|). Read the caveats on `experiments[].data_caveats`, their meanings via list_filter_values(filter_type='data_caveats'), and decide per table; de_table_qc checks the tables before any values are read.
+
+- A separate `warnings` entry names experiments whose `fold_change_provenance` changes what a value or a significance call means: `significance_rule_differs_from_paper` (the KG's significant set is not the paper's — compare counts with the paper's own, not the KG's), `sign_reversed_by_kg` (positive now means up in the treatment) and `adjusted_p_value_is_significance_mark` (asterisks, no p-values). Not a data problem; meanings via list_filter_values(filter_type='fold_change_provenance') or de_table_qc `provenance_descriptions`.
+
+```mistake
+Reading a null `padj` as 'not significant', or filtering `padj < 0.05` across experiments.
+```
+
+```correction
+padj null is not 'not significant': asterisk-marked tables print no p-values — read `significant` / `expression_status`. `significance_mark` and `adjusted_p_value_below` carry the paper's mark (present only on those experiments); compare marks within one experiment, and treat the bound as an inequality (q below it) — filter with <=, never sort or combine on it. Some marks sit below the paper's DE call, so marked rows can read `not_significant`.
+```
 
 ```mistake
 Reading a row without `low_signal_reason` as a trustworthy fold change, or exclude_low_signal=True as having removed every weak edge.
@@ -456,7 +476,7 @@ Expecting per-timepoint counts, experiment_name, or table_scope_detail inside `e
 ```
 
 ```correction
-`summary=True` (and every call by default) is the cheap landscape — each `experiments[]` entry is compact (experiment_id, treatment_type, table_scope, control_timing, design_notes when present, is_time_course, matching_genes, rows_by_status, omics_type). Per-timepoint counts and the other experiment metadata (experiment_name, background_factors, coculture_partner, table_scope_detail) need `verbose=True`.
+`summary=True` (and every call by default) is the cheap landscape — each `experiments[]` entry is compact (experiment_id, treatment_type, table_scope, control_timing, design_notes when present, is_time_course, matching_genes, rows_by_status, omics_type, and `rows_by_significance_mark` on asterisk-marked experiments — the only place a `summary=True` caller sees the marks; per experiment only, marks are not comparable across papers). Per-timepoint counts and the other experiment metadata (experiment_name, background_factors, coculture_partner, table_scope_detail) need `verbose=True`.
 ```
 
 - At least one of `organism` / `locus_tags` / `experiment_ids` is required — calling with none of the three raises ValueError. Use list_organisms for organisms, resolve_gene for locus_tags, or list_experiments for experiment_ids.
