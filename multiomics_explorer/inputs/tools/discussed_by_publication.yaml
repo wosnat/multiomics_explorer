@@ -29,13 +29,14 @@ examples:
         ],
         "not_found": [],
         "not_matched": [],
+        "warnings": [],
         "results": [
           {
             "doi": "10.1038/ismej.2016.70",
             "entity_kind": "gene",
             "entity_id": "PMT0238",
             "entity_name": "bacteriocin-type signal sequence",
-            "organism": "Prochlorococcus MIT9313",
+            "organism_name": "Prochlorococcus MIT9313",
             "prominence": "central",
             "evidence": null
           },
@@ -44,7 +45,7 @@ examples:
             "entity_kind": "gene",
             "entity_id": "PMT0246",
             "entity_name": "possible Profilin",
-            "organism": "Prochlorococcus MIT9313",
+            "organism_name": "Prochlorococcus MIT9313",
             "prominence": "central",
             "evidence": null
           },
@@ -53,7 +54,7 @@ examples:
             "entity_kind": "gene",
             "entity_id": "PMT0250",
             "entity_name": "lanM",
-            "organism": "Prochlorococcus MIT9313",
+            "organism_name": "Prochlorococcus MIT9313",
             "prominence": "central",
             "evidence": null
           },
@@ -87,13 +88,14 @@ examples:
         ],
         "not_found": [],
         "not_matched": [],
+        "warnings": [],
         "results": [
           {
             "doi": "10.1038/ismej.2016.70",
             "entity_kind": "kegg_pathway",
             "entity_id": "kegg.pathway:ko00195",
             "entity_name": "Photosynthesis",
-            "organism": null,
+            "organism_name": null,
             "prominence": "central",
             "evidence": null
           },
@@ -102,7 +104,7 @@ examples:
             "entity_kind": "kegg_pathway",
             "entity_id": "kegg.pathway:ko00270",
             "entity_name": "Cysteine and methionine metabolism",
-            "organism": null,
+            "organism_name": null,
             "prominence": "central",
             "evidence": null
           },
@@ -111,7 +113,7 @@ examples:
             "entity_kind": "kegg_pathway",
             "entity_id": "kegg.pathway:ko00540",
             "entity_name": "Lipopolysaccharide biosynthesis",
-            "organism": null,
+            "organism_name": null,
             "prominence": "central",
             "evidence": null
           },
@@ -151,13 +153,14 @@ examples:
         ],
         "not_found": [],
         "not_matched": [],
+        "warnings": [],
         "results": [
           {
             "doi": "10.1038/ismej.2016.70",
             "entity_kind": "kegg_pathway",
             "entity_id": "kegg.pathway:ko00195",
             "entity_name": "Photosynthesis",
-            "organism": null,
+            "organism_name": null,
             "prominence": "central",
             "evidence": "“the expression of genes involved in photosynthesis, protein synthesis and stress responses typic..."
           },
@@ -166,7 +169,7 @@ examples:
             "entity_kind": "kegg_pathway",
             "entity_id": "kegg.pathway:ko00270",
             "entity_name": "Cysteine and methionine metabolism",
-            "organism": null,
+            "organism_name": null,
             "prominence": "central",
             "evidence": "“the increase in the relative abundance of genes involved in cysteine and methionine biosynthesis..."
           },
@@ -175,7 +178,7 @@ examples:
             "entity_kind": "kegg_pathway",
             "entity_id": "kegg.pathway:ko00540",
             "entity_name": "Lipopolysaccharide biosynthesis",
-            "organism": null,
+            "organism_name": null,
             "prominence": "central",
             "evidence": "“changes were observed in the expression of genes involved in the biosynthesis or modification of..."
           },
@@ -213,7 +216,7 @@ mistakes:
   - "A gene is linked only when the prose names it: genes that appear only in a table or figure, and members of a gene family the paper names only collectively, are not linked. Phage-encoded genes are attributed to the phage, which carries no genes in the KG, so a phage psbA or hli is never linked to the host gene of the same name."
   - "It returns the KEGG pathway terms the paper discusses verbatim — it does NOT expand a pathway to its member genes. To get genes in a discussed pathway, chain into genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...)."
   - "entity_id is the raw node id: gene rows carry the bare locus_tag (e.g. PMT2118); kegg_pathway rows carry the prefixed id (e.g. kegg.pathway:ko00710). Feed gene ids to gene_overview, pathway ids to genes_by_ontology(ontology='kegg')."
-  - "Rows are polymorphic: `organism` (the column other tools call `organism_name`) is populated only on gene rows; on kegg_pathway rows it is null (union padding). Likewise entity_name is the gene's gene_name (falling back to product) on gene rows and the pathway name on pathway rows."
+  - "Rows are polymorphic: `organism_name` is populated only on gene rows; on kegg_pathway rows it is null (union padding). Likewise entity_name is the gene's gene_name (falling back to product) on gene rows and the pathway name on pathway rows."
   - "total_entries counts all discusses edges from the matched DOIs before any entity_kind / prominence filter; total_matching reflects the filtered set. A small total_matching with a large total_entries means your filter is narrow, not that the paper is sparse."
   - "not_found means the DOI is absent from the KG; not_matched means the DOI exists but no discusses edge survives your entity_kind / prominence filters (unfiltered, there is 1 such publication — list_publications' `no_discusses` bucket). Both buckets are flat lists of DOIs — see docs://guide/conventions for the not_found / not_matched semantics. DOI matching is case-insensitive."
   - wrong: "discussed_by_publication(publication_dois=['10.1038/ismej.2016.70'])  # to get DE results for the paper"

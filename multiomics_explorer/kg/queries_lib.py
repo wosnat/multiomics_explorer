@@ -2547,7 +2547,7 @@ def build_discussed_by_publication(
     with distinct edge variables (rg / rk) — reusing one variable across both
     rel types raises a CyVer conflicting-labels error.
 
-    RETURN keys (compact): doi, entity_kind, entity_id, entity_name, organism,
+    RETURN keys (compact): doi, entity_kind, entity_id, entity_name, organism_name,
     prominence. Verbose adds: evidence.
 
     `entity_kind` drops the unwanted UNION branch (conditional assembly).
@@ -2572,7 +2572,7 @@ def build_discussed_by_publication(
         "  AND ($prominence IS NULL OR rg.prominence = $prominence)\n"
         "RETURN p.doi AS doi, 'gene' AS entity_kind, g.locus_tag AS entity_id,\n"
         "       coalesce(g.gene_name, g.product) AS entity_name,\n"
-        "       g.organism_name AS organism,\n"
+        "       g.organism_name AS organism_name,\n"
         f"       rg.prominence AS prominence{gene_evidence}"
     )
     pathway_arm = (
@@ -2580,7 +2580,7 @@ def build_discussed_by_publication(
         "WHERE toLower(p.doi) IN $publication_dois\n"
         "  AND ($prominence IS NULL OR rk.prominence = $prominence)\n"
         "RETURN p.doi AS doi, 'kegg_pathway' AS entity_kind, k.id AS entity_id,\n"
-        "       k.name AS entity_name, NULL AS organism,\n"
+        "       k.name AS entity_name, NULL AS organism_name,\n"
         f"       rk.prominence AS prominence{pathway_evidence}"
     )
 

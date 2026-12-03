@@ -2043,7 +2043,7 @@ def discussed_by_publication(
     top_publications, not_found (DOIs absent from the KG), not_matched (DOIs
     present but with no discusses edge after filters), warnings (always [];
     bad DOIs are reported in not_found / not_matched), results.
-    Per result (compact): doi, entity_kind, entity_id, entity_name, organism
+    Per result (compact): doi, entity_kind, entity_id, entity_name, organism_name
     (gene-only; None on pathway rows), prominence. Verbose adds: evidence.
 
     Raises ValueError if publication_dois is empty, or entity_kind / prominence

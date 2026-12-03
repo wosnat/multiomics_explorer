@@ -14,7 +14,7 @@
 - `docs://tools/de_table_qc` — ~1398 tok
 - `docs://tools/differential_expression_by_gene` — ~1287 tok
 - `docs://tools/differential_expression_by_ortholog` — ~1299 tok
-- `docs://tools/discussed_by_publication` — ~814 tok
+- `docs://tools/discussed_by_publication` — ~815 tok
 - `docs://tools/gene_aa_sequence` — ~604 tok
 - `docs://tools/gene_clusters_by_gene` — ~990 tok
 - `docs://tools/gene_derived_metrics` — ~1174 tok
@@ -64,7 +64,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/de_table_qc/full` — ~4582 tok
 - `docs://tools/differential_expression_by_gene/full` — ~7805 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3430 tok
-- `docs://tools/discussed_by_publication/full` — ~3503 tok
+- `docs://tools/discussed_by_publication/full` — ~3519 tok
 - `docs://tools/gene_aa_sequence/full` — ~2382 tok
 - `docs://tools/gene_clusters_by_gene/full` — ~2272 tok
 - `docs://tools/gene_derived_metrics/full` — ~3003 tok

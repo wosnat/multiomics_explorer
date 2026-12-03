@@ -10466,10 +10466,10 @@ class TestDiscussedByPublicationWrapper:
         "results": [
             {"doi": "10.1038/ismej.2016.70", "entity_kind": "gene",
              "entity_id": "PMT1030", "entity_name": "psbA",
-             "organism": "Prochlorococcus MED4", "prominence": "central"},
+             "organism_name": "Prochlorococcus MED4", "prominence": "central"},
             {"doi": "10.1038/ismej.2016.70", "entity_kind": "kegg_pathway",
              "entity_id": "kegg.pathway:ko00710", "entity_name": "Carbon fixation",
-             "organism": None, "prominence": "peripheral"},
+             "organism_name": None, "prominence": "peripheral"},
         ],
     }
 
@@ -10503,7 +10503,7 @@ class TestDiscussedByPublicationWrapper:
                 mock_ctx, publication_dois=["10.1038/ismej.2016.70"],
             )
         pathway = [r for r in result.results if r.entity_kind == "kegg_pathway"][0]
-        assert pathway.organism is None
+        assert pathway.organism_name is None
 
     @pytest.mark.asyncio
     async def test_envelope_rollups(self, tool_fns, mock_ctx):
@@ -10564,7 +10564,7 @@ class TestDiscussedByPublicationWrapper:
             "results": [
                 {"doi": "10.1038/ismej.2016.70", "entity_kind": "gene",
                  "entity_id": "PMT1030", "entity_name": "psbA",
-                 "organism": "Prochlorococcus MED4", "prominence": "central",
+                 "organism_name": "Prochlorococcus MED4", "prominence": "central",
                  "evidence": "psbA is the model gene"},
             ],
             "returned": 1,

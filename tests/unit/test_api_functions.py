@@ -14677,10 +14677,10 @@ class TestDiscussedByPublication:
         return [
             {"doi": "10.1038/ismej.2016.70", "entity_kind": "gene",
              "entity_id": "PMT1030", "entity_name": "psbA",
-             "organism": "Prochlorococcus MED4", "prominence": "central"},
+             "organism_name": "Prochlorococcus MED4", "prominence": "central"},
             {"doi": "10.1038/ismej.2016.70", "entity_kind": "kegg_pathway",
              "entity_id": "kegg.pathway:ko00710", "entity_name": "Carbon fixation",
-             "organism": None, "prominence": "peripheral"},
+             "organism_name": None, "prominence": "peripheral"},
         ]
 
     def test_returns_envelope_and_results(self, mock_conn):
@@ -14709,7 +14709,7 @@ class TestDiscussedByPublication:
         )
         pathway_row = [r for r in result["results"]
                        if r["entity_kind"] == "kegg_pathway"][0]
-        assert pathway_row["organism"] is None
+        assert pathway_row["organism_name"] is None
 
     def test_not_found_and_not_matched(self, mock_conn):
         # 10.1038/ismej.2016.70 resolves + has edges; 10.1/empty resolves but

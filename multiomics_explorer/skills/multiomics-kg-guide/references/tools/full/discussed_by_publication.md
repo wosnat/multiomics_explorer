@@ -50,7 +50,7 @@ total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_p
 | entity_kind | string ('gene', 'kegg_pathway') | Discussed entity type: 'gene' or 'kegg_pathway'. |
 | entity_id | string | Verbatim node id — bare gene locus_tag (e.g. 'PMT1030') or prefixed KEGG pathway id (e.g. 'kegg.pathway:ko00710'). |
 | entity_name | string | Readable entity name — gene gene_name (falls back to product) or KEGG pathway name. |
-| organism | string \| None (optional) | Organism of the gene (e.g. 'Prochlorococcus MED4'); explicit None on kegg_pathway rows (union padding). |
+| organism_name | string \| None (optional) | Organism of the gene (e.g. 'Prochlorococcus MED4'); explicit None on kegg_pathway rows (union padding). |
 | prominence | string ('central', 'peripheral') | How prominently the paper discusses the entity: 'central' (a focus) or 'peripheral' (a passing mention). |
 
 **Verbose-only fields** (included when `verbose=True`):
@@ -91,13 +91,14 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"])
   ],
   "not_found": [],
   "not_matched": [],
+  "warnings": [],
   "results": [
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "gene",
       "entity_id": "PMT0238",
       "entity_name": "bacteriocin-type signal sequence",
-      "organism": "Prochlorococcus MIT9313",
+      "organism_name": "Prochlorococcus MIT9313",
       "prominence": "central",
       "evidence": null
     },
@@ -106,7 +107,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"])
       "entity_kind": "gene",
       "entity_id": "PMT0246",
       "entity_name": "possible Profilin",
-      "organism": "Prochlorococcus MIT9313",
+      "organism_name": "Prochlorococcus MIT9313",
       "prominence": "central",
       "evidence": null
     },
@@ -115,7 +116,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"])
       "entity_kind": "gene",
       "entity_id": "PMT0250",
       "entity_name": "lanM",
-      "organism": "Prochlorococcus MIT9313",
+      "organism_name": "Prochlorococcus MIT9313",
       "prominence": "central",
       "evidence": null
     },
@@ -154,13 +155,14 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
   ],
   "not_found": [],
   "not_matched": [],
+  "warnings": [],
   "results": [
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "kegg_pathway",
       "entity_id": "kegg.pathway:ko00195",
       "entity_name": "Photosynthesis",
-      "organism": null,
+      "organism_name": null,
       "prominence": "central",
       "evidence": null
     },
@@ -169,7 +171,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
       "entity_kind": "kegg_pathway",
       "entity_id": "kegg.pathway:ko00270",
       "entity_name": "Cysteine and methionine metabolism",
-      "organism": null,
+      "organism_name": null,
       "prominence": "central",
       "evidence": null
     },
@@ -178,7 +180,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
       "entity_kind": "kegg_pathway",
       "entity_id": "kegg.pathway:ko00540",
       "entity_name": "Lipopolysaccharide biosynthesis",
-      "organism": null,
+      "organism_name": null,
       "prominence": "central",
       "evidence": null
     },
@@ -229,13 +231,14 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
   ],
   "not_found": [],
   "not_matched": [],
+  "warnings": [],
   "results": [
     {
       "doi": "10.1038/ismej.2016.70",
       "entity_kind": "kegg_pathway",
       "entity_id": "kegg.pathway:ko00195",
       "entity_name": "Photosynthesis",
-      "organism": null,
+      "organism_name": null,
       "prominence": "central",
       "evidence": "“the expression of genes involved in photosynthesis, protein synthesis and stress responses typic..."
     },
@@ -244,7 +247,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
       "entity_kind": "kegg_pathway",
       "entity_id": "kegg.pathway:ko00270",
       "entity_name": "Cysteine and methionine metabolism",
-      "organism": null,
+      "organism_name": null,
       "prominence": "central",
       "evidence": "“the increase in the relative abundance of genes involved in cysteine and methionine biosynthesis..."
     },
@@ -253,7 +256,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"], entity_kind
       "entity_kind": "kegg_pathway",
       "entity_id": "kegg.pathway:ko00540",
       "entity_name": "Lipopolysaccharide biosynthesis",
-      "organism": null,
+      "organism_name": null,
       "prominence": "central",
       "evidence": "“changes were observed in the expression of genes involved in the biosynthesis or modification of..."
     },
@@ -299,7 +302,7 @@ discussed_by_publication(entity_kind='kegg_pathway') → genes_by_ontology(ontol
 
 - entity_id is the raw node id: gene rows carry the bare locus_tag (e.g. PMT2118); kegg_pathway rows carry the prefixed id (e.g. kegg.pathway:ko00710). Feed gene ids to gene_overview, pathway ids to genes_by_ontology(ontology='kegg').
 
-- Rows are polymorphic: `organism` (the column other tools call `organism_name`) is populated only on gene rows; on kegg_pathway rows it is null (union padding). Likewise entity_name is the gene's gene_name (falling back to product) on gene rows and the pathway name on pathway rows.
+- Rows are polymorphic: `organism_name` is populated only on gene rows; on kegg_pathway rows it is null (union padding). Likewise entity_name is the gene's gene_name (falling back to product) on gene rows and the pathway name on pathway rows.
 
 - total_entries counts all discusses edges from the matched DOIs before any entity_kind / prominence filter; total_matching reflects the filtered set. A small total_matching with a large total_entries means your filter is narrow, not that the paper is sparse.
 

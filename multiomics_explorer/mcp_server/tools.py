@@ -11518,7 +11518,7 @@ def register_tools(mcp: FastMCP):
         entity_kind: Literal["gene", "kegg_pathway"] = Field(description="Discussed entity type: 'gene' or 'kegg_pathway'.")
         entity_id: str = Field(description="Verbatim node id — bare gene locus_tag (e.g. 'PMT1030') or prefixed KEGG pathway id (e.g. 'kegg.pathway:ko00710').")
         entity_name: str = Field(description="Readable entity name — gene gene_name (falls back to product) or KEGG pathway name.")
-        organism: str | None = Field(default=None, description="Organism of the gene (e.g. 'Prochlorococcus MED4'); explicit None on kegg_pathway rows (union padding).")
+        organism_name: str | None = Field(default=None, description="Organism of the gene (e.g. 'Prochlorococcus MED4'); explicit None on kegg_pathway rows (union padding).")
         prominence: Literal["central", "peripheral"] = Field(description="How prominently the paper discusses the entity: 'central' (a focus) or 'peripheral' (a passing mention).")
         evidence: str | None = Field(default=None, description="Extraction quote supporting the mention (verbose-only; None compact).")
 

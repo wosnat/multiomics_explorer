@@ -11269,7 +11269,7 @@ class TestBuildDiscussedByPublication:
     def test_pathway_organism_is_null_padding(self):
         """Pathway arm pads organism with explicit NULL (union shape)."""
         cypher, _ = self._build()
-        assert "NULL AS organism" in cypher
+        assert "NULL AS organism_name" in cypher
 
     def test_pathway_entity_id_is_kegg_term_id(self):
         cypher, _ = self._build()

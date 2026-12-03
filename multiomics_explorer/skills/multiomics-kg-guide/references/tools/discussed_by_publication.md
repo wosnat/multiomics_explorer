@@ -35,7 +35,7 @@ discussed_by_publication(publication_dois=["10.1038/ismej.2016.70"])
 total_entries, total_matching, returned, offset, truncated, by_entity_kind, by_prominence, top_kegg_pathways, top_publications, not_found, not_matched, warnings, results
 ```
 
-Result row: `doi, entity_kind, entity_id, entity_name, organism, prominence`
+Result row: `doi, entity_kind, entity_id, entity_name, organism_name, prominence`
 
 ## Common mistakes
 
