@@ -41,7 +41,7 @@
 - `docs://tools/list_experiments` — ~1951 tok
 - `docs://tools/list_filter_values` — ~1935 tok
 - `docs://tools/list_metabolite_assays` — ~1364 tok
-- `docs://tools/list_metabolites` — ~1897 tok
+- `docs://tools/list_metabolites` — ~1901 tok
 - `docs://tools/list_organisms` — ~1363 tok
 - `docs://tools/list_publications` — ~1268 tok
 - `docs://tools/metabolites_by_flags_assay` — ~1436 tok
@@ -91,7 +91,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/list_experiments/full` — ~10899 tok
 - `docs://tools/list_filter_values/full` — ~7884 tok
 - `docs://tools/list_metabolite_assays/full` — ~3650 tok
-- `docs://tools/list_metabolites/full` — ~12437 tok
+- `docs://tools/list_metabolites/full` — ~12440 tok
 - `docs://tools/list_organisms/full` — ~15895 tok
 - `docs://tools/list_publications/full` — ~8140 tok
 - `docs://tools/metabolites_by_flags_assay/full` — ~4343 tok

@@ -16,7 +16,6 @@ Empty.
 | # | Item | Size | Origin |
 |---|---|---|---|
 | 2d.16 | `pytest -m kg tests/integration/ tests/regression/` in one process ran the machine out of memory (~40% in, 31 GB box) on 2026-11-30 — other jobs were likely running on the box at the time, so it may not be ours. First re-run it on a quiet machine and watch RSS; only if it still climbs, find the leak / split the run (e.g. per-directory, or `pytest-xdist` with a worker cap) so the release preflight can run it. Workaround that passed 2026-11-30: one `pytest <file> -m kg` process per integration file. | S | hli re-check fix 2026-11-30 |
-| 2f.3 | `list_metabolites` `kegg_functional_categories` / `kegg_brite_classes` Field text quotes coverage percentages (~10 / 20 / 80 / 90%) pinned by `_MIS_KFC_*` / `_MIS_KBC_*` constants in `test_tool_wrappers.py`; rephrase as shapes and move the numbers to `kg_claims.yaml`. | S | docs-review 2026-12-03 |
 | 2f.4 | Docstring rule conflict: `DOCS_REVIEW.md` / `add-or-update-tool` say a tool docstring opens with an action verb and ends with a routing sentence; `layer-rules` gives the five-slot template most tools follow (noun opener, docs pointer last). Pick one in both skills; then sweep. | S | docs-review 2026-12-03 |
 | 2d.12 | Lint: extend `LINT_PATTERN` to catch internal review/backlog ids (`llm-review`, `carried-over`, `backlog 2b.x`) in rendered docs and public docstrings; private comments in api/functions.py and tools.py carry them today, so scope the scan or move them first. | S | de_table_qc code review 2026-11-25 |
 

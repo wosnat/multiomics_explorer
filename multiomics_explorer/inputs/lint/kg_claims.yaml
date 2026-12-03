@@ -433,7 +433,6 @@
     - '~10%'
     - '~90%'
   used_in:
-    - multiomics_explorer/mcp_server/tools.py
     - multiomics_explorer/api/functions.py
     - multiomics_explorer/inputs/tools/list_metabolites.yaml
     - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/metabolite_ids.md
@@ -458,7 +457,6 @@
     - '~20%'
     - '~80%'
   used_in:
-    - multiomics_explorer/mcp_server/tools.py
     - multiomics_explorer/api/functions.py
     - multiomics_explorer/inputs/tools/list_metabolites.yaml
     - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/metabolite_ids.md

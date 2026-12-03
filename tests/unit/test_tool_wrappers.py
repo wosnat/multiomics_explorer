@@ -13129,26 +13129,26 @@ class TestListFilterValuesPartnerRoleWrapper:
 
 # Frozen Pydantic wording (spec §C / §C2) — exact match.
 _MIS_KFC_PARAM_DESC = (
-    "KEGG br08001 categories (OR). Hand-curated and partial: only ~10% of "
+    "KEGG br08001 categories (OR). Hand-curated and partial: only a small minority of "
     "metabolites are listed, so a missing category means 'KEGG did not list "
     "it', not 'not in it' (fumarate is unclassified). Values: "
     "list_filter_values('kegg_functional_category')."
 )
 _MIS_KFC_FIELD_DESC = (
     "KEGG br08001 categories this metabolite is listed under. Absent = KEGG "
-    "did not list it (~90% of metabolites), not 'none apply'. Curated, "
+    "did not list it (most metabolites), not 'none apply'. Curated, "
     "functional headings (amines sit under Peptides)."
 )
 _MIS_KBC_PARAM_DESC = (
     "Classes from 7 other KEGG compound BRITE trees, as 'Tree: Class' (OR), "
-    "e.g. 'Lipids: Fatty acyls'. Curated and partial (~20% of metabolites): "
+    "e.g. 'Lipids: Fatty acyls'. Curated and partial (a minority of metabolites): "
     "unlisted = 'KEGG did not list it', not 'not in it'. Values: "
     "list_filter_values('kegg_brite_class')."
 )
 _MIS_KBC_FIELD_DESC = (
     "'Tree: Class' from 7 KEGG compound BRITE trees (lipids, phytochemicals, "
     "glycosides, pesticides, toxins, endocrine disruptors, bioactive "
-    "peptides). Absent = KEGG did not list it (~80% of metabolites)."
+    "peptides). Absent = KEGG did not list it (most metabolites)."
 )
 
 

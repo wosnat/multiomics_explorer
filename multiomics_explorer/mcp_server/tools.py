@@ -780,8 +780,8 @@ class MetaboliteResult(SparseRow):
     score: float | None = Field(default=None, description="Lucene relevance score (only with `search_text`).")
     # Identity / KEGG classification (spec metabolite-identity-surface §C/§C2)
     structure_kind: str | None = Field(default=None, description="'defined' (one molecule), 'generic' (a compound class, e.g. 'amino acid') or 'polymer'. Generic / polymer entries carry a generic formula (R or * groups) and no mass. Values: list_filter_values('structure_kind').")
-    kegg_functional_categories: list[str] | None = Field(default=None, description="KEGG br08001 categories this metabolite is listed under. Absent = KEGG did not list it (~90% of metabolites), not 'none apply'. Curated, functional headings (amines sit under Peptides).")
-    kegg_brite_classes: list[str] | None = Field(default=None, description="'Tree: Class' from 7 KEGG compound BRITE trees (lipids, phytochemicals, glycosides, pesticides, toxins, endocrine disruptors, bioactive peptides). Absent = KEGG did not list it (~80% of metabolites).")
+    kegg_functional_categories: list[str] | None = Field(default=None, description="KEGG br08001 categories this metabolite is listed under. Absent = KEGG did not list it (most metabolites), not 'none apply'. Curated, functional headings (amines sit under Peptides).")
+    kegg_brite_classes: list[str] | None = Field(default=None, description="'Tree: Class' from 7 KEGG compound BRITE trees (lipids, phytochemicals, glycosides, pesticides, toxins, endocrine disruptors, bioactive peptides). Absent = KEGG did not list it (most metabolites).")
     stereo_relatives: list[MetaboliteStereoRelative] | None = Field(default=None, description="Other stereo forms of this metabolite (1 hop), e.g. Cysteine -> L-Cysteine, D-Cysteine. Counts never combine across stereo forms: a 0 here can be non-zero on a relative. Absent when none.")
 
     # verbose
@@ -9388,7 +9388,7 @@ def register_tools(mcp: FastMCP):
         )] = None,
         kegg_functional_categories: Annotated[list[str] | None, Field(
             description="KEGG br08001 categories (OR). Hand-curated and "
-            "partial: only ~10% of metabolites are listed, so a missing "
+            "partial: only a small minority of metabolites are listed, so a missing "
             "category means 'KEGG did not list it', not 'not in it' "
             "(fumarate is unclassified). Values: "
             "list_filter_values('kegg_functional_category').",
@@ -9396,7 +9396,7 @@ def register_tools(mcp: FastMCP):
         kegg_brite_classes: Annotated[list[str] | None, Field(
             description="Classes from 7 other KEGG compound BRITE trees, as "
             "'Tree: Class' (OR), e.g. 'Lipids: Fatty acyls'. Curated and "
-            "partial (~20% of metabolites): unlisted = 'KEGG did not list "
+            "partial (a minority of metabolites): unlisted = 'KEGG did not list "
             "it', not 'not in it'. Values: "
             "list_filter_values('kegg_brite_class').",
         )] = None,
