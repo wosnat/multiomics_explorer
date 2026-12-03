@@ -7882,7 +7882,9 @@ def build_differential_expression_by_ortholog_summary_global(
 
     Uses MATCH (not OPTIONAL) — caller should pass only found group_ids.
 
-    RETURN keys: total_matching, matching_genes, matching_groups,
+    RETURN keys: total_matching (result rows: group × experiment × time
+    point × growth phase, as the detail query groups them), total_gene_rows
+    (gene-level edges behind them), matching_genes, matching_groups,
     experiment_count, by_organism, rows_by_status, rows_by_treatment_type,
     rows_by_background_factors, by_table_scope, rows_by_growth_phase,
     sig_log2fcs, matched_group_ids, experiment_ids (distinct contributing
@@ -7936,12 +7938,15 @@ def build_differential_expression_by_ortholog_summary_global(
         "     r.expression_status AS status, e.treatment_type AS tt,\n"
         "     e.background_factors AS bfs, e.table_scope AS ts, e.id AS eid,\n"
         "     r.log2_fold_change AS log2fc, r.growth_phase AS gp,\n"
-        "     r.low_signal_reason AS ls\n"
+        "     r.low_signal_reason AS ls, r.time_point AS tp\n"
         "WITH collect({gid: gid, lt: lt, org: org,\n"
         "              status: status, tt: tt, bfs: bfs, ts: ts,\n"
-        "              eid: eid, log2fc: log2fc, gp: gp, ls: ls}) AS rows\n"
+        "              eid: eid, log2fc: log2fc, gp: gp, ls: ls,\n"
+        "              tp: tp}) AS rows\n"
         f"{excluded_call}"
-        "RETURN size(rows) AS total_matching,\n"
+        "RETURN size(apoc.coll.toSet([r IN rows | [r.gid, r.eid, r.tp, r.gp]]))"
+        " AS total_matching,\n"
+        "       size(rows) AS total_gene_rows,\n"
         "       size(apoc.coll.toSet([r IN rows | r.lt])) AS matching_genes,\n"
         "       size(apoc.coll.toSet([r IN rows | r.gid])) AS matching_groups,\n"
         "       size(apoc.coll.toSet([r IN rows | r.eid])) AS experiment_count,\n"

@@ -4373,6 +4373,15 @@ class TestBuildDifferentialExpressionByOrthologSummaryGlobal:
         assert "OPTIONAL MATCH" not in cypher
         assert "MATCH (og:OrthologGroup" in cypher
 
+    def test_total_matching_counts_result_rows(self):
+        """total_matching counts the detail query's rows (group × experiment ×
+        time point × growth phase), not gene edges, so `truncated` is right."""
+        cypher, _ = build_differential_expression_by_ortholog_summary_global(
+            group_ids=["g1"],
+        )
+        assert "[r.gid, r.eid, r.tp, r.gp]])) AS total_matching" in cypher
+        assert "size(rows) AS total_gene_rows" in cypher
+
     def test_multiple_groups(self):
         cypher, params = build_differential_expression_by_ortholog_summary_global(
             group_ids=["cyanorak:CK_00000570", "eggnog:COG0592@2"],
