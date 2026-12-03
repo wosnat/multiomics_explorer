@@ -50,15 +50,9 @@ Empty.
 - D3. Genome-context counts for transport substrates (KG half of 2c.9).
 - D7. Culture-level measurement node type (cell counts, medium NH₄⁺/NO₃⁻, N biomass, DON): organism, condition, bottle id, time, growth phase, value, unit, measured/derived, extraction method. Medium nutrients can already go in as `spent_medium` metabolite assays. Not urgent.
 
-**E — from the spock analyses 2026-11-03..16 (not filed KG-side)**
-- E1. Data defects: Zinser 2009 diel (10.1371/journal.pone.0005135) has 0 expression rows and mixed time origins in phase text. (Steglich title and the 1697 vs 1756 cluster count fixed in the 2026-11-18 KG build.)
-- E3. `discusses` edges spread one sentence over more genes than it names (Tolonen 2006 "three hli genes" → 18 genes; Bagby 2015 "six" → 13).
-- E4. hli annotation: PMM0815/PMM1396 lack protein_id + seed ortholog; MED4 hli names (`hli`, `hli6`, `hli15`) don't follow paper numbering.
-- E6. PCC 7942 psbD (K02706) has no KO annotation, so the strain has no M00161 (photosystem II) edge although the gene is present.
-- E5. Genomics survey: 46/110 KEGG-valid KOs in one catalogue have no KG node (KO nodes exist only when a gene carries them).
-
-**F — DE value provenance (2026-11-18, not filed KG-side)** — `docs/superpowers/specs/2026-11-18-kg-side-de-value-provenance-ask.md`
-- KG spec `second_multiomics/docs/superpowers/specs/2026-11-18-de-table-quality-design.md` **Decided** 2026-11-19 (frozen; amendments dated). Delivers F1 `fold_change_type`, per-time-point table statistics, `data_caveats` + note + `data_caveats_reviewed_on` (incl. `fold_change_sign_reversed_by_kg`), edge flag `low_signal_reason`. §10 removed `array_design` / `shares_probe_with`: key arrays on `omics_type`; twins stay an explorer inference (2d.6). First delivery has no level columns, so the low-signal fields are absent (= not assessed). F2–F6 deferred. **Delivered** in build 2026-11-25T07:39Z (absorbed): final names split `fold_change_provenance` (`computed_by_kg`, `sign_reversed_by_kg`, `significance_rule_differs_from_paper`) out of `data_caveats` (5 values), and the note is `data_notes`; `low_signal_basis` / `low_signal_reason` absent (not assessed). Explorer surface shipped with `de_table_qc` (`docs/tool-specs/de-table-quality-surface.md`); 2d.6 builds on it.
+**T — backlog triage 2026-12-03** — `docs/kg-specs/2026-12-03-backlog-triage-kg-asks.md` (old E1/E3/E5/F closed there; E4 → T1, E6 → T2)
+- T1. Genes with a Cyanorak-sourced sequence (23,723, 95 genomes) get no eggNOG seed and no KO, so KO-based answers miss them (MED4 hli PMM0815 / PMM1396 among 96 in MED4). Not addressed by K5 (protein_id only).
+- T2. Synechococcus elongatus PCC 7942 is a 9-contig draft (ASM1469890v1) with no psbD and one psbA; ask for the complete reference assembly.
 
 **C — notes, no action**: `expression_bin` declared but unused (drift test checks in-use ⊆ declared); `direct_gene_count` absent on PfamClan / BriteCategory (documented); 4 publications without `discusses` edges (extraction gaps); no KEGG reactions on di-/tripeptides and KO gaps on transporters (`amt1`, `focA`) — annotation limits.
 

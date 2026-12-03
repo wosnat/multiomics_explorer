@@ -86,7 +86,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
 - **New data in KG `0.1.0-alpha.10`** (details in the [KG release notes](https://github.com/wosnat/multiomics_biocypher_kg/releases/tag/kg-0.1.0-alpha.10)), so some counts differ from alpha.6:
   - KEGG modules (414) with per-genome completeness, and DE table caveats, statistics and low-signal flags.
   - Genome assembly quality (NCBI assembly level and status, CheckM) on every genome strain.
-  - MED4 hli genes are named hli1–hli22 as in the papers, one number per gene.
+  - MED4 hli genes carry the papers' numbering hli1–hli22, one number per gene, as synonyms (`resolve_gene('hli19')` finds PMM0815).
   - EC numbers that Expasy split now map to the successors' common class (e.g. `1.11.1.15` → `1.11.1.-`); 803 genes change EC sets.
   - Clustering analyses count only genes loaded into their clusters, lower on 12 of 26 analyses.
   - UniProt is no longer a curated annotation source: every loaded UniProt entry is unreviewed (TrEMBL), so GO / EC / Pfam calls backed only by UniProt read `family_inferred` (Pfam: `signature`) and `evidence_score` drops on them; `curated` now means NCBI or Cyanorak. No Swiss-Prot entry is loaded yet.
