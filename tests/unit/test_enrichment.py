@@ -132,10 +132,30 @@ class TestFisherOra:
                     "call_class", "tcdb_gate", "tcdb_calls",
                     "localization_score"):
             assert col not in df.columns, col
-        # Term-side context still flows: gene_category is the documented
-        # passthrough, and interpro_type is a property of the term itself.
-        assert "gene_category" in df.columns
+        # Term-side context still flows: interpro_type is a property of the
+        # term itself.
         assert "interpro_type" in df.columns
+
+    def test_gene_columns_do_not_pass_through(self):
+        """gene_name / product / gene_category describe the term's first
+        member gene, not the term (backlog 2e.5)."""
+        from multiomics_explorer import fisher_ora, EnrichmentInputs
+        t2g = self._term2gene_simple().assign(
+            gene_name="psbA", product="D1 protein", gene_category="Photosynthesis",
+            level=1,
+        )
+        inputs = EnrichmentInputs(
+            organism_name="test",
+            gene_sets={"c1": ["g1", "g2"]},
+            background={"c1": [f"g{i}" for i in range(1, 10)] + ["g10"]},
+            cluster_metadata={"c1": {}},
+        )
+        result = fisher_ora(inputs, t2g)
+        for col in ("gene_name", "product", "gene_category"):
+            assert col not in result.results.columns, col
+        assert "level" in result.results.columns
+        # still available to the gene accessors via term2gene
+        assert "gene_name" in result.term2gene.columns
 
     def test_basic_enrichment_math(self):
         """A pathway enriched with 2/2 DE hits out of 3 members in a 10-gene background."""

@@ -334,6 +334,10 @@ _P_ADJUST_FAMILY_TEXT = {
 _REQUIRED_TERM2GENE_COLS = ("term_id", "term_name", "locus_tag")
 
 
+# term2gene columns that describe one member gene; never passed to result rows.
+_GENE_ROW_COLUMNS = frozenset({"gene_name", "product", "gene_category"})
+
+
 def fisher_ora(
     inputs: "EnrichmentInputs",
     term2gene: pd.DataFrame,
@@ -357,7 +361,8 @@ def fisher_ora(
     term2gene : pandas.DataFrame
         Required columns: term_id, term_name, locus_tag.
         Optional: gene_name, product (used by GeneRef accessors).
-        Extra columns pass through to result rows.
+        Other term-level columns pass through to result rows; gene columns
+        (gene_name, product, gene_category) and edge columns do not.
     min_gene_set_size : int, default 5
         Per-cluster M filter: drop (cluster, term) pairs where the pathway
         has fewer than this many members in the cluster's background.
@@ -461,13 +466,15 @@ def _fisher_ora_impl(
         term2gene.drop_duplicates("term_id").set_index("term_id")["term_name"]
     )
     # Passthrough carries TERM-level context onto the result row, taken from
-    # the term's first gene. Edge columns (the trust axes, `call_class`, the
-    # per-ontology native detail) are facts about that one gene's annotation,
-    # not about the term — passing them through would label the whole term
-    # `evidence: curated` because its first member happened to be.
+    # the term's first gene. Gene columns (gene_name, product, gene_category)
+    # and edge columns (the trust axes, `call_class`, the per-ontology native
+    # detail) are facts about that one gene, not about the term — passing
+    # them through would label the whole term with its first member's name
+    # or `evidence: curated`. Genes are read via overlap_genes().
     passthrough_cols = [
         c for c in term2gene.columns
         if c not in {"term_id", "term_name", "locus_tag"}
+        and c not in _GENE_ROW_COLUMNS
         and c not in ontology_edge_row_columns()
     ]
     passthrough_by_term: dict[str, dict] = {}
@@ -1333,9 +1340,9 @@ class EnrichmentResult:
         Carries gene_sets, background, cluster_metadata, optional gene_stats.
     term2gene : pd.DataFrame
         One row per (term, gene). Required columns: term_id, term_name,
-        locus_tag. Optional: gene_name, product. Contextual columns flow
+        locus_tag. Optional: gene_name, product. Term-level columns flow
         through from the source — e.g. genes_by_ontology adds level,
-        gene_category. See docs://analysis/enrichment for the column
+        is_informative. See docs://analysis/enrichment for the column
         contract.
     term_validation : dict
         Per-input-term_id buckets: not_found, wrong_ontology, wrong_level,

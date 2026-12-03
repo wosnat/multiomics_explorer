@@ -334,5 +334,6 @@ mistakes:
   - "Every set's locus tags must belong to `organism`. Tags not found there are listed per set in `not_found_genes` and dropped; a set left with no genes is listed in `empty_gene_sets`, not tested, and named in `warnings`. A batch spanning organisms raises."
   - "Read `background_mode` on each row rather than assuming one background: under the default `'auto'` a full table tests against the genes it lists (`table_scope`) and a significant-only or filtered table against the organism's genes (`organism`). The envelope counts tests per mode in `by_background_mode`. `background='annotated'` is not accepted (there is no ontology)."
   - "No rows ≠ nothing tested: read `n_significant` and `clusters_skipped`. A set smaller than `min_gene_set_size` within a table's background is skipped for that table only."
+  - "In Python, `include_nonsignificant` defaults to True: `result.results` holds every test, p = 1 rows included; filter on `p_adjust < pvalue_cutoff` yourself. The MCP default is False (significant rows only); `n_significant` counts the same either way."
   - wrong: "gene_set_enrichment(..., gene_sets=['PMM0064', 'PMM0093'])  # a bare list — raises"
     right: "gene_set_enrichment(..., gene_sets={'hli': ['PMM0064', 'PMM0093']})  # name -> locus tags"

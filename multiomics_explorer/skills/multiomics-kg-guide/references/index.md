@@ -74,7 +74,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_ontology_terms/full` — ~9754 tok
 - `docs://tools/gene_overview/full` — ~9799 tok
 - `docs://tools/gene_response_profile/full` — ~7526 tok
-- `docs://tools/gene_set_enrichment/full` — ~5709 tok
+- `docs://tools/gene_set_enrichment/full` — ~5772 tok
 - `docs://tools/genes_by_boolean_metric/full` — ~5483 tok
 - `docs://tools/genes_by_categorical_metric/full` — ~5291 tok
 - `docs://tools/genes_by_function/full` — ~2785 tok
@@ -99,7 +99,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/metabolites_by_quantifies_assay/full` — ~6095 tok
 - `docs://tools/ontology_landscape/full` — ~7578 tok
 - `docs://tools/ontology_term_details/full` — ~8754 tok
-- `docs://tools/pathway_enrichment/full` — ~12496 tok
+- `docs://tools/pathway_enrichment/full` — ~12560 tok
 - `docs://tools/resolve_gene/full` — ~1689 tok
 - `docs://tools/run_cypher/full` — ~943 tok
 - `docs://tools/search_homolog_groups/full` — ~2194 tok
@@ -109,7 +109,7 @@ Append /full for the complete page — all worked examples + full response forma
 
 - `docs://analysis/annotation_evidence` — ~7711 tok — Read before trusting, filtering or ranking gene→term annotations…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes)…
-- `docs://analysis/enrichment` — ~9170 tok — Read before pathway_enrichment / cluster_enrichment: building blocks…
+- `docs://analysis/enrichment` — ~9157 tok — Read before pathway_enrichment / cluster_enrichment: building blocks…
 - `docs://analysis/expression` — ~5889 tok — Read for DE questions: the DE tool family, plus response_matrix /…
 - `docs://analysis/metabolite_ids` — ~4447 tok — Read when an id didn't resolve, an answer splits across stereo forms…
 - `docs://analysis/metabolites` — ~9157 tok — Read before any metabolite question: which pipeline answers it, then…

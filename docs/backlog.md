@@ -32,7 +32,6 @@ Empty.
 | 2d.6 | `response_matrix(group_by='timepoint')`: surface time-point labels for keys no returned gene has a row for (`df.attrs["timepoints"]` leaves their label / hours None). (The identical-paralog twin mode was parked 2026-12-02, see §4.) | S | spock hli_light_stress 2026-11-16, re-scoped 2026-12-02 |
 | 2d.11 | `ontology_landscape`: `best_module_type` on the `kegg_module` ontology summary (module type of the best-ranked stratum), mirroring `best_interpro_type`. | S | KEGG modules Build B 2026-11-19 |
 | 2e.4 | "Is this KO valid in KEGG?" — a KO absent from the KG can be a typo or a real KO no genome carries. Answer in `search_ontology` / `not_found` as "valid in KEGG, no gene in the KG". Decide: ship KEGG's KO list with the package, or ask the KG to publish it as a small `Schema_info` artifact (KG offered, spock K4). | M | spock open-items E7 2026-12-02 |
-| 2e.5 | `fisher_ora` passthrough copies gene-level `term2gene` columns (`gene_name`, `product`) onto every result row from the term's first member, so `pathway_enrichment` Python rows carry one gene's name/product per term (MCP rows drop them). `gene_set_enrichment` already drops them; fix the primitive and regenerate the pathway goldens. | S | gene_set_enrichment code review 2026-12-03 |
 | 3.5 | `kg_schema` property-description enrichment + analysis-doc `field_description` callout. | M | metabolites roadmap Track B |
 
 ## 4. Parked — until a request or workflow drives it

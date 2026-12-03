@@ -10483,11 +10483,6 @@ def gene_set_enrichment(
         max_gene_set_size=max_gene_set_size,
         fisher_p_adjust_across=fisher_across, conn=conn,
     )
-    # gene_name / product describe one member gene, not the set: keep them in
-    # term2gene (overlap_genes / explain read them there), not on the rows.
-    if not result.results.empty:
-        result.results = result.results.drop(
-            columns=["gene_name", "product"], errors="ignore")
     result.not_found_genes = not_found_genes
     result.empty_gene_sets = empty_gene_sets
     result.params = {

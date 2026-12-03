@@ -446,6 +446,8 @@ Same DE inputs, backgrounds, Fisher test, rows and envelope as pathway_enrichmen
 
 - No rows ≠ nothing tested: read `n_significant` and `clusters_skipped`. A set smaller than `min_gene_set_size` within a table's background is skipped for that table only.
 
+- In Python, `include_nonsignificant` defaults to True: `result.results` holds every test, p = 1 rows included; filter on `p_adjust < pvalue_cutoff` yourself. The MCP default is False (significant rows only); `n_significant` counts the same either way.
+
 ```mistake
 gene_set_enrichment(..., gene_sets=['PMM0064', 'PMM0093'])  # a bare list — raises
 ```

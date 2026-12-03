@@ -538,7 +538,6 @@ are clusterProfiler-compatible; `cluster` ↔ `Cluster`, `term_id` / `term_name`
 | `cluster` | `Cluster` | Gene-set name (`"{experiment_id}|{timepoint}|{direction}"` for DE; `cluster_name` for clusters; your key otherwise) |
 | `term_id`, `term_name` | `ID`, `Description` | Term |
 | `level`, `is_informative`, `tree`, `tree_code`, `interpro_type`, `module_type` | — | Term context passed through from `genes_by_ontology` (`tree*` BRITE-only, `interpro_type` InterPro-only, `module_type` KEGG-module-only) |
-| `gene_name`, `product`, `gene_category` | — | Passed through from the term's **first** gene in `term2gene` — term-level placeholders, not the overlap; use `overlap_genes()` for genes |
 | `count` | `Count` | `k` |
 | `bg_count` | — | `M` |
 | `gene_ratio`, `gene_ratio_numeric` | `GeneRatio` | `"k/n"`, `k/n` |
@@ -650,9 +649,11 @@ reproducibility record.
 ### `term2gene` columns
 
 `term_id`, `term_name`, `locus_tag` are required (missing → `ValueError`).
-`gene_name` and `product` feed `GeneRef` (None if absent). Every other column
-is passed through to result rows from the term's first gene, except the
-edge-owned trust / native-detail columns, which are dropped.
+`gene_name` and `product` feed `GeneRef` (None if absent). Other columns
+are passed through to result rows from the term's first gene, except the
+gene columns (`gene_name`, `product`, `gene_category`) and the edge-owned
+trust / native-detail columns, which describe one gene and are dropped. Read
+genes with `overlap_genes()` / `background_genes()`.
 
 ---
 
