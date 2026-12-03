@@ -127,7 +127,7 @@ Once all 4 agents report green:
 2. **Background**: dispatch the standard `code-reviewer` subagent via `superpowers:requesting-code-review` against the diff + spec. **Hard gate, not optional** — mocked unit tests can't validate actual Cypher (the mock returns fake rows regardless of label correctness in the query string), and only the reviewer reading the live Cypher catches things like wrong node labels in `MATCH` clauses, wrong relationship directions, or filter clauses that match-everything. The list_metabolites smoke test caught a `MATCH (o:Organism)` typo (label is `OrganismTaxon`) that all 1676 unit tests missed.
 
    **Brief the reviewer with outfacing-doc style checks** in addition to layer-correctness checks (the `--lint` in step 1 catches mechanical violations; the reviewer catches the judgment-call subset):
-   - Tool docstring opens with an action verb and ends with a `Routing: ...` sentence.
+   - Tool docstring follows the five-slot template in `layer-rules` (`references/layer-boundaries.md` rule 10): Does / Use when–not when (name the sibling tool) / Filters / Returns / `docs://tools/{name}` pointer; ≤ 600 chars.
    - Pydantic `Field(description=...)` strings are ≤ 250 chars (tooltip ceiling).
    - `[AQ]` / `[ENR]` drift markers (where applicable) are 1-line inline, not multi-paragraph.
    - All `docs://...` cross-links resolve to existing files.

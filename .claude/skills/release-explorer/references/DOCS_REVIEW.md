@@ -32,7 +32,11 @@ tools, and pages that explain the wrong thing well.
    wording; keep one canonical home and link.
 6. **Pitfalls** — the "common mistakes" reflect mistakes the tool can still
    make (not ones a since-shipped fix removed).
-7. **Length** — CLAUDE.md rows are routing one-liners; a tool page under
+7. **Docstring shape** — tool docstrings follow the five-slot template
+   (`layer-rules` → `references/layer-boundaries.md` rule 10); the "Use
+   when" slot names the right sibling tool. Don't ask for a different
+   opener style.
+8. **Length** — CLAUDE.md rows are routing one-liners; a tool page under
    ~150 lines unless it is the canonical home of a concept.
 
 ## Output
