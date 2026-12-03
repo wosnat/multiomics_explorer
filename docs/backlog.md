@@ -50,7 +50,7 @@ Empty.
 - D3. Genome-context counts for transport substrates (KG half of 2c.9).
 - D7. Culture-level measurement node type (cell counts, medium NH₄⁺/NO₃⁻, N biomass, DON): organism, condition, bottle id, time, growth phase, value, unit, measured/derived, extraction method. Medium nutrients can already go in as `spent_medium` metabolite assays. Not urgent.
 
-**T — backlog triage 2026-12-03** — `docs/kg-specs/2026-12-03-backlog-triage-kg-asks.md` (old E1/E3/E5/F closed there; E4 → T1, E6 → T2)
+**T — backlog triage 2026-12-03** — `docs/kg-specs/2026-12-03-backlog-triage-kg-asks.md` (old E1/E3/E5/F closed there; E4 → T1, E6 → T2); filed in the spock open-items doc as X8 / X9 (2026-12-03)
 - T1. Genes with a Cyanorak-sourced sequence (23,723, 95 genomes) get no eggNOG seed and no KO, so KO-based answers miss them (MED4 hli PMM0815 / PMM1396 among 96 in MED4). Not addressed by K5 (protein_id only).
 - T2. Synechococcus elongatus PCC 7942 is a 9-contig draft (ASM1469890v1) with no psbD and one psbA; ask for the complete reference assembly.
 
