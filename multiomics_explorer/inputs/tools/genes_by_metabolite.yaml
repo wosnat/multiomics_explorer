@@ -148,8 +148,8 @@ examples:
                 one result; the L-Cysteine rows carry via_stereo_form_of
 
   - title: Role target — siderophore transporters in Alteromonas mediterranea AltDE1 (target_kind='chemical_role')
-    call: genes_by_metabolite(metabolite_ids=["chebi.role:26672"], organism="Alteromonas mediterranea AltDE1", evidence_sources=["go_transport"], limit=5)
-    note: "`chebi.role:<n>` ids are valid inputs. A role row is a class, not a compound: `target_kind='chemical_role'`, `metabolite_id` is the role id, formula and mass are absent, and roles are not propagated to metabolites. The same role id also reaches TCDB role edges. In AltDE1 those are family-level only: the default call adds no TCDB rows, and the warning plus `tcdb_family_substrates_not_shown` (5 genes) point at `include_tcdb_family_substrates=True`. `AltDE` would select the different strain AltDE, not AltDE1."
+    call: genes_by_metabolite(metabolite_ids=["chebi.role:26672"], organism="Alteromonas mediterranea AltDE1", limit=5)
+    note: "`chebi.role:<n>` ids are valid inputs. A role row is a class, not a compound: `target_kind='chemical_role'`, `metabolite_id` is the role id, formula and mass are absent, and roles are not propagated to metabolites. The same role id also reaches TCDB role edges. In AltDE1 those are family-level only: the default call adds no TCDB rows, and the warning plus `tcdb_family_substrates_not_shown` point at `include_tcdb_family_substrates=True`. `AltDE` would select the different strain AltDE, not AltDE1."
 
   - title: Inherited rows are opt-in — go_include_ancestors=True adds is_a-ancestor rows, tagged with the term that names the target
     call: genes_by_metabolite(metabolite_ids=["kegg.compound:C01356"], organism="Prochlorococcus MED4", evidence_sources=["go_transport"], go_include_ancestors=True)
@@ -310,13 +310,13 @@ mistakes:
     An empty transport answer for H+, Na+ or a placeholder / upper-level class
     (ion, monoatomic cation, molecule, ...) is curation, not biology: those
     targets were deliberately removed from the GO route and the TCDB substrate
-    route. The lists are `Schema_info.go_transport_excluded_targets` and
-    `Schema_info.tcdb_substrate_excluded_targets` (both surfaced by
-    `kg_release_info`); a warning naming the route(s) fires when you ask for
-    one. Only KEGG rows can still answer (H+ has 250 metabolism rows in MED4).
+    route. The lists are kg_release_info `go_transport_excluded_targets` and
+    `tcdb_substrate_excluded_targets`; a warning naming the route(s) fires
+    when you ask for one. Only KEGG rows can still answer.
   - >-
-    A multi-source pair is corroborated, not proven. `by_evidence_source_combination`
-    and `multi_source_gene_count` / `multi_source_metabolite_count` count the
+    A multi-source pair is corroborated, not proven. `by_evidence_source_combination`,
+    `by_metabolite[].multi_source_gene_count` and
+    `top_genes[].multi_source_metabolite_count` count the
     (gene, metabolite) pairs that two or more routes name, but GO terms often
     arrive through InterPro2GO or eggNOG, which share homology with the TCDB
     calls, so agreement raises confidence without being independent
@@ -360,7 +360,7 @@ mistakes:
   - wrong: "genes_by_metabolite(metabolite_ids=[...], organism=...)  # 0 transport rows, then reporting 'no transporter for X'"
     right: "genes_by_metabolite(metabolite_ids=[...], organism=..., include_tcdb_family_substrates=True)  # after reading tcdb_family_substrates_not_shown; family rows are candidates, not calls"
   - wrong: "genes_by_metabolite(metabolite_ids=['C00064'], ...)  # then treating `C00064` in `not_found` as 'no such metabolite'"
-    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. `chebi.role:<n>` ids, and the `chebi:` id of a role, resolve to the role and return role rows. Removed compounds warn. See docs://analysis/metabolites, 'Metabolite ID forms'."
+    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. `chebi.role:<n>` ids, and the `chebi:` id of a role, resolve to the role and return role rows. Removed compounds warn. See docs://analysis/metabolite_ids."
   - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://analysis/transport` for reading the transport routes; `docs://guide/concepts` has the chemistry layer overview."
   - "`not_found.organism` is set when the `organism` name resolves to zero organisms — check it before reading an empty result as 'no chemistry here'."
   - "`limit` defaults to 10. One metabolite often has more rows than that (urea in MED4: 25), so call `summary=True` first, then page with `offset`."

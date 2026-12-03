@@ -1,12 +1,15 @@
 """Runnable companion to docs://analysis/enrichment.
 
-Five scenarios, each exercising one gene-set source end-to-end against the
+Six scenarios, each exercising one gene-set source end-to-end against the
 live KG (Neo4j at localhost:7687 unless .env says otherwise):
 
   landscape  ontology_landscape -> pick an (ontology, level) for MED4
   de         pathway_enrichment on real MED4 RNA-seq nitrogen experiments
              (EnrichmentResult accessors, compareCluster frame, envelope,
              informative_only side-by-side on KEGG pathways)
+  gene_sets  gene_set_enrichment: your own named gene sets against the same DE
+             tables (background='auto' -> per-row background_mode,
+             p_adjust_across='tables', not_found_genes)
   cluster    cluster_enrichment on a published MED4 clustering analysis, then
              the same thing from the Python primitives
              (cluster_enrichment_inputs -> fisher_ora)
@@ -18,14 +21,15 @@ live KG (Neo4j at localhost:7687 unless .env says otherwise):
 Run with:
   uv run python examples/pathway_enrichment.py --scenario de
   uv run python examples/pathway_enrichment.py --scenario custom \
-      --locus-tags PMM0001,PMM0002,PMM0003
+      --locus-tags PMM0920,PMM0263,PMM0628,PMM0392
 """
 # CONTENTS
-#   1. scenario_landscape  — ontology_landscape ranking (line ~114)
-#   2. scenario_de         — pathway_enrichment + EnrichmentResult accessors (line ~135)
-#   3. scenario_cluster    — cluster_enrichment + primitives (line ~189)
-#   4. scenario_ortholog   — ortholog-group gene set vs organism universe (line ~223)
-#   5. scenario_custom     — locus-tag list + hand-built term2gene (line ~252)
+#   1. scenario_landscape  — ontology_landscape ranking (line ~121)
+#   2. scenario_de         — pathway_enrichment + EnrichmentResult accessors (line ~142)
+#   3. scenario_gene_sets  — gene_set_enrichment on named gene sets (line ~201)
+#   4. scenario_cluster    — cluster_enrichment + primitives (line ~235)
+#   5. scenario_ortholog   — ortholog-group gene set vs organism universe (line ~269)
+#   6. scenario_custom     — locus-tag list + hand-built term2gene (line ~302)
 from __future__ import annotations
 
 import argparse
@@ -38,6 +42,8 @@ from multiomics_explorer import (
     cluster_enrichment,
     cluster_enrichment_inputs,
     fisher_ora,
+    gene_set_enrichment,
+    genes_by_function,
     genes_by_homolog_group,
     genes_by_ontology,
     list_clustering_analyses,
@@ -65,8 +71,9 @@ def med4_rnaseq_nitrogen_experiments(min_genes: int = 500) -> list[str]:
     """Real MED4 RNA-seq experiment IDs for the DE scenario.
 
     `list_experiments` is the discovery surface; `distinct_gene_count` is the
-    quantified universe size (the table_scope background), so tiny
-    significant-only tables are skipped here.
+    number of genes a table lists, so this keeps tables with >= 500 genes
+    (full tables, whose `auto` background is the table itself, plus the
+    larger selected tables, which fall back to the organism background).
     """
     found = list_experiments(
         organism=ORGANISM, omics_type=["RNASEQ"], treatment_type=["nitrogen"],
@@ -164,6 +171,11 @@ def scenario_de() -> None:
     print(f"to_envelope: returned={env['returned']} truncated={env['truncated']} "
           f"filters_applied={env['filters_applied']} "
           f"background_filtered={env['background_filtered']}")
+    # background='auto': full tables test against the genes they list,
+    # selected (e.g. significant-only) tables against the organism.
+    print(f"background_mode per row: "
+          f"{result.results['background_mode'].value_counts().to_dict()}")
+    print(f"by_background_mode: {env['by_background_mode']}")
 
     # informative_only side-by-side on KEGG pathways (level 2 = pathway maps).
     print("\n--- informative_only on KEGG pathways ---")
@@ -186,8 +198,42 @@ def scenario_de() -> None:
                        "p_adjust"]].head(4).to_string(index=False))
 
 
+def scenario_gene_sets() -> None:
+    """gene_set_enrichment: your own gene sets in place of ontology terms."""
+    experiment_ids = med4_rnaseq_nitrogen_experiments()
+    nitrogen = genes_by_ontology(
+        ontology="cyanorak_role", organism=ORGANISM,
+        term_ids=["cyanorak.role:E.4"], limit=None,       # Nitrogen metabolism
+    )
+    photosystem = genes_by_function(
+        search_text="photosystem", organism=ORGANISM, limit=50,
+    )
+    gene_sets = {
+        "nitrogen_metabolism": sorted({r["locus_tag"] for r in nitrogen["results"]}),
+        # PMM9999 is not a MED4 gene: it lands in not_found_genes.
+        "photosystem": sorted({r["locus_tag"] for r in photosystem["results"]})
+        + ["PMM9999"],
+    }
+    print({name: len(tags) for name, tags in gene_sets.items()})
+
+    # Defaults: background='auto', p_adjust_across='tables' (BH per gene set
+    # across every table x time point x direction of the call).
+    result = gene_set_enrichment(
+        organism=ORGANISM, experiment_ids=experiment_ids, gene_sets=gene_sets,
+    )
+    print(f"kind={result.kind} rows={len(result.results)} "
+          f"p_adjust_across={result.params['p_adjust_across']}")
+    env = result.to_envelope(limit=0)
+    print(f"not_found_genes={env['not_found_genes']} "
+          f"empty_gene_sets={env['empty_gene_sets']}")
+    print(f"by_background_mode: {env['by_background_mode']}")
+    top = result.results.sort_values("p_adjust").head(6)
+    print(top[["cluster", "term_id", "count", "bg_count", "p_adjust",
+               "background_mode"]].to_string(index=False))
+
+
 def scenario_cluster() -> None:
-    """Cluster-membership enrichment: MCP-style call, then the primitives."""
+    """Cluster-membership enrichment: wrapper call, then the primitives."""
     analyses = list_clustering_analyses(organism=ORGANISM, limit=None)
     chosen = next(
         r for r in analyses["results"]
@@ -222,15 +268,19 @@ def scenario_cluster() -> None:
 
 def scenario_ortholog() -> None:
     """Ortholog-group gene set against the organism gene universe."""
-    groups = search_homolog_groups(search_text="transporter", limit=100)
+    # Scope to Prochloraceae-level groups: KG-wide groups mostly have no MED4
+    # member at all, which leaves too few genes to test.
+    groups = search_homolog_groups(
+        search_text="transporter", taxonomic_level="Prochloraceae", limit=None,
+    )
     group_ids = [r["group_id"] for r in groups["results"]]
-    print(f"{len(group_ids)} ortholog groups match 'transporter'")
+    print(f"{len(group_ids)} Prochloraceae ortholog groups match 'transporter'")
 
     members = genes_by_homolog_group(
         group_ids=group_ids, organisms=[ORGANISM], limit=None,
     )
-    # Rows are per gene: group by group_id to get one set per group. Most
-    # groups have one MED4 member, so pool them into one gene set.
+    # Rows are per gene: group by group_id to get one set per group. Groups
+    # with a MED4 member usually have exactly one, so pool them into one set.
     gene_set = sorted({r["locus_tag"] for r in members["results"]})
     print(f"{len(gene_set)} MED4 genes across those groups")
 
@@ -289,6 +339,7 @@ def scenario_custom(locus_tags: list[str]) -> None:
 SCENARIOS = {
     "landscape": scenario_landscape,
     "de": scenario_de,
+    "gene_sets": scenario_gene_sets,
     "cluster": scenario_cluster,
     "ortholog": scenario_ortholog,
     "custom": scenario_custom,
@@ -299,7 +350,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--scenario", choices=sorted(SCENARIOS), required=True)
     parser.add_argument(
-        "--locus-tags", default="PMM0001,PMM0002,PMM0003",
+        "--locus-tags", default="PMM0920,PMM0263,PMM0628,PMM0392",
         help="comma-separated locus tags for --scenario custom",
     )
     args = parser.parse_args()

@@ -37,7 +37,7 @@ total_matching, by_organism, by_category, by_annotation_type, by_annotation_stat
 - **has_orthologs** (int): Genes with ortholog group membership.
 - **has_clusters** (int): Genes with cluster membership.
 - **has_derived_metrics** (int): Count of requested locus_tags carrying any DM annotation.
-- **has_chemistry** (int): Count of requested locus_tags with non-empty evidence_sources (a reaction, transport or measurement path; TCDB transport includes chemical-role substrates such as 'drug').
+- **has_chemistry** (int): Count of requested locus_tags with non-empty evidence_sources (a reaction, TCDB transport, GO transport-term or measurement path; TCDB transport includes chemical-role substrates such as 'drug').
 - **has_discussed** (int): Count of requested locus_tags discussed in prose by at least one publication (discussed_in_publication_count > 0).
 - **top_discussing_publications** (list[OverviewDiscussingPublication]): Publications ranked by how many of the queried genes they discuss (batch set-coverage — recovers 'which one paper covers most of my gene set'). Feed a doi into discussed_by_publication for that paper's full discussed set.
 - **has_ncbifam** (int): Count of requested locus_tags with at least one NCBIfam family annotation (ncbifam_family_count > 0).
@@ -72,7 +72,7 @@ total_matching, by_organism, by_category, by_annotation_type, by_annotation_stat
 | cluster_types | list[string] (optional) | Distinct cluster types (e.g. ['condition_comparison', 'diel']). Use gene_clusters_by_gene with cluster_type filter to scope drill-down. |
 | derived_metric_count | int (optional) | Total DerivedMetric annotations on this gene (sum across numeric/boolean/categorical kinds). |
 | derived_metric_value_kinds | list[string] (optional) | Subset of {numeric, boolean, categorical} where this gene has DM annotations. Use to route to genes_by_{kind}_metric drill-downs. |
-| reaction_count | int (optional) | Distinct reactions catalysed by this gene (precomputed Gene-side rollup). When > 0, drill via metabolites_by_gene(locus_tags=[locus_tag], organism=...). |
+| reaction_count | int (optional) | Distinct reactions catalysed by this gene. When > 0, drill via metabolites_by_gene(locus_tags=[locus_tag], organism=...). |
 | catalyzed_metabolite_count | int (optional) | Distinct metabolites reachable via catalysis only (Gene_catalyzes_reaction → Reaction_has_metabolite). Transport-only genes read 0 — check transported_metabolite_count / 'transport' in evidence_sources (e.g. cynD PMM0372: 0 here, 3 transported). |
 | tcdb_best_hit_identity | float \| None (optional) | Percent identity of the gene's rank-1 diamond best hit to TCDB, read live and NOT gated (reported even below the 40% gate). How close the nearest characterised system is; rank, don't filter. None = no best hit. |
 | transported_metabolite_count | int (optional) | Distinct metabolites (not chemical roles) this gene transports via its direct TCDB systems (tcdb_gate='direct'). Can be 0 on a gene tagged 'transport' by role substrates only. When > 0, drill via metabolites_by_gene. |
@@ -80,10 +80,10 @@ total_matching, by_organism, by_category, by_annotation_type, by_annotation_stat
 | evidence_sources | list[string] (optional) | Path provenance: 'metabolism', 'transport', 'metabolomics', 'go_transport'. 'transport' includes TCDB chemical-role substrates (e.g. 'drug'), so transported_metabolite_count may be 0. Drill via metabolites_by_gene. |
 | merops_classes | list[string] (optional) | Distinct MEROPS call_class values across this gene's MEROPS calls (e.g. ['peptidase']). Empty when no MEROPS annotation. Drill via gene_ontology_terms(ontology='merops'). |
 | ncbifam_family_count | int (optional) | Distinct NCBIfam family annotations on this gene. When > 0, drill via gene_ontology_terms(ontology='ncbifam'). |
-| tcdb_assignment_count | int (optional) | Distinct gated TCDB targets (systems, subfamilies, families) minus any that is an ancestor of another (precomputed Gene.tcdb_assignment_count); equals the default TCDB leaf row count from gene_ontology_terms. 0 = no gated TCDB call. |
-| cazy_family_count | int (optional) | Distinct CAZy families on this gene (precomputed Gene.cazy_family_count). When > 0, drill via gene_ontology_terms(ontology=['cazy']) or find peers with genes_by_ontology(ontology='cazy'). |
+| tcdb_assignment_count | int (optional) | Distinct gated TCDB targets (systems, subfamilies, families) minus any that is an ancestor of another; equals the default TCDB leaf row count from gene_ontology_terms. 0 = no gated TCDB call. |
+| cazy_family_count | int (optional) | Distinct CAZy families on this gene. When > 0, drill via gene_ontology_terms(ontology=['cazy']) or find peers with genes_by_ontology(ontology='cazy'). |
 | merops_evidence_score_max | float \| None (optional) | Max MEROPS evidence_score over this gene's calls, in [0,1]. Uncoalesced: None = no MEROPS call at all, 0 = an uncorroborated one. Rank with it, don't filter. |
-| discussed_in_publication_count | int (optional) | Distinct publications that discuss this gene in prose (precomputed Gene.discussed_in_publication_count). Recall-biased narrative mention, NOT DE-table expression. When > 0, set verbose=True for the per-paper DOI list, or call discussed_by_publication for a paper's full discussed set. |
+| discussed_in_publication_count | int (optional) | Distinct publications that discuss this gene in prose. Recall-biased prose mention, NOT DE. When > 0, verbose=True lists the DOIs; discussed_by_publication gives a paper's full set. |
 
 **Verbose-only fields** (included when `verbose=True`):
 

@@ -102,7 +102,7 @@ LimitParam = Annotated[int, Field(
 )]
 
 LimitOptionalParam = Annotated[int | None, Field(
-    description=_LIMIT_DESC,
+    description="Max rows returned (paging).",
     ge=1,
 )]
 
@@ -128,7 +128,7 @@ BackgroundFactorsParam = Annotated[list[str] | None, Field(
 )]
 
 GrowthPhasesParam = Annotated[list[str] | None, Field(
-    description="Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase').",
+    description="Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase').",
 )]
 
 OmicsTypeParam = Annotated[list[str] | None, Field(
@@ -176,11 +176,11 @@ InformativeOnlyParam = Annotated[bool, Field(
 CallClass = Literal["peptidase", "inhibitor", "nonpeptidase_homolog"]
 
 SourcesParam = Annotated[list[str] | None, Field(
-    description="Keep rows whose edge sources[] contains any of these values. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See list_filter_values('sources').",
+    description="Keep rows whose edge sources[] contains any of these values. Valid on every ontology except PSORTb / SignalP. See list_filter_values('sources').",
 )]
 
 EvidenceParam = Annotated[list[str] | None, Field(
-    description="Keep rows whose compact evidence-ladder value is in this list. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See docs://analysis/annotation_evidence.",
+    description="Keep rows whose compact evidence-ladder value is in this list. Valid on every ontology except PSORTb / SignalP. See docs://analysis/annotation_evidence.",
 )]
 
 MaxTierParam = Annotated[int | None, Field(

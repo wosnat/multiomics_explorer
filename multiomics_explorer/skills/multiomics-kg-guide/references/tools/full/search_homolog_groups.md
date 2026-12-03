@@ -16,7 +16,7 @@ docs://tools/search_homolog_groups; summary=True first.
 | search_text | string | — | Search query (Lucene syntax — boolean operators, phrase matching, wildcards). Searches consensus_product, consensus_gene_name, description, functional_description. See `docs://guide/conventions` for Lucene scoring. |
 | source | string \| None | None | Filter by OG source: 'cyanorak' or 'eggnog'. |
 | taxonomic_level | string \| None | None | Filter by taxonomic level. E.g. 'curated', 'Prochloraceae', 'Bacteria'. |
-| max_specificity_rank | int \| None | None | Cap group breadth. 0=curated only, 1=+family, 2=+order, 3=+domain (all). |
+| max_specificity_rank | int \| None | None | Cap group breadth: 0 = Cyanorak curated only, 1 = + family/genus-level eggNOG (Prochloraceae, Synechococcus, Alteromonadaceae), 2 = + phylum (Cyanobacteria, Proteobacteria), 3 = + Bacteria (all). |
 | cyanorak_roles | list[string] \| None | None | Filter by CyanorakRole term IDs. OR within list. E.g. ['cyanorak.role:G.3', 'cyanorak.role:J.8']. |
 | cog_categories | list[string] \| None | None | Filter by CogFunctionalCategory term IDs. OR within list. E.g. ['cog.category:C', 'cog.category:J']. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
@@ -55,7 +55,7 @@ total_entries, total_matching, by_source, by_level, score_max, score_median, top
 | consensus_product | string | Consensus product (e.g. 'photosystem II chlorophyll-binding protein CP47') |
 | source | string | Source database (e.g. 'cyanorak') |
 | taxonomic_level | string | Taxonomic scope (e.g. 'curated') |
-| specificity_rank | int | 0=curated, 1=family, 2=order, 3=domain (e.g. 0) |
+| specificity_rank | int | Group breadth: 0 curated, 1 family/genus, 2 phylum, 3 Bacteria (e.g. 0). |
 | member_count | int | Total genes in group (e.g. 9) |
 | organism_count | int | Distinct organisms (e.g. 9) |
 | score | float | Lucene relevance score (e.g. 5.23) |

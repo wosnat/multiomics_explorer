@@ -2,7 +2,7 @@
 
 ## What it does
 
-Cluster members — one row per gene × cluster. Pass cluster_ids OR analysis_id (mutually exclusive); one organism is enforced even though organism is optional.
+Cluster members — one row per gene × cluster. Pass cluster_ids OR analysis_id (mutually exclusive); cluster_ids from several analyses may span organisms; `organism` narrows.
 
 Use for a module's full roster; for one gene's memberships use `gene_clusters_by_gene`, to find IDs `list_clustering_analyses`.
 Filters: cluster_ids, analysis_id, organism.
@@ -41,8 +41,8 @@ total_matching, analysis_name, by_organism, by_cluster, top_categories, genes_pe
 - **not_found_clusters** (list[string]): Input cluster_ids not found in KG
 - **not_matched_clusters** (list[string]): Clusters found but no members after organism filter
 - **not_matched_organism** (string | None): Organism that didn't match any cluster's organism
-- **not_found_analysis** (string | None): The analysis_id you passed, when no ClusteringAnalysis node with that id exists in the KG. None otherwise — including when cluster_ids was used, or when analysis_id exists but has zero clusters / member genes (that case is a normal empty result, total_matching=0).
-- **warnings** (list[string]): Diagnostic strings. Currently emitted: a not_found_analysis pointer at list_clustering_analyses(organism=...).
+- **not_found_analysis** (string | None): The analysis_id you passed when no ClusteringAnalysis has that id. None otherwise — including with cluster_ids, or an existing analysis with no members (a normal empty result).
+- **warnings** (list[string]): Diagnostic strings: a not_found_analysis pointer at list_clustering_analyses(organism=...).
 - **returned** (int): Results in this response
 - **offset** (int): Offset into result set
 - **truncated** (bool): True if total_matching > offset + returned
@@ -54,7 +54,7 @@ total_matching, analysis_name, by_organism, by_cluster, top_categories, genes_pe
 | locus_tag | string | Gene locus tag (e.g. 'PMM0370') |
 | gene_name | string \| None (optional) | Gene name (e.g. 'cynA') |
 | product | string \| None (optional) | Gene product (e.g. 'cyanate ABC transporter') |
-| gene_category | string \| None (optional) | Functional category (e.g. 'N-metabolism') |
+| gene_category | string \| None (optional) | Functional category (e.g. 'Inorganic ion transport') |
 | organism_name | string | Organism (e.g. 'Prochlorococcus MED4') |
 | cluster_id | string | Cluster node ID |
 | cluster_name | string | Cluster name |

@@ -53,8 +53,8 @@ total_matching, returned, offset, truncated, not_found, by_ontology, links_out_t
 | level | int \| None (optional) | Hierarchy level (0 = broadest); null on flat ontologies |
 | level_kind | string \| None (optional) | What `level` measures, e.g. 'depth', 'tc_family' |
 | is_informative | bool \| None (optional) | True iff term is not flagged is_uninformative |
-| gene_count | int \| None (optional) | Subtree gene count across all organisms (precomputed) |
-| organism_count | int \| None (optional) | Distinct organisms reaching this term (precomputed) |
+| gene_count | int \| None (optional) | Subtree gene count across all organisms |
+| organism_count | int \| None (optional) | Distinct organisms reaching this term |
 | direct_gene_count | int \| None (optional) | Genes annotated directly to this term, excluding descendants (sparse: hierarchical ontologies) |
 | organism_gene_count | int \| None (optional) | Genes of `organism` in this term's SUBTREE (term + descendants; same scope as gene_count and as search_ontology.organism_gene_count). Only when organism set. |
 | code | string \| None (optional) | Category code (sparse: cog_category, cyanorak_role, tigr_role) |
@@ -514,7 +514,7 @@ ontology_term_details(term_ids=["go:0006979", "tcdb:3.A.1"], organism="MED4", ve
 ontology_term_details(term_ids=["kegg.module:M00531"], organism="Synechococcus WH8102")
 ```
 
-*On level-3 KEGG module rows, `organism=` adds `organism_module_status` and `organism_steps_present`; with organism="Prochlorococcus MED4" the status is null (no step covered). Bands and missing KOs across strains: kegg_module_completeness.*
+*On level-3 KEGG module rows, `organism=` adds `organism_module_status` and `organism_steps_present`. Here WH8102 reads `complete`; with organism="Prochlorococcus MED4" the status is null (no step covered). Bands and missing KOs across strains: kegg_module_completeness.*
 
 ```example-response
 {

@@ -33,7 +33,7 @@ total_matching, returned, truncated, by_organism, sequence_length_stats, not_fou
 - **by_organism** (list[OrganismCount]): Matched-gene count per organism, sorted desc. E.g. [{'organism_name': 'Alteromonas macleodii HOT1A3', 'count': 2}].
 - **sequence_length_stats** (SequenceLengthStats): Amino-acid-length distribution over ALL matched genes (page-independent — stable across limit/offset).
 - **not_found** (list[string]): Input locus_tags absent from the KG. Distinct from not_matched (those exist but lack a sequence). E.g. ['NOTAREAL'].
-- **not_matched** (list[string]): Locus_tags whose gene exists but has a null sequence (expression-only, no genome match). Distinct from not_found. E.g. ['SYNW1755'].
+- **not_matched** (list[string]): Locus_tags whose gene exists but has no stored sequence. Distinct from not_found. E.g. ['RH83_RS00005'].
 - **warnings** (list[string]): Advisory diagnostics — e.g. a not_found locus_tag differs only by case from a real one (locus_tags are never case-normalised).
 - **fasta** (string): Multi-FASTA blob covering the returned page (non-empty only when fasta=true; '' otherwise). Header: '>{locus_tag} {organism_name}|{protein_id}|{product}'.
 
@@ -206,7 +206,7 @@ gene_overview → gene_aa_sequence (confirm identity, then pull the sequence)
 
 - sequence_length_stats and by_organism cover the full match, not just the returned page — they are stable across limit / offset. Page with `offset` to walk a large batch.
 
-- not_matched (gene exists but `sequence` is null — every current Gene carries one, so expect it empty) is distinct from not_found (locus_tag absent from the KG). See docs://guide/conventions.
+- not_matched = the gene exists but has no stored sequence (a small set, e.g. Prochlorococcus HNLC1 / HNLC2 genes such as RH83_RS00005); not_found = locus_tag absent from the KG. See docs://guide/conventions.
 
 - `protein_id` is null for genes only Cyanorak called (no RefSeq protein): their `sequence` is Cyanorak's translation (stop glyph stripped, start residue normalised to M). `gene_details` shows `sequence_source` (`ncbi` / `cyanorak`); cite the Cyanorak ORF id from `all_identifiers`, and treat the 5′ end as one caller's start call.
 

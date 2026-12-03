@@ -9,12 +9,13 @@ need reasoning, interactive exploration, or single-question slices.
 **Domain-specific deep references** (read these for methodology + worked
 code beyond what this guide covers):
 
-- `docs://analysis/enrichment` — pathway enrichment with `EnrichmentResult`,
-  background semantics, `informative_only` rationale, custom TERM2GENE.
+- `docs://analysis/enrichment` — the three enrichment tools (pathway,
+  gene-set, cluster), `EnrichmentResult`, background and BH-family
+  semantics, `informative_only` rationale, custom TERM2GENE.
 - `docs://analysis/metabolites` — chemistry layer (metabolism, transport —
   TCDB and GO routes, metabolomics) with a track-by-track decision tree.
-- `docs://analysis/transport` — the three transport routes (KEGG, TCDB, GO)
-  side by side: biases, agreement, what an empty answer means.
+- `docs://analysis/transport` — the three gene↔compound routes (KEGG
+  metabolism, TCDB and GO transport) side by side: biases, agreement, what an empty answer means.
 - `docs://analysis/derived_metrics` — DerivedMetric family (numeric /
   boolean / categorical drill-downs, rankable / has_p_value gating).
 - `docs://analysis/expression` — the DE-family tools plus `response_matrix`
@@ -112,7 +113,7 @@ return types:
 ```python
 result = list_metabolites(organism_names=["Prochlorococcus MED4"], elements=["N"])
 # {
-#   "total_matching": 630,
+#   "total_matching": <int>,
 #   "top_organisms": [...],
 #   "top_metabolite_pathways": [...],
 #   "results": [ {...}, {...}, ... ],
@@ -149,7 +150,7 @@ result = pathway_enrichment(
 #   result.inputs           ← EnrichmentInputs (gene_sets, background, metadata)
 #   result.term2gene        ← DataFrame used for overlap
 #   result.params           ← dict of ORA parameters for reproducibility
-#   result.kind             ← "pathway" or "cluster"
+#   result.kind             ← "pathway", "gene_set" or "cluster"
 #   result.warnings         ← list[str], same as to_envelope()["warnings"]
 #                             (data-caveat notes etc.; [] when clean)
 # Accessors (compute non-trivially):
@@ -194,7 +195,7 @@ df = to_dataframe(genes_by_function(search_text="nitrogen", organism="MED4"))
 # gene_response_profile result — auto-unwound to gene × treatment group.
 df = to_dataframe(gene_response_profile(locus_tags=["PMM0370"]))
 
-# list_experiments result — auto-unwound to experiment × timepoint.
+# list_experiments result — auto-unwound to experiment × time point.
 df = to_dataframe(list_experiments(organism="MED4"))
 
 # list_clustering_analyses result — auto-unwound to analysis × cluster.
@@ -205,14 +206,14 @@ df = to_dataframe(list_clustering_analyses(organism="MED4"))
 |---|---|
 | Any tool result with no nested fields | One row per `result["results"]` entry, list columns joined by ` \| `, dict columns inlined as `{col}_{key}` |
 | `gene_response_profile()` result | One row per gene × treatment group (`response_summary` unwound) |
-| `list_experiments()` result | One row per experiment × timepoint (`timepoints` unwound; `genes_by_status` inlined at both levels) |
+| `list_experiments()` result | One row per experiment × time point (`timepoints` unwound; `genes_by_status` inlined at both levels) |
 | `list_clustering_analyses()` result | One row per analysis × cluster (`clusters` unwound; verbose adds cluster description columns) |
 | `EnrichmentResult` (any) | `result.results` is already a DataFrame — no conversion needed |
 
 ### Notes
 
 - Avoid `pd.DataFrame(result["results"])` directly — it doesn't process list/dict columns, so anything non-scalar causes downstream pain.
-- `df.attrs["warnings"]` is set on every DataFrame converter, including the dedicated `profile_summary_to_dataframe` / `experiments_to_dataframe` / `analyses_to_dataframe` called directly, and on empty results. pandas does not reliably carry `attrs` through `merge` / `concat` — read them right after the call.
+- `df.attrs["warnings"]` is set on every `to_dataframe` dispatch, including on empty results. pandas does not reliably carry `attrs` through `merge` / `concat` — read them right after the call.
 - Unrecognized nested columns (rare) get dropped with a `UserWarning`; the three known nested-content tools auto-dispatch. `list_experiments` verbose `coculture_partners` flattens to `name (role) | …`.
 
 ---
@@ -222,8 +223,8 @@ df = to_dataframe(list_clustering_analyses(organism="MED4"))
 The biggest behavioral difference between MCP and the package is
 **pagination**:
 
-- **MCP:** every tool paginates with `limit` (default 5 on most tools)
-  and `offset`. `truncated=true` indicates more rows beyond the page.
+- **MCP:** every tool paginates with `limit` (default per tool —
+  `docs://guide/conventions` "Pagination") and `offset`. `truncated=true` indicates more rows beyond the page.
 - **Package:** the same `limit` / `offset` parameters exist, but
   defaults are wide-open — most tools default to `limit=None`,
   returning every matching row in a single call (the exceptions with
@@ -306,9 +307,11 @@ Pass an explicit `Settings` object only when overriding programmatically.
 
 ### Recipe 1: DE → pathway enrichment → CSV
 
-The full DE-driven enrichment pipeline in five calls. Equivalent to
-the `pathway_enrichment` MCP tool but exposes intermediate
-DataFrames for inspection.
+The DE-driven enrichment pipeline in five calls, exposing intermediate
+DataFrames. It reproduces `pathway_enrichment(background="table_scope")`;
+the tool's default `background="auto"` instead tests significant-only /
+filtered tables against the organism's genes (`docs://analysis/enrichment`,
+"DE path").
 
 ```python
 from multiomics_explorer import (
@@ -399,7 +402,7 @@ For the chemistry-specific worked examples see `docs://examples/metabolites.py`.
 - `docs://analysis/enrichment` — `EnrichmentResult` accessors, custom
   TERM2GENE, background semantics, `informative_only` rationale.
 - `docs://analysis/metabolites` — chemistry layer and decision tree.
-- `docs://analysis/transport` — transport routes (KEGG, TCDB, GO) compared.
+- `docs://analysis/transport` — routes (KEGG metabolism, TCDB, GO transport) compared.
 - `docs://analysis/derived_metrics` — DerivedMetric family in Python.
 - `docs://analysis/expression` — DE-family tools, `response_matrix`,
   `gene_set_compare`.

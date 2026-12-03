@@ -93,7 +93,7 @@ examples:
     call: metabolites_by_flags_assay(assay_ids=["metabolite_assay:msystems.01261-22:presence_flags_table_s2:presence_flag_intracellular"], flag_value=False)
     # 58 rows — the metabolites assayed and explicitly flagged as NOT
     # detected on this single assay (matches by_value.false=58 per-assay).
-    # Real biology — about 69% of boolean rows are flag_value=false. Don't
+    # Real biology — most boolean rows are flag_value=false. Don't
     # conflate with missing rows (those would mean unmeasured, not in this
     # assay's scope). See `docs://guide/conventions`.
 
@@ -178,9 +178,8 @@ mistakes:
 
   - wrong: "flag_value=False returns 0 rows like genes_by_boolean_metric does."
     right: |
-      `Assay_flags_metabolite` always stores both states — about 69% of
-      boolean rows are `flag_value=false`, and flag_value=False returns real
-      rows. On the derived-metric side only some boolean DMs store
+      `Assay_flags_metabolite` always stores both states — most boolean
+      rows are `flag_value=false`, and flag_value=False returns real rows. On the derived-metric side only some boolean DMs store
       `not_flagged` edges, so `genes_by_boolean_metric(flag_value=False)` is
       DM-dependent — read its `by_metric[*].dm_false_count` first.
 
@@ -190,13 +189,11 @@ mistakes:
       envelope-shape consistency with `metabolites_by_quantifies_assay`.
       Boolean assays have no `rankable` gate to probe. `warnings` carries only
       metabolite-ID notes (a removed compound or a chemical-role id in
-      `metabolite_ids`) and the assumed-stereo-form count (see
-      `stereo_assignment`).
+      `metabolite_ids`), the assumed-stereo-form count (see
+      `stereo_assignment`) and the sibling-tool notice for a numeric
+      assay_id.
 
-  - wrong: "growth_phase populated on every row."
-    right: "growth_phase is null on every metabolomics row (not yet recorded in the KG); don't read null as 'no growth phase'."
-
-  - wrong: "metabolites_by_flags_assay(metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'"
-    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'."
-  - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (about 69% of boolean rows are flag_value=False, kept by default)."
+  - wrong: "metabolites_by_flags_assay(assay_ids=[...], metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'"
+    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolite_ids."
+  - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (most boolean rows are flag_value=False; kept by default)."
   - "`organism` resolves like the gene tools' (by name, exact first; a genus word pools its strains); cross-organism is the default."

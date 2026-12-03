@@ -42,7 +42,7 @@ User asks about a metabolite or chemistry
 
 | `evidence_source` | Path in KG | Question it answers | Native tools | Key caveats |
 |---|---|---|---|---|
-| `metabolism` | `Gene → Reaction → Metabolite` (KEGG-derived) | "Which metabolites is this gene's reaction involved in?" | `genes_by_metabolite`, `metabolites_by_gene` (with `evidence_sources=['metabolism']`) | KO inference may be putative; `Reaction_has_metabolite` is undirected — upstream KEGG direction is unreliable, so the convention is permanent: use "involved in" framing, never "produces"/"consumes"; promiscuous enzymes inflate counts |
+| `metabolism` | `Gene → Reaction → Metabolite` (KEGG-derived) | "Which metabolites is this gene's reaction involved in?" | `genes_by_metabolite`, `metabolites_by_gene` (with `evidence_sources=['metabolism']`) | KO inference may be putative; `Reaction_has_metabolite` is undirected — the KG stores reactions without direction (KEGG's direction is unreliable): use "involved in" framing, never "produces"/"consumes"; promiscuous enzymes inflate counts |
 | `transport` | `Gene → TcdbFamily (tc_system) → Metabolite` (TCDB-derived; a gene's `transport` tag also counts systems curated only with chemical roles, e.g. 'drug') | "Which metabolites does this gene transport, through a TCDB system it is directly assigned to?" | `genes_by_metabolite`, `metabolites_by_gene` (with `evidence_sources=['transport']`) | Default rows need a `direct` system call; genes TCDB placed only at family or subfamily level need `include_tcdb_family_substrates=True` (family rows, a recall expansion); TCDB curation can be narrow (Pst → triphosphate only); direction is node-level (`tcdb_direction`), not per gene |
 | `go_transport` | `Gene → GO term → Metabolite / ChemicalRole` (GO term's primary input) | "Does a GO term this gene carries define it as moving the compound?" | `genes_by_metabolite`, `metabolites_by_gene` (with `evidence_sources=['go_transport']`); `list_metabolites(evidence_sources=['go_transport'])` | A term definition, not a gene fact; molecular-function and biological-process terms mean different things; kept apart from TCDB (`organism_count`, `transporter_gene_count`, `catalyst_gene_count` ignore it); GO rows carry `go_term_id`, `go_namespace`, `go_evidence`, `go_term_depth`, `target_kind`. How to read it: `docs://analysis/transport` |
 | `metabolomics` | `MetaboliteAssay → Metabolite` (mass-spec) | "Which metabolites were measured under this condition?" | `list_metabolite_assays` (discovery), `metabolites_by_quantifies_assay` / `metabolites_by_flags_assay` (per-arm drill-down), `assays_by_metabolite` (reverse lookup) — see Track B | No gene anchor; `Assay_quantifies` (concentration/intensity) ≠ `Assay_flags` (qualitative detection); compartment matters (`whole_cell` / `extracellular` / `vesicle`); a targeted panel — only a small fraction of KG metabolites is measured at all; replicate / normalisation conventions vary by paper |
@@ -59,7 +59,7 @@ The `Metabolite.evidence_sources` list field on each Metabolite node already ind
 
 Always restate the row's caveats when the answer touches it. The LLM should never claim:
 
-- "This gene produces X" — only "this gene catalyses a reaction involving X". This is the permanent convention: upstream KEGG annotation direction is unreliable, so the KG intentionally stays undirected.
+- "This gene produces X" — only "this gene catalyses a reaction involving X" (reactions are stored without direction; see the `metabolism` row above).
 - "This gene transports X" from a family row — a `tcdb_route='family'` row means the gene's TCDB family or subfamily has some system curated with X; the annotation can't pin the system. Say "this gene belongs to a TCDB family that includes a system moving X, so X is candidate-only". Quote `tcdb_identity` and `tcdb_calls` when you rank candidates; even a direct row is a homology call, not a measured activity.
 - "No gene in this organism acts on X" from a `0` on one stereo form — a generic node (Cysteine) has 0 reactions by construction and the catalysts sit on the specific form (L-Cysteine). Read `stereo_relatives` first (`docs://analysis/metabolite_ids`).
 - "Metabolite X was not produced under condition Y" based on metabolomics absence — say "X was not detected in the targeted panel under condition Y" (targeted ≠ comprehensive).
@@ -68,7 +68,7 @@ Always restate the row's caveats when the answer touches it. The LLM should neve
 
 ## Track A1 — Reaction (KEGG) annotation
 
-For the chemistry the gene's reaction is involved in via curated KEGG annotations. Always restate inline: KO inference may be putative; reaction direction is **permanently undirected** in this KG (upstream KEGG direction is unreliable); promiscuous enzymes inflate counts. Reversibility is also not encoded on `Reaction` nodes — KEGG lacks an `is_reversible` flag upstream, so the KG carries no direction *and* no reversibility on reactions (permanently unmitigable).
+For the chemistry the gene's reaction is involved in via curated KEGG annotations. Always restate inline: KO inference may be putative; reactions are stored without direction (see the `metabolism` row in Source disambiguation); promiscuous enzymes inflate counts. Reversibility is not encoded on `Reaction` nodes either — KEGG has no `is_reversible` flag, so the KG carries neither direction nor reversibility on reactions.
 
 ### Distinguishing reaction direction
 
@@ -96,7 +96,7 @@ To distinguish directionality, layer:
 ```python
 result = list_metabolites(
     elements=["N"],                  # presence-only AND-of (here: N-bearing)
-    pathway_ids=["map00910"],        # nitrogen metabolism
+    pathway_ids=["kegg.pathway:ko00910"],   # Nitrogen metabolism
     organism_names=["Prochlorococcus MED4"],
     limit=20,
 )
@@ -104,7 +104,7 @@ result = list_metabolites(
 # result["mass_stats"], result["by_evidence_source"].
 ```
 
-The envelope `by_evidence_source` already breaks down by metabolism / transport / metabolomics — useful for routing.
+The envelope `by_evidence_source` already breaks down by metabolism / transport / go_transport / metabolomics — useful for routing.
 
 ### b1 — Reaction-anchored: compound → genes
 
@@ -200,7 +200,7 @@ Workflows that cross both reaction and transport arms, or that consume the annot
 
 | # | Confounder | Arm | Mitigation |
 |---|---|---|---|
-| 1 | **Currency cofactors flood the rollup.** `top_metabolites` is sorted by gene_count, which is exactly the wrong sort for cross-feeding because the highest-reach metabolites are universal (H2O, ATP/ADP/AMP, Pi, PPi, NAD(P)(H), CO2). | metabolism | Pass `exclude_metabolite_ids=CURRENCY_METABOLITES_MIN8` directly on the next call (tool-side filter — pushes the mitigation into the query so envelope rollups also benefit; available on `list_metabolites`, `genes_by_metabolite`, `metabolites_by_gene`). Minimal-8 (H2O, CO2, ATP, ADP, AMP, Pi, PPi, NAD(P)(H)) is the conservative default — see `examples/metabolites.py::CURRENCY_METABOLITES_MIN8`. Extend with H+, Glu/Gln, CoA, FAD if the seed pulls them in (these are borderline and depend on whether you care about central-N flux as a signal). Set-difference semantics with `metabolite_ids` — exclude wins on overlap. |
+| 1 | **Currency cofactors flood the rollup.** `top_metabolites` is sorted by gene_count, which is exactly the wrong sort for cross-feeding because the highest-reach metabolites are universal (H2O, ATP/ADP/AMP, Pi, PPi, NAD(P)(H), CO2). | metabolism | Pass `exclude_metabolite_ids=CURRENCY_METABOLITES_MIN8` directly on the next call (tool-side filter — pushes the mitigation into the query so envelope rollups also benefit; available on `list_metabolites`, `genes_by_metabolite`, `metabolites_by_gene`). Minimal-8 (H2O, CO2, ATP, ADP, AMP, Pi, PPi, NAD(P)(H)) is the conservative default — see `CURRENCY_METABOLITES_MIN8` in `docs://examples/metabolites.py`. Extend with H+, Glu/Gln, CoA, FAD if the seed pulls them in (these are borderline and depend on whether you care about central-N flux as a signal). Set-difference semantics with `metabolite_ids` — exclude wins on overlap. |
 | 2 | **Family-level transport casts a wide net.** Family rows (`include_tcdb_family_substrates=True`) reflect a family's whole curated range, not a per-gene substrate. For cross-feeding *inferences* (which over-claim a specific substrate flowing between organisms), keep the default direct rows. | transport | Leave `include_tcdb_family_substrates` off on the Step-2 `genes_by_metabolite` call; rank the direct rows by `tcdb_identity`, then `tcdb_calls`. **Note:** for *broad-screen* questions (e.g. "which transporters could plausibly act on N?", scenario `n_source_de`) the opposite call applies — turn the walk on so family-level candidates are included. |
 | 3 | **Transport polarity is node-level at best.** TCDB rows carry `tcdb_direction` (`uptake` / `export` / `unknown`), read from TCDB's numbering or names for the node, not measured per gene, and most nodes read `unknown`. KEGG reactions are undirected. Even with clean filters, "MED4 has cynA, ALT has nrtA" tells you both touch the substrate, not who's the producer. | both | Use `tcdb_direction` as a hint only and surface the limitation in the answer ("compatible with", not "confirmed"). The Track-B measurement layer can corroborate (extracellular elevation in coculture) but cannot confirm causality. |
 
@@ -329,7 +329,7 @@ Four native tools cover the measurement layer (no `run_cypher` needed):
 ### Caveats — always restate when surfacing measurement results
 
 - **No gene anchor.** A metabolite measurement says nothing about which gene produced/consumed it.
-- **`Assay_quantifies` vs `Assay_flags`.** Quantifies = concentration/intensity (with `value`, `value_sd`, `n_replicates`, `metric_percentile`, `rank_by_metric`); Flags = qualitative detection (with `flag_value`, `n_positive`, `n_replicates`). Their downstream interpretation differs — split per DM convention into two drill-down tools.
+- **`Assay_quantifies` vs `Assay_flags`.** Quantifies = concentration/intensity (with `value`, `value_sd`, `n_replicates`, `metric_percentile`, `rank_by_metric`); Flags = qualitative detection (with `flag_value`, `n_positive`, `n_replicates`). Their downstream interpretation differs, so they have separate drill-down tools.
 - **Compartment matters.** `whole_cell` measures pool; `extracellular` measures excretion / uptake / spent media; `vesicle` measures cargo packaged into extracellular vesicles. Filter via the `compartment=` kwarg on every Track-B tool.
 - **Targeted panel ≠ full metabolome.** Absence in measurement ≠ absence in cell. Only a small fraction of KG metabolites has any measurement; `list_metabolites(summary=True)` `by_measurement_coverage` gives the live split, `list_metabolite_assays(summary=True)` the assays and papers.
 - **Stereo form may be the KG's call, not the paper's.** Every measurement row carries
@@ -458,12 +458,12 @@ mvals = metabolites_by_quantifies_assay(
     detection_status=["detected", "sporadic"],
 )
 
-# 2. Expression evidence — which P-acting genes responded under N starvation
-#    (or P-stress). Follow the chemistry-filtered DE pattern in Track A e
+# 2. Expression evidence — which P-acting genes responded under P stress.
+#    Follow the chemistry-filtered DE pattern in Track A e
 #    (metabolites_by_gene metabolite_elements=['P'] → differential_expression_by_gene).
 
 # 3. Surface both with their caveats; do not conflate "metabolite changed" with
 #    "metabolite caused effect" or vice versa.
 ```
 
-Time-point alignment between metabolomics and expression assays still varies by paper — confirm experiment `id` matches before joining (the current KG has no nitrogen-stress metabolomics experiments, so the canonical N-DE workflow can't be mirrored on the metabolite side; phosphorus and carbon are the available stress-treatment cross-omics pairings).
+Time-point alignment between metabolomics and expression assays still varies by paper — match on publication and condition (and time point) before joining (the current KG has no nitrogen-stress metabolomics experiments, so the canonical N-DE workflow can't be mirrored on the metabolite side; phosphorus and carbon are the available stress-treatment cross-omics pairings).

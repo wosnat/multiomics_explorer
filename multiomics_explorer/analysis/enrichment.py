@@ -26,7 +26,8 @@ from multiomics_explorer.api.envelope import cap_breakdowns
 
 
 class EnrichmentInputs(BaseModel):
-    """Inputs bundle for fisher_ora. Produced by de_enrichment_inputs.
+    """Inputs bundle for fisher_ora. Produced by de_enrichment_inputs /
+    cluster_enrichment_inputs, or built directly.
 
     Gene-list-agnostic callers construct this directly; the DE helper is
     convenience. See docs://analysis/enrichment for end-to-end examples.
@@ -1333,9 +1334,10 @@ class EnrichmentResult:
         One row per (cluster × term). Columns include cluster, term_id,
         term_name, count, bg_count, gene_ratio, bg_ratio, fold_enrichment,
         rich_factor, pvalue, p_adjust, ... — see docs://analysis/enrichment
-        for the full list. The MCP wrappers thread additional context
-        columns (direction, omics_type, etc.); signed_score is added by
-        the optional signed_enrichment_score() helper.
+        for the full list. The wrappers (pathway / gene-set / cluster)
+        merge context columns (direction, omics_type, ...) and, on DE
+        kinds, signed_score; on a bare fisher_ora result use
+        signed_enrichment_score().
     inputs : EnrichmentInputs
         Carries gene_sets, background, cluster_metadata, optional gene_stats.
     term2gene : pd.DataFrame

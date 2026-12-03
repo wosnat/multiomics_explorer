@@ -2,8 +2,8 @@
 
 Read when an entity in a tool output is unfamiliar: what each node and
 edge means (Gene, Experiment, DerivedMetric, Metabolite, ontology terms)
-and how they connect. The knowledge graph integrates Prochlorococcus and
-Alteromonas genomes, transcriptomes, proteomes, metabolomes, ortholog
+and how they connect. The knowledge graph integrates Prochlorococcus,
+Synechococcus, Alteromonas and other marine-microbe genomes, transcriptomes, proteomes, metabolomes, ortholog
 groups, ontologies, and curated reaction / transport chemistry. This page is a
 short orientation to the entities you will see in tool outputs and a map
 of how they connect. For a tool-by-tool index see `docs://guide/start_here`.
@@ -22,7 +22,7 @@ layers, each with a distinct shape:
 
 | Layer | Node | Edges to Gene | What it represents | Discovery tool |
 |---|---|---|---|---|
-| **Differential expression** | `Experiment` | `Changes_expression_of` (carries `log2_fold_change`, `p_value`, `expression_direction`, timepoint) | Per-experiment-and-timepoint DE results from RNAseq / microarray / proteomics | `list_experiments` |
+| **Differential expression** | `Experiment` | `Changes_expression_of` (carries `log2_fold_change`, `adjusted_p_value`, `expression_direction`, `time_point`) | Per-experiment-and-time-point DE results from RNAseq / microarray / proteomics | `list_experiments` |
 | **DerivedMetric** | `DerivedMetric` | `Derived_metric_quantifies_gene` (numeric), `Derived_metric_flags_gene` (boolean), `Derived_metric_classifies_gene` (categorical) | Column-level evidence: rhythmicity flags, diel amplitudes, darkness-survival classes — anything that's not a per-experiment DE column | `list_derived_metrics` |
 | **MetaboliteAssay** | `MetaboliteAssay` | (none — anchored on Metabolite, not Gene) | Mass-spec metabolite measurements: `Assay_quantifies_metabolite` (numeric) and `Assay_flags_metabolite` (boolean) | `list_metabolite_assays` |
 | **Co-expression clustering** | `ClusteringAnalysis` / `GeneCluster` | `Gene_in_gene_cluster` (membership) | Published co-regulation modules — gene groupings inferred from expression data, with cluster-level metadata (treatment, omics_type, growth phase) | `list_clustering_analyses` |
@@ -99,9 +99,11 @@ and `vesicle` simultaneously — distinct rows. Filter via
   `reaction_count`, `catalyzed_metabolite_count`, `tcdb_assignment_count`,
   `cazy_family_count`, `ncbifam_family_count`,
   `discussed_in_publication_count`, `compartments_observed`,
-  `annotation_quality` (0..3 — see `docs://guide/conventions`). Each
+  `annotation_quality` (0..3 — see `docs://guide/conventions`). Nearly every
   Gene also carries an amino-acid `sequence` and genomic coordinates
-  (`contig`, `start`, `end`, `strand`) — all co-populated. Most come from
+  (`contig`, `start`, `end`, `strand`; coordinates and strand are
+  co-populated); the few without land in `not_matched` on
+  `gene_aa_sequence` / `gene_neighbors`. Most come from
   NCBI; genes only Cyanorak called (no RefSeq protein, so `protein_id` is
   null) take Cyanorak's coordinates and translation, flagged by
   `coordinate_source` / `sequence_source` (`ncbi` / `cyanorak`). Exposed by
@@ -236,7 +238,7 @@ ontologies. Flat ontologies are `level=0` only. The `key` column is the
 | TCDB | `tcdb` | `TcdbFamily` | Transporter classification (also doubles as a chemistry node — see above). Bridges to Pfam and GO (composition). |
 | CAZy | `cazy` | `CazyFamily` | Carbohydrate-active enzymes; class → family |
 | PSORTb subcellular localization | `subcellular_localization` | `SubcellularLocalization` | Flat, 5 nodes (Cytoplasmic, CytoplasmicMembrane, OuterMembrane, Periplasmic, Extracellular). Scored edge: `localization_score: float` ∈[7.5, 10.0] (verbose). 1:1 (≤1 edge per gene). **Structural** — where the protein lives, not what it does. |
-| SignalP signal-peptide type | `signal_peptide_type` | `SignalPeptideType` | Flat, 5 nodes (SP, LIPO, TAT, TATLIPO, PILIN). Scored edge: `probability: float` ∈[0, 1], plus optional `cleavage_site: int` / `cleavage_probability: float` (verbose). 1:1. **Structural** — how the protein is handled at the membrane. |
+| SignalP signal-peptide type | `signal_peptide_type` | `SignalPeptideType` | Flat, 5 nodes (SP, LIPO, TAT, TATLIPO, PILIN). Scored: `signal_peptide_probability` ∈[0, 1], plus optional `signal_peptide_cleavage_site` / `signal_peptide_cleavage_probability` (verbose). 1:1. **Structural** — how the protein is handled at the membrane. |
 | InterPro | `interpro` | `InterproEntry` | Hierarchical (`Interpro_entry_is_a_interpro_entry`); each term carries `interpro_type` — one of `FAMILY`, `DOMAIN`, `HOMOLOGOUS_SUPERFAMILY`, `REPEAT`, `CONSERVED_SITE`, `ACTIVE_SITE`, `BINDING_SITE`, `PTM`. Forward-only router bridges to EC and CAZy (recall-biased, not a functional call). |
 | NCBIfam | `ncbifam` | `NcbifamFamily` | Flat. Term-side `family_type` and `gene_symbol`. Bridges to InterPro (membership) and to TIGR roles (router — an NCBIfam family names the TIGR role it was curated under; never a gene-function call). |
 | KEGG modules | `kegg_module` | `KeggModule` | Tree, 4 levels (module type → class → subclass → module, `level=3`). Genes reach modules through their KO, as BRITE. Modules are `kegg.module:M…`; class nodes use house slug ids. Facet `module_type=` (`pathway` route / `signature` marker set). Bridges to KEGG pathway maps (membership). Per-genome completeness (bands, missing KOs): `kegg_module_completeness`. |
@@ -431,4 +433,4 @@ To save you from asking:
   stored. That index is recall-biased, not a substitute for reading the
   paper.
 
-For raw counts and property lists, call `kg_schema`.
+For property lists, call `kg_schema`; for counts, see "Cardinalities" above.

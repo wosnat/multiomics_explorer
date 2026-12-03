@@ -4,8 +4,8 @@
 
 Rank (ontology × level) strata by enrichment suitability — term sizes, genome coverage, relevance_rank.
 
-Use as the pre-flight that picks (ontology, level) for `pathway_enrichment` / `cluster_enrichment`; the terms are `search_ontology`, gene sets `genes_by_ontology`.
-Filters: organism, ontology, tree, experiment_ids, min/max_gene_set_size, informative_only, call_class, tcdb_call, interpro_type.
+Use as the pre-flight that picks (ontology, level) for `pathway_enrichment` / `cluster_enrichment`; terms: `search_ontology`, gene sets: `genes_by_ontology`.
+Filters: organism, ontology, tree, experiment_ids, min/max_gene_set_size, informative_only, call_class, tcdb_call, interpro_type, module_type.
 Returns: organism_gene_count, n_ontologies, by_ontology, not_found, not_matched, skipped_ontologies; one row = one stratum (BRITE per tree, InterPro per type).
 docs://tools/ontology_landscape.
 
@@ -16,13 +16,13 @@ docs://tools/ontology_landscape.
 | organism | string | — | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'). Must resolve to ONE organism — an ambiguous match (e.g. a genus word) raises; see list_organisms. |
 | ontology | string ('go_bp', 'go_mf', 'go_cc', 'ec', 'kegg', 'cog_category', 'cyanorak_role', 'tigr_role', 'pfam', 'brite', 'tcdb', 'cazy', 'subcellular_localization', 'signal_peptide_type', 'interpro', 'ncbifam', 'merops', 'kegg_module') \| list[string ('go_bp', 'go_mf', 'go_cc', 'ec', 'kegg', 'cog_category', 'cyanorak_role', 'tigr_role', 'pfam', 'brite', 'tcdb', 'cazy', 'subcellular_localization', 'signal_peptide_type', 'interpro', 'ncbifam', 'merops', 'kegg_module')] \| None | None | If None, surveys all 18 ontologies. Accepts a list; a facet carried by only some of them drops the rest into skipped_ontologies. |
 | tree | string \| None | None | BRITE tree name filter (e.g. 'transporters'). Narrows brite and leaves any other ontology in the list untouched; raises when brite is not among them. See docs://guide/conventions for the BRITE-tree scoping rule. |
-| experiment_ids | list[string] \| None | None | Restrict coverage computation to genes quantified in these experiments. |
+| experiment_ids | list[string] \| None | None | Add experiment-weighted coverage columns (min/median/max_exp_coverage over these experiments' quantified genes), which then drive relevance_rank; genome_coverage is unchanged. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int \| None | 15 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
-| min_gene_set_size | int | 5 | Exclude terms with fewer genes than this (default 5). |
-| max_gene_set_size | int | 500 | Exclude terms with more genes than this (default 500). |
+| min_gene_set_size | int | 5 | Exclude terms with fewer genes than this in the organism (genome-wide term size, not the per-test background count). |
+| max_gene_set_size | int | 500 | Exclude terms with more genes than this in the organism. |
 | informative_only | bool | True | True drops terms the KG flags uninformative (roots, catch-alls). |
 | call_class | list[string ('peptidase', 'inhibitor', 'nonpeptidase_homolog')] \| None | None | MEROPS peptidase-call filter: keep rows whose call_class is in this list. Merops only; unfiltered mixes in catalytically-dead nonpeptidase_homolog rows. |
 | tcdb_call | list[string] \| None | None | TCDB only: keep edges whose tcdb_call is in this list, applied before the representative edge is picked, so an ancestor-term row reports a surviving call kind. Values: list_filter_values('tcdb_call'). |
@@ -57,9 +57,9 @@ Result row: `ontology_type, level, tree, tree_code, interpro_type, module_type, 
 
 ## Chaining patterns
 
-- ontology_landscape -> genes_by_ontology(level=N) -> pathway_enrichment
+- ontology_landscape -> pathway_enrichment(ontology=..., level=N) (it builds the gene sets itself; genes_by_ontology(level=N) only to inspect them)
 - list_experiments -> ontology_landscape(experiment_ids=...)
 - ontology_landscape(ontology='interpro', ...) -> pathway_enrichment(ontology='interpro', interpro_type=..., level=...) (interpro_type is required on interpro enrichment)
-- ontology_landscape(ontology='merops', call_class=['peptidase']) -> genes_by_ontology(ontology='merops', call_class=['peptidase'], level=...) -> pathway_enrichment(ontology='merops', call_class=['peptidase'], ...)
+- ontology_landscape(ontology='merops', call_class=['peptidase']) -> pathway_enrichment(ontology='merops', call_class=['peptidase'], ...) (genes_by_ontology with the same call_class to inspect the gene sets)
 
 Full reference (all examples, full response format, verbose fields): `docs://tools/ontology_landscape/full`

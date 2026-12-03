@@ -12,8 +12,7 @@ examples:
 
       # kg.deployment_role is the KG's self-declared environment ('local-dev' |
       # 'staging' | 'production'), stamped at build time. null on legacy KGs
-      # built before the property existed — treat null as unknown. The explorer
-      # reads this verbatim rather than inferring dev-vs-prod from host/port.
+      # built before the property existed — treat null as unknown.
 
   - title: Vocabulary set differs from the pinned one (controlled_vocabularies_hash assert fails, verdict warn)
     call: kg_release_info()
@@ -77,7 +76,7 @@ mistakes:
   - wrong: "Calling kg_release_info on every tool invocation"
     right: "The check runs once at MCP server startup and caches the result. One call per session is enough — calling it 100 times returns the same answer 100 times."
   - wrong: "Expecting kg_release_info to catch ontology-label mismatches (KeggTerm, EcTerm, TcdbFamily, etc.)"
-    right: "Only the load-bearing core labels are asserted (Gene, Experiment, OrthologGroup, Publication, Schema_info). Ontology-specific labels are not asserted — they fail gracefully at query time. If verdict='ok' but a specific ontology tool errors, the issue is tool-side, not compat-check-side."
+    right: "Only the load-bearing core labels are asserted (Gene, Experiment, OrthologGroup, Publication, Schema_info). Ontology-specific labels are not asserted — they fail gracefully at query time. If verdict='ok', an error from an ontology tool is not explained by this check — report it."
   - wrong: "Treating a failed controlled_vocabularies_hash assert as a broken KG and refusing to run analyses"
     right: "It is a warn, never worse. The hash covers the vocabulary VALUE SETS (ids, values, closed/sparse flags, score signals) — not descriptions. A mismatch means the docs://ontologies/{key} pages and parameter descriptions may list stale values; filters still validate live and list_filter_values reads live. Keep working; prefer list_filter_values over any quoted value list."
   - "`kg.controlled_vocabularies_hash` is passed through from Schema_info like every other identity field; it is null on KGs built before the vocabulary contract existed, and the controlled_vocabularies_hash assert then fails with detail 'KG predates the vocabulary contract' (still a warn)."

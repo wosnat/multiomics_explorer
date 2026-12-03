@@ -299,11 +299,11 @@ discussed_by_publication(entity_kind='kegg_pathway') → genes_by_ontology(ontol
 
 - entity_id is the raw node id: gene rows carry the bare locus_tag (e.g. PMT2118); kegg_pathway rows carry the prefixed id (e.g. kegg.pathway:ko00710). Feed gene ids to gene_overview, pathway ids to genes_by_ontology(ontology='kegg').
 
-- Rows are polymorphic: organism is populated only on gene rows; on kegg_pathway rows it is null (union padding). Likewise entity_name is the gene's gene_name (falling back to product) on gene rows and the pathway name on pathway rows.
+- Rows are polymorphic: `organism` (the column other tools call `organism_name`) is populated only on gene rows; on kegg_pathway rows it is null (union padding). Likewise entity_name is the gene's gene_name (falling back to product) on gene rows and the pathway name on pathway rows.
 
 - total_entries counts all discusses edges from the matched DOIs before any entity_kind / prominence filter; total_matching reflects the filtered set. A small total_matching with a large total_entries means your filter is narrow, not that the paper is sparse.
 
-- not_found means the DOI is absent from the KG; not_matched means the DOI exists but has no discusses edge (1 such publication exists — the `no_discusses` bucket of list_publications). Both buckets are flat lists of DOIs — see docs://guide/conventions for the not_found / not_matched semantics. DOI matching is case-insensitive.
+- not_found means the DOI is absent from the KG; not_matched means the DOI exists but no discusses edge survives your entity_kind / prominence filters (unfiltered, there is 1 such publication — list_publications' `no_discusses` bucket). Both buckets are flat lists of DOIs — see docs://guide/conventions for the not_found / not_matched semantics. DOI matching is case-insensitive.
 
 ```mistake
 discussed_by_publication(publication_dois=['10.1038/ismej.2016.70'])  # to get DE results for the paper

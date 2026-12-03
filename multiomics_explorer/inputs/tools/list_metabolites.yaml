@@ -599,7 +599,7 @@ examples:
       Step 2: genes_by_metabolite(metabolite_ids=[chosen_ids], organism="Prochlorococcus MED4")
               → catalysing genes per metabolite
 
-  - title: Currency-cofactor strip — exclude ATP/ADP/NADH/NADPH/H2O when top_metabolites is dominated by them
+  - title: Currency-cofactor strip — exclude ATP/ADP/NADH/NADPH/H2O when a roster is dominated by them
     call: |
       list_metabolites(
         organism_names=["Prochlorococcus MED4"],
@@ -689,7 +689,7 @@ mistakes:
   - wrong: "list_metabolites(organism_names=['MED4'])  # short name doesn't match"
     right: "list_metabolites(organism_names=['Prochlorococcus MED4'])  # full preferred_name"
   - wrong: "list_metabolites(metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'"
-    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning (roles go to `genes_by_metabolite`). The xref filters normalise the same way but add nothing to `resolved_aliases`. See docs://analysis/metabolites, 'Metabolite ID forms'."
+    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning (roles go to `genes_by_metabolite`). The xref filters normalise the same way but add nothing to `resolved_aliases`. See docs://analysis/metabolite_ids."
   - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://analysis/transport` for reading the transport routes; `docs://guide/concepts` has the chemistry layer overview."
   - >-
     `evidence_sources=['go_transport']` alone is a metabolite-level filter (a GO

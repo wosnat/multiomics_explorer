@@ -23,7 +23,8 @@ raise for this ontology.
 ## Identifier form
 
 `psortb_Cytoplasmic` — the `psortb_` prefix plus the PSORTb compartment
-name (CamelCase, no separators); node `psortb_id` holds the same string.
+name (CamelCase, no separators); node `psortb_id` holds the bare
+compartment name (`CytoplasmicMembrane`).
 
 ## Hierarchy
 
@@ -93,14 +94,14 @@ question to the envelope compartments.
 ## Typical questions
 
 - Which MED4 genes are predicted outer-membrane or extracellular? — `genes_by_ontology(ontology='subcellular_localization', organism='MED4', term_ids=['psortb_OuterMembrane','psortb_Extracellular'])`, then intersect with `differential_expression_by_gene`
-- How many predicted periplasmic proteins does each organism carry?
-- Is this gene's PSORTb call consistent with its SignalP signal peptide and its GO cellular-component annotation?
+- How many predicted periplasmic proteins does each organism carry? — `genes_by_ontology(ontology='subcellular_localization', organism=None, term_ids=['psortb_Periplasmic'], summary=True)` and read `by_organism`
+- Is this gene's PSORTb call consistent with its SignalP signal peptide and its GO cellular-component annotation? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['subcellular_localization','signal_peptide_type','go_cc'])`
 
 ## Tools
 
-- `search_ontology(ontology=['subcellular_localization'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['subcellular_localization'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='subcellular_localization', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['subcellular_localization'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='subcellular_localization', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['subcellular_localization'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['subcellular_localization'])` then `pathway_enrichment` / `cluster_enrichment(ontology='subcellular_localization', level=N)` — ORA.
 
 ## See also

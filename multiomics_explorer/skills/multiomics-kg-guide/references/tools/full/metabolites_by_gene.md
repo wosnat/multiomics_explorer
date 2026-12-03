@@ -13,15 +13,15 @@ docs://tools/metabolites_by_gene; summary=True for 50+ genes.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| locus_tags | list[string] | — | Gene locus tags to drill into (case-sensitive). E.g. ['PMM0963', 'PMM0964', 'PMM0965'] for urease α/β/γ subunits. `not_found.locus_tags` lists tags that don't resolve to any Gene (every tag when `organism` matches nothing); `not_matched` lists tags that DO resolve but have no chemistry path (no reaction, TCDB or GO transport row). |
+| locus_tags | list[string] | — | Gene locus tags (case-sensitive), e.g. ['PMM0963', 'PMM0964', 'PMM0965'] (urease). Unknown tags: not_found.locus_tags; tags with no reaction, TCDB or GO transport row: not_matched. |
 | organism | string \| None | None | Organism, optional: inferred from locus_tags, which must share one organism (a mixed batch raises). When given it must resolve to ONE organism ('MED4'); a tag from another organism raises. |
-| metabolite_elements | list[string] \| None | None | Keep rows whose metabolite contains ALL these element symbols (presence, e.g. ['N'], ['N', 'P']); formula-less metabolites never match (see no_formula_excluded). Applies to all three arms. `not_found.metabolite_elements` lists symbols that don't exist on any KG metabolite. |
+| metabolite_elements | list[string] \| None | None | Keep rows whose metabolite contains ALL these element symbols (e.g. ['N', 'P']); all arms. Formula-less metabolites never match (no_formula_excluded); unknown symbols: not_found.metabolite_elements. |
 | metabolite_ids | list[string] \| None | None | Metabolite IDs in any form (KEGG, ChEBI, MNX, HMDB, InChIKey; bare or prefixed). Retired ids resolve (see resolved_aliases); removed compounds warn. `chebi.role:` ids reach TCDB / GO role edges. docs://analysis/transport. |
 | exclude_metabolite_ids | list[string] \| None | None | Drop these metabolites; any id form, bare or prefixed, retired ids resolve (see resolved_aliases); exclude wins on overlap. |
-| ec_numbers | list[string] \| None | None | Narrow metabolism rows to those whose Reaction carries any of these EC numbers. **Metabolism arm only — does not affect TCDB or GO transport rows**, which are returned unchanged. To restrict to metabolism rows alone, combine with `evidence_sources=['metabolism']`. E.g. ['3.5.1.5'] for urease. |
-| metabolite_pathway_ids | list[string] \| None | None | Filter to rows where the **metabolite** is in any of these KEGG pathways (`KeggTerm.id`, e.g. ['kegg.pathway:ko00910'] for nitrogen metabolism). Anchored on `Metabolite.pathway_ids` (transport-extended), so applies uniformly to all three arms. **Not gene-anchored** — for filtering by genes' KEGG-pathway annotations, route through `genes_by_ontology(ontology="kegg", term_ids=[pathway_id], organism=...)` first to obtain locus_tags. `not_found.metabolite_pathway_ids` lists IDs that don't exist as a KeggTerm. |
+| ec_numbers | list[string] \| None | None | Narrow metabolism rows to reactions with any of these EC numbers; TCDB / GO transport rows pass unchanged (add evidence_sources=['metabolism'] to drop them). E.g. ['3.5.1.5']. |
+| metabolite_pathway_ids | list[string] \| None | None | Keep rows whose **metabolite** is in any of these KEGG pathways (e.g. ['kegg.pathway:ko00910']); all arms. Not gene-anchored — for genes' KO pathways use genes_by_ontology(ontology='kegg'). Unknown IDs: not_found. |
 | mass_balance | string ('balanced', 'unbalanced') \| None | None | Narrow metabolism rows to those whose Reaction has this mass balance status. **Metabolism arm only — does not affect TCDB or GO transport rows**. Combine with `evidence_sources=['metabolism']` to restrict to metabolism rows alone. |
-| gene_categories | list[string] \| None | None | Filter on `Gene.gene_category` (exact match, applies to all three arms uniformly). Use `list_filter_values(filter_type="gene_category")` for valid values. Note: somewhat redundant with `locus_tags` input; useful when locus_tags is a broad batch and you want chemistry from specific functional categories only. |
+| gene_categories | list[string] \| None | None | Filter on gene_category (exact match, all arms) — useful to narrow a broad locus_tags batch. Values: list_filter_values(filter_type="gene_category"). |
 | evidence_sources | list[string ('metabolism', 'transport', 'go_transport')] \| None | None | Path selector — restricts which arms execute (metabolism, transport, go_transport). Default fires all three. `['metabolism']` skips transport rollup noise. 'metabolomics' is NOT valid here (no gene anchor); see `list_metabolites`. |
 | include_tcdb_family_substrates | bool | False | TCDB arm: also walk from the gene's family / subfamily calls down to their systems' substrates (tcdb_route='family'; a recall fallback for genes with no system). Adds rows only; ignored without the transport arm. |
 | go_include_ancestors | bool | False | GO route only: also return inherited rows, where a gene's GO term reaches the target through is_a ancestors (go_term_depth > 0). Default False = directly annotated terms. |
@@ -58,13 +58,13 @@ total_matching, returned, offset, truncated, warnings, stereo_relatives, resolve
 - **tcdb_family_substrates_not_shown** (TcdbFamilySubstratesNotShown | None): Walk off: what include_tcdb_family_substrates=True would add ({genes, metabolites, rows}; zeros = nothing). Null when the walk is on (those rows are in results). Read it before concluding 'no transporter'.
 - **tcdb_family_substrates_skipped** (list[TcdbFamilySubstrateSkipped]): Genes whose family-walk start was removed by the 200-substrate breadth cap (superfamily call, substrate unknown), e.g. ABC 3.A.1. Always computed. With a metabolite filter, only starts whose systems carry a matching metabolite.
 - **rows_by_go_term_depth** (list[RowsByGoTermDepth] | None): GO route rows per `go_term_depth`, sorted by depth asc. Null unless the go_transport arm is active; depth > 0 rows need go_include_ancestors=True.
-- **by_element** (list[MbgByElement]): Element-presence rollup across the metabolites the gene set touches. Singleton elements (metabolite_count < 2) are dropped, then capped to the top 10 by metabolite_count desc on detail calls; summary=True returns the full rollup. Presence-only — count of distinct compounds containing each element at all. NOT stoichiometric (no atom counts per compound; stoichiometry lives in `metabolite.formula`). NOT mass-balanced (KG carries no substrate-vs-product role on `Reaction_has_metabolite`).
+- **by_element** (list[MbgByElement]): Element-presence rollup: distinct metabolites the gene set touches that contain each element (presence only, not stoichiometric). Singletons dropped; top 10 on detail calls, summary=True returns all.
 - **by_element_truncated** (bool | None): True when the list was capped at 10 — `summary=True` returns the full list.
 - **top_metabolites** (list[MbgTopMetabolite]): Top 10 metabolites by gene reach in the filtered slice. The headline answer to 'what metabolites do my gene set hit most.' Drill into any entry via `list_metabolites(metabolite_ids=[id])`.
 - **top_reactions** (list[MbgTopReaction]): Top 10 reactions by gene_count in the metabolism arm. Drill into any entry via `genes_by_ontology(ontology="ec", term_ids=[ec], organism=...)`.
 - **top_tcdb_families** (list[MbgTopTcdbFamily]): Top 10 TCDB families by gene_count in the transport arm. Drill into any entry via `genes_by_ontology(ontology="tcdb", term_ids=[id], organism=...)`.
 - **top_gene_categories** (list[MbgTopGeneCategory]): Top 10 gene categories by gene_count across all arms.
-- **top_metabolite_pathways** (list[MbgTopPathway]): NEW (vs GBM): top 10 KEGG pathways the gene set's chemistry reaches, sorted by gene_count desc then pathway_metabolite_count asc. Metabolite-pathway rollup (distinct from KO-pathway annotations on `genes_by_ontology(ontology="kegg")`) — see model docstring for naming disambiguation. Drill into any entry via `list_metabolites(pathway_ids=[id])`. summary=True returns the full ranked list.
+- **top_metabolite_pathways** (list[MbgTopPathway]): Top 10 KEGG pathways containing the metabolites these genes reach (metabolite-side, not the genes' KO pathways — those are genes_by_ontology(ontology='kegg')). Drill via list_metabolites(pathway_ids=[id]); summary=True returns all.
 - **top_metabolite_pathways_truncated** (bool | None): True when the list was capped at 10 — `summary=True` returns the full list.
 - **no_formula_excluded** (int | None): Rows passing every other filter but dropped by `metabolite_elements` because the metabolite has no formula (generic classes like 'amino acid' never match). Null when no element filter.
 - **no_formula_excluded_metabolites** (int | None): Distinct metabolites behind `no_formula_excluded` (no formula, so never match `metabolite_elements`). Null when no element filter.
@@ -455,7 +455,7 @@ metabolites_by_gene(locus_tags=["PMM0970"], organism="Prochlorococcus MED4")
 metabolites_by_gene(locus_tags=["PMM0261"], organism="Prochlorococcus MED4", go_include_ancestors=True)
 ```
 
-*Without the flag this gene has no GO rows (only TCDB). With it, the GO row names Lipid at `go_term_depth=1`: the gene's own term is lipid translocation, the ancestor that names the target is lipid transport (`go_axiom_term_id` / `go_axiom_term_name`). Inherited rows come after every direct row for the same gene set and widen toward broader targets, so treat them as recall.*
+*Without the flag this gene has no rows (its TCDB call is family-level; see the warning). With it, the GO row names Lipid at `go_term_depth=1`: the gene's own term is lipid translocation, the ancestor that names the target is lipid transport (`go_axiom_term_id` / `go_axiom_term_name`). Inherited rows come after every direct row for the same gene set and widen toward broader targets, so treat them as recall.*
 
 ### Example 13: Route agreement per gene — urtA, urtB, urtE in MED4
 
@@ -517,15 +517,15 @@ metabolites_by_gene → go_transport rows with target_kind='chemical_role' → g
 
 - `top_metabolite_pathways` here means *KEGG pathways the gene set's chemistry reaches* (via `Reaction_in_kegg_pathway` + `Metabolite_in_pathway`). These are NOT the same as gene-KO-mediated pathway annotations (where pathway membership is asserted by the gene's KO assignment) — those live in `genes_by_ontology(ontology='kegg', term_ids=[...], organism=...)`. For metabolic pathway analysis with a hypothesis test, use `pathway_enrichment` instead.
 
-- `not_found.locus_tags` vs `not_matched`. `not_found.locus_tags` = locus_tags that don't resolve to any Gene (typo, gene removed in KG rebuild); a tag from another organism raises instead. `not_matched` = tags that resolve to a Gene but return no row under the active filters: no reaction, no direct TCDB system (family-only and superfamily-only genes land here; see the warning), and no GO transport term. Many housekeeping genes fall here. Pivot via `gene_overview(locus_tags=not_matched)`.
+- `not_found.locus_tags` vs `not_matched`. `not_found.locus_tags` = locus_tags that don't resolve to any Gene (typo or retired locus tag); a tag from another organism raises instead. `not_matched` = tags that resolve to a Gene but return no row under the active filters: no reaction, no direct TCDB system (family-only and superfamily-only genes land here; see the warning), and no GO transport term. Many housekeeping genes fall here. Pivot via `gene_overview(locus_tags=not_matched)`.
 
 - A multi-source pair is corroborated, not proven. `by_evidence_source_combination`, `by_gene[].multi_source_metabolite_count` and `top_metabolites[].multi_source_gene_count` count the (gene, metabolite) pairs that two or more routes name, but the routes share homology (InterPro2GO and eggNOG vs the TCDB calls), so agreement raises confidence without being independent confirmation. A single-source pair is not wrong.
 
-- An empty GO answer for H+, Na+ or an upper-level class is curation, not biology (`Schema_info.go_transport_excluded_targets`, surfaced by `kg_release_info`).
+- An empty GO answer for H+, Na+ or an upper-level class is curation, not biology (kg_release_info `go_transport_excluded_targets` / `tcdb_substrate_excluded_targets`).
 
 - When `top_metabolites` is dominated by ATP / ADP / NADH / NADPH / H2O, pass `exclude_metabolite_ids=[<kegg.compound:Cxxxxx>]` to strip the currency-cofactor noise. Exclude wins on overlap with `metabolite_ids` (silent) and applies to all three arms.
 
-- `gene_categories` filter is partially redundant with `locus_tags` input (since the input already constrains the gene set). It's useful only as further narrowing within a broad batch — e.g. `locus_tags=DE_genes, gene_categories=['Transport and binding']` to slice DE chemistry to transport-classified genes only. Don't use it as the primary anchor.
+- `gene_categories` filter is partially redundant with `locus_tags` input (since the input already constrains the gene set). It's useful only as further narrowing within a broad batch — e.g. `locus_tags=DE_genes, gene_categories=['Transport']` to slice DE chemistry to transport-classified genes only. Don't use it as the primary anchor.
 
 - Gene-anchored (locus_tags → metabolites). The metabolite-anchored mirror is `genes_by_metabolite` (metabolite → genes); both share the same row class, discriminators and per-arm filter scope.
 
@@ -550,7 +550,7 @@ metabolites_by_gene(..., metabolite_ids=['C00064'])  # then treating `C00064` in
 ```
 
 ```correction
-IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. `chebi.role:<n>` ids, and the `chebi:` id of a role, resolve to the role and return role rows. Removed compounds warn. See docs://analysis/metabolites, 'Metabolite ID forms'.
+IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. `chebi.role:<n>` ids, and the `chebi:` id of a role, resolve to the role and return role rows. Removed compounds warn. See docs://analysis/metabolite_ids.
 ```
 
 - See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://analysis/transport` for reading the transport routes; `docs://guide/concepts` has the chemistry layer overview.

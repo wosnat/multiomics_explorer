@@ -10095,7 +10095,7 @@ def pathway_enrichment(
       ``all_detected_genes``) tests against the genes it lists at that time
       point; a table that lists only rule-selected genes
       (``significant_only``, ``significant_any_timepoint``,
-      ``filtered_subset``) tests against the organism's genes, because its
+      ``filtered_subset``, ``top_n``) tests against the organism's genes, because its
       own rows are only up + down genes. A missing or unknown
       ``table_scope`` falls back to the organism's genes and warns.
     - ``'table_scope'``: the genes each table lists, for every table.
@@ -10637,7 +10637,7 @@ def cluster_enrichment(
 
     inputs = cluster_enrichment_inputs(
         analysis_id=analysis_id,
-        organism=organism,
+        organism=organism_name,
         min_cluster_size=min_cluster_size,
         max_cluster_size=max_cluster_size,
         conn=conn,

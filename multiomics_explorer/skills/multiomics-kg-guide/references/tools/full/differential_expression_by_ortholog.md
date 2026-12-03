@@ -2,10 +2,10 @@
 
 ## What it does
 
-DE framed by ortholog group across organisms — one row per group × experiment × timepoint, values are member gene counts per status.
+DE framed by ortholog group across organisms — one row per group × experiment × time point, values are member gene counts per status.
 
 Use to compare a group's response across strains; per-gene detail is `differential_expression_by_gene`, membership `genes_by_homolog_group`.
-Filters: group_ids, organisms, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors.
+Filters: group_ids, organisms, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors, exclude_low_signal.
 Returns: by_organism, rows_by_status, by_table_scope, top_groups, a not_found / not_matched pair per input.
 docs://tools/differential_expression_by_ortholog; summary=True first.
 
@@ -16,9 +16,9 @@ docs://tools/differential_expression_by_ortholog; summary=True first.
 | group_ids | list[string] | — | Ortholog group IDs (from search_homolog_groups or gene_homologs). E.g. ['cyanorak:CK_00000570']. Bare ids are accepted (e.g. 'CK_00000570', 'COG0592@2') and coerced to canonical (see `resolved_aliases`). |
 | organisms | list[string] \| None | None | Organisms, each entry matched by name (exact first, then whole words, then partial); a genus word matches every strain. Omit for all. |
 | experiment_ids | list[string] \| None | None | Filter to these experiments. Get IDs from list_experiments. |
-| direction | string ('up', 'down', 'both') \| None | None | Filter by expression direction. `'up'` / `'down'` restrict to one arm. `'both'` is the union of significant up + significant down — functionally identical to `direction=None, significant_only=True`; pick whichever spelling is clearer at the call site. Default `None` = all statuses. |
+| direction | string ('up', 'down', 'both') \| None | None | 'up' / 'down' keep one significant arm; 'both' = significant up + down (same as direction=None, significant_only=True). None = all statuses. |
 | significant_only | bool | False | If true, return only statistically significant rows. |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | exclude_low_signal | bool | False | If true, drop rows the KG flags low signal (row low_signal_reason set). Absent flag = passed or not assessed; check the experiment's low_signal_basis (list_experiments verbose). |
@@ -37,7 +37,7 @@ docs://tools/differential_expression_by_ortholog; summary=True first.
 total_matching, matching_genes, matching_groups, experiment_count, median_abs_log2fc, max_abs_log2fc, returned, offset, truncated, by_organism, rows_by_status, rows_by_treatment_type, rows_by_background_factors, rows_by_growth_phase, by_table_scope, top_groups, top_experiments, not_found_groups, not_matched_groups, not_found_organisms, not_matched_organisms, not_found_experiments, not_matched_experiments, resolved_aliases, low_signal_row_count, low_signal_excluded_count, warnings, results
 ```
 
-- **total_matching** (int): Gene x experiment x timepoint rows matching all filters
+- **total_matching** (int): Result rows (group × experiment × time point) matching all filters
 - **matching_genes** (int): Distinct genes with expression
 - **matching_groups** (int): Distinct groups with >=1 gene having expression
 - **experiment_count** (int): Distinct experiments in results
@@ -45,13 +45,13 @@ total_matching, matching_genes, matching_groups, experiment_count, median_abs_lo
 - **max_abs_log2fc** (float | None): Max |log2FC| for significant rows. Null if none.
 - **returned** (int): Rows in results
 - **offset** (int): Offset into full result set (e.g. 0)
-- **truncated** (bool): True if more results exist than returned
+- **truncated** (bool): True if total_matching > offset + returned (more group rows to page through)
 - **by_organism** (list[DEByOrthologOrganismBreakdown]): Rows per organism, sorted by count desc
 - **rows_by_status** (object): {significant_up, significant_down, not_significant}
 - **rows_by_treatment_type** (object): Row counts by treatment type
 - **rows_by_background_factors** (object): Row counts by background factor
-- **rows_by_growth_phase** (object): Row counts by growth phase. Growth phase is a timepoint-level condition, not gene-specific.
-- **by_table_scope** (object): Row counts by experiment table_scope. `all_detected_genes` keeps tested-absent (`not_significant`) rows; any other scope (`significant_only`, `significant_any_timepoint`, `filtered_subset`, `top_n`) collapses tested-absent with not-detected. See `docs://guide/conventions`.
+- **rows_by_growth_phase** (object): Row counts by growth phase. Growth phase is a time-point-level condition, not gene-specific.
+- **by_table_scope** (object): Row counts by experiment table_scope. Only all_detected_genes lists every measured gene; in other scopes a missing gene may be unchanged or undetected. See docs://guide/conventions.
 - **top_groups** (list[DifferentialExpressionByOrthologTopGroup]): Top 5 groups by significant gene count
 - **top_experiments** (list[DifferentialExpressionByOrthologTopExperiment]): Top 5 experiments by significant gene count
 - **not_found_groups** (list[string]): Input group_ids not found in KG
@@ -77,16 +77,16 @@ total_matching, matching_genes, matching_groups, experiment_count, median_abs_lo
 | background_factors | list[string] (optional) | Background experimental factors |
 | organism_name | string | Organism (e.g. 'Prochlorococcus MED4') |
 | coculture_partner | list[string] (optional) | Organisms sharing the culture (treatment and background partners, phage); [] when axenic |
-| timepoint | string \| None | Timepoint label (e.g. '24h'). Null when edge has no label. |
+| timepoint | string \| None | Time point label (e.g. '24h'). Null when edge has no label. |
 | timepoint_hours | float \| None | Numeric hours (e.g. 24.0). Null for non-numeric labels. |
 | timepoint_order | int | Sort key for time course order (e.g. 3) |
-| control_timing | string \| None (optional) | Experiment's control-arm timing: 'matched' (same time or growth state), 'baseline' (control sampled at another time) or 'mixed'. timepoint / growth_phase are the treatment arm's; read design_notes via list_experiments(experiment_ids=...). |
-| genes_with_expression | int | Group members with expression at this timepoint |
+| control_timing | string \| None (optional) | Experiment's control-arm timing: 'matched' (same time or growth state), 'baseline' (control sampled at another time) or 'mixed'. `timepoint` / growth_phase are the treatment arm's; read design_notes via list_experiments(experiment_ids=...). |
+| genes_with_expression | int | Group members with expression at this time point |
 | total_genes | int | Total group members in this organism (computed) |
 | significant_up | int | Genes significantly upregulated |
 | significant_down | int | Genes significantly downregulated |
 | not_significant | int | Genes not meeting significance threshold |
-| growth_phase | string \| None (optional) | Physiological state of the culture at this timepoint (e.g. 'exponential', 'nutrient_limited'). Timepoint-level condition — not gene-specific. |
+| growth_phase | string \| None (optional) | Physiological state of the culture at this time point (e.g. 'exponential', 'nutrient_limited'). Time-point-level condition — not gene-specific. |
 
 **Verbose-only fields** (included when `verbose=True`):
 
@@ -142,7 +142,7 @@ differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) 
 
 ## Common mistakes
 
-- A DE timepoint label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check the row's `control_timing`, and `design_notes` via list_experiments(experiment_ids=[...]), before reading it as both arms' state. See docs://guide/conventions.
+- A DE time point label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check the row's `control_timing`, and `design_notes` via list_experiments(experiment_ids=[...]), before reading it as both arms' state. See docs://guide/conventions.
 
 - Bare group ids ('CK_00000570', 'COG0592@2') are accepted and coerced to canonical — check `resolved_aliases` for the mapping; prefer the prefixed form ('cyanorak:CK_00000570') to skip coercion.
 
@@ -150,17 +150,17 @@ differential_expression_by_ortholog → genes_by_homolog_group(organisms=[...]) 
 
 - This tool does NOT enforce single organism — that is the point
 
-- A `warnings` entry naming experiments with data caveats means some group × experiment rows come from tables with a known problem; `top_experiments[].data_caveats` / `fold_change_provenance` carry the curation per experiment (meanings: list_filter_values(filter_type='data_caveats')). A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — significant counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
+- `warnings` names experiments with data caveats or KG-changed values (`fold_change_provenance`); `top_experiments[].data_caveats` / `fold_change_provenance` carry them per experiment. Meanings: de_table_qc `caveat_descriptions` / `provenance_descriptions`, docs://analysis/expression ('Caveats vs provenance').
 
 - `exclude_low_signal=True` drops edges carrying `low_signal_reason` before the per-status gene counts are made (`low_signal_excluded_count` says how many). An unflagged edge passed the check or sits in an experiment with no `low_signal_basis` (never assessed); `low_signal_row_count` counts flagged edges in scope.
 
-- Results are group × experiment × timepoint (gene counts), not individual genes. For per-gene detail take the group's members from genes_by_homolog_group and call differential_expression_by_gene once per organism (docs://guide/python_api shows the loop).
+- Results are group × experiment × time point (gene counts), not individual genes. For per-gene detail take the group's members from genes_by_homolog_group and call differential_expression_by_gene once per organism (docs://guide/python_api shows the loop).
 
 - Diagnostics are suffixed flat lists: `not_found_groups` / `not_matched_groups`, `not_found_organisms` / `not_matched_organisms`, `not_found_experiments` / `not_matched_experiments`. See docs://guide/conventions for the shared not_found / not_matched semantics.
 
 - Unknown `treatment_type` / `background_factors` / `growth_phases` values return 0 rows and land in `warnings`; live value sets via list_filter_values, semantics in docs://guide/conventions.
 
-- growth_phase is a timepoint-level condition describing the culture's physiological state at sampling — NOT a gene-specific property
+- growth_phase is a time-point-level condition describing the culture's physiological state at sampling — NOT a gene-specific property
 
 - For cross-experiment summarization patterns see `docs://analysis/expression` — covers `response_matrix` for gene × treatment-group pivots and `gene_set_compare` for two-set comparisons.
 

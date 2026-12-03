@@ -13,7 +13,7 @@ docs://tools/metabolites_by_quantifies_assay; summary=True first.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| assay_ids | list[string] | — | MetaboliteAssay IDs to drill into (full prefixed). Discover via `list_metabolite_assays(value_kind='numeric')`. E.g. ['metabolite_assay:pnas.2213271120:metabolites_intracellular_mit9313:cellular_concentration']. `not_found.assay_ids` lists IDs absent from the KG. |
+| assay_ids | list[string] | — | MetaboliteAssay IDs to drill into (full prefixed). Discover via `list_metabolite_assays(value_kind='numeric')`. E.g. ['metabolite_assay:pnas.2213271120:metabolites_intracellular_mit9313:cellular_concentration']. Unknown IDs: `not_found.assay_ids`. |
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) ('MED4'); a genus word matches every strain. See list_organisms. |
 | metabolite_ids | list[string] \| None | None | Metabolite IDs in any form (KEGG, ChEBI, MNX, HMDB, InChIKey; bare or prefixed). Retired ids resolve (see resolved_aliases); removed compounds and chemical roles warn. docs://analysis/metabolite_ids. |
 | exclude_metabolite_ids | list[string] \| None | None | Drop these metabolites; any id form, bare or prefixed, retired ids resolve (see resolved_aliases); exclude wins on overlap. |
@@ -22,12 +22,12 @@ docs://tools/metabolites_by_quantifies_assay; summary=True first.
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | min_value | float \| None | None | Lower bound on `value` (raw concentration / intensity). **Caution**: `value > 0` strips tested-absent rows (`value=0` / `detection_status='not_detected'`) — use deliberately, never as default. See `docs://guide/conventions`. |
 | max_value | float \| None | None | Upper bound on `value`. Always applicable. |
 | detection_status | list[string] \| None | None | Detection-status filter — primary qualitative headline. Values: 'detected', 'sporadic', 'not_detected'. Excluding 'not_detected' strips tested-absent rows; surface as caller choice, never default. See `docs://guide/conventions`. |
-| timepoint | list[string] \| None | None | Timepoint label(s) — exact match. E.g. ['4 days'], ['6 days']. Non-temporal experiments expose no timepoint here (rows surface with `timepoint=null`). |
-| metric_bucket | list[string] \| None | None | Bucket label(s) — subset of {'top_decile','top_quartile','mid','low'}. **Rankable-gated** — raises if every selected assay has `rankable=false`. Soft-excludes non-rankable assays from mixed input (surfaced in envelope `excluded_assays`). Tested-absent rows (`detection_status='not_detected'`) never match — their `metric_bucket` is nulled for display regardless of the stored value. |
+| timepoint | list[string] \| None | None | Time point label(s) — exact match. E.g. ['4 days'], ['6 days']. Non-temporal experiments expose no time point here (rows surface with `timepoint=null`). |
+| metric_bucket | list[string] \| None | None | Bucket label(s): 'top_decile', 'top_quartile', 'mid', 'low'. **Rankable-gated** — raises if no selected assay is rankable; mixed input soft-excludes into excluded_assays. not_detected rows never match. |
 | min_percentile | float \| None | None | Lower bound on `metric_percentile` (0-100). **Rankable-gated.** Tested-absent rows (`detection_status='not_detected'`) never match — their `metric_percentile` is nulled for display. |
 | max_percentile | float \| None | None | Upper bound on `metric_percentile`. **Rankable-gated.** Tested-absent rows (`detection_status='not_detected'`) never match — their `metric_percentile` is nulled for display. |
 | max_rank | int \| None | None | Cap on `rank_by_metric` (1 = highest). Top-N drill-down. **Rankable-gated.** Tested-absent rows (`detection_status='not_detected'`) never match — their `rank_by_metric` is nulled for display. |
@@ -48,15 +48,15 @@ total_matching, by_detection_status, by_stereo_assignment, by_metric_bucket, by_
 ```
 
 - **total_matching** (int): Row count in the filtered slice.
-- **by_detection_status** (list[MqaByDetectionStatus]): Counts per detection_status — primary qualitative headline. 'not_detected' rows are tested-absent (real biology, kept by default — about 64% of numeric edges).
+- **by_detection_status** (list[MqaByDetectionStatus]): Counts per detection_status — primary qualitative headline. 'not_detected' rows are tested-absent (real biology, kept by default — most numeric edges).
 - **by_stereo_assignment** (list[MqaByStereoAssignment]): Rows per stereo_assignment over the matched set. 'dominant_form_assumed' rows had no form named by the paper; filter stereo_assignment=['as_reported'] to drop them.
 - **by_metric_bucket** (list[MqaByMetricBucket]): Counts per rank-bucket on rankable rows.
-- **by_assay** (list[MqaByAssay]): Counts per assay_id. Pass these `assay_id`s to `metabolites_by_flags_assay(assay_ids=[...])` for the boolean complement.
+- **by_assay** (list[MqaByAssay]): Counts per assay_id. For boolean evidence on the same metabolites use assays_by_metabolite(metabolite_ids=[...]).
 - **by_compartment** (list[MqaByCompartment]): Counts per compartment.
 - **by_organism** (list[MqaByOrganism]): Counts per organism (cross-organism by default).
-- **by_metric** (list[MqaByMetric]): Per-assay precomputed-vs-filtered: pairs the filtered slice min/max with the full-assay precomputed range so the LLM can read 'top-decile slice 0.012-0.16 out of full range 0-0.16' inline.
+- **by_metric** (list[MqaByMetric]): Per-assay filtered-vs-full: pairs the filtered slice min/max with the full-assay range (e.g. 'top-decile slice 0.012–0.16 of full range 0–0.16').
 - **excluded_assays** (list[string]): `assay_ids` soft-excluded under rankable-gating (non-rankable assays dropped when a rankable filter is set).
-- **warnings** (list[string]): Human-readable rankable-gating diagnostics, metabolite-id notes (removed compound, chemical role), a count of dominant-form-assumed rows, and a sibling-tool notice when a requested assay_id exists as value_kind='boolean' (genuinely found, excluded from `not_found.assay_ids` — use `metabolites_by_flags_assay` instead).
+- **warnings** (list[string]): Rankable-gating diagnostics, metabolite-id notes (removed compound, chemical role), the count of dominant-form-assumed rows, and a notice when an assay_id is boolean (use metabolites_by_flags_assay).
 - **resolved_aliases** (object): Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.
 - **not_found** (MqaNotFound): Per-batch-input unknown IDs (4 buckets: assay_ids, metabolite_ids, experiment_ids, publication_dois).
 - **returned** (int): Length of `results`.
@@ -80,14 +80,14 @@ total_matching, by_detection_status, by_stereo_assignment, by_metric_bucket, by_
 | rank_by_metric | int \| None (optional) | Rank by value (1 = highest). Populated only on rankable assays; null on tested-absent rows (see `metric_bucket`). |
 | detection_status | string \| None (optional) | One of 'detected', 'sporadic', 'not_detected'. 'not_detected' = tested-absent (real biology, kept by default). Numeric edge only. |
 | stereo_assignment | string \| None (optional) | 'as_reported' (the paper named this stereo form) or 'dominant_form_assumed' (it named none; the KG placed the measurement on the dominant form, e.g. 'Alanine' on L-Alanine). |
-| timepoint | string \| None (optional) | Timepoint label ('4 days', '6 days'). Null on non-temporal experiments (sentinel timepoints stripped). |
-| timepoint_hours | float \| None (optional) | Timepoint in hours. Null on non-temporal experiments. |
-| timepoint_order | int \| None (optional) | Timepoint order index. Null on non-temporal experiments. |
-| growth_phase | string \| None (optional) | Growth phase. Currently unpopulated — KG-side backfill pending. |
-| condition_label | string \| None (optional) | Short condition descriptor (e.g. compartment + timepoint). |
+| timepoint | string \| None (optional) | Time point label ('4 days', '6 days'). Null on non-temporal experiments (sentinel time points stripped). |
+| timepoint_hours | float \| None (optional) | Time point in hours. Null on non-temporal experiments. |
+| timepoint_order | int \| None (optional) | Time point order index. Null on non-temporal experiments. |
+| growth_phase | string \| None (optional) | Growth phase. Not recorded for metabolomics experiments; always null. |
+| condition_label | string \| None (optional) | Short condition descriptor (e.g. compartment + time point). |
 | assay_id | string | Parent MetaboliteAssay id. |
 | organism_name | string | Source organism. |
-| compartment | string | 'whole_cell' or 'extracellular'. |
+| compartment | string | 'whole_cell', 'extracellular' or 'vesicle'. |
 
 **Verbose-only fields** (included when `verbose=True`):
 
@@ -379,7 +379,7 @@ Apply min_value=0.001 by default to 'clean' the data.
 
 ```correction
 `min_value > 0` strips tested-absent rows (`value=0` /
-`detection_status='not_detected'`). About 64% of numeric edges are
+`detection_status='not_detected'`). Most numeric edges are
 not_detected — min_value would discard the majority of measured
 biology. Surface as caller choice, never default-on. See
 `docs://guide/conventions`.
@@ -419,18 +419,18 @@ growth_phase populated on every row.
 ```
 
 ```correction
-growth_phase is null on every metabolomics row (not yet recorded in the KG); don't read null as 'no growth phase'.
+growth_phase is not recorded for metabolomics experiments, so it is null on every row; don't read null as 'no growth phase'.
 ```
 
 ```mistake
-metabolites_by_quantifies_assay(metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'
+metabolites_by_quantifies_assay(assay_ids=[...], metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'
 ```
 
 ```correction
-IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'.
+IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolite_ids.
 ```
 
-- See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (about 64% of numeric edges are not_detected, kept by default).
+- See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (most numeric edges are not_detected; kept by default).
 
 - `organism` resolves like the gene tools' (by name, exact first; a genus word pools its strains); cross-organism is the default.
 

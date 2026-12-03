@@ -25,7 +25,7 @@ raise for this ontology.
 ## Identifier form
 
 `signalp_SP` — the `signalp_` prefix plus the SignalP class name in upper
-case; node `signalp_id` holds the same string.
+case; node `signalp_id` holds the bare class name (`SP`).
 
 ## Hierarchy
 
@@ -91,14 +91,14 @@ and behaves as the catch-all in any enrichment.
 ## Typical questions
 
 - Which MIT1002 genes carry a Tat signal peptide? — `genes_by_ontology(ontology='signal_peptide_type', organism='MIT1002', term_ids=['signalp_TAT'])`, then intersect with `differential_expression_by_gene`
-- How many predicted lipoproteins does each organism have, and are they enriched in the vesicle proteome?
-- Which secreted-protein candidates (SP + PSORTb extracellular) respond to nitrogen limitation?
+- How many predicted lipoproteins does each organism have, and are they enriched in the vesicle proteome? — `genes_by_ontology(ontology='signal_peptide_type', organism=None, term_ids=['signalp_LIPO'], summary=True)` and read `by_organism`; then `pathway_enrichment(organism=..., experiment_ids=[...], ontology='signal_peptide_type', level=0, direction='up')`
+- Which secreted-protein candidates (SP + PSORTb extracellular) respond to nitrogen limitation? — take the responders from `differential_expression_by_gene`, then `gene_ontology_terms(locus_tags=[...], organism=..., ontology=['signal_peptide_type','subcellular_localization'])` and keep genes with both `signalp_SP` and `psortb_Extracellular`
 
 ## Tools
 
-- `search_ontology(ontology=['signal_peptide_type'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['signal_peptide_type'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='signal_peptide_type', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['signal_peptide_type'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='signal_peptide_type', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['signal_peptide_type'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['signal_peptide_type'])` then `pathway_enrichment` / `cluster_enrichment(ontology='signal_peptide_type', level=N)` — ORA.
 
 ## See also

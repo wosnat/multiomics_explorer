@@ -54,7 +54,7 @@ pitfalls: |
   - Un-faceted BRITE calls are dominated by the `enzymes` tree; `tree=` is
     a facet (it narrows only BRITE and raises if `brite` is not in the
     ontology list).
-  - Term IDs carry the tree code; a level-3 node in `transporters` and one
+  - Term IDs carry the tree code; a level-2 node in `transporters` and one
     in `enzymes` are unrelated even when their names look similar.
   - For substrate-level transporter questions use `genes_by_metabolite` /
     `metabolites_by_gene` (TCDB and GO transport routes,
@@ -64,11 +64,11 @@ pitfalls: |
     raises.
 
 typical_questions:
-  - "Which transporter families (BRITE `transporters` tree) are enriched among genes up under nitrogen limitation?"
-  - "How many two-component system genes does MIT1002 carry, by BRITE subclass?"
+  - "Which transporter families (BRITE `transporters` tree) are enriched among genes up under nitrogen limitation? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='brite', tree='transporters', level=1, direction='up')`"
+  - "How many two-component system genes does MIT1002 carry, by BRITE subclass? — `genes_by_ontology(ontology='brite', organism='MIT1002', tree='two_component', level=1, min_gene_set_size=1, max_gene_set_size=100000, summary=True)`"
   - "Which BRITE categories does `kegg.orthology:K02575` belong to? — `ontology_term_details(term_ids=['kegg.orthology:K02575'])` and read `links_out[]`"
-  - "Which two-component-system genes does MIT1002 carry? — `genes_by_ontology(ontology='brite', organism='MIT1002', tree='two_component', level=1)`"
-  - "What are the level-2 families under the `secretion` tree, with gene counts for MED4?"
+  - "Which two-component-system genes does MIT1002 carry? — `genes_by_ontology(ontology='brite', organism='MIT1002', tree='two_component', level=1, min_gene_set_size=1, max_gene_set_size=100000)`"
+  - "What are the level-1 subclasses under the `secretion` tree, with gene counts for MED4? — `search_ontology(ontology=['brite'], tree='secretion', level=1, organism='MED4')`"
 
 see_also:
   - docs://ontologies/kegg

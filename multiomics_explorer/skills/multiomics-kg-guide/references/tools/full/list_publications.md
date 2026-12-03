@@ -7,7 +7,7 @@ Publications with experiment, DM, metabolomics and literature-index rollups.
 Use as the study-level discovery entry point; for per-experiment detail use `list_experiments(publication_dois=[...])`, for the entities a paper names `discussed_by_publication`.
 Filters: organism, search_text, author, publication_dois, compartment, plus the condition filters.
 Returns: by_organism, by_treatment_type, by_omics_type, by_compartment, by_discusses_coverage, not_found; one row = one publication.
-docs://tools/list_publications; summary=True caps the same rollups (smaller than the default call).
+docs://tools/list_publications; summary=True: counts only; by_organism / by_metric_type cap at 10.
 
 ## Parameters
 
@@ -16,7 +16,7 @@ docs://tools/list_publications; summary=True caps the same rollups (smaller than
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. See list_organisms. |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | search_text | string \| None | None | Free-text search on title, abstract, and description (Lucene syntax). E.g. 'nitrogen', 'co-culture AND phage'. |
 | author | string \| None | None | Filter by author name (case-insensitive). E.g. 'Sher', 'Chisholm'. |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
@@ -48,12 +48,12 @@ total_entries, total_matching, by_organism, by_treatment_type, by_background_fac
 - **by_metric_type** (list[PubMetricTypeBreakdown]): DerivedMetric type frequency rollup across matched publications.
 - **by_metric_type_truncated** (bool | None): True when the list was capped at 10 (detail and summary calls alike).
 - **by_compartment** (list[PubCompartmentBreakdown]): Wet-lab compartment frequency rollup across matched publications.
-- **by_discusses_coverage** (PubDiscussesCoverageBreakdown): Binary split {has_discusses, no_discusses} of matched publications by whether they carry a narrative 'discusses' literature index (56 vs 4 in the current KG).
+- **by_discusses_coverage** (PubDiscussesCoverageBreakdown): Binary split {has_discusses, no_discusses} of matched publications by whether they carry a narrative 'discusses' literature index.
 - **returned** (int): Publications in this response (0 when summary=True).
 - **offset** (int): Offset into full result set.
 - **truncated** (bool): True if total_matching > returned.
 - **not_found** (list[string]): Input publication_dois that did not match any Publication node (empty unless publication_dois was provided).
-- **warnings** (list[string]): A closed-vocabulary filter value (treatment_type / background_factors / growth_phases / compartment) not found in the live vocabulary (see list_filter_values), or an organism that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.
+- **warnings** (list[string]): Advisory, never a row change: a treatment_type / background_factors / growth_phases / compartment value not in the live vocabulary (see list_filter_values), or an organism matching nothing. Empty when clean.
 
 ### Per-result fields
 
@@ -72,15 +72,15 @@ total_entries, total_matching, by_organism, by_treatment_type, by_background_fac
 | omics_types | list[string] (optional) | Omics data types (e.g. RNASEQ, PROTEOMICS). |
 | clustering_analysis_count | int (optional) | Number of clustering analyses from this publication. |
 | cluster_types | list[string] (optional) | Distinct cluster types (e.g. ['condition_comparison']). |
-| growth_phases | list[string] (optional) | Distinct growth phases across experiments. Timepoint-level condition, not gene-specific. |
+| growth_phases | list[string] (optional) | Distinct growth phases across experiments. Time-point-level condition, not gene-specific. |
 | derived_metric_count | int (optional) | Number of DerivedMetric nodes from this publication. |
 | derived_metric_value_kinds | list[string] (optional) | Value kinds of DerivedMetrics in this publication (subset of {numeric, boolean, categorical}). Use to route to genes_by_{kind}_metric. |
 | compartments | list[string] (optional) | Wet-lab compartments measured in this publication (e.g. ['whole_cell', 'vesicle']). |
-| metabolite_count | int (optional) | Distinct metabolites measured in this publication (precomputed Publication.metabolite_count). Non-zero on metabolomics-bearing papers. When > 0, drill via list_metabolite_assays(publication_dois=[...]) to inspect the paper's MetaboliteAssay nodes. |
-| metabolite_assay_count | int (optional) | Distinct MetaboliteAssay edges anchored to this publication (precomputed). Diverges from metabolite_count when the same metabolite is measured in multiple compartments per paper. |
+| metabolite_count | int (optional) | Distinct metabolites measured in this publication. Non-zero on metabolomics-bearing papers. When > 0, drill via list_metabolite_assays(publication_dois=[...]) to inspect the paper's MetaboliteAssay nodes. |
+| metabolite_assay_count | int (optional) | Distinct MetaboliteAssay edges anchored to this publication. Diverges from metabolite_count when the same metabolite is measured in multiple compartments per paper. |
 | metabolite_compartments | list[string] (optional) | Wet-lab compartments measured for metabolomics in this publication (e.g. ['whole_cell', 'extracellular']). Populated only when metabolite_assay_count > 0; [] otherwise. |
-| discussed_gene_count | int (optional) | Distinct genes this publication discusses in prose (precomputed Publication.discussed_gene_count). Recall-biased narrative index, NOT DE-table expression. When > 0, drill via discussed_by_publication(publication_dois=[doi]). |
-| discussed_pathway_count | int (optional) | Distinct KEGG pathways this publication discusses in prose (precomputed Publication.discussed_pathway_count). When > 0, drill via discussed_by_publication(publication_dois=[doi], entity_kind='kegg_pathway'). |
+| discussed_gene_count | int (optional) | Distinct genes this publication discusses in prose. Recall-biased narrative index, NOT DE-table expression. When > 0, drill via discussed_by_publication(publication_dois=[doi]). |
+| discussed_pathway_count | int (optional) | Distinct KEGG pathways this publication discusses in prose. When > 0, drill via discussed_by_publication(publication_dois=[doi], entity_kind='kegg_pathway'). |
 | score | float \| None (optional) | Lucene relevance score (only with search_text). |
 
 **Verbose-only fields** (included when `verbose=True`):
@@ -666,7 +666,7 @@ list_publications → list_derived_metrics(publication_dois=[doi]) for the paper
 
 ## Common mistakes
 
-- organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them.
+- organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — gene tools reject them (warnings: 'matched no organism').
 
 - Phages are named per paper (Prochlorococcus phage P-SSP7 / P-HM2 / P-SSM2, Synechococcus phage S-RSM4 / S-SBP1 / syn9); there is no generic 'Phage' organism. organism='phage' pools every phage paper (6 publications) and organism='Prochlorococcus phage' pools the three Prochlorococcus phages; name one (organism='P-SSP7') for a single phage. A phage is either the treatment (treatment_type 'viral', partner role 'treatment') or the culture context of another treatment (background_factors 'viral', role 'background': Lin 2015, Thompson 2016).
 

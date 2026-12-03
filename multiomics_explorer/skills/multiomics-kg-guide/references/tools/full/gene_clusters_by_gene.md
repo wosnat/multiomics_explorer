@@ -15,7 +15,7 @@ docs://tools/gene_clusters_by_gene; summary=True first.
 |---|---|---|---|
 | locus_tags | list[string] | — | Gene locus tags (e.g. ['PMM0370', 'PMM0920']). |
 | organism | string \| None | None | Organism, optional: omit to take tags from any organisms (batches may mix). When given it must resolve to ONE organism ('MED4') and every tag must belong to it; a tag from another organism raises. |
-| cluster_type | string \| None | None | Filter by cluster type. Live vocabulary: list_filter_values(filter_type='cluster_type'). Offline examples: 'condition_comparison', 'decay_pattern', 'diel', 'expression_bin', 'genomic_island', 'time_course'. |
+| cluster_type | string \| None | None | Filter by cluster type. Live vocabulary: list_filter_values(filter_type='cluster_type'). Examples: 'condition_comparison', 'decay_pattern', 'diel', 'expression_bin', 'genomic_island', 'time_course'. |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
@@ -49,7 +49,7 @@ total_matching, total_clusters, genes_with_clusters, genes_without_clusters, not
 - **returned** (int): Results in this response
 - **offset** (int): Offset into result set
 - **truncated** (bool): True if total_matching > offset + returned
-- **warnings** (list[string]): A closed-vocabulary filter value (cluster_type / treatment_type / background_factors) not found in the live vocabulary (see list_filter_values), plus a not_found locus_tag differing only by case from a real one (locus_tags are never case-normalised). Advisory only — never changes which rows are returned. Empty when clean.
+- **warnings** (list[string]): Advisory, never a row change: a cluster_type / treatment_type / background_factors value not in the live vocabulary, or a not_found locus_tag differing only by case from a real one. Empty when clean.
 
 ### Per-result fields
 
@@ -58,7 +58,7 @@ total_matching, total_clusters, genes_with_clusters, genes_without_clusters, not
 | locus_tag | string | Gene locus tag (e.g. 'PMM0370') |
 | gene_name | string \| None (optional) | Gene name (e.g. 'cynA') |
 | cluster_id | string | Cluster node ID (e.g. 'cluster:msb4100087:med4_kmeans_nstarvation:8') |
-| cluster_name | string | Cluster name (e.g. 'MED4 cluster 1 (up, N transport)') |
+| cluster_name | string | Cluster name (e.g. 'Prochlorococcus MED4 cluster 8 (37 genes)') |
 | cluster_type | string | Cluster category (e.g. 'condition_comparison') |
 | membership_score | float \| None (optional) | Fuzzy membership score (null for K-means) |
 | analysis_id | string | Clustering analysis ID |
@@ -95,10 +95,10 @@ gene_clusters_by_gene(locus_tags=["PMM0370", "PMM0920", "PMM0958"])
 gene_clusters_by_gene(locus_tags=["PMM0370", "PMM0001"], summary=True)
 ```
 
-### Example 3: Filter to stress response clusters
+### Example 3: Filter to one cluster type
 
 ```example-call
-gene_clusters_by_gene(locus_tags=["PMM0370"], cluster_type="condition_comparison", verbose=True)
+gene_clusters_by_gene(locus_tags=["PMM0370"], cluster_type="time_course", verbose=True)
 ```
 
 ### Example 4: From gene search to cluster context
@@ -139,7 +139,7 @@ gene_clusters_by_gene(locus_tags='PMM0370')
 gene_clusters_by_gene(locus_tags=['PMM0370']) — MCP needs a list (the Python API accepts a bare string as one element)
 ```
 
-- Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type') (currently six: time_course, diel, condition_comparison, expression_bin, decay_pattern, genomic_island). The list quoted in the parameter description is documentation, not the source.
+- Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type'). The list quoted in the parameter description is documentation, not the source.
 
 - `treatment_type` is never empty: a characterization analysis with no perturbation names what was measured (`rna_decay` for the mRNA-decay clusters, `genomic_analysis` for sequence-predicted genomic-island sets). Filter on those values to isolate characterization analyses; `background_factors` is `[]` only on the genomic_island analyses.
 

@@ -244,7 +244,7 @@ mistakes:
   - wrong: "Apply min_value=0.001 by default to 'clean' the data."
     right: |
       `min_value > 0` strips tested-absent rows (`value=0` /
-      `detection_status='not_detected'`). About 64% of numeric edges are
+      `detection_status='not_detected'`). Most numeric edges are
       not_detected — min_value would discard the majority of measured
       biology. Surface as caller choice, never default-on. See
       `docs://guide/conventions`.
@@ -268,10 +268,10 @@ mistakes:
       same reason — filter and display agree.
 
   - wrong: "growth_phase populated on every row."
-    right: "growth_phase is null on every metabolomics row (not yet recorded in the KG); don't read null as 'no growth phase'."
+    right: "growth_phase is not recorded for metabolomics experiments, so it is null on every row; don't read null as 'no growth phase'."
 
-  - wrong: "metabolites_by_quantifies_assay(metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'"
-    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'."
-  - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (about 64% of numeric edges are not_detected, kept by default)."
+  - wrong: "metabolites_by_quantifies_assay(assay_ids=[...], metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'"
+    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolite_ids."
+  - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (most numeric edges are not_detected; kept by default)."
   - "`organism` resolves like the gene tools' (by name, exact first; a genus word pools its strains); cross-organism is the default."
   - "A `metabolite_ids` entry absent from the KG lands in `not_found.metabolite_ids`; one that exists but is unmeasured by the selected assays simply contributes zero rows."

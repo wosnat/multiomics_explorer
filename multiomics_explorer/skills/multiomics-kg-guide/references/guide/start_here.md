@@ -1,6 +1,6 @@
 # Start here — picking the right tool
 
-This MCP server exposes 45 tools over a Prochlorococcus/Alteromonas
+This MCP server exposes 45 tools over a Prochlorococcus/Synechococcus/Alteromonas
 multi-omics KG, in ten families below. Match your question to a
 family, then read the entry-point tool's brief at `docs://tools/{name}`
 (append /full for every worked example).
@@ -28,14 +28,14 @@ tested-absent rows, summary/verbose modes, rankable-gated filters,
 | **Literature index** | "What does paper Y name in prose? / Which papers name gene X?" | `list_publications` | `discussed_by_publication`; reverse signals on `gene_overview` (`discussed_in_publication_count`) and `search_ontology(ontology='kegg')` (`discussed_by_n_publications`) |
 | **Orthology** | "I want to compare across organisms" | `search_homolog_groups`, `gene_homologs` | `genes_by_homolog_group`, `differential_expression_by_ortholog` |
 | **Co-expression / clustering** | "I want gene modules from a published clustering" | `list_clustering_analyses` | `genes_in_cluster`, `gene_clusters_by_gene` |
-| **Enrichment** | "I have a gene set or DE result; what pathways / functional categories are enriched?" | `pathway_enrichment` (DE), `gene_set_enrichment` (DE, own sets), `cluster_enrichment` | Pre-flight: `ontology_landscape` (pick ontology + level). Methodology: `docs://analysis/enrichment` |
+| **Enrichment** | "Which pathways — or which of my own gene sets — are enriched in a DE result / clusters?" | `pathway_enrichment` (DE), `gene_set_enrichment` (DE, own sets), `cluster_enrichment` | Pre-flight: `ontology_landscape` (pick ontology + level). Methodology: `docs://analysis/enrichment` |
 | **Derived metrics** | "I want non-DE column-level evidence (rhythmicity, amplitudes, traits)" | `list_derived_metrics` | `gene_derived_metrics`, `genes_by_{numeric,boolean,categorical}_metric` |
 | **Chemistry / metabolomics** | "I have a metabolite, element, transport substrate, or measurement data" | `list_metabolites`, `list_metabolite_assays` | `genes_by_metabolite`, `metabolites_by_gene`, `metabolites_by_{quantifies,flags}_assay`, `assays_by_metabolite`. See `docs://analysis/{metabolites,transport}` |
 | **Sequence & genomic context** | "I have a gene; I want its protein sequence, or what sits next to it on the genome" | `gene_aa_sequence`, `gene_neighbors` | — terminal export / positional lookup; chain neighbor locus_tags into the families above |
 
 Plus five orthogonal helpers:
 
-- **`kg_release_info`** — release identity + compatibility verdict. Call it first (see above).
+- **`kg_release_info`** — release identity + compatibility verdict. Call it first.
 - **`kg_schema`** — node labels, relationship types, properties. Read it before `run_cypher`.
 - **`list_filter_values`** — canonical values for every closed vocabulary (gene, expression, DM, chemistry, trust), with counts and descriptions where stored. Full enum: `docs://tools/list_filter_values/full`.
 - **`list_organisms`** — organism taxonomy plus per-organism capability rollups (gene/expression/DM/chemistry/metabolomics/annotation counts, complete KEGG modules).
@@ -82,7 +82,7 @@ Plus five orthogonal helpers:
 
 ### "What metabolites does this gene catalyse / transport?"
 1. `gene_overview(locus_tags=[...])` first — `evidence_sources` tells you which routes apply (`metabolism`, `transport` (TCDB), `go_transport` (GO)).
-2. `metabolites_by_gene(locus_tags=[...], organism=...)`. Inspect per-row `evidence_source`; TCDB rows are direct systems (`family` rows only with `include_tcdb_family_substrates=True` — see the warning), ranked by `tcdb_identity`. GO rows are term definitions, not transporter calls (`docs://analysis/transport`).
+2. `metabolites_by_gene(locus_tags=[...], organism=...)`. Inspect per-row `evidence_source`; TCDB rows are direct systems (`family` rows only with `include_tcdb_family_substrates=True` — read `tcdb_family_substrates_not_shown`), ranked by `tcdb_identity`. GO rows are term definitions, not transporter calls (`docs://analysis/transport`).
 3. Reaction direction is **never** in the KG (KEGG reactions are undirected; `tcdb_direction` is a node-level hint) — layer DE direction to tell produced from consumed. Full tree: `docs://analysis/metabolites`.
 
 ### "What genes catalyse / transport / measure metabolite Y?"
@@ -156,7 +156,7 @@ routing fields) with **drill-down** tools that take IDs from the
 discovery result — see each row's Drill-down column for the pairs. A
 zero-valued routing field (`expression_edge_count`,
 `catalyzed_metabolite_count`, `evidence_sources`, ...) means that
-drill-down has no data for the row. Full rule: `docs://guide/conventions`.
+drill-down has no data for the row.
 
 ---
 

@@ -7846,6 +7846,29 @@ class TestEnrichmentRaisesOnUnknownIdsAndBadLevel:
                 ontology="kegg", level=1, conn=MagicMock(),
             )
 
+    def test_cluster_enrichment_passes_resolved_organism_name(self, monkeypatch):
+        """A short name ('MED4') must reach cluster_enrichment_inputs resolved:
+        the organism background queries Gene.organism_name with it."""
+        import multiomics_explorer.analysis.enrichment as enr
+        monkeypatch.setattr(api, "_validate_organism_inputs", lambda *a, **k: "Prochlorococcus MED4")
+        monkeypatch.setattr(api, "_ontology_max_level", lambda ontology, conn: 3)
+        seen = {}
+
+        def fake(*a, **k):
+            seen.update(k)
+            return SimpleNamespace(
+                gene_sets={}, background={}, cluster_metadata={},
+                not_found=["stop"], not_matched=[], no_expression=[],
+                not_found_experiments=[], clusters_skipped=[],
+            )
+        monkeypatch.setattr(enr, "cluster_enrichment_inputs", fake)
+        with pytest.raises(ValueError):
+            api.cluster_enrichment(
+                analysis_id="ca:1", organism="MED4",
+                ontology="kegg", level=1, conn=MagicMock(),
+            )
+        assert seen["organism"] == "Prochlorococcus MED4"
+
     def test_cluster_enrichment_level_out_of_range_raises(self, monkeypatch):
         monkeypatch.setattr(api, "_validate_organism_inputs", lambda *a, **k: "Prochlorococcus MED4")
         monkeypatch.setattr(api, "_ontology_max_level", lambda ontology, conn: 3)

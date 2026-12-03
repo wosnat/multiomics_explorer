@@ -19,8 +19,7 @@ signature-to-GO mapping, NCBI and UniProt records). Each edge carries a
 compact `evidence` rung (`curated` / `family_inferred` /
 `domain_inferred`) and an `evidence_score` composite in [0, 1] that
 rewards agreement between sources; the rung semantics are defined once
-in `docs://analysis/annotation_evidence`. On this edge type the live
-mapping is: eggNOG-only edges read `family_inferred` (the bulk of the
+in `docs://analysis/annotation_evidence`. In this KG, eggNOG-only edges read `family_inferred` (the bulk of the
 edges, about three quarters), curated sources (`cyanorak` / `ncbi`) read
 `curated`, UniProt-only edges (unreviewed TrEMBL) read `family_inferred`, and InterProScan-only edges read `family_inferred` or
 `domain_inferred`.
@@ -120,8 +119,8 @@ organism's genes as a catch-all.
   level-4 term on another branch; check `level_is_best_effort`.
 - Subtree counts overlap — never sum `gene_count` across siblings.
 - `domain_inferred` GO terms come from InterPro signatures and can be very
-  broad (a single ATP-binding domain implies `go:0005524` for every
-  ATPase); rank rather than trust them equally with `curated`.
+  broad (one domain implies the same process for every protein that
+  carries it); rank rather than trust them equally with `curated`.
 - TCDB families link *out* to GO terms (composition); the bridge is
   forward-only, so `ontology_term_details` on a GO term shows no TCDB
   links — walk it from the `tcdb` term, or use `run_cypher` over
@@ -140,9 +139,9 @@ organism's genes as a catch-all.
 
 ## Tools
 
-- `search_ontology(ontology=['go_bp'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['go_bp'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='go_bp', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['go_bp'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='go_bp', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['go_bp'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['go_bp'])` then `pathway_enrichment` / `cluster_enrichment(ontology='go_bp', level=N)` — ORA.
 
 ## See also

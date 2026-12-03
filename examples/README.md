@@ -4,14 +4,15 @@ Runnable companions to `docs://analysis/*` guides.
 
 ## `pathway_enrichment.py`
 
-Five scenarios, one per gene-set source, all against the live KG (real MED4 experiment / analysis IDs discovered at run time). `de` exercises `pathway_enrichment`, the `EnrichmentResult` accessors, `to_compare_cluster_frame`, `to_envelope` and an `informative_only` side-by-side; `cluster` runs `cluster_enrichment` and reproduces it from `cluster_enrichment_inputs` + `fisher_ora`; `ortholog` and `custom` build `EnrichmentInputs` by hand against the organism gene universe. See `docs://analysis/enrichment`.
+Six scenarios, one per gene-set source, all against the live KG (real MED4 experiment / analysis IDs discovered at run time). `de` exercises `pathway_enrichment`, the `EnrichmentResult` accessors, `to_compare_cluster_frame`, `to_envelope` and an `informative_only` side-by-side; `gene_sets` runs `gene_set_enrichment` on named gene sets (per-row `background_mode`, `p_adjust_across='tables'`, `not_found_genes`); `cluster` runs `cluster_enrichment` and reproduces it from `cluster_enrichment_inputs` + `fisher_ora`; `ortholog` and `custom` build `EnrichmentInputs` by hand against the organism gene universe. See `docs://analysis/enrichment`.
 
 ```bash
 uv run python examples/pathway_enrichment.py --scenario landscape
 uv run python examples/pathway_enrichment.py --scenario de
+uv run python examples/pathway_enrichment.py --scenario gene_sets
 uv run python examples/pathway_enrichment.py --scenario cluster
 uv run python examples/pathway_enrichment.py --scenario ortholog
-uv run python examples/pathway_enrichment.py --scenario custom --locus-tags PMM0001,PMM0002
+uv run python examples/pathway_enrichment.py --scenario custom --locus-tags PMM0920,PMM0263,PMM0628,PMM0392
 ```
 
 ## `metabolites.py`

@@ -9,8 +9,8 @@ examples:
   - title: Summary only — which genes have clusters?
     call: gene_clusters_by_gene(locus_tags=["PMM0370", "PMM0001"], summary=True)
 
-  - title: Filter to stress response clusters
-    call: gene_clusters_by_gene(locus_tags=["PMM0370"], cluster_type="condition_comparison", verbose=True)
+  - title: Filter to one cluster type
+    call: gene_clusters_by_gene(locus_tags=["PMM0370"], cluster_type="time_course", verbose=True)
 
   - title: From gene search to cluster context
     steps: |
@@ -47,6 +47,6 @@ mistakes:
   - "Results are gene × cluster rows — a gene in 2 clusters appears twice. Use genes_with_clusters for the deduplicated count."
   - wrong: "gene_clusters_by_gene(locus_tags='PMM0370')"
     right: "gene_clusters_by_gene(locus_tags=['PMM0370']) — MCP needs a list (the Python API accepts a bare string as one element)"
-  - "Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type') (currently six: time_course, diel, condition_comparison, expression_bin, decay_pattern, genomic_island). The list quoted in the parameter description is documentation, not the source."
+  - "Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type'). The list quoted in the parameter description is documentation, not the source."
   - "`treatment_type` is never empty: a characterization analysis with no perturbation names what was measured (`rna_decay` for the mRNA-decay clusters, `genomic_analysis` for sequence-predicted genomic-island sets). Filter on those values to isolate characterization analyses; `background_factors` is `[]` only on the genomic_island analyses."
   - "Unknown `treatment_type` / `background_factors` values return 0 rows and land in `warnings`; live value sets via list_filter_values, semantics in docs://guide/conventions."

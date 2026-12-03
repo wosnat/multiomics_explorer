@@ -22,8 +22,8 @@ Each source's call is its own `Gene_has_tcdb_family` edge, tagged
 `family_inferred`), `diamond_tier` (a DIAMOND search against TCDB
 proteins, truncated by tier: tier 1 → system, 2 → subfamily, 3 → family)
 and `diamond_best_hit` (the top DIAMOND systems, rank 1 plus near-ties);
-both DIAMOND kinds read `homology` with `sources=['tcdb_diamond']`. The
-KG stamps every edge with an ordered `tcdb_gate`:
+both DIAMOND kinds read `homology` with `sources=['tcdb_diamond']`.
+Every edge carries an ordered `tcdb_gate`:
 
 | `tcdb_gate` | Which calls | Feeds |
 |---|---|---|
@@ -35,7 +35,7 @@ Most edges are `below_gate`. Trust axes are `sources`, `evidence` and
 `tier` (null on eggNOG; the consensus tier on `diamond_tier`, the
 identity band on `diamond_best_hit` — 1 ≥ 70%, 2 ≥ 40% — so never
 compare it across kinds), plus the `tcdb_call` filter. There is no
-evidence score. Families also bridge *out* to the Pfam domains and
+evidence score; `min_evidence_score` raises (no score axis). Families also bridge *out* to the Pfam domains and
 GO terms that characterise them (composition, with `curated_tcids`
 naming the curated members behind each link).
 
@@ -62,7 +62,7 @@ thousands of genes while its `direct_gene_count` is 0. Most nodes are
 range-only: systems TCDB curates (and their ancestors) with no KG gene
 called to them, `gene_count = 0`; they exist so a family's range is
 complete. Filter them with `min_gene_count=1` or by reading `gene_count`.
-`member_count` is TCDB's own family size. Nodes carry TCDB's transport
+`member_count` is the number of child nodes (0 on systems), not KG genes. Nodes carry TCDB's transport
 `direction` (`uptake` / `export` / `unknown`, dense) and sparse
 `direction_basis` (`abc_numbering`: ABC subfamilies 3.A.1.1-99 and their
 systems, uptake only; `tcdb_name`: a `tc_system`'s own TCDB name, with
@@ -107,7 +107,7 @@ Bridges are forward-only: `ontology_term_details` lists `links_out` on the sourc
 | `id` | string | term ID as used in `term_ids=[...]` (self-prefixed CURIE) |
 | `level` | int | hierarchy depth, 0 = root / broadest |
 | `level_kind` | string | what a level means in this ontology (e.g. `tc_family`, `pathway`) — read values via `list_filter_values` |
-| `member_count` | int | upstream family size (source-database members), not KG genes |
+| `member_count` | int | number of direct child terms in the hierarchy (0 on leaves), not KG genes |
 | `name` | string | term name (what `search_ontology` indexes) |
 | `organism_count` | int | organisms with at least one gene annotated to the term (subtree-inclusive where `gene_count` is) |
 | `preferred_id` | string | same value as `id` |
@@ -194,9 +194,9 @@ superfamily behave as catch-alls by size; enrich at `level=2` (family) or
 
 ## Tools
 
-- `search_ontology(ontology=['tcdb'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['tcdb'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='tcdb', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['tcdb'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='tcdb', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['tcdb'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['tcdb'])` then `pathway_enrichment` / `cluster_enrichment(ontology='tcdb', level=N)` — ORA.
 
 ## See also

@@ -13,7 +13,7 @@ docs://tools/list_organisms; summary=True caps rollups at 10.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| organism_names | list[string] \| None | None | Each entry matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'; synonym 'Meiothermus taiwanensis' → 'Meiothermus ruber'); a genus word like 'Alteromonas' matches every strain. Unknown names go to not_found. |
+| organism_names | list[string] \| None | None | Matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. Gene-less treatment taxa (phages, E. coli, …) match only by exact preferred_name. Unknown → not_found. |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | assembly_levels | list[string] \| None | None | Keep organisms with these NCBI assembly levels (complete_genome, chromosome, scaffold, contig). Values: list_filter_values with filter_type assembly_level. Judge gene absence by assembly level, not CheckM. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
@@ -37,9 +37,9 @@ total_entries, total_matching, by_cluster_type, by_organism_type, by_value_kind,
 - **by_metric_type** (list[OrgMetricTypeBreakdown]): DM metric_type frequency rollup across matched organisms.
 - **by_metric_type_truncated** (bool | None): True when the list was capped at 10 (detail and summary calls alike).
 - **by_compartment** (list[OrgCompartmentBreakdown]): Wet-lab compartment frequency rollup across matched organisms.
-- **top_metabolic_capability** (list[OrgMetabolicCapabilityBreakdown]): Top 10 organisms by catalyzed_metabolite_count (within matched set), sorted desc. Filter excludes organisms with zero chemistry. [] when no matched organism has chemistry. Use list_metabolites(organism_names=[organism_name]) on top entries to enumerate their metabolites. Capped at 10 in summary mode too; every organism's counts are on its row.
+- **top_metabolic_capability** (list[OrgMetabolicCapabilityBreakdown]): Top 10 matched organisms by catalyzed_metabolite_count, desc; organisms with no chemistry excluded ([] when none). Enumerate an entry's metabolites with list_metabolites(organism_names=[organism_name]).
 - **top_metabolic_capability_truncated** (bool | None): True when the list was capped at 10 (detail and summary calls alike).
-- **top_annotation_capability** (list[OrgAnnotationCapabilityBreakdown]): Top 10 organisms (within matched set) by peptidase_gene_count desc, then preferred_name. Carries all four annotation counts; excludes organisms with all four = 0. [] when none. Coverage ranking for reading, not a filter. Capped at 10 in summary mode too; every organism's counts are on its row.
+- **top_annotation_capability** (list[OrgAnnotationCapabilityBreakdown]): Top 10 organisms (within matched set) by peptidase_gene_count desc, then preferred_name. Carries all four annotation counts; excludes organisms with all four = 0. [] when none. Coverage ranking for reading, not a filter.
 - **top_annotation_capability_truncated** (bool | None): True when the list was capped at 10 (detail and summary calls alike).
 - **by_measurement_capability** (OrgMeasurementCapability): Binary rollup of metabolomics measurement coverage across matched organisms: {has_metabolomics, no_metabolomics} (tool-specific deviation from list_/by_-style frequency rollups elsewhere — exactly two keys).
 - **by_assembly_level** (list[OrgAssemblyLevelBreakdown]): Organism counts per NCBI assembly level over the matched set, sorted desc. Organisms without an assembly are not counted (sums to <= total_matching).
@@ -70,15 +70,15 @@ total_entries, total_matching, by_cluster_type, by_organism_type, by_value_kind,
 | omics_types | list[string] (optional) | Distinct omics types across this organism's own experiments (e.g. ['RNASEQ', 'PROTEOMICS']; 'BIOINFORMATIC' = annotation-only). |
 | clustering_analysis_count | int (optional) | Number of clustering analyses for this organism. |
 | cluster_types | list[string] (optional) | Distinct cluster types (e.g. ['condition_comparison', 'diel']). |
-| growth_phases | list[string] (optional) | Distinct growth phases across this organism's own experiments (e.g. ['exponential', 'nutrient_limited']). Timepoint-level condition, not gene-specific. |
+| growth_phases | list[string] (optional) | Distinct growth phases across this organism's own experiments (e.g. ['exponential', 'nutrient_limited']). Time-point-level condition, not gene-specific. |
 | derived_metric_count | int (optional) | Total DerivedMetric annotations on this organism's experiments. 0 when none. |
 | derived_metric_value_kinds | list[string] (optional) | Subset of {numeric, boolean, categorical} present across this organism's DMs. Use to route to genes_by_{numeric,boolean,categorical}_metric. |
 | compartments | list[string] (optional) | Wet-lab compartments measured for this organism (e.g. ['whole_cell', 'vesicle']). |
 | reaction_count | int (optional) | Distinct reactions catalyzed by genes in this organism. When > 0, drill in via list_metabolites(organism_names=[organism_name]). |
 | catalyzed_metabolite_count | int (optional) | Distinct metabolites this organism's genes can catalyze reactions on (Gene → Reaction → Metabolite; catalysis arm only — transport-reach excluded). Does NOT mean measured. When > 0, drill in via list_metabolites(organism_names=[organism_name]). |
-| transported_metabolite_count | int (optional) | Distinct metabolites this organism's genes transport via their direct TCDB systems (tcdb_gate='direct'; precomputed OrganismTaxon.transported_metabolite_count). Pairs with catalyzed_metabolite_count; 0 when no TCDB calls. |
+| transported_metabolite_count | int (optional) | Distinct metabolites this organism's genes transport via their direct TCDB systems (tcdb_gate='direct'). Pairs with catalyzed_metabolite_count; 0 when no TCDB calls. |
 | go_transport_metabolite_count | int (optional) | Distinct metabolites (not roles) this organism's genes reach via direct GO transport terms; same set as list_metabolites go_transport_organism_names. Term-definition count, not a gene fact. |
-| measured_metabolite_count | int (optional) | Distinct metabolites measured in this organism via any MetaboliteAssay (precomputed OrganismTaxon.measured_metabolite_count). Different from catalyzed_metabolite_count (catalysis-arm chemistry capability). When > 0, drill in via list_metabolite_assays(organism=organism_name). |
+| measured_metabolite_count | int (optional) | Distinct metabolites measured in this organism via any MetaboliteAssay (not catalyzed_metabolite_count, the catalysis capability). When > 0, drill via list_metabolite_assays(organism=organism_name). |
 | peptidase_gene_count | int (optional) | Genes in this organism with a MEROPS 'peptidase' call (merops_classes). Precomputed OrganismTaxon.peptidase_gene_count; 0 when none. Drill in via genes_by_ontology(ontology='merops', call_class='peptidase'). |
 | nonpeptidase_homolog_gene_count | int (optional) | Genes with a MEROPS 'nonpeptidase_homolog' call (a gene can carry both classes). Precomputed OrganismTaxon.nonpeptidase_homolog_gene_count; 0 when none. |
 | interpro_gene_count | int (optional) | Genes with at least one InterPro entry. Precomputed OrganismTaxon.interpro_gene_count; 0 when none. Coverage count for reading, not selecting. |
@@ -1387,7 +1387,7 @@ list_organisms (per-row complete_pathway_module_count) → kegg_module_completen
 
 - reference_database and reference_proteome are sparse — only present on reference_proteome_match organisms, absent from others.
 
-- organism_type values: 'genome_strain' (real genome assembly), 'treatment' (non-genomic coculture partners), 'reference_proteome_match' (identified via reference database matching).
+- organism_type values: 'genome_strain' (real genome assembly), 'treatment' (gene-less taxa named as partners: phages, E. coli, Vibrio, a diatom, the Alteromonas genus node), 'reference_proteome_match' (identified via reference database matching).
 
 - top_metabolic_capability is sorted by catalyzed_metabolite_count descending (transported_metabolite_count is carried as a column, not a sort key); organisms with zero chemistry are excluded. It is capped to the first 10 on every call, summary=True included (top_metabolic_capability_truncated=true when capped); every organism's counts are on its row. Use it to identify chemistry-rich organisms before drilling in via list_metabolites(organism_names=[...]).
 
@@ -1397,7 +1397,7 @@ list_organisms (per-row complete_pathway_module_count) → kegg_module_completen
 
 - `top_annotation_capability` ranks the matched set by `peptidase_gene_count` descending, then `preferred_name`; the other three counts are carried as columns, not sort keys. All-zero rows are excluded from the ranking but still appear in `results`. The ranking is capped to the first 10 on every call, `summary=True` included (`top_annotation_capability_truncated=true` when capped); every organism's four counts are on its row. There is no min-count filter — read the ranking, then drill in with genes_by_ontology(ontology='merops', call_class=['peptidase'], organism=...).
 
-- `organism_names=` uses the same case-insensitive name match on preferred_name + name_synonyms as every other tool's organism param (exact first, then whole words, then partial; 'MED4' works, 'PAC1' does not also return EQPAC1); unknown names land in `not_found`.
+- `organism_names=` uses the same case-insensitive name match on preferred_name + name_synonyms as the other tools' organism params for genome strains (exact first, then whole words, then partial; 'MED4' works, 'PAC1' does not also return EQPAC1). Gene-less treatment taxa (phages, E. coli, ...) match only by their exact preferred_name ('Prochlorococcus phage P-SSP7'; 'P-SSP7' or 'phage' land in `not_found`). Unknown names land in `not_found`.
 
 - `compartment` keeps organisms with at least one experiment in that compartment — it is not a per-organism property.
 

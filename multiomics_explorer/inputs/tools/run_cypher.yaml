@@ -37,7 +37,7 @@ mistakes:
   - "Warnings are non-blocking — the query still executes. Check warnings before trusting empty results."
   - wrong: "run_cypher(query='MATCH (g:Gene) WHERE g.locus_tag = $tag RETURN g', params={'tag': 'PMM0001'})"
     right: "run_cypher(query=\"MATCH (g:Gene) WHERE g.locus_tag = 'PMM0001' RETURN g\")"
-  - "No LIMIT in query? One is added automatically at the MCP default (25). Pass limit= to increase or add LIMIT directly in your query."
+  - "No LIMIT in query? Over MCP one is added automatically at the default limit (25); pass limit= to raise it or write LIMIT in your query (a LIMIT in the query is kept as written). From Python, run_cypher(query) without limit= adds no LIMIT and returns every row — pass limit= or put LIMIT in the query."
   - "Package import returns all four keys: returned, truncated, warnings, results."
   - "Reserved characters were replaced at KG build time, so string literals must match the stored form: an apostrophe is stored as a caret (`^`) and a pipe as a comma. `WHERE g.product CONTAINS \"5'-nucleotidase\"` matches nothing — write `CONTAINS '5^-nucleotidase'`. The same applies to search_text on the fulltext tools — search on the surrounding words instead (see docs://guide/conventions)."
   - "Organism names in Cypher must be the exact `preferred_name` / `Gene.organism_name` string ('Prochlorococcus MED4', not 'MED4') — the name matching that the MCP tools do on `organism=` is not applied to raw queries. Join genes to organisms through Gene_belongs_to_organism rather than by name."

@@ -54,7 +54,7 @@ total_matching, total_derived_metrics, genes_with_metrics, genes_without_metrics
 - **returned** (int): Length of results list.
 - **offset** (int): Pagination offset used.
 - **truncated** (bool): True when total_matching > offset + returned.
-- **warnings** (list[string]): A closed-vocabulary filter value (compartment / treatment_type / background_factors) not found in the live vocabulary (see list_filter_values), plus a not_found locus_tag differing only by case from a real one (locus_tags are never case-normalised). Advisory only — never changes which rows are returned. Empty when clean.
+- **warnings** (list[string]): Advisory, never a row change: a compartment / treatment_type / background_factors value not in the live vocabulary, or a not_found locus_tag differing only by case from a real one. Empty when clean.
 
 ### Per-result fields
 
@@ -67,11 +67,11 @@ total_matching, total_derived_metrics, genes_with_metrics, genes_without_metrics
 | name | string | Human-readable DM name (e.g. 'Transcript:protein amplitude ratio'). Saves a round-trip to list_derived_metrics for opaque metric_type codes. |
 | value | float \| string | Polymorphic measurement: float on numeric rows, 'flagged'/'not_flagged' string on boolean rows, category string on categorical rows. Branch on `value_kind`. |
 | rankable | bool | Echoed from parent DM. True iff this row's `value` carries rank/percentile/bucket extras. |
-| has_p_value | bool | Echoed from parent DM. True iff adjusted_p_value/significant carry data. No DM in current KG has p-values. |
+| has_p_value | bool | Echoed from parent DM. True iff adjusted_p_value/significant carry data. |
 | rank_by_metric | int \| None (optional) | Rank by metric value (1 = highest). Populated only when parent DM rankable=True. |
 | metric_percentile | float \| None (optional) | Percentile within metric distribution (0-100). Same gate as rank_by_metric. |
 | metric_bucket | string \| None (optional) | Bucket label ('top_decile', 'top_quartile', 'mid', 'low'). Same gate as rank_by_metric. |
-| adjusted_p_value | float \| None (optional) | BH-adjusted p-value. Populated only when parent DM has_p_value=True. No DM in current KG has p-values; Cypher RETURN omits this column. |
+| adjusted_p_value | float \| None (optional) | BH-adjusted p-value. Populated only when parent DM has_p_value=True; null otherwise. |
 | significant | bool \| None (optional) | Significance flag at the DM's p_value_threshold. Same gate as adjusted_p_value. |
 
 **Verbose-only fields** (included when `verbose=True`):

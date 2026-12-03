@@ -13,10 +13,10 @@ docs://tools/genes_by_function; summary=True first.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| search_text | string | — | Free-text query (Lucene syntax: quoted phrases, AND/OR, wildcards `*`, fuzzy `~`). E.g. 'photosystem', 'nitrogen AND transport', 'dnaN~'. Multi-word input is OR'd — quote the phrase or join with AND for an exact/combined match. See docs://guide/conventions for Lucene scoring details. |
+| search_text | string | — | Free-text query (Lucene syntax: quoted phrases, AND/OR, wildcards `*`, fuzzy `~`). E.g. 'photosystem', 'nitrogen AND transport', 'dnaN~'. Multi-word input is OR'd — quote the phrase or join with AND. Scoring: docs://guide/conventions. |
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. See list_organisms. |
 | gene_categories | list[string] \| None | None | Filter by gene_category — matches any of the given values. E.g. ['Photosynthesis', 'Transport']. Use list_filter_values to see valid values. |
-| min_quality | int | 0 | Minimum annotation_quality (0..3 numeric encoding of `Gene.annotation_state`): 0=no_evidence, 1=catch_all_only, 2=informative_single, 3=informative_multi. Use 2 to require at least one informative annotation source (a hypothetical protein with a Pfam / KO call still passes); 3 for multi-source support. [AQ] see docs://guide/conventions. |
+| min_quality | int | 0 | Minimum annotation_quality (0..3; 2 = at least one informative source, 3 = multi-source; a hypothetical protein with a Pfam / KO call still passes 2). [AQ] docs://guide/conventions. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 5 | Max rows returned (paging). |
@@ -42,7 +42,7 @@ total_search_hits, total_matching, by_organism, by_category, score_max, score_me
 - **returned** (int): Number of results returned.
 - **offset** (int): Offset into full result set.
 - **truncated** (bool): True when total_matching > returned.
-- **warnings** (list[string]): An empty intersection (search_text hit genes but `organism` / `gene_categories` / `min_quality` left total_matching=0 — not an absence of matching genes), a `gene_categories` value not found in the live vocabulary (see list_filter_values(filter_type='gene_category')), or an `organism` that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.
+- **warnings** (list[string]): Advisory notes, never a row change: search hits emptied by organism / gene_categories / min_quality filters, an unknown gene_categories value, or an organism matching nothing. Empty when clean.
 
 ### Per-result fields
 
@@ -195,7 +195,7 @@ genes_by_function(search_text='GO:0015977')
 ```
 
 ```correction
-genes_by_ontology(ontology='go_bp', organism='MED4', term_ids=['go:0015977']) for ontology term lookup (ontology + organism required); genes_by_function is for free-text search.
+genes_by_ontology(ontology='go_bp', organism='MED4', term_ids=['go:0015977']) for ontology term lookup (`ontology` required; `organism` optional — omit it for every strain); genes_by_function is for free-text search.
 ```
 
 ```mistake

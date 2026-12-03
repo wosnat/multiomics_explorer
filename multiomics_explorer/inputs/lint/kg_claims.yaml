@@ -30,12 +30,9 @@
   tolerance: {rel: 0.02}
   quoted:
     - '64.0%'
-    - 'About 64% of numeric'
     - 'about 64% of numeric'
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
-    - multiomics_explorer/inputs/tools/metabolites_by_quantifies_assay.yaml
-    - multiomics_explorer/mcp_server/tools.py
   note: "share of numeric Assay_quantifies_metabolite edges that are tested-absent (docs: 'about 64%'; was ~71% before the 2026-12-02 Kujawinski extraction-efficiency withholding)"
 
 - id: boolean_assay_false_share
@@ -52,8 +49,6 @@
     - '~69% of'
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
-    - multiomics_explorer/inputs/tools/metabolites_by_flags_assay.yaml
-    - multiomics_explorer/mcp_server/tools.py
   note: "share of boolean Assay_flags_metabolite edges with flag_value=false (docs: '~69%')"
 
 - id: boolean_dms_storing_not_flagged
@@ -66,8 +61,6 @@
   quoted:
     - '11 of 34'
   used_in:
-    - multiomics_explorer/inputs/tools/genes_by_boolean_metric.yaml
-    - multiomics_explorer/mcp_server/tools.py
     - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/derived_metrics.md
     - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
   note: "genes_by_boolean_metric flag_value=False returns rows on 11 of 34 boolean DMs"

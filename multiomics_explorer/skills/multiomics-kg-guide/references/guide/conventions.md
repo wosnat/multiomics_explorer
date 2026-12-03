@@ -4,7 +4,7 @@ Patterns that hold across most or all 45 tools — things you'd otherwise
 re-learn tool by tool.
 
 Node/edge meanings: `docs://guide/concepts`. Tool-by-tool routing
-(families, decision tree, discover → drill table): `docs://guide/start_here`.
+(families, decision tree, discover → drill pairs): `docs://guide/start_here`.
 Python package (pagination defaults, return shapes, DataFrames):
 `docs://guide/python_api`.
 
@@ -32,7 +32,7 @@ Every tool that returns a list of entities uses the same shape:
   "score_max": <float|None>, "score_median": <float|None>,        ← when search_text used
   "not_found": [...] | {...}, "not_matched": [...],  ← shape varies, see "Partial-failure buckets"
   "warnings": [...],            ← soft diagnostics
-  "resolved_aliases": {...},    ← chemistry / metabolomics tools only
+  "resolved_aliases": {...},    ← tools that coerce input IDs (chemistry, term / group IDs)
   "excluded_derived_metrics" / "excluded_assays": [...],  ← DM / assay drill-downs only
   "skipped_ontologies": [...],  ← multi-ontology term tools only
   "results": [ {...}, {...} ],  ← per-row detail
@@ -42,8 +42,8 @@ Every tool that returns a list of entities uses the same shape:
 The **envelope** is the top-level dict minus `results`. Envelope rollups
 (`by_*`, `top_*`, `*_count`, `score_*`) are computed over the **full
 matched set**, independent of `limit`/`offset` — use them as the recon
-view. Per-row **results** give detail; pagination via `limit` (default 5
-on most tools) and `offset`.
+view. Per-row **results** give detail; pagination via `limit` / `offset` (default per tool — see
+"Pagination").
 
 ### Breakdown caps on detail calls
 
@@ -54,8 +54,8 @@ capped to the **first 10** (desc by ranking count) on a detail call
 `summary=True` returns the **full** list, except on `resolve_gene`,
 `list_organisms`, `list_publications` and `list_experiments`, which cap in
 summary too — a `_truncated` list there is a top 10; page the rows for the
-rest. Each tool's docs name its capped keys. Exception: `pathway_enrichment.top_pathways_by_padj` is a
-genuine top-10 in both modes, no `_truncated` companion key.
+rest. Each tool's docs name its capped keys. Exception: `top_pathways_by_padj` (`pathway_enrichment`,
+`gene_set_enrichment`) is a genuine top-10 in both modes, no `_truncated` companion key.
 
 ### `summary=True` mode
 
@@ -118,9 +118,6 @@ on what's being filtered:
 - **Controlled-vocabulary filters** match whole values — see "Live
   vocabularies" below.
 
-When in doubt, the tool's parameter description states the semantics
-explicitly.
-
 ### Live vocabularies
 
 Experiment, DM, chemistry and trust vocabularies (`treatment_type`,
@@ -139,12 +136,12 @@ Five organism-scope shapes; every scalar `organism=` uses the same
 resolver ("Organism naming" below). **Required
 scalar `organism=`** (omitting raises, list raises) — one gene
 universe (background, chemistry join): `ontology_landscape`,
-`pathway_enrichment`, `cluster_enrichment`, `genes_by_metabolite`.
-**One, a list or all** — `genes_by_ontology` (size bounds per
-genome). **Optional, single
+`pathway_enrichment`, `gene_set_enrichment`, `cluster_enrichment`,
+`genes_by_metabolite`. **One, a list or all** — `genes_by_ontology`,
+`kegg_module_completeness` (size bounds per genome). **Optional, single
 organism enforced** — inferred from input IDs, raises if they span
 organisms: `differential_expression_by_gene`, `gene_response_profile`,
-`genes_in_cluster`, `metabolites_by_gene`. **Optional, mixed batches
+`genes_in_cluster`, `metabolites_by_gene`, `de_table_qc`. **Optional, mixed batches
 allowed** (per-gene rows, `by_organism` in the envelope):
 `gene_ontology_terms`, `gene_derived_metrics`, `gene_clusters_by_gene`.
 On both optional shapes a given `organism=` is a check: a foreign locus
@@ -252,17 +249,17 @@ depends on the experiment's `table_scope`:
   from the KG.
 
 Check `table_scope` before reading missing rows — one gene can carry
-both shapes across experiments. `table_scope` is **sparse**: absent (never `''`) on experiments
-without DE (mRNA decay, promoter mapping, metabolomics-only), so
+both shapes across experiments. `table_scope` is **sparse**: absent (never `''`) on most experiments
+without DE (annotation-only, mRNA decay, promoter mapping, metabolomics-only), so
 `table_scope=[...]` filters never match them.
 
-### Expression: timepoints describe the treatment arm
+### Expression: time points describe the treatment arm
 
 `timepoint` and `growth_phase` describe the **treatment** arm.
 `control_timing` says when the control was sampled: `matched` (same time
 or same growth state), `baseline` (another time, e.g. one early
-reference) or `mixed`. `design_notes` names which timepoint's control was
-sampled when and in what state — read it before comparing timepoints,
+reference) or `mixed`. `design_notes` names which time point's control was
+sampled when and in what state — read it before comparing time points,
 even on `matched` (it may be a growth-state match).
 `control_timing` is absent without DE; filter `list_experiments(control_timing=[...])`.
 
@@ -329,7 +326,7 @@ maps stay informative, and category/subcategory nodes are never flagged
 `docs://ontologies/{key}` "Informativeness rule".
 
 **Reproducibility caveat.** BH-adjusted p-values depend on the tested
-term set, so runs with and without uninformative terms differ (raw
+term set and on `p_adjust_across` (the BH family), so runs with and without uninformative terms differ (raw
 `pvalue` does not). For locked baselines pass `informative_only=False`
 and post-filter on `is_informative`. Methodology:
 `docs://analysis/enrichment`.
@@ -389,7 +386,7 @@ Canonical ontology term / OG IDs carry a namespace prefix (`go:0006979`,
 (regex match — a bare accession maps onto exactly one ontology/OG source)
 before the query runs. Coerced inputs land in `resolved_aliases`
 (`{input: [canonical]}`, empty when none; nested under `term_validation`
-on the two enrichment tools). Class/subclass-level TCDB ids (`1`, `1.A`)
+on `pathway_enrichment` / `cluster_enrichment`). Class/subclass-level TCDB ids (`1`, `1.A`)
 and bare CAZy class ids (`GH`, `AA`) are not coerced — pass the prefixed
 form. `gene_ontology_terms` does not take `term_ids` (reverse lookup).
 
@@ -398,8 +395,9 @@ form. `gene_ontology_terms` does not take `term_ids` (reverse lookup).
 ## Pagination
 
 `limit` and `offset` control row pagination on every tool that returns a
-`results` list. **MCP** defaults `limit=5` (sometimes higher), walked with
-explicit `offset=` calls; **Package** defaults `limit=None` (returns
+`results` list. **MCP** defaults vary by tool (5 on most discovery and DE tools, 10–50
+elsewhere, all rows on the gene-batch tools such as `gene_overview`; each
+tool's params table states it), walked with explicit `offset=` calls; **Package** defaults `limit=None` (returns
 every matching row) — set `limit=` / `offset=` explicitly for MCP-style
 paging, full contract in `docs://guide/python_api`.
 
@@ -409,9 +407,7 @@ exist beyond `offset + returned`.
 
 **Envelope rollups are computed over the full matched set, not the
 current page** — `by_organism`, `by_metric`, `top_*`, `score_max`, etc.
-are identical across pages of the same query. This is deliberate: the
-envelope is the recon view, designed to characterize the slice before you
-commit to paginating its details.
+are identical across pages of the same query.
 
 ### Lockstep paging on multi-ontology calls
 
@@ -450,7 +446,7 @@ The enrichment tools choose a background per test. **`auto`** (DE default):
 a full table uses its listed genes; a significant-only or filtered table uses
 the organism's genes. **`table_scope`**: always the listed genes.
 **`cluster_union`** (cluster default): genes of the analysis. **`organism`**,
-**`annotated`**, or a locus-tag list. Each row's `background_mode` says which.
+**`annotated`** (not on `gene_set_enrichment`), or a locus-tag list. Each row's `background_mode` says which.
 
 The choice of background matters more than the choice of ontology.
 `docs://analysis/enrichment` has the full discussion.

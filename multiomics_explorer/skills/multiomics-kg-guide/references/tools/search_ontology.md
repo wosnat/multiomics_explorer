@@ -2,12 +2,12 @@
 
 ## What it does
 
-Search (Lucene over term names) or browse (omit search_text: terms by gene_count) across one or many of the 18 ontologies.
+Search (Lucene, term names) or browse (omit search_text: terms by gene_count) across one or many of the 18 ontologies.
 
 Use to find term IDs or size an ontology; a term's hierarchy and bridges are `ontology_term_details`, its genes `genes_by_ontology`.
-Filters: search_text, ontology, level, tree, interpro_type, min_gene_count, organism, informative_only.
+Filters: search_text, ontology, level, tree, interpro_type, module_type, min_gene_count, organism, informative_only.
 Returns: mode, by_ontology, by_level, score stats, skipped_ontologies; one row = one term. Counts are subtree-scoped; limit / offset apply per ontology.
-docs://tools/search_ontology and docs://ontologies/{key}; summary=True first.
+docs://tools/search_ontology, docs://ontologies/{key}; summary=True first.
 
 ## Parameters
 
@@ -47,7 +47,7 @@ Result row: `id, name, ontology_type, score, level, is_informative, tree, tree_c
 
 ## Common mistakes
 
-- search_ontology finds term IDs — use genes_by_ontology to find (gene × term) pairs annotated to those terms (single organism required, hierarchy expanded DOWN by default), and ontology_term_details for a term's parents / children / bridges. Neither search nor browse walks the hierarchy for you — but the counts they show (`gene_count`, `organism_gene_count`) are subtree-scoped on hierarchical ontologies.
+- search_ontology finds term IDs — use genes_by_ontology to find (gene × term) pairs annotated to those terms (one, several or all organisms; hierarchy expanded DOWN by default), and ontology_term_details for a term's parents / children / bridges. Neither search nor browse walks the hierarchy for you — but the counts they show (`gene_count`, `organism_gene_count`) are subtree-scoped on hierarchical ontologies.
 
 - `ontology` is a list (a single string is accepted); omit it to fan out over all 18 in registry order. `limit` / `offset` apply PER ontology (lockstep paging — `returned <= limit x n`); read `by_ontology[].truncated` to see which ontology still has pages. See docs://guide/conventions.
 

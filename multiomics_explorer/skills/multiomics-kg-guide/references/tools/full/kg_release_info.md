@@ -2,11 +2,11 @@
 
 ## What it does
 
-KG release identity (Schema_info version, built_at, node counts) plus a compatibility verdict against this explorer build.
+KG release identity (version, built_at, node counts) plus a compatibility verdict against this explorer build.
 
 Use as the first call of a session; for the graph shape use `kg_schema`, for live vocabulary values `list_filter_values`.
 Filters: none.
-Returns: verdict, explorer_version, kg (incl. go_transport_excluded_targets / tcdb_substrate_excluded_targets — they explain an empty transport answer), asserts, summary; no row list. `warn` means quoted value lists may be stale, never that calls fail.
+Returns: verdict, explorer_version, kg (incl. the *_excluded_targets lists that explain an empty transport answer), asserts, summary. `warn` = an assert failed (see `asserts`): a vocabulary-hash miss alone only stales quoted value lists; a version or label failure can make calls fail.
 docs://tools/kg_release_info.
 
 ## Parameters
@@ -22,7 +22,7 @@ docs://tools/kg_release_info.
 verdict, explorer_version, kg, asserts, summary, warnings
 ```
 
-- **verdict** (string ('ok', 'warn', 'unknown')): 'ok' = explorer version satisfies KG.mcp_min_version AND all schema asserts pass. 'warn' = at least one assert failed; tools still work but may emit confusing errors. 'unknown' = check could not be evaluated (Schema_info missing — legacy KG build without release metadata, or wrong DB).
+- **verdict** (string ('ok', 'warn', 'unknown')): 'ok' = explorer satisfies mcp_min_version and every assert passes. 'warn' = ≥1 assert failed (see `asserts`); a vocabulary-hash miss alone only stales quoted value lists. 'unknown' = no release metadata (wrong DB or older build).
 - **explorer_version** (string): Installed multiomics-explorer version (PEP 440 form, e.g. '0.1.0a1').
 - **kg** (KGIdentity): The KG's self-declared release identity.
 - **asserts** (list[KGAssert]): Every assertion evaluated, pass + fail. Filter `passed=False` for the failure list.
@@ -58,8 +58,7 @@ kg_release_info()
 
 # kg.deployment_role is the KG's self-declared environment ('local-dev' |
 # 'staging' | 'production'), stamped at build time. null on legacy KGs
-# built before the property existed — treat null as unknown. The explorer
-# reads this verbatim rather than inferring dev-vs-prod from host/port.
+# built before the property existed — treat null as unknown.
 ```
 
 ### Example 2: Vocabulary set differs from the pinned one (controlled_vocabularies_hash assert fails, verdict warn) (illustrative — not a live response)
@@ -131,7 +130,7 @@ Expecting kg_release_info to catch ontology-label mismatches (KeggTerm, EcTerm, 
 ```
 
 ```correction
-Only the load-bearing core labels are asserted (Gene, Experiment, OrthologGroup, Publication, Schema_info). Ontology-specific labels are not asserted — they fail gracefully at query time. If verdict='ok' but a specific ontology tool errors, the issue is tool-side, not compat-check-side.
+Only the load-bearing core labels are asserted (Gene, Experiment, OrthologGroup, Publication, Schema_info). Ontology-specific labels are not asserted — they fail gracefully at query time. If verdict='ok', an error from an ontology tool is not explained by this check — report it.
 ```
 
 ```mistake

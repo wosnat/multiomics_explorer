@@ -123,7 +123,7 @@ examples:
 
   - title: Experiments whose control was sampled at another time
     call: list_experiments(control_timing=["baseline", "mixed"], summary=True)
-    note: "Timepoint labels and growth_phase describe the treatment arm. On these experiments some or all contrasts compare against a control sampled at another time — read each row's design_notes (detail mode) before comparing timepoints. Values: list_filter_values(filter_type='control_timing')."
+    note: "Timepoint labels and growth_phase describe the treatment arm. On these experiments some or all contrasts compare against a control sampled at another time — read each row's design_notes (detail mode) before comparing time points. Values: list_filter_values(filter_type='control_timing')."
     response: |
       {
         "total_entries": 340,
@@ -218,7 +218,8 @@ examples:
       Step 1: list_experiments(summary=True)
               → read total_entries, then by_organism / by_treatment_type / by_omics_type
                 to see where the bulk of the experiments sit (MED4 is the best-covered
-                organism; carbon and coculture are the largest treatment groups)
+                organism; genomic_analysis — annotation-only surveys — then carbon and
+                coculture are the largest treatment groups)
 
       Step 2: list_experiments(organism="MED4", treatment_type=["coculture"])
               → browse the MED4 coculture experiments
@@ -424,16 +425,16 @@ examples:
   - title: "gene_count vs distinct_gene_count for time-course experiments"
     steps: |
       Each result row carries both `gene_count` (cumulative row count
-      across timepoints — equals `sum(time_point_totals)`) and
+      across time points — the sum of `timepoints[].gene_count`) and
       `distinct_gene_count` (unique genes measured, independent of
-      timepoint count). For non-time-course experiments they're equal.
+      time point count). For non-time-course experiments they're equal.
 
-      For a time-course experiment measuring 1697 genes at 6 timepoints:
+      For a time-course experiment measuring 1697 genes at 6 time points:
         gene_count             = 10182   (= 6 × 1697)
         distinct_gene_count    =  1697
 
       Use `distinct_gene_count` for detection-power / pathway-background
-      sizing. Per-TP detail lives in `timepoints[].gene_count`.
+      sizing. Per-time-point detail lives in `timepoints[].gene_count`.
 
 verbose_fields:
   - publication_title
@@ -474,14 +475,14 @@ chaining:
 mistakes:
   - "`coculture_partner` lists every organism sharing the culture: treatment partners (their presence is the contrast) AND background partners (the culture was a coculture, the contrast is something else). `treatment_type=['coculture']` keeps only the coculture-vs-axenic contrasts and drops the background cocultures. Use `coculture_role='treatment'` / `'background'` to choose explicitly (values: `list_filter_values(filter_type='partner_role')`); verbose `coculture_partners[].role` shows the role per partner."
   - "`table_scope` decides whether a missing gene means 'not affected' or 'not reported': `all_detected_genes` keeps tested-absent rows, every other scope collapses them. Filter with `table_scope=['all_detected_genes']` to keep only experiments fair for cross-experiment comparison. See docs://guide/conventions."
-  - "A DE timepoint label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check `control_timing` / `design_notes` before reading it as both arms' state. See docs://guide/conventions."
+  - "A DE time point label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check `control_timing` / `design_notes` before reading it as both arms' state. See docs://guide/conventions."
   - "`background_factors` containing both `axenic` and `coculture` marks a pooled design (axenic and coculture arms analyzed together) — a background partner on such an experiment was present in some arms, not all."
-  - "timepoints is omitted for non-time-course experiments, not an empty list."
+  - "`timepoints` is omitted for non-time-course experiments, not an empty list."
   - "`data_caveats` are problems visible in the published data that change how its numbers read; `fold_change_provenance` is what the KG did to the table (recomputed, sign reversed, a different significance rule) — values differ from the paper, but it is not a data problem. Don't filter on provenance as if it were a caveat. Both are null on experiments without a DE table; those never match `data_caveats=` / `fold_change_provenance=` and always pass `exclude_data_caveats=`. An empty `data_caveats` with `data_caveats_reviewed_on` = reviewed, nothing found; summary `unreviewed_count` counts DE experiments not yet reviewed. See docs://analysis/expression."
   - "`table_stats[].low_signal_count` None means the table was not assessed for low signal (no `low_signal_basis`), not zero flagged genes. The statistics describe what the table reports, so read them against `table_scope`: a significant-only table has no near-zero fold changes by construction."
   - "`table_scope` is sparse: absent on an experiment means the experiment has no differential-expression table at all (a characterization or metabolomics-only experiment), never an empty string. `by_table_scope` has no '' bucket; `table_scope=[...]` filters simply never match those experiments."
   - "`treatment_type` is dense and never empty on Experiment — a non-empty list is the marker of a real experiment. A characterization study with no perturbation names what was measured: `rna_decay` (mRNA half-life survey), `tss_mapping` (promoter / TSS survey), `growth_phase` (growth-curve profiling), `compartment` (vesicle vs whole-cell fractionation). Filter on those values to list characterization experiments; do not look for `treatment_type == []`. `genomic_analysis` marks annotation-only experiments (`omics_type='BIOINFORMATIC'`: computed from genome sequence or annotation, no sample, no culture — e.g. Ford 2021's per-genome SBP survey, which carries categorical DMs and no expression). `background_factors` is never null on Experiment and is non-empty on every wet-lab experiment; it is `[]` only on these `BIOINFORMATIC` / `genomic_analysis` experiments (and on the sequence-only genomic-island clustering analyses). Pass `omics_type=[...]` without `BIOINFORMATIC` to list wet-lab experiments only."
-  - "`growth_phase` values (on `timepoints[].growth_phase` and the `growth_phases` filter) are an OPEN vocabulary — new papers add new labels. Enumerate live from the data rather than assuming a fixed set."
+  - "`growth_phase` values (on `timepoints[].growth_phase` and the `growth_phases` filter) grow as papers are added — enumerate them with list_filter_values(filter_type='growth_phase') rather than assuming a fixed set."
   - "`authors` is on every result row — no need to join with list_publications when you only need author attribution. list_publications is still the right call for richer publication metadata (abstract, journal, year)."
   - "`organism=` filters the profiled organism only (case-insensitive name match on preferred_name + name_synonyms, exact first — 'MED4' works). It does NOT match coculture partners — for partner-side filtering use `coculture_partner=`. The two filters AND-compose. A genus word alone ('Prochlorococcus') matches every strain of the genus — fine here, but the single-organism expression tools raise on it."
   - "Phage infection is a treatment partner: role `treatment` with `treatment_type=['viral']`, not `['coculture']`. `coculture_role='treatment'` therefore returns phage experiments too unless you also pass `coculture_partner=` or `treatment_type=`."
@@ -489,7 +490,7 @@ mistakes:
   - wrong: "result['results'][0]['time_point_growth_phases']"
     right: "[tp['growth_phase'] for tp in result['results'][0]['timepoints']]"
   - "DataFrame conversion: `to_dataframe(result)` auto-dispatches and returns one row per experiment × timepoint (with `timepoints` unwound and `genes_by_status` inlined at both experiment + timepoint level). See `docs://guide/python_api`."
-  - "`gene_count` = DE rows summed over timepoints (all statuses, not just significant; a 6-TP experiment with 1697 genes/TP has `gene_count=10182`). Use `distinct_gene_count` for unique genes (detection power, pathway background), `genes_by_status` for the status split, `timepoints[].gene_count` for per-TP detail."
+  - "`gene_count` = DE rows summed over time points (all statuses, not just significant; a 6-time-point experiment with 1697 genes per time point has `gene_count=10182`). Use `distinct_gene_count` for unique genes (detection power, pathway background), `genes_by_status` for the status split, `timepoints[].gene_count` for per-time-point detail."
   - "Unknown treatment_type / background_factors / growth_phases values return 0 rows with a warning listing the valid values; check list_filter_values first."
   - wrong: "list_experiments(publication='Biller 2018')"
     right: "list_publications(author='Biller') then list_experiments(publication_dois=['10.1038/...'])"

@@ -20,7 +20,8 @@ method: |
 
 id_form: |
   `psortb_Cytoplasmic` — the `psortb_` prefix plus the PSORTb compartment
-  name (CamelCase, no separators); node `psortb_id` holds the same string.
+  name (CamelCase, no separators); node `psortb_id` holds the bare
+  compartment name (`CytoplasmicMembrane`).
 
 hierarchy: |
   Flat: five nodes, all `level=0`, no hierarchy edges. `gene_count` /
@@ -52,8 +53,8 @@ pitfalls: |
 
 typical_questions:
   - "Which MED4 genes are predicted outer-membrane or extracellular? — `genes_by_ontology(ontology='subcellular_localization', organism='MED4', term_ids=['psortb_OuterMembrane','psortb_Extracellular'])`, then intersect with `differential_expression_by_gene`"
-  - "How many predicted periplasmic proteins does each organism carry?"
-  - "Is this gene's PSORTb call consistent with its SignalP signal peptide and its GO cellular-component annotation?"
+  - "How many predicted periplasmic proteins does each organism carry? — `genes_by_ontology(ontology='subcellular_localization', organism=None, term_ids=['psortb_Periplasmic'], summary=True)` and read `by_organism`"
+  - "Is this gene's PSORTb call consistent with its SignalP signal peptide and its GO cellular-component annotation? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['subcellular_localization','signal_peptide_type','go_cc'])`"
 
 see_also:
   - docs://ontologies/signal_peptide_type

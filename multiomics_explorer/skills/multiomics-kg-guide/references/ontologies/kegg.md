@@ -146,15 +146,15 @@ in the background.
 ## Typical questions
 
 - Which KEGG pathways are enriched among genes down under phosphorus limitation in MED4? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='kegg', level=2, direction='down', max_gene_set_size=300)`
-- Does MIT1002 carry the nitrate/nitrite transporter KO, and which genes? — `genes_by_ontology(ontology='kegg', organism='MIT1002', term_ids=['kegg.orthology:K02575'])`
-- Which pathway maps are most discussed in the literature? — `search_ontology(ontology=['kegg'], level=2)` and read `discussed_by_n_publications`
-- What are the KO children of `kegg.pathway:ko00910`, and which BRITE categories does the pathway reach? — `ontology_term_details(term_ids=['kegg.pathway:ko00910'])`
+- Does Synechococcus CC9311 carry the nitrate/nitrite transporter KO, and which genes? — `genes_by_ontology(ontology='kegg', organism='CC9311', term_ids=['kegg.orthology:K02575'], min_gene_set_size=1)` (sync_2887; a one-gene set needs the gate lowered)
+- Which pathway maps are most discussed in the literature? — `search_ontology(ontology=['kegg'], level=2, limit=300)` and sort by `discussed_by_n_publications` (browse order is `gene_count`)
+- What are the KO children of `kegg.pathway:ko00910`, and which BRITE categories do they reach? — `ontology_term_details(term_ids=['kegg.pathway:ko00910'])` and read `children[]` for the KOs; BRITE links leave KOs, not pathways: `ontology_term_details(term_ids=['kegg.orthology:K02575'])` → `links_out[]`
 
 ## Tools
 
-- `search_ontology(ontology=['kegg'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['kegg'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='kegg', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['kegg'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='kegg', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['kegg'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['kegg'])` then `pathway_enrichment` / `cluster_enrichment(ontology='kegg', level=N)` — ORA.
 
 ## See also

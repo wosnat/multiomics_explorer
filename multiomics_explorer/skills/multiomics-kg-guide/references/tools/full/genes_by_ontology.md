@@ -4,7 +4,7 @@
 
 Gene × term pairs for ontology terms in one, several or all organisms (term_ids expand down, level rolls up, both = scoped rollup).
 
-Use to build TERM2GENE or list a term's genes; for a gene's own annotations use `gene_ontology_terms`, for substrate-anchored TCDB / EC `genes_by_metabolite`.
+Use to build TERM2GENE or list a term's genes; for a gene's own annotations use `gene_ontology_terms`, for substrate-anchored questions `genes_by_metabolite`.
 Filters: ontology, organism, term_ids, level, tree, min/max_gene_set_size, informative_only, trust filters.
 Returns: by_organism, organisms_without_genes, by_level, top_terms, trust rollups; one row = (locus_tag, organism_name, term_id, evidence).
 docs://tools/genes_by_ontology; summary=True first.
@@ -23,8 +23,8 @@ docs://tools/genes_by_ontology; summary=True first.
 | informative_only | bool | False | True drops terms the KG flags uninformative (roots, catch-alls). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
-| sources | list[string] \| None | None | Keep rows whose edge sources[] contains any of these values. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See list_filter_values('sources'). |
-| evidence | list[string] \| None | None | Keep rows whose compact evidence-ladder value is in this list. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See docs://analysis/annotation_evidence. |
+| sources | list[string] \| None | None | Keep rows whose edge sources[] contains any of these values. Valid on every ontology except PSORTb / SignalP. See list_filter_values('sources'). |
+| evidence | list[string] \| None | None | Keep rows whose compact evidence-ladder value is in this list. Valid on every ontology except PSORTb / SignalP. See docs://analysis/annotation_evidence. |
 | max_tier | int \| None | None | Keep rows with tier <= this OR tier null (1-3; e.g. TCDB eggnog). tcdb, merops only. TCDB: consensus tier on diamond_tier, identity band on diamond_best_hit; gated rows are never tier 3. Never compare tiers across kinds or ontologies. |
 | min_evidence_score | float \| None | None | Keep rows with edge evidence_score >= this cutoff (0-1; the only native-scalar cutoff allowed). Valid on go_bp/mf/cc, ec, pfam, cazy, merops; TCDB carries no evidence_score (raises). |
 | call_class | list[string ('peptidase', 'inhibitor', 'nonpeptidase_homolog')] \| None | None | MEROPS peptidase-call filter: keep rows whose call_class is in this list. Merops only; unfiltered mixes in catalytically-dead nonpeptidase_homolog rows. |
@@ -68,7 +68,7 @@ ontology, organism_name, by_organism, organisms_without_genes, not_found_organis
 - **wrong_ontology** (list[string]): Input term_ids present but in a different ontology label
 - **wrong_level** (list[string]): Input term_ids in the ontology but at wrong level (only when level + term_ids both set)
 - **filtered_out** (list[string]): Input term_ids valid but outside [min, max]_gene_set_size
-- **size_filtered_terms** (int): (Term, organism) gene sets passing every other filter but outside min/max_gene_set_size, dropped. >0 adds a warning while either bound is still the default; to enumerate all pass min_gene_set_size=1 and a large max_gene_set_size (e.g. 100000; Python also accepts None).
+- **size_filtered_terms** (int): (Term, organism) gene sets passing every other filter but dropped by min/max_gene_set_size (warned while a bound is default). To list all, pass min_gene_set_size=1 and a large max_gene_set_size (e.g. 100000).
 - **size_filtered_genes** (int): Genes found only in size-dropped terms (missing from total_genes).
 - **resolved_aliases** (object): Bare term_ids (e.g. 'ko00910', 'GO:0006979') coerced to canonical CURIEs, {input: [canonical]}. Empty when none were coerced.
 - **returned** (int): Rows in this response
@@ -101,7 +101,7 @@ ontology, organism_name, by_organism, organisms_without_genes, not_found_organis
 | is_informative | bool | True iff term is not flagged is_uninformative (positive framing; coerced from sparse '<term>.is_uninformative' KG flag) |
 | tree | string \| None (optional) | BRITE tree name (sparse: BRITE only) |
 | tree_code | string \| None (optional) | BRITE tree code (sparse: BRITE only) |
-| evidence | string \| None (optional) | Compact trust ladder value (read it as-is; rung assignment is per ontology — see docs://analysis/annotation_evidence). Present on the 15 functional-edge ontologies; null on PSORTb/SignalP. |
+| evidence | string \| None (optional) | Compact trust ladder value (read it as-is; rung assignment is per ontology — see docs://analysis/annotation_evidence). Present on the 16 functional-edge ontologies; null on PSORTb/SignalP. |
 | call_class | string \| None (optional) | MEROPS peptidase call (sparse: merops only). 'nonpeptidase_homolog' rows are catalytically dead. |
 | tcdb_call | string \| None (optional) | TCDB call kind of the row's representative edge (precedence diamond_best_hit > diamond_tier > eggnog, then identity). Sparse: tcdb only. |
 | tcdb_gate | string \| None (optional) | KG gate of the representative TCDB edge: 'direct' / 'annotated' (default rows) or 'below_gate' (only with include_weak_tcdb_hits=True). Sparse: tcdb only. |
@@ -117,7 +117,7 @@ ontology, organism_name, by_organism, organisms_without_genes, not_found_organis
 | signal_peptide_probability | float \| None (optional) | SignalP winning-class probability (sparse: only set when ontology='signal_peptide_type'). Range 0–1. |
 | signal_peptide_cleavage_site | int \| None (optional) | SignalP-predicted cleavage residue position (sparse: only set when ontology='signal_peptide_type'; absent when SignalP reports no cleavage site). |
 | signal_peptide_cleavage_probability | float \| None (optional) | SignalP cleavage-site probability (sparse: only set when ontology='signal_peptide_type' and cleavage_site present). |
-| sources | list[string] \| None (optional) | Provenance tags on this edge (verbose only; sparse outside the 15 functional-edge ontologies), e.g. ['eggnog']. |
+| sources | list[string] \| None (optional) | Provenance tags on this edge (verbose only; sparse outside the 16 functional-edge ontologies), e.g. ['eggnog']. |
 | evidence_score | float \| None (optional) | Composite trust score in [0,1] (verbose only; sparse: go_bp/mf/cc, ec, pfam, cazy, merops). |
 | tier | int \| None (optional) | Diamond tier 1-3 (verbose only; sparse: tcdb, merops). TCDB: consensus tier on diamond_tier, identity band on diamond_best_hit, null on eggnog; never compare across kinds or ontologies. |
 | confidence_score | float \| None (optional) | Native rank score (verbose only; sparse: merops only). |
@@ -1001,7 +1001,7 @@ genes_by_ontology(ontology="tcdb", organism="MED4", term_ids=["tcdb:3.A.1"], evi
 genes_by_ontology(ontology="kegg", organism="MED4", level=3, informative_only=True, min_gene_set_size=1)
 ```
 
-*`informative_only=True` excludes terms flagged `is_uninformative='true'` (GO roots, catch-all Cyanorak / TIGR / COG roles, KEGG KOs named 'uncharacterized protein' — for KEGG also the global / overview pathway maps such as `kegg.pathway:ko01100`). Term-side only — never narrows the gene set. Every detail row carries `is_informative: bool`. MED4 KEGG level 3: 1124 → 1094 rows. `min_gene_set_size=1` is needed here because most KOs carry a single MED4 gene and the default size filter (5) would drop them all.*
+*`informative_only=True` excludes terms flagged `is_uninformative='true'` (GO roots, catch-all Cyanorak / TIGR / COG roles, KEGG KOs named 'uncharacterized protein' — for KEGG also the global / overview pathway maps such as `kegg.pathway:ko01100`). Term-side only — never narrows the gene set. Every detail row carries `is_informative: bool`; compare `total_matching` with an `informative_only=False` run to see how many rows the flag drops. `min_gene_set_size=1` is needed here because most KOs carry a single MED4 gene and the default size filter (5) would drop them all.*
 
 ### Example 19: From level-survey to pathway defs
 
@@ -1010,10 +1010,10 @@ Step 1: ontology_landscape(organism="MED4")
         → identify best (ontology, level) pair, e.g. (cyanorak_role, level=1)
 
 Step 2: genes_by_ontology(ontology="cyanorak_role", organism="MED4", level=1)
-        → get TERM2GENE pathway definitions at that level
+        → inspect the TERM2GENE gene sets at that level
 
 Step 3: pathway_enrichment(ontology="cyanorak_role", organism="MED4", level=1, experiment_ids=[...])
-        → run ORA with those pathway definitions
+        → tests the same gene sets (built internally — nothing to pass in)
 ```
 
 ## Chaining patterns
@@ -1023,11 +1023,11 @@ Term-anchored: term / level → (gene × term) pairs, hierarchy expanded DOWN. T
 ontology_landscape → genes_by_ontology(level=N)
 search_ontology → genes_by_ontology(term_ids=[...])
 search_ontology → genes_by_ontology(term_ids=[...], organism=None, summary=True) → `by_organism` / `organisms_without_genes` for which strains carry the term
-genes_by_ontology → pathway_enrichment
+genes_by_ontology(term_ids=[...]) → gene_set_enrichment(gene_sets={term: [locus_tags]}) — test hand-picked terms against DE tables (pathway_enrichment / cluster_enrichment build their gene sets themselves)
 genes_by_ontology → gene_overview
 genes_by_ontology(ontology='kegg_module', term_ids=[...], organism=...) → kegg_module_completeness(organism=..., module_ids=[...]) — a module gene set is not a route; this says whether every step is covered and which KOs are missing
 genes_by_ontology(ontology='tcdb' | 'ec', term_ids=[...]) → genes_by_metabolite (substrate-anchored pivot — see docs://analysis/metabolites)
-From PSORTb-filtered genes → differential_expression_by_gene to ask: are outer-membrane proteins enriched in the up-regulated set?
+genes_by_ontology(ontology='subcellular_localization', term_ids=['psortb_OuterMembrane']) → gene_set_enrichment(gene_sets={'outer_membrane': [...]}) — or pathway_enrichment(ontology='subcellular_localization', level=0) — to ask whether outer-membrane proteins are enriched among DE genes
 list_filter_values(filter_type='trust_axes') → check which trust params an ontology supports before filtering — see docs://analysis/annotation_evidence
 genes_by_ontology(ontology='merops', call_class=['peptidase']) → pathway_enrichment(ontology='merops', call_class=['peptidase']) to keep the TERM2GENE definitions and the enrichment test on the same trust-filtered gene set
 ```
@@ -1114,13 +1114,13 @@ len(response.results)  # wrong — that's the row count after limit
 response.total_genes  # distinct genes across all matches
 ```
 
-- TERM2GENE source for enrichment. Pass the result through `to_dataframe(...)` and feed it directly into `fisher_ora` / `pathway_enrichment` / `cluster_enrichment` — no manual column renaming. See `docs://analysis/enrichment` for the building blocks and the worked DE-path code example.
+- TERM2GENE source for enrichment. In Python, pass the result through `to_dataframe(...)` and feed it into `fisher_ora` — no manual column renaming. Over MCP, pass term gene lists to `gene_set_enrichment(gene_sets={term: [locus_tags]})`; pathway_enrichment / cluster_enrichment build TERM2GENE themselves. See `docs://analysis/enrichment` for the building blocks and the worked DE-path code example.
 
 - `localization_score` / `signal_peptide_probability` are **edge** properties — they appear in rows only when querying their owner ontology. Other ontology queries omit those columns entirely (sparse-null stripping at the api layer).
 
 - PSORTb and SignalP are 1:1 (≤1 edge per gene). Don't expect multiple rows per gene for the same ontology. Some genes will have **no** edge (no confident call); those genes are absent from the result set entirely.
 
-- `informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/annotation_evidence.
+- `informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/enrichment.
 
 - `limit` defaults to 50 over MCP; the Python package defaults to unbounded (all rows), which `pathway_enrichment` / `cluster_enrichment` rely on for a complete TERM2GENE.
 

@@ -21,12 +21,12 @@ docs://tools/list_derived_metrics; summary=True first.
 | omics_type | list[string] \| None | None | Keep experiments whose omics_type is in this list. Values: list_filter_values('omics_type'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
 | experiment_ids | list[string] \| None | None | Filter by one or more Experiment node ids. |
 | derived_metric_ids | list[string] \| None | None | Look up specific DMs by their unique id (matches `derived_metric_id` on each result). Use to pin one DM when the same metric_type appears across publications or organisms. |
-| rankable | bool \| None | None | Filter to DMs that support rank / percentile / bucket analysis. Set to True before calling `genes_by_numeric_metric` with `metric_bucket`, `min/max_percentile`, or `max_rank` — those filters require rankable=True on every selected DM. See `docs://guide/conventions` (DM family gating). |
-| has_p_value | bool \| None | None | Filter to DMs that carry statistical p-values. Set to True before using `significant_only` / `max_adjusted_p_value` on drill-downs. No DM in the current KG carries p-values, so has_p_value=True returns zero rows — kept because drill-down p-value filters raise when no selected DM supports them. |
+| rankable | bool \| None | None | Filter to DMs that support rank / percentile / bucket analysis — required for genes_by_numeric_metric's metric_bucket, min/max_percentile and max_rank. See docs://guide/conventions (DM family gating). |
+| has_p_value | bool \| None | None | Filter to DMs that carry statistical p-values — the gate for `significant_only` / `max_adjusted_p_value` on drill-downs. No DM in the current KG carries p-values, so True returns zero rows. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 20 | Max rows returned (paging). |
@@ -52,11 +52,11 @@ Result row: `derived_metric_id, name, metric_type, value_kind, rankable, unit, a
 
 ## Common mistakes
 
-- Call this FIRST before drill-downs. Inspect rankable / value_kind / allowed_categories here (`verbose=True` adds has_p_value / compartment) — the downstream drill-down tools (genes_by_numeric_metric, genes_by_boolean_metric, genes_by_categorical_metric) hard-fail (by design) when the selected DM set doesn't support the requested filter. E.g. passing metric_bucket=['top_decile'] with a non-rankable DM raises; passing significant_only=True when no selected DM has has_p_value=True raises.
+- Call this FIRST before drill-downs. Inspect rankable / value_kind / allowed_categories here (`verbose=True` adds has_p_value / compartment) — the downstream drill-down tools (genes_by_numeric_metric, genes_by_boolean_metric, genes_by_categorical_metric) hard-fail when the selected DM set doesn't support the requested filter. E.g. passing metric_bucket=['top_decile'] with a non-rankable DM raises; passing significant_only=True when no selected DM has has_p_value=True raises.
 
 - metric_type is a category tag, not a primary key — the same metric_type can appear across organisms or publications (periodic_in_coculture_LD exists once for NATL2A and once for MIT1002). Use derived_metric_ids to pin one specific DM; use metric_types to union across every DM with that tag.
 
-- has_p_value=True returns zero rows in the current KG — no DM currently carries p-values. The filter is kept so p-value-gated drill-downs can be pre-checked; drill-down p-value filters (significant_only, max_adjusted_p_value) will raise with a diagnostic error.
+- Check has_p_value=True before using the drill-downs' p-value filters (significant_only, max_adjusted_p_value) — they raise with a diagnostic error when no selected DM carries p-values.
 
 ## Chaining patterns
 

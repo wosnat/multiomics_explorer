@@ -13,24 +13,24 @@ docs://tools/genes_by_numeric_metric; summary=True first.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| derived_metric_ids | list[string] \| None | None | DerivedMetric node IDs to drill into. Use when the same `metric_type` appears across publications / organisms and you need to pin one. Discover IDs via `list_derived_metrics`. Mutually exclusive with `metric_types`. An id that exists as a different kind (boolean / categorical) moves to `not_matched_ids` with a `warnings` entry naming the sibling tool. |
-| metric_types | list[string] \| None | None | Metric-type tags (e.g. ['damping_ratio', 'diel_amplitude_protein_log2']). Unions every DM carrying that tag, then narrows by scoping filters. Same tag can span organisms / publications — pin one specific DM via `derived_metric_ids` instead. Mutually exclusive with `derived_metric_ids`. |
+| derived_metric_ids | list[string] \| None | None | DerivedMetric IDs — pins one DM when a metric_type spans organisms / papers (find via `list_derived_metrics(value_kind='numeric')`). Exclusive with metric_types; a different-kind id lands in not_matched_ids with a warning. |
+| metric_types | list[string] \| None | None | Metric-type tags (e.g. ['damping_ratio']). Unions every DM with the tag, then applies the scoping filters; pin one DM with derived_metric_ids. Exclusive with derived_metric_ids. |
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. See list_organisms. |
-| locus_tags | list[string] \| None | None | Restrict drill-down to a specific gene set (e.g. DE hits from `differential_expression_by_gene`). Filter on `g.locus_tag IN $locus_tags` post-MATCH. Genes with no edge for the selected DM produce no row (silent — surfaced via `total_genes` shortfall). |
+| locus_tags | list[string] \| None | None | Restrict rows to these genes (e.g. DE hits from `differential_expression_by_gene`); genes with no edge for the selected DM produce no row (see total_genes). |
 | experiment_ids | list[string] \| None | None | Scope to DMs from one or more experiments. |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
-| min_value | float \| None | None | Lower bound on `r.value`. Always applicable — no gate. Use for raw-threshold queries on non-rankable DMs (e.g. mascot probability >= 99). |
-| max_value | float \| None | None | Upper bound on `r.value`. Always applicable. |
-| min_percentile | float \| None | None | Lower bound on `r.metric_percentile` (0-100). **Rankable-gated** — raises if every selected DM has `rankable=False`. Soft-excludes non-rankable DMs from mixed input, surfaced in `excluded_derived_metrics`. |
-| max_percentile | float \| None | None | Upper bound on `r.metric_percentile`. **Rankable-gated.** |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| min_value | float \| None | None | Lower bound on `value`. Always applicable — no gate. Use for raw-threshold queries on non-rankable DMs (e.g. mascot probability >= 99). |
+| max_value | float \| None | None | Upper bound on `value`. Always applicable. |
+| min_percentile | float \| None | None | Lower bound on `metric_percentile` (0-100). **Rankable-gated** — raises if every selected DM has `rankable=False`. Soft-excludes non-rankable DMs from mixed input, surfaced in `excluded_derived_metrics`. |
+| max_percentile | float \| None | None | Upper bound on `metric_percentile`. **Rankable-gated.** |
 | metric_bucket | list[string ('top_decile', 'top_quartile', 'mid', 'low')] \| None | None | Bucket label(s). **Rankable-gated.** Buckets are decile / quartile splits computed at import time per DM. |
-| max_rank | int \| None | None | Cap on `r.rank_by_metric` (1 = highest). Use for top-N drill-down. **Rankable-gated.** |
-| significant_only | bool | False | Filter to `r.significant='significant'`. **has_p_value-gated** — raises in the current KG (no DM has p-values yet). Forward-compat surface; check `list_derived_metrics(has_p_value=True)` before using. |
-| max_adjusted_p_value | float \| None | None | Upper bound on `r.adjusted_p_value`. **has_p_value-gated**. |
+| max_rank | int \| None | None | Cap on `rank_by_metric` (1 = highest). Use for top-N drill-down. **Rankable-gated.** |
+| significant_only | bool | False | Keep rows flagged significant. **has_p_value-gated**: raises unless a selected DM has p-values (check `list_derived_metrics(has_p_value=True)`). |
+| max_adjusted_p_value | float \| None | None | Upper bound on `adjusted_p_value`. **has_p_value-gated**. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 25 | Max rows returned (paging). |
@@ -58,9 +58,9 @@ Result row: `locus_tag, gene_name, product, gene_category, derived_metric_id, va
 
 - Non-rankable DM + rankable-gated filter. Calling with `metric_types=['peak_time_transcript_h']` + `metric_bucket=['top_decile']` raises — `peak_time_transcript_h` is non-rankable. Inspect `list_derived_metrics(value_kind='numeric', rankable=True)` to see which DMs support `metric_bucket` / `min_percentile` / `max_percentile` / `max_rank`. Mixed rankable/non-rankable DM sets don't raise — instead the envelope's `excluded_derived_metrics` + `warnings` pinpoint the excluded ones.
 
-- P-value filter on current KG. `significant_only=True` or `max_adjusted_p_value=0.05` raises in the current KG because no DM has `has_p_value=True`. Check `list_derived_metrics(has_p_value=True)` first.
+- P-value filters are has_p_value-gated. `significant_only=True` or `max_adjusted_p_value=0.05` raises unless a selected DM has `has_p_value=True`. Check `list_derived_metrics(has_p_value=True)` first.
 
-- Sparse columns in results. `rank_by_metric` / `metric_percentile` / `metric_bucket` are null in rows from non-rankable DMs (e.g. `peak_time_*_h`); don't treat null as missing data — it's gate-driven. Per-row `rankable` (echoed from the parent DM) tells you which to expect.
+- Sparse columns in results. `rank_by_metric` / `metric_percentile` / `metric_bucket` are null in rows from non-rankable DMs (e.g. `peak_time_*_h`); don't treat null as missing data — it's gate-driven. Verbose rows carry `rankable` (echoed from the parent DM), or check list_derived_metrics(rankable=True).
 
 ## Chaining patterns
 

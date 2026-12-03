@@ -19,7 +19,8 @@ Gene → family edges come from InterProScan's NCBIfam member library
 (`sources=['interproscan']`, `evidence='signature'` — the HMM's trusted
 cutoff was met). Verbose native detail carries `evalue`, `bit_score` and
 the matched region (`start`, `end`); higher bit score is better, and it
-is NCBIfam-internal. No `evidence_score`. Families bridge *out* in two
+is NCBIfam-internal. No `evidence_score`; `min_evidence_score` raises
+(no score axis). Families bridge *out* in two
 directions: to the InterPro entry that integrates them
 (`Ncbifam_family_in_interpro_entry`, membership — present on about half
 of the families), and to archived TIGR roles
@@ -101,18 +102,19 @@ name can be used as the gene's function; `subfamily` / `superfamily` /
 `domain` mean shared ancestry, not shared function; `hypoth_equivalog`
 is a conserved hypothetical; `exception` marks a family whose name is a
 deliberate carve-out; `retired` marks a family a newer InterPro release
-dropped, kept for provenance and not to be reported. The value is
-declared but may be carried by no family: a scan against the current
-InterPro release leaves none. Rank competing hits on one gene by `bit_score`
+dropped, kept for provenance and not to be reported. No family carries
+it at present; check `list_filter_values(filter_type='ncbifam_family_type')`.
+Rank competing hits on one gene by `bit_score`
 (verbose). `gene_symbol` is the quickest way to answer "which gene is
 ntcA in this genome".
 
 ## Informativeness rule
 
 About 200 families are flagged uninformative and dropped by
-`informative_only=True`: mostly `hypoth_equivalog` (114 — conserved
-hypotheticals) and `hypoth_equivalog_domain` (12), plus generically
-named `equivalog` (51) and `subfamily` (14) families. `superfamily` and
+`informative_only=True`: mostly `hypoth_equivalog` (over half —
+conserved hypotheticals) and `hypoth_equivalog_domain`, plus generically
+named `equivalog` (about a quarter) and `subfamily` families and a few
+singletons of other types. `superfamily` and
 `signature` families are not flagged; the flag is name-based, not
 type-based. There is no `family_type` filter on the tools — list the
 types with `list_filter_values(filter_type='ncbifam_family_type')`, read
@@ -136,16 +138,16 @@ the `by_family_type` envelope on `search_ontology`, browse with
 
 ## Typical questions
 
-- Which equivalog-type NCBIfam families does MIT1002 carry that MED4 lacks? — `genes_by_ontology(ontology='ncbifam', organism='MIT1002', summary=True)` vs `organism='MED4'`, then keep `family_type='equivalog'` via `ontology_term_details`
-- Which gene is `ntcA` in a Prochlorococcus genome, by NCBIfam gene symbol? — `search_ontology(ontology=['ncbifam'], search_text='ntcA', verbose=True)` then `genes_by_ontology(ontology='ncbifam', organism='MED4', term_ids=['ncbifam:TIGR03697'])`
+- Which equivalog-type NCBIfam families does MIT1002 carry that MED4 lacks? — `genes_by_ontology(ontology='ncbifam', organism=['MIT1002','MED4'], level=0, summary=True)` and compare `by_organism` (the list form has no gene-set gate), then keep `family_type='equivalog'` via `ontology_term_details`
+- Which gene is `ntcA` in a Prochlorococcus genome, by NCBIfam gene symbol? — `search_ontology(ontology=['ncbifam'], search_text='ntcA', verbose=True)` then `genes_by_ontology(ontology='ncbifam', organism='MED4', term_ids=['ncbifam:TIGR03697'], min_gene_set_size=1)` (PMM0246; a one-gene set needs the gate lowered)
 - Which InterPro entry integrates `ncbifam:NF006762`, and which TIGR roles does `ncbifam:TIGR00254` route to? — `ontology_term_details(term_ids=['ncbifam:NF006762','ncbifam:TIGR00254'])` and read `links_out[]` (`membership` → `interpro:IPR001731`; `router` → `tigr.role:710`, `tigr.role:264`)
-- Among genes up under nitrogen limitation, which named NCBIfam families recur? — `pathway_enrichment(..., ontology='ncbifam', direction='up')`
+- Among genes up under nitrogen limitation, which named NCBIfam families recur? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='ncbifam', level=0, direction='up')`
 
 ## Tools
 
-- `search_ontology(ontology=['ncbifam'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['ncbifam'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='ncbifam', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['ncbifam'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='ncbifam', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['ncbifam'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['ncbifam'])` then `pathway_enrichment` / `cluster_enrichment(ontology='ncbifam', level=N)` — ORA.
 
 ## See also

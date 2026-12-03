@@ -7,7 +7,7 @@ Generated from `inputs/ontologies/cog_category.yaml`, the `ONTOLOGY_CONFIG` regi
 COG functional categories — the 26 single-letter classes of the Clusters
 of Orthologous Groups system (`cog.category:E` amino acid transport and
 metabolism, `cog.category:J` translation, `cog.category:S` function
-unknown). The coarsest functional partition in the KG: every gene lands
+unknown). The coarsest functional partition in the KG: most genes land
 in one or a few letters, which makes it the quickest whole-genome
 composition view and the weakest enrichment axis.
 
@@ -17,7 +17,8 @@ Assigned by eggNOG-mapper from the gene's orthologous group
 (`sources=['eggnog']`, `evidence='family_inferred'` on every edge). A gene
 can carry several letters when its group is multi-category. No curated
 rung, no `evidence_score` — the trust surface is uniform, so filters on
-`sources`/`evidence` do not separate anything.
+`sources`/`evidence` do not separate anything. `min_evidence_score`
+raises (no score axis).
 
 ## Identifier form
 
@@ -75,15 +76,15 @@ Vocabulary snapshot (build time):
 Use for genome-level composition ("what fraction of the genome is
 informational vs metabolic") and for a first-pass enrichment when the
 gene set is small and any finer ontology would fail `min_gene_set_size`.
-Category `S` (function unknown) and `R` (general function prediction
-only) are the "we don't know" bins; a gene set enriched in `S` is a set
-of poorly annotated genes, not a biological signal.
+Category `S` (function unknown) is the "we don't know" bin; a gene set
+enriched in `S` is a set of poorly annotated genes, not a biological
+signal.
 
 ## Informativeness rule
 
 `cog.category:S` (function unknown) is flagged uninformative and dropped
-by `informative_only=True`. `R` is not flagged but carries the same
-caveat.
+by `informative_only=True`. `R` (general function prediction only)
+exists as a node but no gene carries it here.
 
 ## Pitfalls
 
@@ -96,15 +97,15 @@ caveat.
 
 ## Typical questions
 
-- What is the COG category composition of MED4 vs MIT9313? — `genes_by_ontology(ontology='cog_category', organism='MED4', level=0, summary=True)`
-- Which COG categories are over-represented in the darkness-responsive cluster?
-- How many genes in this organism have no functional category beyond `S`?
+- What is the COG category composition of MED4 vs MIT9313? — `genes_by_ontology(ontology='cog_category', organism=['MED4','MIT9313'], level=0, summary=True)` and compare `by_organism` (the list form has no gene-set gate; for one organism pass `min_gene_set_size=1, max_gene_set_size=100000`)
+- Which COG categories are over-represented in the darkness-responsive cluster? — `cluster_enrichment(analysis_id=..., organism='MED4', ontology='cog_category', level=0)`
+- Which of these genes have no functional category beyond `S`? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['cog_category'])`, then keep genes whose only term is `cog.category:S`
 
 ## Tools
 
-- `search_ontology(ontology=['cog_category'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['cog_category'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='cog_category', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['cog_category'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='cog_category', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['cog_category'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['cog_category'])` then `pathway_enrichment` / `cluster_enrichment(ontology='cog_category', level=N)` — ORA.
 
 ## See also

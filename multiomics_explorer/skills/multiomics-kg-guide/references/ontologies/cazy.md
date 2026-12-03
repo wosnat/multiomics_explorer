@@ -18,8 +18,8 @@ degradation biology.
 Gene → family edges pool InterProScan signatures and eggNOG transfer
 (`sources[]`), merged with compact `evidence` (`curated`,
 `family_inferred`, `domain_inferred`) and an `evidence_score` in [0, 1];
-rung semantics in `docs://analysis/annotation_evidence`. Live on this
-edge type there is no `curated` rung at all: every edge with an `eggnog`
+rung semantics in `docs://analysis/annotation_evidence`. In this KG
+there is no `curated` rung at all: every edge with an `eggnog`
 source reads `family_inferred` (about 70% of CAZy edges, including the
 eggNOG+InterProScan pairs), and InterProScan-only edges read
 `domain_inferred` or `family_inferred`.
@@ -114,15 +114,15 @@ to enrich — use `level=1`.
 
 ## Typical questions
 
-- Which CAZy families does MIT1002 carry that MED4 lacks? — `genes_by_ontology(ontology='cazy', organism='MIT1002', level=1, summary=True)` vs the same call with `organism='MED4'`
+- Which CAZy families does MIT1002 carry that MED4 lacks? — `genes_by_ontology(ontology='cazy', organism=['MIT1002','MED4'], level=1, summary=True)` and compare `by_organism` (the list form has no gene-set gate; a single-organism call drops families under 5 genes)
 - Which glycosyltransferase families are enriched among genes up during biofilm or EPS production? — `pathway_enrichment(..., ontology='cazy', level=1, direction='up')`
 - Which genes carry `cazy:GT2`, and which InterPro entries route to it? — `genes_by_ontology(ontology='cazy', organism='MIT1002', term_ids=['cazy:GT2'])`; the router links are read from the InterPro side (`ontology_term_details(term_ids=[...], link_kinds=['router'], verbose=True)`)
 
 ## Tools
 
-- `search_ontology(ontology=['cazy'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['cazy'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='cazy', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['cazy'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='cazy', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['cazy'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['cazy'])` then `pathway_enrichment` / `cluster_enrichment(ontology='cazy', level=N)` — ORA.
 
 ## See also

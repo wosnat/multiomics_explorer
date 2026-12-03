@@ -404,7 +404,7 @@ examples:
 
   - title: InterPro rows are broken down per interpro_type
     call: ontology_landscape(organism="MED4", ontology="interpro", verbose=True)
-    note: "Like BRITE's per-tree rows, InterPro rows are broken down per `interpro_type` instead of one pooled row — HOMOLOGOUS_SUPERFAMILY, DOMAIN, FAMILY, REPEAT, CONSERVED_SITE, ACTIVE_SITE, BINDING_SITE, PTM size very differently (MED4 level 0: HOMOLOGOUS_SUPERFAMILY 74 testable terms, DOMAIN 47, FAMILY 5, the rest ≤ 4). Pass `interpro_type=` to keep one type only."
+    note: "Like BRITE's per-tree rows, InterPro rows are broken down per `interpro_type` instead of one pooled row — HOMOLOGOUS_SUPERFAMILY, DOMAIN, FAMILY, REPEAT, CONSERVED_SITE, ACTIVE_SITE, BINDING_SITE, PTM size very differently (at MED4 level 0, HOMOLOGOUS_SUPERFAMILY and DOMAIN hold most testable terms; FAMILY and the other types only a handful). Pass `interpro_type=` to keep one type only."
 
   - title: MEROPS landscape scoped to peptidase calls (call_class filter)
     call: ontology_landscape(organism="MED4", ontology="merops", call_class=["peptidase"])
@@ -558,10 +558,10 @@ verbose_fields:
   - example_terms
 
 chaining:
-  - "ontology_landscape -> genes_by_ontology(level=N) -> pathway_enrichment"
+  - "ontology_landscape -> pathway_enrichment(ontology=..., level=N) (it builds the gene sets itself; genes_by_ontology(level=N) only to inspect them)"
   - "list_experiments -> ontology_landscape(experiment_ids=...)"
   - "ontology_landscape(ontology='interpro', ...) -> pathway_enrichment(ontology='interpro', interpro_type=..., level=...) (interpro_type is required on interpro enrichment)"
-  - "ontology_landscape(ontology='merops', call_class=['peptidase']) -> genes_by_ontology(ontology='merops', call_class=['peptidase'], level=...) -> pathway_enrichment(ontology='merops', call_class=['peptidase'], ...)"
+  - "ontology_landscape(ontology='merops', call_class=['peptidase']) -> pathway_enrichment(ontology='merops', call_class=['peptidase'], ...) (genes_by_ontology with the same call_class to inspect the gene sets)"
 
 mistakes:
   - "Don't pick a level by term-size stats alone -- always check genome_coverage. An ontology may have appealing median term size at a level that covers only 18% of the genome."
@@ -587,4 +587,4 @@ mistakes:
      is expected (categories range from tens to tens of thousands of genes
      KG-wide; per organism it's much smaller)."
   - "`relevance_rank` is the composite score (rank 1 = best): genome coverage times a size factor that peaks at a mid-sized median genes-per-term. Rank the rows against each other; the score is not a probability."
-  - "`informative_only` defaults True here — pass False to survey the full term set, which rebaselines the coverage stats. `call_class` / `interpro_type` are part of the annotation-trust surface: see docs://analysis/annotation_evidence."
+  - "`informative_only` defaults True here — pass False to survey the full term set, which rebaselines the coverage stats (docs://analysis/enrichment). `call_class` / `interpro_type` are part of the annotation-trust surface: see docs://analysis/annotation_evidence."

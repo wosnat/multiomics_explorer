@@ -16,7 +16,7 @@ docs://tools/gene_homologs; summary=True first.
 | locus_tags | list[string] | — | Gene locus tags to look up. E.g. ['PMM0001', 'PMM0845']. |
 | source | string \| None | None | Filter by OG source: 'cyanorak' or 'eggnog'. |
 | taxonomic_level | string \| None | None | Filter by taxonomic level. E.g. 'curated', 'Prochloraceae', 'Bacteria'. |
-| max_specificity_rank | int \| None | None | Cap group breadth. 0=curated only, 1=+family, 2=+order, 3=+domain (all). |
+| max_specificity_rank | int \| None | None | Cap group breadth: 0 = Cyanorak curated only, 1 = + family/genus-level eggNOG (Prochloraceae, Synechococcus, Alteromonadaceae), 2 = + phylum (Cyanobacteria, Proteobacteria), 3 = + Bacteria (all). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int \| None | None | Max rows returned (paging). |
@@ -53,7 +53,7 @@ total_matching, by_organism, by_source, returned, offset, truncated, not_found, 
 | consensus_product | string \| None (optional) | Consensus product across group members (e.g. 'DNA polymerase III, beta subunit') |
 | taxonomic_level | string | Taxonomic scope (e.g. 'curated', 'Prochloraceae', 'Bacteria') |
 | source | string | Source database (e.g. 'cyanorak', 'eggnog') |
-| specificity_rank | int | Group breadth: 0=curated, 1=family, 2=order, 3=domain (e.g. 0) |
+| specificity_rank | int | Group breadth: 0 curated, 1 family/genus, 2 phylum, 3 Bacteria (e.g. 0). |
 
 **Verbose-only fields** (included when `verbose=True`):
 

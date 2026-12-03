@@ -17,7 +17,8 @@ method: |
   (`sources=['interproscan']`, `evidence='signature'` — the HMM's trusted
   cutoff was met). Verbose native detail carries `evalue`, `bit_score` and
   the matched region (`start`, `end`); higher bit score is better, and it
-  is NCBIfam-internal. No `evidence_score`. Families bridge *out* in two
+  is NCBIfam-internal. No `evidence_score`; `min_evidence_score` raises
+  (no score axis). Families bridge *out* in two
   directions: to the InterPro entry that integrates them
   (`Ncbifam_family_in_interpro_entry`, membership — present on about half
   of the families), and to archived TIGR roles
@@ -48,17 +49,18 @@ interpretation: |
   `domain` mean shared ancestry, not shared function; `hypoth_equivalog`
   is a conserved hypothetical; `exception` marks a family whose name is a
   deliberate carve-out; `retired` marks a family a newer InterPro release
-  dropped, kept for provenance and not to be reported. The value is
-  declared but may be carried by no family: a scan against the current
-  InterPro release leaves none. Rank competing hits on one gene by `bit_score`
+  dropped, kept for provenance and not to be reported. No family carries
+  it at present; check `list_filter_values(filter_type='ncbifam_family_type')`.
+  Rank competing hits on one gene by `bit_score`
   (verbose). `gene_symbol` is the quickest way to answer "which gene is
   ntcA in this genome".
 
 informativeness_rule: |
   About 200 families are flagged uninformative and dropped by
-  `informative_only=True`: mostly `hypoth_equivalog` (114 — conserved
-  hypotheticals) and `hypoth_equivalog_domain` (12), plus generically
-  named `equivalog` (51) and `subfamily` (14) families. `superfamily` and
+  `informative_only=True`: mostly `hypoth_equivalog` (over half —
+  conserved hypotheticals) and `hypoth_equivalog_domain`, plus generically
+  named `equivalog` (about a quarter) and `subfamily` families and a few
+  singletons of other types. `superfamily` and
   `signature` families are not flagged; the flag is name-based, not
   type-based. There is no `family_type` filter on the tools — list the
   types with `list_filter_values(filter_type='ncbifam_family_type')`, read
@@ -80,10 +82,10 @@ pitfalls: |
     `list_filter_values` before assuming any exist.
 
 typical_questions:
-  - "Which equivalog-type NCBIfam families does MIT1002 carry that MED4 lacks? — `genes_by_ontology(ontology='ncbifam', organism='MIT1002', summary=True)` vs `organism='MED4'`, then keep `family_type='equivalog'` via `ontology_term_details`"
-  - "Which gene is `ntcA` in a Prochlorococcus genome, by NCBIfam gene symbol? — `search_ontology(ontology=['ncbifam'], search_text='ntcA', verbose=True)` then `genes_by_ontology(ontology='ncbifam', organism='MED4', term_ids=['ncbifam:TIGR03697'])`"
+  - "Which equivalog-type NCBIfam families does MIT1002 carry that MED4 lacks? — `genes_by_ontology(ontology='ncbifam', organism=['MIT1002','MED4'], level=0, summary=True)` and compare `by_organism` (the list form has no gene-set gate), then keep `family_type='equivalog'` via `ontology_term_details`"
+  - "Which gene is `ntcA` in a Prochlorococcus genome, by NCBIfam gene symbol? — `search_ontology(ontology=['ncbifam'], search_text='ntcA', verbose=True)` then `genes_by_ontology(ontology='ncbifam', organism='MED4', term_ids=['ncbifam:TIGR03697'], min_gene_set_size=1)` (PMM0246; a one-gene set needs the gate lowered)"
   - "Which InterPro entry integrates `ncbifam:NF006762`, and which TIGR roles does `ncbifam:TIGR00254` route to? — `ontology_term_details(term_ids=['ncbifam:NF006762','ncbifam:TIGR00254'])` and read `links_out[]` (`membership` → `interpro:IPR001731`; `router` → `tigr.role:710`, `tigr.role:264`)"
-  - "Among genes up under nitrogen limitation, which named NCBIfam families recur? — `pathway_enrichment(..., ontology='ncbifam', direction='up')`"
+  - "Among genes up under nitrogen limitation, which named NCBIfam families recur? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='ncbifam', level=0, direction='up')`"
 
 see_also:
   - docs://ontologies/interpro

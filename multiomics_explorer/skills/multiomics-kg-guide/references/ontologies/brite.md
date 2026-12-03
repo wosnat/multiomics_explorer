@@ -110,7 +110,7 @@ rest.
 - Un-faceted BRITE calls are dominated by the `enzymes` tree; `tree=` is
   a facet (it narrows only BRITE and raises if `brite` is not in the
   ontology list).
-- Term IDs carry the tree code; a level-3 node in `transporters` and one
+- Term IDs carry the tree code; a level-2 node in `transporters` and one
   in `enzymes` are unrelated even when their names look similar.
 - For substrate-level transporter questions use `genes_by_metabolite` /
   `metabolites_by_gene` (TCDB and GO transport routes,
@@ -121,17 +121,17 @@ rest.
 
 ## Typical questions
 
-- Which transporter families (BRITE `transporters` tree) are enriched among genes up under nitrogen limitation?
-- How many two-component system genes does MIT1002 carry, by BRITE subclass?
+- Which transporter families (BRITE `transporters` tree) are enriched among genes up under nitrogen limitation? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='brite', tree='transporters', level=1, direction='up')`
+- How many two-component system genes does MIT1002 carry, by BRITE subclass? — `genes_by_ontology(ontology='brite', organism='MIT1002', tree='two_component', level=1, min_gene_set_size=1, max_gene_set_size=100000, summary=True)`
 - Which BRITE categories does `kegg.orthology:K02575` belong to? — `ontology_term_details(term_ids=['kegg.orthology:K02575'])` and read `links_out[]`
-- Which two-component-system genes does MIT1002 carry? — `genes_by_ontology(ontology='brite', organism='MIT1002', tree='two_component', level=1)`
-- What are the level-2 families under the `secretion` tree, with gene counts for MED4?
+- Which two-component-system genes does MIT1002 carry? — `genes_by_ontology(ontology='brite', organism='MIT1002', tree='two_component', level=1, min_gene_set_size=1, max_gene_set_size=100000)`
+- What are the level-1 subclasses under the `secretion` tree, with gene counts for MED4? — `search_ontology(ontology=['brite'], tree='secretion', level=1, organism='MED4')`
 
 ## Tools
 
-- `search_ontology(ontology=['brite'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['brite'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='brite', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['brite'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='brite', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['brite'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['brite'])` then `pathway_enrichment` / `cluster_enrichment(ontology='brite', level=N)` — ORA.
 
 ## See also

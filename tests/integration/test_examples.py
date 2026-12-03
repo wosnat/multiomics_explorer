@@ -28,6 +28,7 @@ PATHWAY_SCENARIOS = [
     ("cluster", "cluster_enrichment rows="),
     ("ortholog", "vs organism universe"),
     ("custom", "hand-built term2gene"),
+    ("gene_sets", "not_found_genes"),
 ]
 
 

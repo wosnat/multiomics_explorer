@@ -6,7 +6,7 @@ examples:
   - title: Orient — what clustering analyses exist?
     call: list_clustering_analyses(summary=True)
 
-  - title: Search for nitrogen-related analyses
+  - title: Search for starvation analyses
     call: list_clustering_analyses(search_text="starvation")
 
   - title: Browse all MED4 analyses with cluster details
@@ -43,8 +43,8 @@ mistakes:
     right: "list_clustering_analyses(search_text='nitrogen')  # search first, then use analysis_id"
   - wrong: "len(results)  # actual count"
     right: "response['total_matching']  # use total, not len — results may be truncated"
-  - "growth_phase is a timepoint-level condition describing the culture's physiological state at sampling — NOT a gene-specific property"
-  - "Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type') (currently six: time_course, diel, condition_comparison, expression_bin, decay_pattern, genomic_island). The list quoted in the parameter description is documentation, not the source."
+  - "growth_phase is a time-point-level condition describing the culture's physiological state at sampling — NOT a gene-specific property"
+  - "Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type'). The list quoted in the parameter description is documentation, not the source."
   - "`treatment_type` is dense and never empty. A characterization study with no perturbation names what was measured — `rna_decay` (decay_pattern clusters from an mRNA half-life survey), `genomic_analysis` (sequence-predicted genomic-island sets) — so `treatment_type=[...]` filters reach it. `background_factors` is `[]` only on the genomic_island analyses (sequence-only, no experimental context); every expression-derived analysis carries at least one factor."
   - "Unknown `treatment_type` / `background_factors` / `growth_phases` values return 0 rows and land in `warnings`; live value sets via list_filter_values, semantics in docs://guide/conventions."
   - "`organism=` is matched by name on preferred_name + name_synonyms, case-insensitive (exact first, then whole words, then partial) — 'MED4' works and selects one strain."

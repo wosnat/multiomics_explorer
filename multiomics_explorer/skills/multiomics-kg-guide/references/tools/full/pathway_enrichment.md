@@ -2,11 +2,11 @@
 
 ## What it does
 
-Over-representation analysis (Fisher + BH) over DE gene sets in ONE organism — one test per experiment × timepoint × direction × term.
+Over-representation analysis (Fisher + BH) over DE gene sets in ONE organism — one test per experiment × time point × direction × term.
 
-Use when the gene sets come from DE, after an `ontology_landscape` pre-flight; a clustering analysis is `cluster_enrichment`, a custom list Python `fisher_ora`.
-Filters: experiment_ids, organism, ontology, level / term_ids, tree, direction, background, gene-set size, trust filters.
-Returns: n_significant, by_experiment, by_direction, cluster_summary, top_pathways_by_padj; one row = one (cluster, term) test.
+Use when the gene sets come from DE, after an `ontology_landscape` check; a clustering analysis is `cluster_enrichment`, your own gene sets `gene_set_enrichment`.
+Filters: experiment_ids, organism, ontology, level / term_ids, tree, direction, background, set size, trust filters.
+Returns: n_significant, by_experiment, by_direction, by_background_mode, cluster_summary, top_pathways_by_padj.
 docs://tools/pathway_enrichment; summary=True first.
 
 ## Parameters
@@ -14,27 +14,27 @@ docs://tools/pathway_enrichment; summary=True first.
 | Name | Type | Default | Description |
 |---|---|---|---|
 | organism | string | — | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'). Must resolve to ONE organism — an ambiguous match (e.g. a genus word) raises; see list_organisms. |
-| experiment_ids | list[string] | — | Experiments to pull DE from. Get IDs from list_experiments. |
+| experiment_ids | list[string] | — | Experiments to pull DE from. Get IDs from list_experiments or de_table_qc. |
 | ontology | string ('go_bp', 'go_mf', 'go_cc', 'ec', 'kegg', 'cog_category', 'cyanorak_role', 'tigr_role', 'pfam', 'brite', 'tcdb', 'cazy', 'subcellular_localization', 'signal_peptide_type', 'interpro', 'ncbifam', 'merops', 'kegg_module') | — | Ontology for pathway definitions. Run ontology_landscape first to rank by relevance. |
-| tree | string \| None | None | BRITE tree name filter (e.g. 'transporters'). REQUIRED when ontology='brite' (12 trees; see list_filter_values(filter_type='brite_tree')) — a tree-less BRITE run raises, since it would mix taxonomy and function terms. Invalid for any other ontology. See docs://guide/conventions for the BRITE-tree scoping rule. |
+| tree | string \| None | None | BRITE tree name (e.g. 'transporters'). REQUIRED when ontology='brite' — a tree-less BRITE run raises, since it would mix taxonomy and function terms. Invalid for any other ontology. Values: list_filter_values(filter_type='brite_tree'). |
 | level | int \| None | None | Hierarchy level (0 = root). At least one of `level` or `term_ids` required. See docs://guide/conventions. |
 | term_ids | list[string] \| None | None | Specific term IDs to test. Combines with level to scope rollup. Bare ids are accepted (e.g. 'ko00910', 'GO:0006979') and coerced to canonical (see `term_validation.resolved_aliases`). |
-| direction | string ('up', 'down', 'both') | both | DE direction(s) to include in gene_sets. |
+| direction | string ('up', 'down', 'both') | both | DE direction(s) to test as foreground. |
 | significant_only | bool | True | If true, only significant DE rows count as foreground. |
-| background | string \| list[string] | auto | 'auto' (default: a full table's listed genes, else the genome), 'table_scope' (the table's rows), 'organism', 'annotated' (auto genes with >=1 edge in this ontology), or a locus_tag list. See docs://analysis/enrichment. |
-| p_adjust_across | string ('terms', 'tables') | terms | BH family: 'terms' (default; all terms within one table × timepoint × direction) or 'tables' (one term across every table × timepoint × direction in this call). See docs://analysis/enrichment. |
-| min_gene_set_size | int | 5 | Per-cluster M filter: drop pathways with fewer members in the background. |
-| max_gene_set_size | int \| None | 500 | Per-cluster M filter upper bound. None disables. |
+| background | string \| list[string] | auto | 'auto' (default: a full table's listed genes, else the genome), 'table_scope' (the table's rows), 'organism', 'annotated' ('auto' genes with >=1 edge in this ontology), or a locus_tag list. See docs://analysis/enrichment. |
+| p_adjust_across | string ('terms', 'tables') | terms | BH family: 'terms' (default; all terms within one table × time point × direction) or 'tables' (one term across every table × time point × direction in this call). See docs://analysis/enrichment. |
+| min_gene_set_size | int | 5 | Skip a term with fewer than this many members in a test's background (per table × time point × direction). |
+| max_gene_set_size | int \| None | 500 | Upper bound on the same count. None disables. |
 | pvalue_cutoff | float | 0.05 | Significance threshold for `p_adjust`. |
-| include_nonsignificant | bool | False | Include rows with `p_adjust >= pvalue_cutoff`. Default False — only significant rows are returned, and `total_matching` counts just that pageable subset (== `n_significant`); pass True to page through every tested row, in which case `total_matching` covers all of them. `n_significant` itself is unaffected either way. |
-| timepoint_filter | list[string] \| None | None | Restrict to these timepoint labels. Useful for 10+ timepoint experiments. |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| include_nonsignificant | bool | False | Include rows with `p_adjust >= pvalue_cutoff`. Default False — only significant rows are returned and `total_matching` == `n_significant`; pass True to page through every tested row. |
+| timepoint_filter | list[string] \| None | None | Restrict to these time point labels. Useful for 10+ time point experiments. |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | limit | int | 25 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 | informative_only | bool | True | True drops terms the KG flags uninformative (roots, catch-alls). |
-| sources | list[string] \| None | None | Keep rows whose edge sources[] contains any of these values. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See list_filter_values('sources'). |
-| evidence | list[string] \| None | None | Keep rows whose compact evidence-ladder value is in this list. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See docs://analysis/annotation_evidence. |
+| sources | list[string] \| None | None | Keep rows whose edge sources[] contains any of these values. Valid on every ontology except PSORTb / SignalP. See list_filter_values('sources'). |
+| evidence | list[string] \| None | None | Keep rows whose compact evidence-ladder value is in this list. Valid on every ontology except PSORTb / SignalP. See docs://analysis/annotation_evidence. |
 | max_tier | int \| None | None | Keep rows with tier <= this OR tier null (1-3; e.g. TCDB eggnog). tcdb, merops only. TCDB: consensus tier on diamond_tier, identity band on diamond_best_hit; gated rows are never tier 3. Never compare tiers across kinds or ontologies. |
 | min_evidence_score | float \| None | None | Keep rows with edge evidence_score >= this cutoff (0-1; the only native-scalar cutoff allowed). Valid on go_bp/mf/cc, ec, pfam, cazy, merops; TCDB carries no evidence_score (raises). |
 | call_class | list[string ('peptidase', 'inhibitor', 'nonpeptidase_homolog')] \| None | None | MEROPS peptidase-call filter: keep rows whose call_class is in this list. Merops only; unfiltered mixes in catalytically-dead nonpeptidase_homolog rows. |
@@ -89,9 +89,9 @@ organism_name, ontology, level, total_matching, returned, truncated, offset, n_s
 | cluster | string | Cluster key '{experiment_id}|{timepoint}|{direction}' |
 | experiment_id | string | Experiment identifier |
 | name | string \| None (optional) | Experiment display name |
-| timepoint | string | Timepoint label; 'NA' for experiments without timepoints |
+| timepoint | string | Time point label; 'NA' for experiments without time points |
 | timepoint_hours | float \| None (optional) | Numeric time in hours |
-| timepoint_order | int \| None (optional) | Integer ordinal of the timepoint |
+| timepoint_order | int \| None (optional) | Integer ordinal of the time point |
 | direction | string | Expression direction: 'up' or 'down' |
 | omics_type | string \| None (optional) | Experiment omics type (transcriptomics, proteomics, ...) |
 | table_scope | string \| None (optional) | Coarse table_scope classifier |
@@ -99,11 +99,11 @@ organism_name, ontology, level, total_matching, returned, truncated, offset, n_s
 | treatment_type | list[string] \| None (optional) | Treatment-type tags |
 | background_factors | list[string] \| None (optional) | Background-condition tags |
 | is_time_course | bool \| None (optional) | True for time-course experiments |
-| growth_phase | string \| None (optional) | Physiological state of the culture at this timepoint. Timepoint-level, not gene-specific. |
+| growth_phase | string \| None (optional) | Physiological state of the culture at this time point. Time-point-level, not gene-specific. |
 | term_id | string | Ontology term ID |
 | term_name | string | Ontology term display name |
 | level | int \| None (optional) | Hierarchy depth of the term (0 = root) |
-| is_informative | bool | True if the term is not flagged is_uninformative in the KG. Always present, regardless of informative_only setting, so callers can post-filter or diagnose. With default informative_only=True, all rows have is_informative=True by construction; pass informative_only=False to opt out and see uninformative terms. |
+| is_informative | bool | True if the KG does not flag the term uninformative. Always present; with the default informative_only=True every row is True — pass informative_only=False to see uninformative terms. |
 | tree | string \| None (optional) | BRITE tree name (sparse: BRITE only) |
 | tree_code | string \| None (optional) | BRITE tree code (sparse: BRITE only) |
 | module_type | string \| None (optional) | KEGG module type: 'pathway' (a route) or 'signature' (a marker set). kegg_module only. |
@@ -114,7 +114,7 @@ organism_name, ontology, level, total_matching, returned, truncated, offset, n_s
 | rich_factor | float | k/M — fraction of pathway's background members that are DE (clusterProfiler: RichFactor) |
 | fold_enrichment | float | (k/n) / (M/N) — observed over null (clusterProfiler: FoldEnrichment) |
 | pvalue | float | Fisher-exact p-value (one-sided enrichment) |
-| p_adjust | float | Benjamini-Hochberg FDR within cluster (clusterProfiler: p.adjust) |
+| p_adjust | float | Benjamini-Hochberg FDR over the family set by p_adjust_across: all terms in this table × time point × direction ('terms') or this term across all tables ('tables'). clusterProfiler: p.adjust |
 | count | int | k — DE genes in pathway (clusterProfiler: Count) |
 | bg_count | int | M — pathway members in cluster's background |
 | signed_score | float | sign * -log10(p_adjust); sign from direction (up: +, down: -) |
@@ -144,17 +144,17 @@ Cluster IDs returned in `results[].cluster` follow the canonical format:
 {experiment_id}|{timepoint}|{direction}
 ```
 
-Examples: `Tolonen_Ndeplete_R1|6h|up`, `Weissberg_axenic_RNA|day14|down`.
+Example: `10.64898/2026.04.15.718746_extended_light_med4|14h|down`.
 
-Timepoint handling: experiments without numeric timepoints (single-condition
+Time point handling: experiments without time points (single-condition
 studies) render the timepoint slot as the literal string `"NA"` —
-e.g. `cluster_membership_exp1|NA|up`.
+e.g. `<experiment_id>|NA|up`.
 
 Drill-down accessors take the cluster string verbatim:
 
 ```python
-result.explain("Tolonen_Ndeplete_R1|6h|up", "kegg.pathway:ko00910")
-result.overlap_genes("Tolonen_Ndeplete_R1|6h|up", "kegg.pathway:ko00910")
+result.explain("10.64898/2026.04.15.718746_extended_light_med4|14h|down", "cyanorak.role:J")
+result.overlap_genes("10.64898/2026.04.15.718746_extended_light_med4|14h|down", "cyanorak.role:J")
 ```
 
 
@@ -309,12 +309,12 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
   "not_matched": [],
   "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
   "enrichment_params": {
+    "organism": "MED4",
     "ontology": "kegg_module",
     "level": 3,
     "term_ids": null,
     "tree": null,
     "informative_only": true,
-    "organism": "MED4",
     "...": "+22 more"
   },
   "trust_axes": {"kegg_module": ["sources", "evidence"]},
@@ -421,7 +421,227 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
 }
 ```
 
-### Example 10: MEROPS enrichment restricted to peptidase calls (call_class)
+### Example 10: Partial-coverage ontology: annotated background, BH across tables
+
+```example-call
+pathway_enrichment(organism="MED4", experiment_ids=["10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark", "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected"], ontology="tigr_role", level=0, background="annotated", p_adjust_across="tables")
+```
+
+*TIGR roles cover only part of the genome, so `background='annotated'` keeps only genes with at least one TIGR role edge (intersected with the 'auto' background); every row's `background_mode` reads `annotated`. `p_adjust_across='tables'` runs BH for each role across every table × time point × direction of the call, so adding experiments changes `p_adjust`; the choice is echoed in `enrichment_params`.*
+
+```example-response
+{
+  "organism_name": "Prochlorococcus MED4",
+  "ontology": "tigr_role",
+  "level": 0,
+  "total_matching": 3,
+  "returned": 3,
+  "truncated": false,
+  "offset": 0,
+  "n_significant": 3,
+  "by_experiment": [
+    {
+      "experiment_id": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected",
+      "name": "MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2 infected cultures (RNASEQ)",
+      "omics_type": "RNASEQ",
+      "table_scope": "significant_only",
+      "treatment_type": ["light"],
+      "background_factors": ["viral"],
+      "is_time_course": true,
+      "n_tests": 120,
+      "n_significant": 2,
+      "n_clusters": 8
+    },
+    ...
+  ],
+  "...": "7 empty fields omitted",
+  "by_direction": [
+    {"direction": "down", "n_tests": 105, "n_significant": 3},
+    {"direction": "up", "n_tests": 120, "n_significant": 0}
+  ],
+  "by_omics_type": [{"omics_type": "RNASEQ", "n_tests": 225, "n_significant": 3}],
+  "by_background_mode": [{"background_mode": "annotated", "n_tests": 225, "n_significant": 3}],
+  "cluster_summary": {
+    "n_clusters": 15,
+    "n_tests_min": 15,
+    "n_tests_median": 15.0,
+    "n_tests_max": 15,
+    "n_significant_min": 0,
+    "n_significant_median": 0.0,
+    "...": "+4 more"
+  },
+  "top_clusters_by_min_padj": [
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|0.5h post-inoculatio...",
+      "experiment_id": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected",
+      "name": "MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2 infected cultures (RNASEQ)",
+      "timepoint": "0.5h post-inoculation",
+      "timepoint_hours": 0.5,
+      "timepoint_order": 1,
+      "direction": "down",
+      "omics_type": "RNASEQ",
+      "table_scope": "significant_only",
+      "treatment_type": ["light"],
+      "background_factors": ["viral"],
+      "is_time_course": true,
+      "n_tests": 15,
+      "n_significant": 1,
+      "universe_size": 1165,
+      "min_padj": 5.5063875519635866e-08
+    },
+    ...
+  ],
+  "top_pathways_by_padj": [
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|0.5h post-inoculatio...",
+      "term_id": "tigr.role:cellular_processes",
+      "term_name": "Cellular processes",
+      "p_adjust": 5.5063875519635866e-08,
+      "signed_score": -7.259133225242722
+    },
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|8.5h post-inoculatio...",
+      "term_id": "tigr.role:purines_pyrimidines_nucleosides_and_nucleotides",
+      "term_name": "Purines, pyrimidines, nucleosides, and nucleotides",
+      "p_adjust": 0.00028851724554940407,
+      "signed_score": -3.539828222636154
+    },
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark|8.5h post-inoculation|down",
+      "term_id": "tigr.role:purines_pyrimidines_nucleosides_and_nucleotides",
+      "term_name": "Purines, pyrimidines, nucleosides, and nucleotides",
+      "p_adjust": 0.002779321335541725,
+      "signed_score": -2.556061238690455
+    },
+    ...
+  ],
+  "not_found": [],
+  "not_matched": [],
+  "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
+  "clusters_skipped": [
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark|1.5h post-inoculation|down",
+      "reason": "empty_gene_set"
+    },
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|0.5h post-inoculatio...",
+      "reason": "empty_gene_set"
+    },
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|1.5h post-inoculatio...",
+      "reason": "empty_gene_set"
+    }
+  ],
+  "enrichment_params": {
+    "organism": "MED4",
+    "ontology": "tigr_role",
+    "level": 0,
+    "term_ids": null,
+    "tree": null,
+    "informative_only": true,
+    "...": "+22 more"
+  },
+  "trust_axes": {"tigr_role": ["sources", "evidence"]},
+  "background_filtered": false,
+  "results": [
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|0.5h post-inoculatio...",
+      "experiment_id": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected",
+      "name": "MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2 infected cultures (RNASEQ)",
+      "timepoint": "0.5h post-inoculation",
+      "timepoint_hours": 0.5,
+      "timepoint_order": 1,
+      "direction": "down",
+      "omics_type": "RNASEQ",
+      "table_scope": "significant_only",
+      "background_mode": "annotated",
+      "treatment_type": ["light"],
+      "background_factors": ["viral"],
+      "is_time_course": true,
+      "growth_phase": "infected",
+      "term_id": "tigr.role:cellular_processes",
+      "term_name": "Cellular processes",
+      "level": 0,
+      "is_informative": true,
+      "gene_ratio": "8/8",
+      "gene_ratio_numeric": 1.0,
+      "bg_ratio": "106/1165",
+      "bg_ratio_numeric": 0.09098712446351931,
+      "rich_factor": 0.07547169811320754,
+      "fold_enrichment": 10.99056603773585,
+      "pvalue": 3.670925034642391e-09,
+      "p_adjust": 5.5063875519635866e-08,
+      "count": 8,
+      "bg_count": 106,
+      "signed_score": -7.259133225242722
+    },
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected|8.5h post-inoculatio...",
+      "experiment_id": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_infected",
+      "name": "MED4 Constant dark vs Constant light (90 µE m-2 s-1) in phage P-HM2 infected cultures (RNASEQ)",
+      "timepoint": "8.5h post-inoculation",
+      "timepoint_hours": 8.5,
+      "timepoint_order": 5,
+      "direction": "down",
+      "omics_type": "RNASEQ",
+      "table_scope": "significant_only",
+      "background_mode": "annotated",
+      "treatment_type": ["light"],
+      "background_factors": ["viral"],
+      "is_time_course": true,
+      "growth_phase": "infected",
+      "term_id": "tigr.role:purines_pyrimidines_nucleosides_and_nucleotides",
+      "term_name": "Purines, pyrimidines, nucleosides, and nucleotides",
+      "level": 0,
+      "is_informative": true,
+      "gene_ratio": "7/21",
+      "gene_ratio_numeric": 0.3333333333333333,
+      "bg_ratio": "53/1165",
+      "bg_ratio_numeric": 0.045493562231759654,
+      "rich_factor": 0.1320754716981132,
+      "fold_enrichment": 7.327044025157233,
+      "pvalue": 1.923448303662694e-05,
+      "p_adjust": 0.00028851724554940407,
+      "count": 7,
+      "bg_count": 53,
+      "signed_score": -3.539828222636154
+    },
+    {
+      "cluster": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark|8.5h post-inoculation|down",
+      "experiment_id": "10.1371/journal.pone.0165375_light_stress_constant_dark_med4_rnaseq_dark",
+      "name": "MED4 Constant dark vs Constant light (90 µE m-2 s-1) in uninfected cultures (spent medium, no pha...",
+      "timepoint": "8.5h post-inoculation",
+      "timepoint_hours": 8.5,
+      "timepoint_order": 4,
+      "direction": "down",
+      "omics_type": "RNASEQ",
+      "table_scope": "significant_only",
+      "background_mode": "annotated",
+      "treatment_type": ["light"],
+      "background_factors": ["axenic"],
+      "is_time_course": true,
+      "growth_phase": "acute_stress",
+      "term_id": "tigr.role:purines_pyrimidines_nucleosides_and_nucleotides",
+      "term_name": "Purines, pyrimidines, nucleosides, and nucleotides",
+      "level": 0,
+      "is_informative": true,
+      "gene_ratio": "6/23",
+      "gene_ratio_numeric": 0.2608695652173913,
+      "bg_ratio": "53/1165",
+      "bg_ratio_numeric": 0.045493562231759654,
+      "rich_factor": 0.11320754716981132,
+      "fold_enrichment": 5.7342083675143565,
+      "pvalue": 0.00037057617807223,
+      "p_adjust": 0.002779321335541725,
+      "count": 6,
+      "bg_count": 53,
+      "signed_score": -2.556061238690455
+    }
+  ]
+}
+```
+
+### Example 11: MEROPS enrichment restricted to peptidase calls (call_class)
 
 ```example-call
 pathway_enrichment(organism="MIT1002", experiment_ids=["10.1093/ismeco/ycae131_darkness_darktolerant_coculture_under_1311_mit1002_rnaseq"], ontology="merops", call_class=["peptidase"], level=0)
@@ -429,7 +649,7 @@ pathway_enrichment(organism="MIT1002", experiment_ids=["10.1093/ismeco/ycae131_d
 
 *call_class shapes the TERM2GENE mapping and the background identically (both go through the same gene->leaf MATCH), so foreground and background stay apples-to-apples. Omitting call_class tests nonpeptidase_homolog rows alongside real peptidases, inflating clan term sizes with catalytically-dead hits. Pick the experiment with list_experiments(organism='MIT1002', omics_type='rnaseq') — a MIT9301 metabolomics experiment passed here would return 0 rows.*
 
-### Example 11: Trust-filtered TCDB enrichment (evidence; TCDB gene sets are gated)
+### Example 12: Trust-filtered TCDB enrichment (evidence; TCDB gene sets are gated)
 
 ```example-call
 pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_axenic"], ontology="tcdb", level=2, evidence=["homology"])
@@ -526,12 +746,12 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
   "not_matched": [],
   "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
   "enrichment_params": {
+    "organism": "MED4",
     "ontology": "tcdb",
     "level": 2,
     "term_ids": null,
     "tree": null,
     "informative_only": true,
-    "organism": "MED4",
     "...": "+22 more"
   },
   "filters_applied": {"evidence": ["homology"]},
@@ -636,7 +856,7 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
 }
 ```
 
-### Example 12: Read enrichment_params — what was actually tested
+### Example 13: Read enrichment_params — what was actually tested
 
 ```example-call
 pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_growth_state_pro99lown_nutrient_starvation_med4_rnaseq_axenic"], ontology="cyanorak_role", level=1, summary=True)
@@ -733,12 +953,12 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
   "not_matched": [],
   "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
   "enrichment_params": {
+    "organism": "MED4",
     "ontology": "cyanorak_role",
     "level": 1,
     "term_ids": null,
     "tree": null,
     "informative_only": true,
-    "organism": "MED4",
     "min_gene_set_size": 5,
     "max_gene_set_size": 500,
     "pvalue_cutoff": 0.05,
@@ -771,8 +991,9 @@ pathway_enrichment(organism="MED4", experiment_ids=["10.1101/2025.11.24.690089_g
 ## Chaining patterns
 
 ```
-DE-anchored ORA: pathway_enrichment tests DE gene sets per experiment × timepoint × direction; the sibling cluster_enrichment runs the same Fisher + BH test over a clustering analysis's cluster membership (no direction). Same row/envelope shape.
-ontology_landscape → genes_by_ontology(level=N) → pathway_enrichment
+DE-anchored ORA: pathway_enrichment tests DE gene sets per experiment × time point × direction; the sibling cluster_enrichment runs the same Fisher + BH test over a clustering analysis's cluster membership (no direction), and gene_set_enrichment runs the same DE test over your own gene sets. Same row/envelope shape.
+ontology_landscape → pathway_enrichment(ontology=..., level=N) — pathway_enrichment builds the gene sets itself; use genes_by_ontology(level=N) only to inspect them
+Your own gene list (e.g. genes_by_ontology(term_ids=[...]) or a hand-picked set) → gene_set_enrichment(gene_sets={name: [locus_tags]}) — the same DE test with your sets in place of ontology terms
 pathway_enrichment → gene_overview
 differential_expression_by_gene → pathway_enrichment
 de_table_qc(locus_tags=[...]) → pathway_enrichment(experiment_ids=[<kept tables>]) — choose the DE tables (caveats, table statistics) before testing
@@ -785,31 +1006,29 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry (which fil
 
 ## Common mistakes
 
-- pathway_enrichment is DE-anchored (needs `experiment_ids`); for a clustering analysis use `cluster_enrichment(analysis_id=...)`, for your own gene sets against DE tables use `gene_set_enrichment(gene_sets=...)`; for ortholog groups / other custom lists use the Python `fisher_ora` primitive.
+- pathway_enrichment is DE-anchored (needs `experiment_ids`); for a clustering analysis use `cluster_enrichment(analysis_id=...)`, for your own gene sets against DE tables use `gene_set_enrichment(gene_sets=...)`; for ortholog groups or any non-DE list use the Python `fisher_ora(EnrichmentInputs(...), term2gene)` primitive (see docs://analysis/enrichment).
 
 - No rows ≠ nothing tested: read `n_significant`, always the full tested-set count (also recoverable per-experiment from `by_experiment[].n_tests`). Default `limit=25` + `include_nonsignificant=False` return only significant rows (`p_adjust < pvalue_cutoff`); `total_matching` then counts just that pageable subset (== `n_significant`), so an empty `results` page always means `total_matching=0`. Pass `include_nonsignificant=True` to page through every tested row — `total_matching` then covers all of them; `n_significant` is unaffected either way.
 
 - In Python, `include_nonsignificant` defaults to True: `result.results` holds every test, p = 1 rows included; filter on `p_adjust < pvalue_cutoff` yourself. The MCP default is False (significant rows only); `n_significant` counts the same either way.
 
-- `informative_only=True` (default) changes the tested term set, and with it the BH-adjusted p-values. For results comparable to a run that kept every term, pass `informative_only=False` and post-filter on `is_informative`. See docs://guide/conventions.
+- `informative_only=True` (default) changes the tested term set, and with it the BH-adjusted p-values. For results comparable to a run that kept every term, pass `informative_only=False` and post-filter on `is_informative`. See docs://analysis/enrichment.
 
-- `informative_only=True` shrinks the TERM2GENE mapping, and `enrichment_params.term2gene_row_count` shows by how much — MED4 KEGG at `level=3`: 1124 rows with `informative_only=False`, 1094 with the default. Compare `enrichment_params` across runs before comparing p-values. For KEGG the flag also covers the global / overview maps (`kegg.pathway:ko01100` and kin), so a `level=2` run drops those rows too.
+- `informative_only=True` shrinks the TERM2GENE mapping, and `enrichment_params.term2gene_row_count` shows by how much (for MED4 KEGG at `level=3`, a few dozen catch-all KO rows drop out under the default). Compare `enrichment_params` across runs before comparing p-values. For KEGG the flag also covers the global / overview maps (`kegg.pathway:ko01100` and kin), so a `level=2` run drops those rows too.
 
-- Default background is `'auto'`, chosen per table: a full table (`table_scope` = `all_detected_genes`) tests against the genes it lists at that time point; a table that lists only selected genes (significant-only or filtered) tests against the organism's genes, because its own rows are only up + down genes and an up test would ask up vs up + down. Read `background_mode` on each row (`table_scope` or `organism`) and `by_background_mode` in the envelope. `background='table_scope'` uses the listed genes for every table, including selected ones. `'annotated'` keeps only genes with at least one edge in the chosen ontology (same trust filters / `tree` / `interpro_type` / `informative_only` as the gene sets) — use it when coverage is partial, e.g. `tigr_role`. It is intersected with the `'auto'` background; pass `level=` with it. See `docs://analysis/enrichment` for the full methodology note.
+- Default background is `'auto'`, chosen per table: a full table (`table_scope` = `all_detected_genes`) tests against the genes it lists at that time point; a table that lists only selected genes (significant-only or filtered) tests against the organism's genes, because its own rows are only up + down genes and an up test would ask up vs up + down. Read `background_mode` on each row (`table_scope` or `organism`) and `by_background_mode` in the envelope. `background='table_scope'` uses the listed genes for every table, including selected ones. `'annotated'` keeps only genes with at least one edge in the chosen ontology (same trust filters / `tree` / `interpro_type` / `module_type` / `informative_only` as the gene sets) — use it when coverage is partial, e.g. `tigr_role`. It is intersected with the `'auto'` background; pass `level=` with it. See `docs://analysis/enrichment` for the full methodology note.
 
-- By default (`p_adjust_across='terms'`) BH runs per cluster (experiment × timepoint × direction) over its terms, NOT across clusters. `p_adjust_across='tables'` instead corrects each term across every table × timepoint × direction in the call, so adding experiments changes `p_adjust`. The choice is echoed in `enrichment_params`.
+- By default (`p_adjust_across='terms'`) BH runs per test set (one experiment × time point × direction) over its terms, NOT across tables. `p_adjust_across='tables'` instead corrects each term across every table × time point × direction in the call, so adding experiments changes `p_adjust`. The choice is echoed in `enrichment_params`.
 
 - Single-organism enforced. Run separate calls per organism.
 
 - A `warnings` entry naming experiments with data caveats means some tested gene sets come from DE tables with a known problem — a table whose conditions were not normalized to each other, for instance, puts most genes in one direction and inflates that direction's gene set. Meanings: list_filter_values(filter_type='data_caveats'); choose tables first with de_table_qc or list_experiments(exclude_data_caveats=[...]). Only experiments that produced tests are named. A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
 
-- Timepoints aren't comparable across experiments — `T0` in exp1 ≠ `T0` in exp2. That's why there's no `by_timepoint` breakdown.
-
-- For your own gene sets against DE tables, use `gene_set_enrichment`. For cluster-membership / ortholog-group / other custom-list enrichment, use the Python `fisher_ora` primitive (see `docs://analysis/enrichment`). The MCP tool is the DE-wired convenience only. Idiom: `term2gene = to_dataframe(genes_by_ontology(...))` then `fisher_ora(gene_sets, background, term2gene)` — no manual column munging.
+- Time points aren't comparable across experiments — `T0` in exp1 ≠ `T0` in exp2. That's why there's no `by_timepoint` breakdown.
 
 - At least one of `level` or `term_ids` must be provided (matches `genes_by_ontology`).
 
-- `min/max_gene_set_size` here means **M** — pathway size within each cluster's background (clusterProfiler semantics). This differs from `ontology_landscape`'s filter, which is organism-scoped. A pathway may be tested in one cluster and dropped in another when the background is a table's listed genes.
+- `min/max_gene_set_size` here counts a pathway's members within each test's background (one table × time point × direction; clusterProfiler's M). This differs from `ontology_landscape`'s filter, which is organism-scoped. A pathway may be tested against one table and dropped for another when the background is a table's listed genes.
 
 - `ontology='brite'` requires `tree=` (raises without it). Pick a specific level: `level=1` (BRITE category) or `level=2` (BRITE sub-category) are the most useful. Use `list_filter_values('brite_tree')` to discover trees → `ontology_landscape(ontology='brite', tree=...)` to pick level → `pathway_enrichment(ontology='brite', tree=..., level=...)` for enrichment.
 
@@ -829,7 +1048,7 @@ pathway_enrichment(..., ontology='interpro', level=0)  # missing interpro_type �
 pathway_enrichment(..., ontology='interpro', interpro_type='HOMOLOGOUS_SUPERFAMILY', level=0)
 ```
 
-- growth_phase is a timepoint-level condition describing the culture's physiological state at sampling — NOT a gene-specific property
+- growth_phase is a time-point-level condition describing the culture's physiological state at sampling — NOT a gene-specific property
 
 - For DAG ontologies (`go_*`), `level=N`-only enrichment silently drops biologically-meaningful terms at heterogeneous depths. For narrow research questions, hand-curate a `term_ids` panel via `search_ontology(ontology='go_bp', search_text=...)` and pass it directly. Use `level` only when surveying a whole branch.
 

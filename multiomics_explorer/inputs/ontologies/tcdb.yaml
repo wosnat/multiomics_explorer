@@ -19,8 +19,8 @@ method: |
   `family_inferred`), `diamond_tier` (a DIAMOND search against TCDB
   proteins, truncated by tier: tier 1 → system, 2 → subfamily, 3 → family)
   and `diamond_best_hit` (the top DIAMOND systems, rank 1 plus near-ties);
-  both DIAMOND kinds read `homology` with `sources=['tcdb_diamond']`. The
-  KG stamps every edge with an ordered `tcdb_gate`:
+  both DIAMOND kinds read `homology` with `sources=['tcdb_diamond']`.
+  Every edge carries an ordered `tcdb_gate`:
 
   | `tcdb_gate` | Which calls | Feeds |
   |---|---|---|
@@ -32,7 +32,7 @@ method: |
   `tier` (null on eggNOG; the consensus tier on `diamond_tier`, the
   identity band on `diamond_best_hit` — 1 ≥ 70%, 2 ≥ 40% — so never
   compare it across kinds), plus the `tcdb_call` filter. There is no
-  evidence score. Families also bridge *out* to the Pfam domains and
+  evidence score; `min_evidence_score` raises (no score axis). Families also bridge *out* to the Pfam domains and
   GO terms that characterise them (composition, with `curated_tcids`
   naming the curated members behind each link).
 
@@ -57,7 +57,7 @@ hierarchy: |
   range-only: systems TCDB curates (and their ancestors) with no KG gene
   called to them, `gene_count = 0`; they exist so a family's range is
   complete. Filter them with `min_gene_count=1` or by reading `gene_count`.
-  `member_count` is TCDB's own family size. Nodes carry TCDB's transport
+  `member_count` is the number of child nodes (0 on systems), not KG genes. Nodes carry TCDB's transport
   `direction` (`uptake` / `export` / `unknown`, dense) and sparse
   `direction_basis` (`abc_numbering`: ABC subfamilies 3.A.1.1-99 and their
   systems, uptake only; `tcdb_name`: a `tc_system`'s own TCDB name, with

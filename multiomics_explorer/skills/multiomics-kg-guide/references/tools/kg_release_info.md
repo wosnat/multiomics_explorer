@@ -2,11 +2,11 @@
 
 ## What it does
 
-KG release identity (Schema_info version, built_at, node counts) plus a compatibility verdict against this explorer build.
+KG release identity (version, built_at, node counts) plus a compatibility verdict against this explorer build.
 
 Use as the first call of a session; for the graph shape use `kg_schema`, for live vocabulary values `list_filter_values`.
 Filters: none.
-Returns: verdict, explorer_version, kg (incl. go_transport_excluded_targets / tcdb_substrate_excluded_targets — they explain an empty transport answer), asserts, summary; no row list. `warn` means quoted value lists may be stale, never that calls fail.
+Returns: verdict, explorer_version, kg (incl. the *_excluded_targets lists that explain an empty transport answer), asserts, summary. `warn` = an assert failed (see `asserts`): a vocabulary-hash miss alone only stales quoted value lists; a version or label failure can make calls fail.
 docs://tools/kg_release_info.
 
 ## Parameters
@@ -43,7 +43,7 @@ Expecting kg_release_info to catch ontology-label mismatches (KeggTerm, EcTerm, 
 ```
 
 ```correction
-Only the load-bearing core labels are asserted (Gene, Experiment, OrthologGroup, Publication, Schema_info). Ontology-specific labels are not asserted — they fail gracefully at query time. If verdict='ok' but a specific ontology tool errors, the issue is tool-side, not compat-check-side.
+Only the load-bearing core labels are asserted (Gene, Experiment, OrthologGroup, Publication, Schema_info). Ontology-specific labels are not asserted — they fail gracefully at query time. If verdict='ok', an error from an ontology tool is not explained by this check — report it.
 ```
 
 ```mistake

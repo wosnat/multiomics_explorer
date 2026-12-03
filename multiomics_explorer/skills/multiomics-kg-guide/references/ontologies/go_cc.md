@@ -16,8 +16,8 @@ PSORTb).
 Same pooled GO pipeline: Cyanorak, eggNOG, InterProScan, NCBI, UniProt
 merged into one edge per (gene, term) with `sources[]`, compact `evidence`
 (`curated` / `family_inferred` / `domain_inferred`) and `evidence_score`;
-rung semantics in `docs://analysis/annotation_evidence`. Live on this
-edge type: eggNOG-only edges read `family_inferred` (the majority,
+rung semantics in `docs://analysis/annotation_evidence`. In this KG,
+eggNOG-only edges read `family_inferred` (the majority,
 about 60%), curated sources (`cyanorak` / `ncbi`) read `curated`, UniProt-only edges
 (unreviewed TrEMBL) read `family_inferred`, InterProScan-only edges read
 `family_inferred` or `domain_inferred`.
@@ -85,9 +85,11 @@ Useful for "which complexes / compartments does this gene set touch"
 questions — photosystem, phycobilisome, ribosome, membrane complexes,
 carboxysome (`go:0031470`). For per-protein predicted localization use
 PSORTb (`subcellular_localization`), which is 1:1 and scored; GO CC is
-many-to-one and evidence-graded. For enrichment, level 2-4 is where the
-named complexes live; level 1 (`cellular anatomical structure`) is a
-catch-all.
+many-to-one and evidence-graded. Compartments sit at levels 2-4
+(membrane, photosynthetic and thylakoid membranes); named complexes run
+from 3 to 6 (phycobilisome 3, photosystems 4, ribosome 5, carboxysome 6),
+so a single `level=` misses some — use `term_ids` for complex-level
+questions. Level 1 (`cellular anatomical structure`) is a catch-all.
 
 ## Informativeness rule
 
@@ -98,9 +100,9 @@ unflagged but covers nearly everything; pass `level>=2` or
 
 ## Pitfalls
 
-- `go:0016020` membrane and `go:0005886` plasma membrane are large and
-  mostly `domain_inferred`; treat membrane enrichment as a weak signal
-  unless corroborated by PSORTb or SignalP.
+- `go:0016020` membrane and `go:0005886` plasma membrane are
+  near-catch-alls; treat membrane enrichment as a weak signal unless
+  PSORTb or SignalP corroborates it.
 - Cyanobacterial compartments (thylakoid, carboxysome, phycobilisome)
   have no counterpart in Alteromonas — cross-organism comparison at those
   terms is structurally zero, not biologically absent.
@@ -111,15 +113,15 @@ unflagged but covers nearly everything; pass `level>=2` or
 ## Typical questions
 
 - Which MED4 genes are annotated to the carboxysome, and with what evidence? — `genes_by_ontology(ontology='go_cc', organism='MED4', term_ids=['go:0031470'], verbose=True)`
-- Are ribosome or photosystem components over-represented among down-regulated genes in darkness?
+- Are ribosome or photosystem components over-represented among down-regulated genes in darkness? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='go_cc', term_ids=['go:0005840','go:0009521'], direction='down')`
 - What sits under `go:0034357` photosynthetic membrane in this KG? — `ontology_term_details(term_ids=['go:0034357'])`
-- Does the GO CC annotation agree with PSORTb's predicted localization for this gene?
+- Does the GO CC annotation agree with PSORTb's predicted localization for this gene? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['go_cc','subcellular_localization'])`
 
 ## Tools
 
-- `search_ontology(ontology=['go_cc'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['go_cc'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='go_cc', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['go_cc'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='go_cc', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['go_cc'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['go_cc'])` then `pathway_enrichment` / `cluster_enrichment(ontology='go_cc', level=N)` — ORA.
 
 ## See also

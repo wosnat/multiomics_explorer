@@ -19,7 +19,8 @@ Gene → entry edges come from InterProScan (`sources=['interproscan']`,
 matched). Verbose native detail records which member libraries hit
 (`libraries`), the best library and e-value (`evalue_library`, `evalue`),
 `match_count`, and the matched region (`start`, `end`). No
-`evidence_score` — InterProScan is a single source. Entries bridge *out*
+`evidence_score` — InterProScan is a single source; `min_evidence_score`
+raises (no score axis). Entries bridge *out*
 to EC numbers and CAZy families (`Interpro_entry_related_to_ec_number`,
 `_cazy_family`) as a `router`: a computed cross-reference that is
 recall-biased. `ontology_term_details(verbose=True)` derives
@@ -31,7 +32,7 @@ on the node.
 
 `interpro:IPR000362` — prefix plus the `IPR` accession; node
 `interpro_id` holds the bare accession, `interpro_type` the entry type,
-`member_count` the number of integrated member signatures.
+`member_count` the number of child entries in the InterPro hierarchy.
 
 ## Hierarchy
 
@@ -71,7 +72,7 @@ Bridges are forward-only: `ontology_term_details` lists `links_out` on the sourc
 | `interpro_id` | string | bare InterPro accession (e.g. `IPR000001`); `id` is the `interpro:` CURIE |
 | `interpro_type` | string | InterPro entry type (`FAMILY` / `DOMAIN` / `HOMOLOGOUS_SUPERFAMILY` / ...) — the `interpro_type=` facet value |
 | `level` | int | hierarchy depth, 0 = root / broadest |
-| `member_count` | int | upstream family size (source-database members), not KG genes |
+| `member_count` | int | number of direct child terms in the hierarchy (0 on leaves), not KG genes |
 | `name` | string | term name (what `search_ontology` indexes) |
 | `organism_count` | int | organisms with at least one gene annotated to the term (subtree-inclusive where `gene_count` is) |
 | `preferred_id` | string | same value as `id` |
@@ -110,9 +111,9 @@ entry's family clusters with that EC / CAZy family".
 
 ## Informativeness rule
 
-About a thousand entries are flagged uninformative and dropped by
-`informative_only=True` — mostly `FAMILY` (644) and `DOMAIN` (372)
-entries with generic names, plus a handful of sites, repeats and
+About 2,200 entries are flagged uninformative and dropped by
+`informative_only=True` — mostly `DOMAIN` (about two thirds) and
+`FAMILY` (about a third) entries with generic names, plus a handful of sites, repeats and
 `HOMOLOGOUS_SUPERFAMILY` entries. The flag is name-based, so broad
 superfamilies are mostly *not* flagged; manage them with
 `max_gene_set_size`. Keep the default on for enrichment and combine with
@@ -133,16 +134,16 @@ superfamilies are mostly *not* flagged; manage them with
 
 ## Typical questions
 
-- Which InterPro FAMILY entries are enriched among genes up under iron limitation in MED4? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='interpro', interpro_type='FAMILY', direction='up')`
+- Which InterPro FAMILY entries are enriched among genes up under iron limitation in MED4? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='interpro', interpro_type='FAMILY', level=0, direction='up')`
 - What is the parent entry of `interpro:IPR001907` (Clp protease proteolytic subunit), which EC number does it route to, and is the routing ambiguous? — `ontology_term_details(term_ids=['interpro:IPR001907'], verbose=True)`
 - Which member libraries support this gene's InterPro hits? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['interpro'], verbose=True)` and read `libraries`
 - Walk from a TCDB family to its Pfam domains and on to the InterPro entries that integrate them — `ontology_term_details(term_ids=['tcdb:3.A.1'], link_kinds=['composition'])`, then `ontology_term_details(term_ids=[...pfam ids...], link_kinds=['membership'])`
 
 ## Tools
 
-- `search_ontology(ontology=['interpro'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['interpro'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='interpro', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['interpro'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='interpro', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['interpro'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['interpro'])` then `pathway_enrichment` / `cluster_enrichment(ontology='interpro', level=N)` — ORA.
 
 ## See also

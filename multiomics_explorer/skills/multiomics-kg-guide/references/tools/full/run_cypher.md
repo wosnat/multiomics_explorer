@@ -26,7 +26,7 @@ returned, truncated, warnings, results
 
 - **returned** (int): Number of rows returned (e.g. 12)
 - **truncated** (bool): True when returned == limit (more rows may exist)
-- **warnings** (list[string]): Schema or property warnings from CyVer (non-blocking). Empty list means query is fully valid against the current KG schema.
+- **warnings** (list[string]): Schema or property warnings from pre-execution validation (non-blocking). Empty list means query is fully valid against the current KG schema.
 
 ## Few-shot examples
 
@@ -92,7 +92,7 @@ run_cypher(query='MATCH (g:Gene) WHERE g.locus_tag = $tag RETURN g', params={'ta
 run_cypher(query="MATCH (g:Gene) WHERE g.locus_tag = 'PMM0001' RETURN g")
 ```
 
-- No LIMIT in query? One is added automatically at the MCP default (25). Pass limit= to increase or add LIMIT directly in your query.
+- No LIMIT in query? Over MCP one is added automatically at the default limit (25); pass limit= to raise it or write LIMIT in your query (a LIMIT in the query is kept as written). From Python, run_cypher(query) without limit= adds no LIMIT and returns every row — pass limit= or put LIMIT in the query.
 
 - Package import returns all four keys: returned, truncated, warnings, results.
 

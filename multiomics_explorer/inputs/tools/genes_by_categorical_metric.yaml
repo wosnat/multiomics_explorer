@@ -81,7 +81,7 @@ examples:
         ]
       }
 
-  - title: Darkness survival classes — single-organism scoping
+  - title: Darkness survival classes (a NATL2A-only DM)
     call: genes_by_categorical_metric(metric_types=['darkness_survival_class'], categories=['darkness_axenic+darkness_coculture'])
     response: |
       {
@@ -279,12 +279,8 @@ mistakes:
     `Extracellular` but no gene is classified that way — `dm_by_category`
     omits it. Both per-DM context fields appear in each `by_metric` row;
     inspect them together before assuming a category exists in the data.
-  - >-
-    Sparse `rankable` / `has_p_value` echoes. Both are always `False` on
-    every row from categorical DMs in the current KG — kept for cross-tool
-    row-shape consistency with `genes_by_numeric_metric`, not because this
-    tool reads them as a meaningful signal. Don't gate downstream logic on
-    them.
+  - wrong: "genes_by_categorical_metric(metric_types=['predicted_subcellular_localization'], categories=['Outer Membrane'])  # which MED4 genes are outer-membrane?"
+    right: "genes_by_ontology(ontology='subcellular_localization', organism='MED4', level=0)  # genome-wide PSORTb calls; the DM covers only the vesicle-proteome tables"
   - wrong: genes_by_categorical_metric(derived_metric_ids=['derived_metric:...:damping_ratio'])  # numeric DM
     right: genes_by_categorical_metric(metric_types=['predicted_subcellular_localization'])  # discover IDs via list_derived_metrics(value_kind='categorical') first
   - "See `docs://analysis/derived_metrics` for the DM family overview (numeric / boolean / categorical drill-downs)."

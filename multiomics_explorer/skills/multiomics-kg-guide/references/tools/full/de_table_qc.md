@@ -201,7 +201,7 @@ Dropping experiments because `fold_change_provenance` is non-empty.
 ```
 
 ```correction
-`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule, asterisk marks in place of p-values) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`. Meanings of the values in scope come in `provenance_descriptions` (like `caveat_descriptions`); a separate `warnings` entry names the experiments whose provenance changes what values or significance mean (`significance_rule_differs_from_paper`, `sign_reversed_by_kg`, `adjusted_p_value_is_significance_mark`) and points at `provenance_descriptions`.
+`fold_change_provenance` records what the KG did to the published table (recomputed, sign flipped, a different significance rule, asterisk marks in place of p-values) — the values differ from the paper table, but it is not a data problem. Problems with the data are in `data_caveats`. Meanings of the values in scope come in `provenance_descriptions` (like `caveat_descriptions`); see docs://analysis/expression ('Caveats vs provenance').
 ```
 
 ```mistake

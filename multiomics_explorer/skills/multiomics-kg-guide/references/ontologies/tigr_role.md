@@ -17,7 +17,8 @@ Two sources feed `Gene_has_tigr_role`:
 
 - **Cyanorak curation** — the TIGR role Cyanorak curators attached to the
   ortholog cluster. `sources=['cyanorak']`, `evidence='curated'`. Covers
-  only the 22 Cyanorak-annotated picocyanobacteria.
+  only the Cyanorak-annotated picocyanobacteria (the `organism_count` of
+  any `cyanorak_role` root gives the current number).
 - **NCBIfam family inference** — for each gene's NCBIfam hit whose family
   is `family_type='equivalog'` (same function in every member) and carries
   an archived TIGR role, the KG asserts that role on the gene.
@@ -33,7 +34,8 @@ edge with `sources=['cyanorak','interproscan']` and `evidence='curated'`
 separate edges, distinguishable by `evidence`. The tools' `sources=`
 filter matches by membership, so `sources=['cyanorak']` keeps the merged
 edges; in raw Cypher use `'cyanorak' IN r.sources`, not
-`r.sources = ['cyanorak']`. No `evidence_score`.
+`r.sources = ['cyanorak']`. No `evidence_score`; `min_evidence_score`
+raises (no score axis).
 
 ## Identifier form
 
@@ -143,9 +145,10 @@ enrichment by default.
   organism" reports role enrichment that is really an annotation-density
   artifact. Pass an explicit `background=` list of the organism's genes
   with at least one TIGR edge — build it from
-  `genes_by_ontology(ontology='tigr_role', level=0, organism=...)` and
-  collect the distinct `locus_tag` values.
-- Curated-vs-inferred disagreements (about 2.4% of role-carrying genes
+  `genes_by_ontology(ontology='tigr_role', level=0, organism=...,
+  min_gene_set_size=1, max_gene_set_size=100000)` (the default gene-set
+  gate drops small roles) and collect the distinct `locus_tag` values.
+- Curated-vs-inferred disagreements (about 2.5% of role-carrying genes
   hold both an `evidence='curated'` and an `evidence='family_inferred'`
   edge) are facet choices, not errors (FtsH1: Cyanorak *Cell division*
   vs TIGR *Protein degradation*). Scope with the `evidence` filter when
@@ -156,16 +159,16 @@ enrichment by default.
 ## Typical questions
 
 - Which TIGR sub roles are enriched among genes down at night in the diel experiment? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='tigr_role', level=1, direction='down')`
-- How many MED4 genes fall under each TIGR main role? — `genes_by_ontology(ontology='tigr_role', organism='MED4', level=0, summary=True)`
+- How many MED4 genes fall under each TIGR main role? — `genes_by_ontology(ontology='tigr_role', organism='MED4', level=0, min_gene_set_size=1, max_gene_set_size=100000, summary=True)`
 - Which TIGR roles are most common among Alteromonas HOT1A3 genes? — `search_ontology(ontology=['tigr_role'], level=1, organism='HOT1A3')`
-- Which NCBIfam families feed `tigr.role:164`, and what are its parents? — `ontology_term_details(term_ids=['tigr.role:164'])`
+- How many NCBIfam families feed `tigr.role:164`, and which are they? — `ontology_term_details(term_ids=['tigr.role:164'])` gives `ncbifam_family_count` and the parents (no `links_out`: the bridge runs NCBIfam → TIGR); to list them, `run_cypher("MATCH (n:NcbifamFamily)-[:Ncbifam_family_has_tigr_role]->(:TigrRole {id:'tigr.role:164'}) RETURN n.id, n.name")`
 - Does the TIGR role agree with the Cyanorak role for this gene set? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['tigr_role','cyanorak_role'])`
 
 ## Tools
 
-- `search_ontology(ontology=['tigr_role'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['tigr_role'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='tigr_role', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['tigr_role'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='tigr_role', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['tigr_role'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['tigr_role'])` then `pathway_enrichment` / `cluster_enrichment(ontology='tigr_role', level=N)` — ORA.
 
 ## See also

@@ -20,7 +20,7 @@ docs://tools/list_metabolite_assays; summary=True first.
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
 | experiment_ids | list[string] \| None | None | Experiment node id(s). |
 | assay_ids | list[string] \| None | None | MetaboliteAssay id(s). `not_found.assay_ids` lists unknowns. |
@@ -65,7 +65,7 @@ growth_phases=[] means the assay has no growth-state metadata.
 ```
 
 ```correction
-growth_phase is not yet recorded on any metabolomics experiment in the KG, so `by_growth_phase` is empty and a `growth_phases` filter matches nothing; don't read that as 'no growth phase'.
+growth_phase is not recorded for metabolomics experiments, so `by_growth_phase` is empty and a `growth_phases` filter matches nothing; don't read that as 'no growth phase'.
 ```
 
 ```mistake

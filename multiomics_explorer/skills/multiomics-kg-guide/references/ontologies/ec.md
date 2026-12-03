@@ -17,7 +17,7 @@ Gene → EC edges are pooled from Cyanorak curation, eggNOG orthology
 transfer, InterProScan and UniProt (`sources[]`), merged into one edge
 per (gene, term) with compact `evidence` — `curated` or `family_inferred`
 — and an `evidence_score` in [0, 1]; rung semantics in
-`docs://analysis/annotation_evidence`. Live on this edge type: any edge
+`docs://analysis/annotation_evidence`. In this KG, any edge
 with a Cyanorak source reads `curated`; eggNOG-only, InterProScan-only
 and UniProt-only edges (UniProt here is unreviewed TrEMBL, whose EC comes
 from automatic rules) read `family_inferred`. Edges are
@@ -126,16 +126,16 @@ No EC node is flagged uninformative — the seven class roots
 
 ## Typical questions
 
-- Which MED4 genes are annotated to nitrite reductase (`ec:1.7.1.4` / `ec:1.7.2.1`) and with what evidence? — `genes_by_ontology(ontology='ec', organism='MED4', term_ids=['ec:1.7.1.4','ec:1.7.2.1'], verbose=True)`
-- Which enzyme sub-subclasses are enriched among genes up in coculture?
+- Which WH8102 gene is ferredoxin–nitrite reductase (`ec:1.7.7.1`), and with what evidence? — `genes_by_ontology(ontology='ec', organism='WH8102', term_ids=['ec:1.7.7.1'], min_gene_set_size=1, verbose=True)` (SYNW2477, nirA; a one-gene set needs the gate lowered)
+- Which enzyme sub-subclasses are enriched among genes up in coculture? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='ec', level=2, direction='up')`
 - What full EC numbers sit under `ec:2.7.7.-` in this KG, and how many organisms carry each? — `ontology_term_details(term_ids=['ec:2.7.7.-'])`
 - Which EC numbers does an InterPro entry route to, and is the routing ambiguous? — `ontology_term_details(term_ids=['interpro:IPR000362'], link_kinds=['router'], verbose=True)`
 
 ## Tools
 
-- `search_ontology(ontology=['ec'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['ec'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='ec', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['ec'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='ec', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['ec'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['ec'])` then `pathway_enrichment` / `cluster_enrichment(ontology='ec', level=N)` — ORA.
 
 ## See also

@@ -2,10 +2,10 @@
 
 ## What it does
 
-Test your own gene sets for over-representation (Fisher + BH) among DE genes in ONE organism, per experiment × timepoint × direction × set.
+Test your own gene sets for over-representation (Fisher + BH) among DE genes in ONE organism, per experiment × time point × direction × set.
 
 Use for sets you supply (a paper list, `genes_by_ontology`, `genes_in_cluster`); KG terms are `pathway_enrichment`. Pick experiment_ids via `de_table_qc` first.
-Filters: experiment_ids, gene_sets, direction, background, p_adjust_across, set size, timepoints.
+Filters: experiment_ids, gene_sets, direction, background, set size, timepoint_filter.
 Returns: n_significant, by_experiment, by_background_mode, not_found_genes, empty_gene_sets; one row = one test.
 docs://tools/gene_set_enrichment; docs://analysis/enrichment; summary=True first.
 
@@ -15,17 +15,17 @@ docs://tools/gene_set_enrichment; docs://analysis/enrichment; summary=True first
 |---|---|---|---|
 | organism | string | — | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'). Must resolve to ONE organism — an ambiguous match (e.g. a genus word) raises; see list_organisms. |
 | experiment_ids | list[string] | — | Experiments to pull DE from. Get IDs from list_experiments or de_table_qc. |
-| gene_sets | object | — | Your gene sets to test, {set_name: [locus_tags]} (>= 1 set, unique non-empty names). Tags not in the organism land in not_found_genes; a set left empty in empty_gene_sets. |
+| gene_sets | object | — | Your gene sets to test, {set_name: [locus_tags]} (>= 1 set, unique non-empty names). Tags unknown to the KG land in not_found_genes; a tag from another organism raises; a set left empty is listed in empty_gene_sets. |
 | direction | string ('up', 'down', 'both') | both | DE direction(s) to test as foreground. |
 | significant_only | bool | True | If true, only significant DE rows count as foreground. |
 | background | string \| list[string] | auto | 'auto' (default: a full table's listed genes, else the genome), 'table_scope' (the table's rows), 'organism', or a locus_tag list. See docs://analysis/enrichment. |
-| p_adjust_across | string ('tables', 'terms') | tables | BH family: 'tables' (default; one set across every table × timepoint × direction in this call) or 'terms' (all sets within one table × timepoint × direction). See docs://analysis/enrichment. |
-| min_gene_set_size | int | 1 | Per-cluster M filter: skip sets with fewer members in the background. |
-| max_gene_set_size | int \| None | None | Per-cluster M filter upper bound. None disables. |
+| p_adjust_across | string ('tables', 'terms') | tables | BH family: 'tables' (default; one set across every table × time point × direction in this call) or 'terms' (all sets within one table × time point × direction). See docs://analysis/enrichment. |
+| min_gene_set_size | int | 1 | Skip a set with fewer than this many members in a test's background (per table × time point × direction). |
+| max_gene_set_size | int \| None | None | Upper bound on the same count. None disables. |
 | pvalue_cutoff | float | 0.05 | Significance threshold for `p_adjust`. |
 | include_nonsignificant | bool | False | Include rows with `p_adjust >= pvalue_cutoff`. Default False — only significant rows are returned and `total_matching` == `n_significant`; pass True to page through every tested row. |
-| timepoint_filter | list[string] \| None | None | Restrict to these timepoint labels. Useful for 10+ timepoint experiments. |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| timepoint_filter | list[string] \| None | None | Restrict to these time point labels. Useful for 10+ time point experiments. |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | limit | int | 25 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
@@ -50,11 +50,11 @@ Result row: `cluster, experiment_id, name, timepoint, timepoint_hours, timepoint
 
 ## Common mistakes
 
-- Under `p_adjust_across='terms'` BH runs over the sets tested against one table × timepoint × direction. With 2–3 sets that is nearly no correction, which is why the default here is `'tables'`: each set is corrected across every table × timepoint × direction in the call.
+- Under `p_adjust_across='terms'` BH runs over the sets tested against one table × time point × direction. With 2–3 sets that is nearly no correction, which is why the default here is `'tables'`: each set is corrected across every table × time point × direction in the call.
 
 - Under `p_adjust_across='tables'` the correction family is the tables and time points of this call, so adding or dropping experiments changes `p_adjust`. Compare runs only when they passed the same `experiment_ids` (both are echoed in `enrichment_params`).
 
-- Every set's locus tags must belong to `organism`. Tags not found there are listed per set in `not_found_genes` and dropped; a set left with no genes is listed in `empty_gene_sets`, not tested, and named in `warnings`. A batch spanning organisms raises.
+- Every set's locus tags must belong to `organism`. Tags unknown to the KG are listed per set in `not_found_genes` and dropped; any tag from another organism raises (one call per organism). A set left with no genes is listed in `empty_gene_sets`, not tested, and named in `warnings`.
 
 ## Chaining patterns
 

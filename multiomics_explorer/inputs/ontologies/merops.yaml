@@ -4,8 +4,8 @@
 what_it_is: |
   MEROPS — the peptidase (protease) and peptidase-inhibitor database.
   Families are grouped by catalytic mechanism (`catalytic_type`: serine,
-  cysteine, metallo, aspartic, threonine, asparagine lyase, mixed,
-  unknown; `glutamic` is in the vocabulary but on no node here) into clans
+  cysteine, metallo, aspartic, threonine, glutamic, asparagine lyase,
+  mixed, unknown) into clans
   that share a fold (`merops.clan:SC`,
   `merops.clan:MA`), with families (`merops.family:S33` prolyl
   aminopeptidase, `merops.family:S14` Clp protease) and some subfamilies
@@ -42,7 +42,8 @@ hierarchy: |
   hit including non-peptidase homologs; `peptidase_gene_count` /
   `peptidase_organism_count` count only `call_class='peptidase'` edges and
   are the numbers to quote for "how many proteases". `direct_gene_count` is
-  node-local; `member_count` is MEROPS's own family size.
+  node-local; `member_count` is the number of child nodes (families in a
+  clan, subfamilies in a family), not KG genes.
 
 interpretation: |
   Always decide what the question is: a **peptidase census** wants
@@ -76,7 +77,7 @@ pitfalls: |
     MEROPS, not this organism's biology.
 
 typical_questions:
-  - "How many active peptidases, by clan, does MIT1002 carry vs MED4? — `genes_by_ontology(ontology='merops', organism='MIT1002', level=0, call_class=['peptidase'], summary=True)`"
+  - "How many active peptidases, by clan, does MIT1002 carry vs MED4? — `genes_by_ontology(ontology='merops', organism=['MIT1002','MED4'], level=0, call_class=['peptidase'], summary=True)` and compare `by_organism` (the list form has no gene-set gate)"
   - "Which MEROPS families are enriched among genes up in stationary phase, counting peptidase calls only? — `pathway_enrichment(..., ontology='merops', level=1, direction='up', call_class=['peptidase'])`"
   - "Is the `merops.family:S14` hit on `PMM0742` (clpP1) an active Clp protease or a non-peptidase homolog? — `gene_ontology_terms(locus_tags=['PMM0742'], organism='MED4', ontology=['merops'])` and read `call_class` (`peptidase`)"
   - "Which Pfam domains define `merops.family:S33`, and what are its cleavage-site preferences? — `ontology_term_details(term_ids=['merops.family:S33'], verbose=True)`"

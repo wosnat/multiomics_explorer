@@ -312,7 +312,7 @@ examples:
 
   - title: Inherited target — murJ (PMM0261) reaches Lipid only through an ancestor GO term (go_include_ancestors=True)
     call: metabolites_by_gene(locus_tags=["PMM0261"], organism="Prochlorococcus MED4", go_include_ancestors=True)
-    note: "Without the flag this gene has no GO rows (only TCDB). With it, the GO row names Lipid at `go_term_depth=1`: the gene's own term is lipid translocation, the ancestor that names the target is lipid transport (`go_axiom_term_id` / `go_axiom_term_name`). Inherited rows come after every direct row for the same gene set and widen toward broader targets, so treat them as recall."
+    note: "Without the flag this gene has no rows (its TCDB call is family-level; see the warning). With it, the GO row names Lipid at `go_term_depth=1`: the gene's own term is lipid translocation, the ancestor that names the target is lipid transport (`go_axiom_term_id` / `go_axiom_term_name`). Inherited rows come after every direct row for the same gene set and widen toward broader targets, so treat them as recall."
 
   - title: Route agreement per gene — urtA, urtB, urtE in MED4
     call: metabolites_by_gene(locus_tags=["PMM0970", "PMM0971", "PMM0974"], organism="Prochlorococcus MED4", summary=True)
@@ -478,8 +478,8 @@ mistakes:
     hypothesis test, use `pathway_enrichment` instead.
   - >-
     `not_found.locus_tags` vs `not_matched`. `not_found.locus_tags` =
-    locus_tags that don't resolve to any Gene (typo, gene removed in KG
-    rebuild); a tag from another organism raises instead. `not_matched` = tags
+    locus_tags that don't resolve to any Gene (typo or retired locus
+    tag); a tag from another organism raises instead. `not_matched` = tags
     that resolve to a Gene but return no row under the active filters: no
     reaction, no direct TCDB system (family-only and superfamily-only genes
     land here; see the warning), and no GO transport term. Many housekeeping
@@ -493,8 +493,8 @@ mistakes:
     independent confirmation. A single-source pair is not wrong.
   - >-
     An empty GO answer for H+, Na+ or an upper-level class is curation, not
-    biology (`Schema_info.go_transport_excluded_targets`, surfaced by
-    `kg_release_info`).
+    biology (kg_release_info `go_transport_excluded_targets` /
+    `tcdb_substrate_excluded_targets`).
   - >-
     When `top_metabolites` is dominated by ATP / ADP / NADH / NADPH / H2O,
     pass `exclude_metabolite_ids=[<kegg.compound:Cxxxxx>]` to strip the
@@ -504,7 +504,7 @@ mistakes:
     `gene_categories` filter is partially redundant with `locus_tags` input
     (since the input already constrains the gene set). It's useful only as
     further narrowing within a broad batch — e.g. `locus_tags=DE_genes,
-    gene_categories=['Transport and binding']` to slice DE chemistry to
+    gene_categories=['Transport']` to slice DE chemistry to
     transport-classified genes only. Don't use it as the primary anchor.
   - >-
     Gene-anchored (locus_tags → metabolites). The metabolite-anchored
@@ -533,7 +533,7 @@ mistakes:
   - wrong: "metabolites_by_gene(locus_tags=['PMM0673'], organism='MED4')  # 0 transport rows, then reporting phnD as 'no transporter'"
     right: "metabolites_by_gene(locus_tags=['PMM0673'], organism='MED4', include_tcdb_family_substrates=True)  # after reading the warning; family rows are candidates, not calls"
   - wrong: "metabolites_by_gene(..., metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'"
-    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. `chebi.role:<n>` ids, and the `chebi:` id of a role, resolve to the role and return role rows. Removed compounds warn. See docs://analysis/metabolites, 'Metabolite ID forms'."
+    right: "IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. `chebi.role:<n>` ids, and the `chebi:` id of a role, resolve to the role and return role rows. Removed compounds warn. See docs://analysis/metabolite_ids."
   - "See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://analysis/transport` for reading the transport routes; `docs://guide/concepts` has the chemistry layer overview."
   - "`not_found.organism` is set when the `organism` name resolves to zero organisms — check it before reading an empty result as 'no chemistry here'."
   - "With `include_tcdb_family_substrates=True`, one gene on a broad family can fill `limit` on its own (family rows sort after direct rows): page with `offset`, or use `summary=True` and read `by_gene`."

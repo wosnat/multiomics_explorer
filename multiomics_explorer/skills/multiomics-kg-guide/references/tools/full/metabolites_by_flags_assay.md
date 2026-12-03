@@ -6,7 +6,7 @@ Boolean MetaboliteAssay edges — one row per metabolite × flag edge; cross-org
 
 Use for presence / absence calls; pre-flight `list_metabolite_assays`; values `metabolites_by_quantifies_assay`, both arms `assays_by_metabolite`.
 Filters: assay_ids, organism, metabolite_ids, flag_value, stereo_assignment, plus publication / experiment filters.
-Returns: by_value, by_stereo_assignment, by_assay, by_metric, not_found, excluded_assays (always empty); one row = one flag.
+Returns: by_value, by_stereo_assignment, by_assay, by_metric, not_found; one row = one flag.
 docs://tools/metabolites_by_flags_assay; summary=True first.
 
 ## Parameters
@@ -22,8 +22,8 @@ docs://tools/metabolites_by_flags_assay; summary=True first.
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
-| flag_value | bool \| None | None | True / False / None (both). Both states are stored: False = tested-absent, real rows (~69% of boolean rows). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| flag_value | bool \| None | None | True / False / None (both). Both states are stored: False = tested-absent, real rows (most boolean rows). |
 | stereo_assignment | list[string] \| None | None | Stereo-form provenance (OR): 'as_reported' = the paper named the form; 'dominant_form_assumed' = it named none and the KG placed it on the dominant form (e.g. 'Alanine' on L-Alanine). ['as_reported'] drops assumed rows. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
@@ -48,7 +48,7 @@ total_matching, by_value, by_stereo_assignment, by_assay, by_compartment, by_org
 - **by_organism** (list[MfaByOrganism]): Counts per organism (cross-organism by default).
 - **by_metric** (list[MfaByMetric]): Per-assay filtered-slice rollup.
 - **excluded_assays** (list[string]): Always `[]` here (no gates apply). Kept for envelope-shape consistency with the numeric drill-down.
-- **warnings** (list[string]): No gate diagnostics here (no gates apply); metabolite-id notes (removed compound, chemical role), a count of dominant-form-assumed rows, and a sibling-tool notice when a requested assay_id exists as value_kind='numeric' (genuinely found, excluded from `not_found.assay_ids` — use `metabolites_by_quantifies_assay` instead). Otherwise `[]`.
+- **warnings** (list[string]): Metabolite-id notes (removed compound, chemical role), the count of dominant-form-assumed rows, and a notice when an assay_id is numeric (use metabolites_by_quantifies_assay). Otherwise [].
 - **resolved_aliases** (object): Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.
 - **not_found** (MfaNotFound): Per-batch-input unknown IDs (4 buckets: assay_ids, metabolite_ids, experiment_ids, publication_dois). assay_ids is a real existence check — an assay_id that exists as the other value_kind is NOT here (see `warnings`).
 - **returned** (int): Length of `results`.
@@ -70,7 +70,7 @@ total_matching, by_value, by_stereo_assignment, by_assay, by_compartment, by_org
 | condition_label | string \| None (optional) | Short condition descriptor (e.g. compartment + experiment). |
 | assay_id | string | Parent MetaboliteAssay id. |
 | organism_name | string | Source organism. |
-| compartment | string | 'whole_cell' or 'extracellular'. |
+| compartment | string | 'whole_cell', 'extracellular' or 'vesicle'. |
 
 **Verbose-only fields** (included when `verbose=True`):
 
@@ -297,9 +297,8 @@ flag_value=False returns 0 rows like genes_by_boolean_metric does.
 ```
 
 ```correction
-`Assay_flags_metabolite` always stores both states — about 69% of
-boolean rows are `flag_value=false`, and flag_value=False returns real
-rows. On the derived-metric side only some boolean DMs store
+`Assay_flags_metabolite` always stores both states — most boolean
+rows are `flag_value=false`, and flag_value=False returns real rows. On the derived-metric side only some boolean DMs store
 `not_flagged` edges, so `genes_by_boolean_metric(flag_value=False)` is
 DM-dependent — read its `by_metric[*].dm_false_count` first.
 
@@ -314,28 +313,21 @@ excluded_assays / warnings will surface gating diagnostics.
 envelope-shape consistency with `metabolites_by_quantifies_assay`.
 Boolean assays have no `rankable` gate to probe. `warnings` carries only
 metabolite-ID notes (a removed compound or a chemical-role id in
-`metabolite_ids`) and the assumed-stereo-form count (see
-`stereo_assignment`).
+`metabolite_ids`), the assumed-stereo-form count (see
+`stereo_assignment`) and the sibling-tool notice for a numeric
+assay_id.
 
 ```
 
 ```mistake
-growth_phase populated on every row.
+metabolites_by_flags_assay(assay_ids=[...], metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'
 ```
 
 ```correction
-growth_phase is null on every metabolomics row (not yet recorded in the KG); don't read null as 'no growth phase'.
+IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolite_ids.
 ```
 
-```mistake
-metabolites_by_flags_assay(metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'
-```
-
-```correction
-IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'.
-```
-
-- See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (about 69% of boolean rows are flag_value=False, kept by default).
+- See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics (most boolean rows are flag_value=False; kept by default).
 
 - `organism` resolves like the gene tools' (by name, exact first; a genus word pools its strains); cross-organism is the default.
 

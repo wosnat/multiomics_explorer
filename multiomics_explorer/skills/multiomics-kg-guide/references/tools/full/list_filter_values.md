@@ -29,18 +29,18 @@ filter_type, description, total_entries, returned, truncated, warnings, results
 - **total_entries** (int): Total distinct values for this filter.
 - **returned** (int): Number of results returned.
 - **truncated** (bool): True if total_entries > returned.
-- **warnings** (list[string]): E.g. a KG-side ControlledVocabulary-missing notice when a trust filter_type fell back to the pivot query.
+- **warnings** (list[string]): E.g. a notice that the KG has no vocabulary entry for this filter_type and values were derived from the graph (source='pivot').
 
 ### Per-result fields
 
 | Field | Type | Description |
 |---|---|---|
 | value | string | Filter value (e.g. 'Photosynthesis', 'Transport', 'Unknown'). |
-| count | int \| None (optional) | Number of items with this value. None on trust filter types (ControlledVocabulary/pivot rows carry no per-value graph count). |
+| count | int \| None (optional) | Items carrying this value — only on the pivoted / precomputed types (gene_category, brite_tree, growth_phase, metric_type, value_kind, compartment, omics_type, evidence_source). None on every vocabulary-backed type. |
 | tree_code | string \| None (optional) | BRITE tree code (sparse: only for brite_tree filter, e.g. 'ko01000'). |
-| source | string \| None (optional) | Provenance of this value (sparse: trust filter types only): 'vocabulary' (from ControlledVocabulary) or 'pivot' (KG-side vocab node missing; derived from the graph, see envelope warnings). |
-| applies_to | list[string] \| None (optional) | Edge/node type(s) this value is scoped to (sparse: trust filter types only), e.g. ['Gene_has_merops_family']. |
-| description | string \| None (optional) | Meaning of THIS value (sparse: vocabulary-backed filter types only, from ControlledVocabulary.value_descriptions). Absent when the KG carries no per-value text (e.g. cluster_type, interpro_type). The property-level text is on the envelope `description`, never repeated per row. |
+| source | string \| None (optional) | Provenance of this value (sparse: vocabulary-backed filter types only): 'vocabulary' (from ControlledVocabulary), 'config' (explorer-defined, e.g. trust_axes) or 'pivot' (derived from the graph, see envelope warnings). |
+| applies_to | list[string] \| None (optional) | Edge/node type(s) this value is scoped to (sparse: vocabulary-backed filter types only), e.g. ['Gene_has_merops_family']. |
+| description | string \| None (optional) | Meaning of THIS value (sparse: vocabulary-backed filter types only, from ControlledVocabulary.value_descriptions). Absent when the KG carries no per-value text (e.g. cluster_type, interpro_type). |
 
 ### Filter-type families
 

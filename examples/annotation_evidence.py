@@ -172,7 +172,9 @@ def scenario_interpro_enrichment() -> None:
     )
     print("With interpro_type='HOMOLOGOUS_SUPERFAMILY':")
     print(f"  kind={result.kind}  rows={len(result.results)}")
-    print(result.results.head())
+    top = result.results.sort_values("p_adjust").head(5)
+    print(top[["cluster", "term_id", "term_name", "count",
+               "p_adjust"]].to_string(index=False))
 
 
 def scenario_trust_filtered_tcdb() -> None:

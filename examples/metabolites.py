@@ -31,12 +31,12 @@ Notes:
 """
 # CONTENTS
 #   1. scenario_discover            — element + organism filter (line ~106)
-#   2. scenario_compound_to_genes   — evidence_source split on glutamine (line ~145)
-#   3. scenario_gene_to_metabolites — element signature + top_metabolite_pathways (line ~236)
-#   4. scenario_cross_feeding       — bridge MED4 -> ALT (line ~289)
-#   5. scenario_n_source_de         — curated N-source set -> DE (line ~428)
-#   6. scenario_tcdb_chain          — direct vs family TCDB rows (line ~548)
-#   7. scenario_measurement         — P-stress metabolomics via MetaboliteAssay tools (line ~643)
+#   2. scenario_compound_to_genes   — evidence_source split on urea (line ~145)
+#   3. scenario_gene_to_metabolites — element signature + top_metabolite_pathways (line ~248)
+#   4. scenario_cross_feeding       — bridge MED4 -> ALT (line ~301)
+#   5. scenario_n_source_de         — curated N-source set -> DE (line ~441)
+#   6. scenario_tcdb_chain          — direct vs family TCDB rows (line ~561)
+#   7. scenario_measurement         — P-stress metabolomics via MetaboliteAssay tools (line ~656)
 from __future__ import annotations
 
 import argparse
@@ -143,14 +143,15 @@ def scenario_discover() -> None:
 
 
 def scenario_compound_to_genes() -> None:
-    """Use this when the user asks 'which MED4 genes act on glutamine?'
+    """Use this when the user asks 'which MED4 genes act on urea?'
 
-    Sources: reaction + transport (response is split by evidence_source).
+    Sources: reaction + TCDB transport + GO transport (response is split by
+    evidence_source).
     Caveat surfaced: metabolism vs transport semantics differ; row counts
     are not comparable (a reaction row and a transporter row answer
     different questions). Per-row schema is union — metabolism rows carry
     reaction_id/ec_numbers; TCDB rows carry tcdb_route/tcdb_family_id/
-    tcdb_identity/tcdb_calls.
+    tcdb_identity/tcdb_calls; GO rows carry go_term_id/go_evidence.
 
     Two-step chain: name → metabolite_id (via list_metabolites search)
     → genes (via genes_by_metabolite). Most user-facing questions arrive
@@ -162,21 +163,21 @@ def scenario_compound_to_genes() -> None:
     print()
 
     # Step 1: name → KEGG ID via free-text search.
-    print("Step 1: resolve name → KEGG ID via list_metabolites(search_text='glutamine')")
-    name_lookup = list_metabolites(search_text="glutamine", limit=5)
+    print("Step 1: resolve name → KEGG ID via list_metabolites(search_text='urea')")
+    name_lookup = list_metabolites(search_text="urea", limit=5)
     print(f"  returned={name_lookup['returned']}  total_matching={name_lookup['total_matching']}")
     for row in name_lookup["results"][:5]:
         print(f"  {row['metabolite_id']:<25} {row['name']}")
-    # Pick the canonical L-Glutamine match (KEGG C00064) — N-bearing; in MED4
-    # it has metabolism rows and no direct TCDB transporter (the envelope's
-    # tcdb_family_substrates_not_shown counts the family-level candidates).
+    # Pick the canonical Urea match (KEGG C00086) — in MED4 it reaches genes by
+    # all three routes: urease reactions (metabolism), the Urt ABC transporter
+    # (TCDB transport) and GO terms defined as urea transport (go_transport).
     canonical_id = next(
         (row["metabolite_id"] for row in name_lookup["results"]
-         if row.get("name") == "L-Glutamine"),
+         if row.get("name") == "Urea"),
         None,
     )
     if canonical_id is None:
-        print("(L-Glutamine not found in KG — try a different name)")
+        print("(Urea not found in KG — try a different name)")
         return
     print(f"  → picked canonical match: {canonical_id}")
     print()
@@ -186,7 +187,7 @@ def scenario_compound_to_genes() -> None:
     result = genes_by_metabolite(
         metabolite_ids=[canonical_id],
         organism="MED4",
-        limit=10,
+        limit=None,
     )
     print(f"returned={result['returned']}  total_matching={result.get('total_matching')}  "
           f"truncated={result['truncated']}")
@@ -206,8 +207,13 @@ def scenario_compound_to_genes() -> None:
         )
     print(f"warnings: {result.get('warnings', [])}")
     print()
-    print("First 10 (gene, evidence_source, [reaction|transport-specific fields]):")
-    for row in result["results"][:10]:
+    print("First 3 rows per evidence_source (gene, [arm-specific fields]):")
+    shown: dict[str, int] = {}
+    for row in result["results"]:
+        es = row.get("evidence_source", "?")
+        shown[es] = shown.get(es, 0) + 1
+        if shown[es] > 3:
+            continue
         es = row.get("evidence_source", "?")
         if es == "metabolism":
             ecs = row.get("ec_numbers") or []
@@ -223,6 +229,12 @@ def scenario_compound_to_genes() -> None:
                 f"identity={row.get('tcdb_identity')}  "
                 f"calls={row.get('tcdb_calls')}  "
                 f"system={str(row.get('tcdb_family_id', '?'))}"
+            )
+        elif es == "go_transport":
+            print(
+                f"  {row.get('locus_tag', '?'):<12} go_transport "
+                f"term={row.get('go_term_id')} ({row.get('go_namespace')})  "
+                f"evidence={row.get('go_evidence')}"
             )
         else:
             print(f"  {row.get('locus_tag', '?'):<12} {es}")
@@ -413,7 +425,8 @@ def scenario_cross_feeding() -> None:
             f"  {row.get('locus_tag', '?'):<14} → "
             f"{str(row.get('metabolite_id', '?'))[:22]:<22} "
             f"{(row.get('product') or row.get('gene_name') or '')[:48]}  "
-            f"identity={row.get('tcdb_identity')} direction={row.get('tcdb_direction')}{suffix}"
+            f"identity={row.get('tcdb_identity')} direction={row.get('tcdb_direction')} "
+            f"system={row.get('tcdb_family_id')}{suffix}"
         )
     print()
     print(f"Top {alt_metab['returned']} ALT metabolism candidates (involved-in framing):")

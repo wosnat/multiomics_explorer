@@ -114,6 +114,13 @@ class EnrichmentByBackgroundMode(BaseModel):
     n_significant: int = Field(description="Tests with p_adjust below pvalue_cutoff")
 
 
+_GENE_SET_BACKGROUND_MODE_DESC = (
+    "Background this test used: 'table_scope' (genes the DE table lists), "
+    "'organism' (whole genome) or 'explicit'. Under background='auto' a full "
+    "table uses 'table_scope', a significant-only or filtered table 'organism'."
+)
+
+
 _BY_BACKGROUND_MODE_DESC = (
     "Tests per background mode actually used (one entry per mode). "
     "See docs://analysis/enrichment."
@@ -133,14 +140,14 @@ class PathwayEnrichmentResult(SparseRow):
         default=None, description="Experiment display name"
     )
     timepoint: str = Field(
-        description="Timepoint label; 'NA' for experiments without timepoints"
+        description="Time point label; 'NA' for experiments without time points"
     )
     timepoint_hours: float | None = Field(
         default=None,
         description="Numeric time in hours",
     )
     timepoint_order: int | None = Field(
-        default=None, description="Integer ordinal of the timepoint"
+        default=None, description="Integer ordinal of the time point"
     )
     direction: str = Field(
         description="Expression direction: 'up' or 'down'"
@@ -167,7 +174,7 @@ class PathwayEnrichmentResult(SparseRow):
     )
     growth_phase: str | None = Field(
         default=None,
-        description="Physiological state of the culture at this timepoint. Timepoint-level, not gene-specific.",
+        description="Physiological state of the culture at this time point. Time-point-level, not gene-specific.",
     )
     term_id: str = Field(description="Ontology term ID")
     term_name: str = Field(description="Ontology term display name")
@@ -176,11 +183,9 @@ class PathwayEnrichmentResult(SparseRow):
     )
     is_informative: bool = Field(
         description=(
-            "True if the term is not flagged is_uninformative in the KG. Always "
-            "present, regardless of informative_only setting, so callers can "
-            "post-filter or diagnose. With default informative_only=True, all rows "
-            "have is_informative=True by construction; pass informative_only=False "
-            "to opt out and see uninformative terms."
+            "True if the KG does not flag the term uninformative. Always present; "
+            "with the default informative_only=True every row is True — pass "
+            "informative_only=False to see uninformative terms."
         ),
     )
     tree: str | None = Field(default=None, description="BRITE tree name (sparse: BRITE only)")
@@ -211,7 +216,9 @@ class PathwayEnrichmentResult(SparseRow):
         description="Fisher-exact p-value (one-sided enrichment)"
     )
     p_adjust: float = Field(
-        description="Benjamini-Hochberg FDR within cluster (clusterProfiler: p.adjust)"
+        description="Benjamini-Hochberg FDR over the family set by p_adjust_across: all "
+                    "terms in this table × time point × direction ('terms') or this term "
+                    "across all tables ('tables'). clusterProfiler: p.adjust"
     )
     count: int = Field(
         description="k — DE genes in pathway (clusterProfiler: Count)"
@@ -274,7 +281,7 @@ class PathwayEnrichmentTopCluster(BaseModel):
     cluster: str = Field(description="Cluster key")
     experiment_id: str = Field(description="Experiment identifier")
     name: str | None = Field(default=None, description="Experiment display name")
-    timepoint: str = Field(description="Timepoint label")
+    timepoint: str = Field(description="Time point label")
     timepoint_hours: float | None = Field(default=None, description="Hours")
     timepoint_order: int | None = Field(default=None, description="Ordinal")
     direction: str = Field(description="Expression direction")
@@ -312,7 +319,7 @@ class PathwayEnrichmentTermValidation(BaseModel):
     )
     filtered_out: list[str] = Field(
         default_factory=list,
-        description="term_ids valid but excluded by size bounds (irrelevant here since wide bounds are used internally)",
+        description="Always empty here — size bounds apply per test background, not to term_ids.",
     )
     resolved_aliases: dict[str, list[str]] = Field(
         default_factory=dict,
@@ -438,11 +445,9 @@ class ClusterEnrichmentResult(SparseRow):
     level: int | None = Field(default=None, description="Hierarchy depth (0 = root)")
     is_informative: bool = Field(
         description=(
-            "True if the term is not flagged is_uninformative in the KG. Always "
-            "present, regardless of informative_only setting, so callers can "
-            "post-filter or diagnose. With default informative_only=True, all rows "
-            "have is_informative=True by construction; pass informative_only=False "
-            "to opt out and see uninformative terms."
+            "True if the KG does not flag the term uninformative. Always present; "
+            "with the default informative_only=True every row is True — pass "
+            "informative_only=False to see uninformative terms."
         ),
     )
     tree: str | None = Field(default=None, description="BRITE tree name (sparse: BRITE only)")
@@ -467,7 +472,9 @@ class ClusterEnrichmentResult(SparseRow):
     )
     pvalue: float = Field(description="Fisher-exact p-value (one-sided enrichment)")
     p_adjust: float = Field(
-        description="Benjamini-Hochberg FDR within cluster (clusterProfiler: p.adjust)"
+        description="Benjamini-Hochberg FDR over the family set by p_adjust_across: all "
+                    "terms in this cluster ('terms') or this term across all clusters "
+                    "('clusters'). clusterProfiler: p.adjust"
     )
     count: int = Field(description="k — cluster genes in pathway (clusterProfiler: Count)")
     bg_count: int = Field(description="M — pathway members in cluster's background")
@@ -598,11 +605,11 @@ class GeneSetEnrichmentResult(SparseRow):
     experiment_id: str = Field(description="Experiment identifier")
     name: str | None = Field(default=None, description="Experiment display name")
     timepoint: str = Field(
-        description="Timepoint label; 'NA' for experiments without timepoints"
+        description="Time point label; 'NA' for experiments without time points"
     )
     timepoint_hours: float | None = Field(default=None, description="Numeric time in hours")
     timepoint_order: int | None = Field(
-        default=None, description="Integer ordinal of the timepoint"
+        default=None, description="Integer ordinal of the time point"
     )
     direction: str = Field(description="Expression direction: 'up' or 'down'")
     omics_type: str | None = Field(
@@ -613,7 +620,7 @@ class GeneSetEnrichmentResult(SparseRow):
         default=None, description="Coarse table_scope classifier"
     )
     background_mode: str | None = Field(
-        default=None, description=_DE_BACKGROUND_MODE_DESC,
+        default=None, description=_GENE_SET_BACKGROUND_MODE_DESC,
     )
     treatment_type: list[str] | None = Field(default=None, description="Treatment-type tags")
     background_factors: list[str] | None = Field(
@@ -624,7 +631,7 @@ class GeneSetEnrichmentResult(SparseRow):
     )
     growth_phase: str | None = Field(
         default=None,
-        description="Physiological state of the culture at this timepoint. Timepoint-level, not gene-specific.",
+        description="Physiological state of the culture at this time point. Time-point-level, not gene-specific.",
     )
     term_id: str = Field(description="Gene-set name (the key you passed in gene_sets)")
     term_name: str = Field(description="Gene-set name (same as term_id)")
@@ -701,9 +708,9 @@ class GeneSetEnrichmentResponse(BaseModel):
     warnings: list[str] = Field(
         default_factory=list,
         description="Diagnostic strings: empty gene sets, tested experiments that "
-        "carry data caveats or whose values the KG changed from the paper "
-        "(fold_change_provenance), and experiments with no known table_scope "
-        "(tested against the organism under 'auto'). [] when clean.",
+        "carry data caveats or whose values the KG changed from the paper, and "
+        "experiments with no known table_scope (tested against the organism "
+        "under 'auto'). [] when clean.",
     )
     no_expression: list[str] = Field(
         default_factory=list, description="Experiments matching organism but with no DE rows"
@@ -715,8 +722,8 @@ class GeneSetEnrichmentResponse(BaseModel):
     )
     not_found_genes: dict[str, list[str]] = Field(
         default_factory=dict,
-        description="Per set, the locus tags not found in the organism, {set_name: [locus_tags]}. "
-                    "They are dropped before testing.",
+        description="Per set, the locus tags unknown to the KG, {set_name: [locus_tags]}. "
+                    "They are dropped before testing; a tag from another organism raises.",
     )
     empty_gene_sets: list[str] = Field(
         default_factory=list,
@@ -753,21 +760,21 @@ class MetaboliteResult(SparseRow):
     metabolite_id: str = Field(description="Full prefixed ID (e.g. 'kegg.compound:C00031'). Most carry the kegg.compound: namespace; a smaller set carry chebi: (TCDB-curated transport-only substrates).")
     name: str = Field(description="Metabolite name (e.g. 'D-Glucose', 'L-Glutamate').")
     formula: str | None = Field(default=None, description="Hill-notation chemical formula (e.g. 'C6H12O6'). Null on a minority of metabolites (mostly TCDB-curated generic substrates).")
-    elements: list[str] = Field(default_factory=list, description="Sorted unique element symbols present in formula (e.g. ['C','H','O']). Empty when formula is null. Filter on this — never on `formula` substring (Hill notation has element-clash footguns: 'Cl' contains 'C', 'Na' contains 'N'). Presence list (no atom counts; stoichiometry lives in `formula`).")
+    elements: list[str] = Field(default_factory=list, description="Sorted unique element symbols present in formula (e.g. ['C','H','O']); presence only, no atom counts. Empty when formula is null. Filter on this, never on a `formula` substring ('Cl' contains 'C').")
     mass: float | None = Field(default=None, description="Monoisotopic mass in Da (e.g. 180.156). Null on a minority of metabolites.")
     catalyst_gene_count: int = Field(default=0, description="Distinct catalyst genes via Gene → Reaction → Metabolite (catalysis arm only). Transport-only metabolites read 0 here with transporter_gene_count > 0; evidence_sources==['metabolomics'] means no gene path at all. Drill in via genes_by_metabolite.")
-    organism_count: int = Field(default=0, description="Distinct organisms reaching this metabolite via KEGG reactions or TCDB transport only; GO reach is go_transport_organism_count. The organism_names filter matches either.")
+    organism_count: int = Field(default=0, description="Distinct organisms reaching this metabolite via KEGG reactions, TCDB transport or a metabolomics assay; GO reach is go_transport_organism_count. The organism_names filter matches either.")
     transporter_count: int = Field(default=0, description="Distinct TCDB systems curated with this metabolite that some gene points at directly (tcdb_gate='direct'). Systems, not genes — pair with transporter_gene_count and catalyst_gene_count; drill via genes_by_metabolite.")
-    transporter_gene_count: int = Field(default=0, description="Distinct genes (all organisms) with a direct TCDB system curated with this metabolite (precomputed Metabolite.transporter_gene_count). catalyst_gene_count=0 with transporter_gene_count>0 = transport-only; drill via genes_by_metabolite.")
+    transporter_gene_count: int = Field(default=0, description="Distinct genes (all organisms) with a direct TCDB system curated with this metabolite. catalyst_gene_count=0 with transporter_gene_count>0 = transport-only; drill via genes_by_metabolite.")
     evidence_sources: list[str] = Field(default_factory=list, description="Path provenance, any of 'metabolism', 'transport', 'metabolomics', 'go_transport' (e.g. ['metabolism', 'transport']). Definitions: list_filter_values(filter_type='evidence_source').")
     go_transport_organism_names: list[str] | None = Field(default=None, description="Organisms with a gene directly annotated to a GO transport term for this target. Absent = no directly annotated gene path, not 'no GO transport edge'. Drill via genes_by_metabolite(evidence_sources=['go_transport']).")
     go_transport_organism_count: int | None = Field(default=None, description="Number of organisms in go_transport_organism_names. Absent = no directly annotated gene path, not 'no GO transport edge'.")
-    chebi_id: str | None = Field(default=None, description="ChEBI ID (raw numeric, e.g. '4167'). Populated on most metabolites — 100% of chebi:-IDed transport-only metabolites (extracted from the ID itself), plus the kegg.compound:-IDed metabolites that cross-ref ChEBI.")
+    chebi_id: str | None = Field(default=None, description="ChEBI ID (raw numeric, e.g. '4167'). Populated on most metabolites — every chebi:-IDed metabolite, plus the kegg.compound:-IDed metabolites that cross-ref ChEBI.")
     pathway_ids: list[str] = Field(default_factory=list, description="KEGG pathway memberships (e.g. ['kegg.pathway:ko00010', 'kegg.pathway:ko01100']). Empty when no Metabolite_in_pathway edges. Drill in via genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...).")
     pathway_count: int = Field(default=0, description="Distinct count of KEGG pathways this metabolite is in (e.g. 5). Routing signal — when > 0, drill in via genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...) for genes annotated to those pathways. Equal to size(pathway_ids).")
     # Metabolomics measurement rollup (Phase 1 plumbing — spec §6.6)
-    measured_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this metabolite (precomputed Metabolite.measured_assay_count). When > 0, the metabolite has experimental measurement coverage.")
-    measured_paper_count: int = Field(default=0, description="Distinct papers measuring this metabolite (precomputed). Non-zero on metabolites with metabolomics evidence.")
+    measured_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this metabolite. When > 0, the metabolite has experimental measurement coverage.")
+    measured_paper_count: int = Field(default=0, description="Distinct papers measuring this metabolite. Non-zero on metabolites with metabolomics evidence.")
     measured_organisms: list[str] = Field(default_factory=list, description="Organism preferred_names with at least one MetaboliteAssay anchored to this metabolite. Populated when measured_assay_count > 0; [] otherwise.")
     measured_compartments: list[str] = Field(default_factory=list, description="Wet-lab compartments observed for this metabolite (subset of {'whole_cell', 'extracellular', 'vesicle'}). Empty on unmeasured metabolites — use len(measured_compartments) >= 1 to filter for measurement-anchored rows.")
     score: float | None = Field(default=None, description="Lucene relevance score (only with `search_text`).")
@@ -780,8 +787,8 @@ class MetaboliteResult(SparseRow):
     # verbose
     inchikey: str | None = Field(default=None, description="InChIKey structural fingerprint (e.g. 'WQZGKKKJIJFFOK-GASJEMHNSA-N'). Verbose only.")
     smiles: str | None = Field(default=None, description="SMILES structural string (e.g. 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O'). Verbose only.")
-    mnxm_id: str | None = Field(default=None, description="MetaNetX canonical ID (e.g. 'MNXM1364061'). Verbose only — populated on 100% of metabolites.")
-    hmdb_id: str | None = Field(default=None, description="HMDB ID (e.g. 'HMDB0304632'). Verbose only — populated on 47%.")
+    mnxm_id: str | None = Field(default=None, description="MetaNetX canonical ID (e.g. 'MNXM1364061'). Verbose only — populated on nearly all metabolites.")
+    hmdb_id: str | None = Field(default=None, description="HMDB ID (e.g. 'HMDB0304632'). Verbose only — populated on about half.")
     pathway_names: list[str] | None = Field(default=None, description="Pathway names aligned with pathway_ids (verbose only).")
 
 
@@ -817,7 +824,7 @@ class MetNotFound(BaseModel):
     metabolite_ids: list[str] = Field(default_factory=list, description="Input metabolite_ids that don't exist in the KG (e.g. ['kegg.compound:C99999']).")
     organism_names: list[str] = Field(default_factory=list, description="Input organism_names with no matching OrganismTaxon (e.g. ['Bogus organism']).")
     pathway_ids: list[str] = Field(default_factory=list, description="Input pathway_ids with no matching KeggTerm (e.g. ['kegg.pathway:bogus']).")
-    elements: list[str] = Field(default_factory=list, description="Input `elements` entries that are neither a recognized element symbol nor a recognized full name (e.g. ['Xx']) — dropped from the filter; see `warnings` for the supported list. A correctly-cased symbol, a case-insensitive symbol ('n'), or a recognized full name ('Nitrogen') is normalized silently and never appears here.")
+    elements: list[str] = Field(default_factory=list, description="Input `elements` entries that are neither a recognized element symbol nor a full name (e.g. ['Xx']) — dropped from the filter; `warnings` lists the supported set.")
 
 
 class MetPaperCountBucket(BaseModel):
@@ -1879,14 +1886,10 @@ class MetabolitesByGeneResponse(BaseModel):
         "rows need go_include_ancestors=True.")
     by_element: list[MbgByElement] = Field(
         default_factory=list,
-        description="Element-presence rollup across the metabolites the "
-        "gene set touches. Singleton elements (metabolite_count < 2) are "
-        "dropped, then capped to the top 10 by metabolite_count desc on "
-        "detail calls; summary=True returns the full rollup. Presence-only "
-        "— count of distinct compounds containing each element at all. NOT "
-        "stoichiometric (no atom counts per compound; stoichiometry lives "
-        "in `metabolite.formula`). NOT mass-balanced (KG carries no "
-        "substrate-vs-product role on `Reaction_has_metabolite`).")
+        description="Element-presence rollup: distinct metabolites the gene "
+        "set touches that contain each element (presence only, not "
+        "stoichiometric). Singletons dropped; top 10 on detail calls, "
+        "summary=True returns all.")
     by_element_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 — `summary=True` returns the full list.")
     top_metabolites: list[MbgTopMetabolite] = Field(
         default_factory=list,
@@ -1912,13 +1915,10 @@ class MetabolitesByGeneResponse(BaseModel):
         "arms.")
     top_metabolite_pathways: list[MbgTopPathway] = Field(
         default_factory=list,
-        description="NEW (vs GBM): top 10 KEGG pathways the gene set's "
-        "chemistry reaches, sorted by gene_count desc then "
-        "pathway_metabolite_count asc. Metabolite-pathway rollup (distinct "
-        "from KO-pathway annotations on `genes_by_ontology(ontology=\"kegg\")`) "
-        "— see model docstring for naming disambiguation. Drill into "
-        "any entry via `list_metabolites(pathway_ids=[id])`. summary=True "
-        "returns the full ranked list.")
+        description="Top 10 KEGG pathways containing the metabolites these "
+        "genes reach (metabolite-side, not the genes' KO pathways — those are "
+        "genes_by_ontology(ontology='kegg')). Drill via "
+        "list_metabolites(pathway_ids=[id]); summary=True returns all.")
     top_metabolite_pathways_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 — `summary=True` returns the full list.")
     no_formula_excluded: int | None = Field(default=None, description="Rows passing every other filter but dropped by `metabolite_elements` because the metabolite has no formula (generic classes like 'amino acid' never match). Null when no element filter.")
     no_formula_excluded_metabolites: int | None = Field(default=None, description="Distinct metabolites behind `no_formula_excluded` (no formula, so never match `metabolite_elements`). Null when no element filter.")
@@ -1967,11 +1967,11 @@ class KGAssert(BaseModel):
     passed: bool = Field(description="True if the assertion held against the live KG.")
     expected: str | None = Field(
         default=None,
-        description="Value this explorer expects (bucket 6: the pinned 'sha256:…' vocabulary-set hash). Null on older assert kinds.",
+        description="Expected value (only on the controlled_vocabularies_hash assert: the pinned 'sha256:…' hash). Null on other asserts.",
     )
     actual: str | None = Field(
         default=None,
-        description="Value read from the live KG (bucket 6: Schema_info.controlled_vocabularies_hash; null when the KG predates the vocabulary contract). Null on older assert kinds.",
+        description="Value read from the live KG (only on the controlled_vocabularies_hash assert: the KG's vocabulary hash; null when the KG carries none). Null on other asserts.",
     )
     detail: str | None = Field(
         default=None,
@@ -1987,10 +1987,8 @@ class KGIdentity(BaseModel):
     mcp_min_version: str | None = Field(
         default=None,
         description=(
-            "Minimum compatible explorer-MCP version (PEP 440 / semver). The contract surface — "
-            "if `verdict='warn'` and the failing assert is `version_compat`, the user must either "
-            "upgrade their installed explorer-MCP, or downgrade to a KG release whose "
-            "mcp_min_version is satisfied by their explorer."
+            "Minimum compatible explorer version (PEP 440). If the `version_compat` assert fails, "
+            "calls may fail: upgrade the explorer, or use a KG release whose mcp_min_version it satisfies."
         ),
     )
     git_sha_short: str | None = Field(default=None, description="Short git SHA of the KG build.")
@@ -2006,12 +2004,8 @@ class KGIdentity(BaseModel):
     deployment_role: str | None = Field(
         default=None,
         description=(
-            "KG's self-declared deployment identity, stamped at build time from the "
-            "KG_DEPLOYMENT_ROLE env var: 'local-dev' (plain `docker compose up`), "
-            "'staging', or 'production' (set by the KG's /release-kg deploy). The KG is "
-            "the source of truth here — the explorer no longer infers dev-vs-prod from "
-            "the Neo4j host/port. Null on KGs built before this property existed; treat "
-            "null as unknown."
+            "The KG's self-declared environment: 'local-dev', 'staging' or 'production'. "
+            "Null on KGs built before this field existed — treat null as unknown."
         ),
     )
     go_transport_excluded_targets: list[str] | None = Field(
@@ -2020,7 +2014,7 @@ class KGIdentity(BaseModel):
     )
     tcdb_substrate_excluded_targets: list[str] | None = Field(
         default=None,
-        description="Metabolite ids curated out of the TCDB substrate route (coupling ions H+ / Na+, placeholders such as molecule / cation / anion); a superset of go_transport_excluded_targets. An empty TCDB answer for these is curation, not biology: Na+/H+ antiporters carry no metabolite rows. Null on older KGs.",
+        description="Metabolite ids curated out of the TCDB substrate route (coupling ions H+ / Na+, placeholders such as cation / anion); a superset of go_transport_excluded_targets. An empty TCDB answer for these is curation, not biology.",
     )
     kegg_release: str | None = Field(
         default=None,
@@ -2043,10 +2037,7 @@ class KGIdentity(BaseModel):
     breaking_changes: str | None = Field(
         default=None,
         description=(
-            "Preflight 'did anything change meaning under me?' — short markdown bullets of "
-            "semantics changes that alter results without erroring (redefinitions, repurposed "
-            "fields, default-behavior flips; e.g. the annotation_quality 0..3 redefinition). "
-            "Null when none / on dev builds. The higher-value field; `summary` flags it when present."
+            "Preflight 'did anything change meaning under me?' — short markdown bullets of semantics changes that alter results without erroring (redefinitions, repurposed fields, default flips). Null when none / on dev builds."
         ),
     )
 
@@ -2055,9 +2046,9 @@ class KGReleaseInfoResponse(BaseModel):
     """Response for the kg_release_info tool — release identity + compat verdict."""
     verdict: Literal["ok", "warn", "unknown"] = Field(
         description=(
-            "'ok' = explorer version satisfies KG.mcp_min_version AND all schema asserts pass. "
-            "'warn' = at least one assert failed; tools still work but may emit confusing errors. "
-            "'unknown' = check could not be evaluated (Schema_info missing — legacy KG build without release metadata, or wrong DB)."
+            "'ok' = explorer satisfies mcp_min_version and every assert passes. "
+            "'warn' = ≥1 assert failed (see `asserts`); a vocabulary-hash miss alone only stales quoted value lists. "
+            "'unknown' = no release metadata (wrong DB or older build)."
         )
     )
     explorer_version: str = Field(description="Installed multiomics-explorer version (PEP 440 form, e.g. '0.1.0a1').")
@@ -2117,11 +2108,7 @@ def register_tools(mcp: FastMCP):
         )
         relationships: dict[str, dict] = Field(
             default_factory=dict,
-            description="Relationship types mapped to their definitions. "
-                        "Each value is {'source_labels': [...], 'target_labels': [...], "
-                        "'properties': {'prop_name': 'type_string', ...}, "
-                        "'description': optional caveat text for edge types that carry one}. "
-                        "Empty when `section='nodes'`.",
+            description="Relationship types → {'source_labels', 'target_labels', 'properties': {name: type}, 'description' (caveat text, on edge types that carry one)}. Empty when section='nodes'.",
         )
         not_found_labels: list[str] = Field(
             default_factory=list,
@@ -2193,11 +2180,11 @@ def register_tools(mcp: FastMCP):
         },
     )
     async def kg_release_info(ctx: Context) -> KGReleaseInfoResponse:
-        """KG release identity (Schema_info version, built_at, node counts) plus a compatibility verdict against this explorer build.
+        """KG release identity (version, built_at, node counts) plus a compatibility verdict against this explorer build.
 
         Use as the first call of a session; for the graph shape use `kg_schema`, for live vocabulary values `list_filter_values`.
         Filters: none.
-        Returns: verdict, explorer_version, kg (incl. go_transport_excluded_targets / tcdb_substrate_excluded_targets — they explain an empty transport answer), asserts, summary; no row list. `warn` means quoted value lists may be stale, never that calls fail.
+        Returns: verdict, explorer_version, kg (incl. the *_excluded_targets lists that explain an empty transport answer), asserts, summary. `warn` = an assert failed (see `asserts`): a vocabulary-hash miss alone only stales quoted value lists; a version or label failure can make calls fail.
         docs://tools/kg_release_info.
         """
         await ctx.info("kg_release_info")
@@ -2217,9 +2204,10 @@ def register_tools(mcp: FastMCP):
         )
         count: int | None = Field(
             default=None,
-            description="Number of items with this value. None on trust "
-                        "filter types (ControlledVocabulary/pivot rows carry "
-                        "no per-value graph count).",
+            description="Items carrying this value — only on the pivoted / "
+                        "precomputed types (gene_category, brite_tree, growth_phase, "
+                        "metric_type, value_kind, compartment, omics_type, "
+                        "evidence_source). None on every vocabulary-backed type.",
         )
         tree_code: str | None = Field(
             default=None,
@@ -2227,23 +2215,22 @@ def register_tools(mcp: FastMCP):
         )
         source: str | None = Field(
             default=None,
-            description="Provenance of this value (sparse: trust filter types "
-                        "only): 'vocabulary' (from ControlledVocabulary) or "
-                        "'pivot' (KG-side vocab node missing; derived from the "
-                        "graph, see envelope warnings).",
+            description="Provenance of this value (sparse: vocabulary-backed "
+                        "filter types only): 'vocabulary' (from ControlledVocabulary), "
+                        "'config' (explorer-defined, e.g. trust_axes) or 'pivot' "
+                        "(derived from the graph, see envelope warnings).",
         )
         applies_to: list[str] | None = Field(
             default=None,
             description="Edge/node type(s) this value is scoped to (sparse: "
-                        "trust filter types only), e.g. ['Gene_has_merops_family'].",
+                        "vocabulary-backed filter types only), e.g. ['Gene_has_merops_family'].",
         )
         description: str | None = Field(
             default=None,
             description="Meaning of THIS value (sparse: vocabulary-backed filter "
                         "types only, from ControlledVocabulary.value_descriptions). "
                         "Absent when the KG carries no per-value text (e.g. "
-                        "cluster_type, interpro_type). The property-level text "
-                        "is on the envelope `description`, never repeated per row.",
+                        "cluster_type, interpro_type).",
         )
 
     class ListFilterValuesResponse(BaseModel):
@@ -2260,8 +2247,8 @@ def register_tools(mcp: FastMCP):
         truncated: bool = Field(description="True if total_entries > returned.")
         warnings: list[str] = Field(
             default_factory=list,
-            description="E.g. a KG-side ControlledVocabulary-missing notice "
-                        "when a trust filter_type fell back to the pivot query.",
+            description="E.g. a notice that the KG has no vocabulary entry for "
+                        "this filter_type and values were derived from the graph (source='pivot').",
         )
         results: list[FilterValueResult] = Field(default_factory=list)
 
@@ -2343,7 +2330,7 @@ def register_tools(mcp: FastMCP):
         omics_types: list[str] = Field(default_factory=list, description="Distinct omics types across this organism's own experiments (e.g. ['RNASEQ', 'PROTEOMICS']; 'BIOINFORMATIC' = annotation-only).")
         clustering_analysis_count: int = Field(default=0, description="Number of clustering analyses for this organism.")
         cluster_types: list[str] = Field(default_factory=list, description="Distinct cluster types (e.g. ['condition_comparison', 'diel']).")
-        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases across this organism's own experiments (e.g. ['exponential', 'nutrient_limited']). Timepoint-level condition, not gene-specific.")
+        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases across this organism's own experiments (e.g. ['exponential', 'nutrient_limited']). Time-point-level condition, not gene-specific.")
         # verbose-only fields
         family: str | None = Field(default=None, description="Taxonomic family (e.g. 'Prochlorococcaceae').")
         order: str | None = Field(default=None, description="Taxonomic order (e.g. 'Synechococcales').")
@@ -2360,10 +2347,10 @@ def register_tools(mcp: FastMCP):
         # Chemistry rollups
         reaction_count: int = Field(default=0, description="Distinct reactions catalyzed by genes in this organism. When > 0, drill in via list_metabolites(organism_names=[organism_name]).")
         catalyzed_metabolite_count: int = Field(default=0, description="Distinct metabolites this organism's genes can catalyze reactions on (Gene → Reaction → Metabolite; catalysis arm only — transport-reach excluded). Does NOT mean measured. When > 0, drill in via list_metabolites(organism_names=[organism_name]).")
-        transported_metabolite_count: int = Field(default=0, description="Distinct metabolites this organism's genes transport via their direct TCDB systems (tcdb_gate='direct'; precomputed OrganismTaxon.transported_metabolite_count). Pairs with catalyzed_metabolite_count; 0 when no TCDB calls.")
+        transported_metabolite_count: int = Field(default=0, description="Distinct metabolites this organism's genes transport via their direct TCDB systems (tcdb_gate='direct'). Pairs with catalyzed_metabolite_count; 0 when no TCDB calls.")
         go_transport_metabolite_count: int = Field(default=0, description="Distinct metabolites (not roles) this organism's genes reach via direct GO transport terms; same set as list_metabolites go_transport_organism_names. Term-definition count, not a gene fact.")
         # Metabolomics measurement rollup
-        measured_metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this organism via any MetaboliteAssay (precomputed OrganismTaxon.measured_metabolite_count). Different from catalyzed_metabolite_count (catalysis-arm chemistry capability). When > 0, drill in via list_metabolite_assays(organism=organism_name).")
+        measured_metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this organism via any MetaboliteAssay (not catalyzed_metabolite_count, the catalysis capability). When > 0, drill via list_metabolite_assays(organism=organism_name).")
         # Annotation-capability rollups (precomputed OrganismTaxon props, coalesced to 0)
         peptidase_gene_count: int = Field(default=0, description="Genes in this organism with a MEROPS 'peptidase' call (merops_classes). Precomputed OrganismTaxon.peptidase_gene_count; 0 when none. Drill in via genes_by_ontology(ontology='merops', call_class='peptidase').")
         nonpeptidase_homolog_gene_count: int = Field(default=0, description="Genes with a MEROPS 'nonpeptidase_homolog' call (a gene can carry both classes). Precomputed OrganismTaxon.nonpeptidase_homolog_gene_count; 0 when none.")
@@ -2450,9 +2437,9 @@ def register_tools(mcp: FastMCP):
         by_metric_type: list[OrgMetricTypeBreakdown] = Field(default_factory=list, description="DM metric_type frequency rollup across matched organisms.")
         by_metric_type_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 (detail and summary calls alike).")
         by_compartment: list[OrgCompartmentBreakdown] = Field(default_factory=list, description="Wet-lab compartment frequency rollup across matched organisms.")
-        top_metabolic_capability: list[OrgMetabolicCapabilityBreakdown] = Field(default_factory=list, description="Top 10 organisms by catalyzed_metabolite_count (within matched set), sorted desc. Filter excludes organisms with zero chemistry. [] when no matched organism has chemistry. Use list_metabolites(organism_names=[organism_name]) on top entries to enumerate their metabolites. Capped at 10 in summary mode too; every organism's counts are on its row.")
+        top_metabolic_capability: list[OrgMetabolicCapabilityBreakdown] = Field(default_factory=list, description="Top 10 matched organisms by catalyzed_metabolite_count, desc; organisms with no chemistry excluded ([] when none). Enumerate an entry's metabolites with list_metabolites(organism_names=[organism_name]).")
         top_metabolic_capability_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 (detail and summary calls alike).")
-        top_annotation_capability: list[OrgAnnotationCapabilityBreakdown] = Field(default_factory=list, description="Top 10 organisms (within matched set) by peptidase_gene_count desc, then preferred_name. Carries all four annotation counts; excludes organisms with all four = 0. [] when none. Coverage ranking for reading, not a filter. Capped at 10 in summary mode too; every organism's counts are on its row.")
+        top_annotation_capability: list[OrgAnnotationCapabilityBreakdown] = Field(default_factory=list, description="Top 10 organisms (within matched set) by peptidase_gene_count desc, then preferred_name. Carries all four annotation counts; excludes organisms with all four = 0. [] when none. Coverage ranking for reading, not a filter.")
         top_annotation_capability_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 (detail and summary calls alike).")
         by_measurement_capability: OrgMeasurementCapability = Field(default_factory=OrgMeasurementCapability, description="Binary rollup of metabolomics measurement coverage across matched organisms: {has_metabolomics, no_metabolomics} (tool-specific deviation from list_/by_-style frequency rollups elsewhere — exactly two keys).")
         by_assembly_level: list[OrgAssemblyLevelBreakdown] = Field(default_factory=list, description="Organism counts per NCBI assembly level over the matched set, sorted desc. Organisms without an assembly are not counted (sums to <= total_matching).")
@@ -2472,11 +2459,10 @@ def register_tools(mcp: FastMCP):
         ctx: Context,
         organism_names: Annotated[list[str] | None, Field(
             description=(
-                "Each entry matched by name (exact first, then whole words, "
-                "then partial) on preferred_name / synonyms ('MED4'; synonym "
-                "'Meiothermus taiwanensis' → 'Meiothermus ruber'); a genus "
-                "word like 'Alteromonas' matches every strain. Unknown names "
-                "go to not_found."
+                "Matched by name (exact first, then whole words, then partial) "
+                "on preferred_name / synonyms ('MED4'); a genus word matches "
+                "every strain. Gene-less treatment taxa (phages, E. coli, …) "
+                "match only by exact preferred_name. Unknown → not_found."
             ),
         )] = None,
         compartment: CompartmentParam = None,
@@ -2592,21 +2578,22 @@ def register_tools(mcp: FastMCP):
     async def resolve_gene(
         ctx: Context,
         identifier: Annotated[str, Field(
-            description="Gene identifier (case-insensitive) — locus_tag "
-            "(e.g. 'PMM0001'), gene name (e.g. 'dnaN'), old locus tag, "
-            "or RefSeq protein ID.",
+            description="Gene identifier (case-insensitive): locus_tag "
+            "('PMM0001'), gene name ('dnaN'), or any cross-reference in gene_details "
+            "`all_identifiers` — RefSeq locus tag / protein ('WP_011131639.1'), "
+            "UniProt ('Q7V3R7'), Cyanorak ID.",
         )],
         organism: OrganismParam = None,
         limit: LimitParam = 5,
         offset: OffsetParam = 0,
         summary: SummaryParam = False,
     ) -> ResolveGeneResponse:
-        """Resolve a gene identifier (locus tag, gene name, old locus tag, RefSeq protein ID; case-insensitive) to matching Gene nodes.
+        """Resolve a gene identifier (locus tag, gene name, or a RefSeq / UniProt / Cyanorak cross-reference; case-insensitive) to matching Gene nodes.
 
         Use when the input is an exact name, locus tag or alias (no partial matching); for partial / free-text use `genes_by_function`, for what a gene does `gene_overview`.
         Filters: identifier, organism.
         Returns: total_matching, by_organism, warnings (unmatched organism); one row = one Gene match (locus_tag, gene_name, product, organism_name).
-        docs://tools/resolve_gene; summary=True caps by_organism at 10 too (smaller than the default call).
+        docs://tools/resolve_gene; summary=True returns counts only; by_organism is capped at 10 on every call.
         """
         await ctx.info(f"resolve_gene identifier={identifier} organism={organism} offset={offset} summary={summary}")
         try:
@@ -2667,7 +2654,7 @@ def register_tools(mcp: FastMCP):
         returned: int = Field(description="Number of results returned.")
         offset: int = Field(default=0, description="Offset into full result set.")
         truncated: bool = Field(description="True when total_matching > returned.")
-        warnings: list[str] = Field(default_factory=list, description="An empty intersection (search_text hit genes but `organism` / `gene_categories` / `min_quality` left total_matching=0 — not an absence of matching genes), a `gene_categories` value not found in the live vocabulary (see list_filter_values(filter_type='gene_category')), or an `organism` that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="Advisory notes, never a row change: search hits emptied by organism / gene_categories / min_quality filters, an unknown gene_categories value, or an organism matching nothing. Empty when clean.")
         results: list[GenesByFunctionResult] = Field(description="Gene results ranked by relevance.")
 
     @mcp.tool(
@@ -2680,8 +2667,7 @@ def register_tools(mcp: FastMCP):
             description="Free-text query (Lucene syntax: quoted phrases, "
             "AND/OR, wildcards `*`, fuzzy `~`). E.g. 'photosystem', "
             "'nitrogen AND transport', 'dnaN~'. Multi-word input is OR'd — "
-            "quote the phrase or join with AND for an exact/combined match. "
-            "See docs://guide/conventions for Lucene scoring details.",
+            "quote the phrase or join with AND. Scoring: docs://guide/conventions.",
         )],
         organism: OrganismParam = None,
         gene_categories: Annotated[list[str] | None, Field(
@@ -2690,12 +2676,9 @@ def register_tools(mcp: FastMCP):
             "Use list_filter_values to see valid values.",
         )] = None,
         min_quality: Annotated[int, Field(
-            description="Minimum annotation_quality (0..3 numeric encoding "
-            "of `Gene.annotation_state`): 0=no_evidence, 1=catch_all_only, "
-            "2=informative_single, 3=informative_multi. Use 2 to require at "
-            "least one informative annotation source (a hypothetical protein "
-            "with a Pfam / KO call still passes); 3 for multi-source support. "
-            "[AQ] see docs://guide/conventions.",
+            description="Minimum annotation_quality (0..3; 2 = at least one "
+            "informative source, 3 = multi-source; a hypothetical protein with a "
+            "Pfam / KO call still passes 2). [AQ] docs://guide/conventions.",
             ge=0, le=3,
         )] = 0,
         summary: SummaryParam = False,
@@ -2777,7 +2760,7 @@ def register_tools(mcp: FastMCP):
         # Chemistry rollups
         reaction_count: int = Field(
             default=0,
-            description="Distinct reactions catalysed by this gene (precomputed Gene-side rollup). When > 0, drill via metabolites_by_gene(locus_tags=[locus_tag], organism=...).",
+            description="Distinct reactions catalysed by this gene. When > 0, drill via metabolites_by_gene(locus_tags=[locus_tag], organism=...).",
         )
         catalyzed_metabolite_count: int = Field(
             default=0,
@@ -2814,14 +2797,12 @@ def register_tools(mcp: FastMCP):
         tcdb_assignment_count: int = Field(
             0,
             description="Distinct gated TCDB targets (systems, subfamilies, families) "
-                        "minus any that is an ancestor of another (precomputed "
-                        "Gene.tcdb_assignment_count); equals the default TCDB leaf row "
+                        "minus any that is an ancestor of another; equals the default TCDB leaf row "
                         "count from gene_ontology_terms. 0 = no gated TCDB call.",
         )
         cazy_family_count: int = Field(
             0,
-            description="Distinct CAZy families on this gene (precomputed "
-                        "Gene.cazy_family_count). When > 0, drill via "
+            description="Distinct CAZy families on this gene. When > 0, drill via "
                         "gene_ontology_terms(ontology=['cazy']) or find peers with "
                         "genes_by_ontology(ontology='cazy').",
         )
@@ -2834,7 +2815,7 @@ def register_tools(mcp: FastMCP):
         # Literature 'discusses' rollup
         discussed_in_publication_count: int = Field(
             default=0,
-            description="Distinct publications that discuss this gene in prose (precomputed Gene.discussed_in_publication_count). Recall-biased narrative mention, NOT DE-table expression. When > 0, set verbose=True for the per-paper DOI list, or call discussed_by_publication for a paper's full discussed set.",
+            description="Distinct publications that discuss this gene in prose. Recall-biased prose mention, NOT DE. When > 0, verbose=True lists the DOIs; discussed_by_publication gives a paper's full set.",
         )
         # verbose-only
         discussed_in_publications: list[DiscussedPublicationRef] | None = Field(
@@ -2894,7 +2875,7 @@ def register_tools(mcp: FastMCP):
         )
         has_chemistry: int = Field(
             default=0,
-            description="Count of requested locus_tags with non-empty evidence_sources (a reaction, transport or measurement path; TCDB transport includes chemical-role substrates such as 'drug').",
+            description="Count of requested locus_tags with non-empty evidence_sources (a reaction, TCDB transport, GO transport-term or measurement path; TCDB transport includes chemical-role substrates such as 'drug').",
         )
         has_discussed: int = Field(
             default=0,
@@ -3012,7 +2993,7 @@ def register_tools(mcp: FastMCP):
         truncated: bool = Field(description="True if total_matching > returned.")
         not_found: list[str] = Field(default_factory=list, description="Input locus_tags not in KG.")
         warnings: list[str] = Field(default_factory=list, description="Advisory diagnostics — e.g. a not_found locus_tag differs only by case from a real one (locus_tags are never case-normalised).")
-        results: list[dict] = Field(default_factory=list, description="One row per gene — all Gene node properties via g{.*} (~50 fields incl. locus_tag, gene_name, product, organism_name, gene_category, annotation_quality, sequence, coordinates, function_description, catalytic_activities, precomputed *_count rollups). Sparse fields only present when populated. annotation_quality is 0..3 ([AQ] see docs://guide/conventions). TCDB and CAZy memberships are graph edges (Gene_has_tcdb_family / Gene_has_cazy_family), not properties.")
+        results: list[dict] = Field(default_factory=list, description="One row per gene — every Gene node property (~50 fields: identity, sequence, coordinates, free-text descriptions, precomputed counts). Sparse fields appear only when set. Ontology memberships are edges — use gene_ontology_terms.")
 
     @mcp.tool(
         tags={"genes"},
@@ -3067,7 +3048,7 @@ def register_tools(mcp: FastMCP):
         consensus_product: str | None = Field(default=None, description="Consensus product across group members (e.g. 'DNA polymerase III, beta subunit')")
         taxonomic_level: str = Field(description="Taxonomic scope (e.g. 'curated', 'Prochloraceae', 'Bacteria')")
         source: str = Field(description="Source database (e.g. 'cyanorak', 'eggnog')")
-        specificity_rank: int = Field(description="Group breadth: 0=curated, 1=family, 2=order, 3=domain (e.g. 0)")
+        specificity_rank: int = Field(description="Group breadth: 0 curated, 1 family/genus, 2 phylum, 3 Bacteria (e.g. 0).")
         # verbose-only
         member_count: int | None = Field(default=None, description="Total genes in group (e.g. 9)")
         organism_count: int | None = Field(default=None, description="Distinct organisms in group (e.g. 9)")
@@ -3124,8 +3105,10 @@ def register_tools(mcp: FastMCP):
             "E.g. 'curated', 'Prochloraceae', 'Bacteria'.",
         )] = None,
         max_specificity_rank: Annotated[int | None, Field(
-            description="Cap group breadth. 0=curated only, 1=+family, "
-            "2=+order, 3=+domain (all).",
+            description="Cap group breadth: 0 = Cyanorak curated only, 1 = + "
+            "family/genus-level eggNOG (Prochloraceae, Synechococcus, "
+            "Alteromonadaceae), 2 = + phylum (Cyanobacteria, Proteobacteria), "
+            "3 = + Bacteria (all).",
             ge=0, le=3,
         )] = None,
         summary: SummaryParam = False,
@@ -3188,7 +3171,7 @@ def register_tools(mcp: FastMCP):
         )
         warnings: list[str] = Field(
             default_factory=list,
-            description="Schema or property warnings from CyVer (non-blocking). "
+            description="Schema or property warnings from pre-execution validation (non-blocking). "
             "Empty list means query is fully valid against the current KG schema.",
         )
         results: list[dict] = Field(
@@ -3259,9 +3242,9 @@ def register_tools(mcp: FastMCP):
             default=None,
             description="Per-paper {doi, prominence, evidence} for papers discussing this KEGG pathway (verbose-only; KEGG only). Call discussed_by_publication for a paper's full discussed set.")
         gene_count: int | None = Field(default=None,
-            description="Subtree gene count on this term (precomputed Node.gene_count; sparse until every ontology's builder emits it).")
+            description="Subtree gene count on this term.")
         organism_count: int | None = Field(default=None,
-            description="Distinct organisms reaching this term (precomputed Node.organism_count; sparse until every ontology's builder emits it).")
+            description="Distinct organisms reaching this term.")
         organism_gene_count: int | None = Field(default=None,
             description="Genes of `organism` in the term's SUBTREE (term + descendants; "
                         "same scope as gene_count and as ontology_term_details."
@@ -3394,12 +3377,12 @@ def register_tools(mcp: FastMCP):
         )] = None,
         organism: OrganismSingleParam = None,
     ) -> SearchOntologyResponse:
-        """Search (Lucene over term names) or browse (omit search_text: terms by gene_count) across one or many of the 18 ontologies.
+        """Search (Lucene, term names) or browse (omit search_text: terms by gene_count) across one or many of the 18 ontologies.
 
         Use to find term IDs or size an ontology; a term's hierarchy and bridges are `ontology_term_details`, its genes `genes_by_ontology`.
-        Filters: search_text, ontology, level, tree, interpro_type, min_gene_count, organism, informative_only.
+        Filters: search_text, ontology, level, tree, interpro_type, module_type, min_gene_count, organism, informative_only.
         Returns: mode, by_ontology, by_level, score stats, skipped_ontologies; one row = one term. Counts are subtree-scoped; limit / offset apply per ontology.
-        docs://tools/search_ontology and docs://ontologies/{key}; summary=True first.
+        docs://tools/search_ontology, docs://ontologies/{key}; summary=True first.
         """
         await ctx.info(f"search_ontology search_text={search_text!r} ontology={ontology}")
         try:
@@ -3474,9 +3457,9 @@ def register_tools(mcp: FastMCP):
         is_informative: bool | None = Field(default=None,
             description="True iff term is not flagged is_uninformative")
         gene_count: int | None = Field(default=None,
-            description="Subtree gene count across all organisms (precomputed)")
+            description="Subtree gene count across all organisms")
         organism_count: int | None = Field(default=None,
-            description="Distinct organisms reaching this term (precomputed)")
+            description="Distinct organisms reaching this term")
         direct_gene_count: int | None = Field(default=None,
             description="Genes annotated directly to this term, excluding descendants "
                         "(sparse: hierarchical ontologies)")
@@ -3860,7 +3843,7 @@ def register_tools(mcp: FastMCP):
             description="Compact trust ladder value (read it as-is; rung "
                         "assignment is per ontology — see "
                         "docs://analysis/annotation_evidence). Present on the "
-                        "15 functional-edge ontologies; null on PSORTb/SignalP.")
+                        "16 functional-edge ontologies; null on PSORTb/SignalP.")
         call_class: str | None = Field(default=None,
             description="MEROPS peptidase call (sparse: merops only). "
                         "'nonpeptidase_homolog' rows are catalytically dead.")
@@ -3886,7 +3869,7 @@ def register_tools(mcp: FastMCP):
         # comparison; rank within one ontology only).
         sources: list[str] | None = Field(default=None,
             description="Provenance tags on this edge (verbose only; sparse "
-                        "outside the 15 functional-edge ontologies), e.g. ['eggnog'].")
+                        "outside the 16 functional-edge ontologies), e.g. ['eggnog'].")
         evidence_score: float | None = Field(default=None,
             description="Composite trust score in [0,1] (verbose only; sparse: "
                         "go_bp/mf/cc, ec, pfam, cazy, merops).")
@@ -4006,7 +3989,7 @@ def register_tools(mcp: FastMCP):
         filtered_out: list[str] = Field(default_factory=list,
             description="Input term_ids valid but outside [min, max]_gene_set_size")
         size_filtered_terms: int = Field(default=0,
-            description="(Term, organism) gene sets passing every other filter but outside min/max_gene_set_size, dropped. >0 adds a warning while either bound is still the default; to enumerate all pass min_gene_set_size=1 and a large max_gene_set_size (e.g. 100000; Python also accepts None).")
+            description="(Term, organism) gene sets passing every other filter but dropped by min/max_gene_set_size (warned while a bound is default). To list all, pass min_gene_set_size=1 and a large max_gene_set_size (e.g. 100000).")
         size_filtered_genes: int = Field(default=0,
             description="Genes found only in size-dropped terms (missing from total_genes).")
         resolved_aliases: dict[str, list[str]] = Field(default_factory=dict,
@@ -4117,7 +4100,7 @@ def register_tools(mcp: FastMCP):
     ) -> GenesByOntologyResponse:
         """Gene × term pairs for ontology terms in one, several or all organisms (term_ids expand down, level rolls up, both = scoped rollup).
 
-        Use to build TERM2GENE or list a term's genes; for a gene's own annotations use `gene_ontology_terms`, for substrate-anchored TCDB / EC `genes_by_metabolite`.
+        Use to build TERM2GENE or list a term's genes; for a gene's own annotations use `gene_ontology_terms`, for substrate-anchored questions `genes_by_metabolite`.
         Filters: ontology, organism, term_ids, level, tree, min/max_gene_set_size, informative_only, trust filters.
         Returns: by_organism, organisms_without_genes, by_level, top_terms, trust rollups; one row = (locus_tag, organism_name, term_id, evidence).
         docs://tools/genes_by_ontology; summary=True first.
@@ -4199,7 +4182,7 @@ def register_tools(mcp: FastMCP):
             description="Compact trust ladder value (read it as-is; rung "
                         "assignment is per ontology — see "
                         "docs://analysis/annotation_evidence). Present on the "
-                        "15 functional-edge ontologies; null on PSORTb/SignalP.")
+                        "16 functional-edge ontologies; null on PSORTb/SignalP.")
         call_class: str | None = Field(default=None,
             description="MEROPS peptidase call (sparse: merops only).")
         tcdb_call: str | None = Field(default=None,
@@ -4458,17 +4441,17 @@ def register_tools(mcp: FastMCP):
         omics_types: list[str] = Field(default=[], description="Omics data types (e.g. RNASEQ, PROTEOMICS).")
         clustering_analysis_count: int = Field(default=0, description="Number of clustering analyses from this publication.")
         cluster_types: list[str] = Field(default_factory=list, description="Distinct cluster types (e.g. ['condition_comparison']).")
-        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases across experiments. Timepoint-level condition, not gene-specific.")
+        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases across experiments. Time-point-level condition, not gene-specific.")
         derived_metric_count: int = Field(default=0, description="Number of DerivedMetric nodes from this publication.")
         derived_metric_value_kinds: list[str] = Field(default_factory=list, description="Value kinds of DerivedMetrics in this publication (subset of {numeric, boolean, categorical}). Use to route to genes_by_{kind}_metric.")
         compartments: list[str] = Field(default_factory=list, description="Wet-lab compartments measured in this publication (e.g. ['whole_cell', 'vesicle']).")
         # Metabolomics measurement rollup
-        metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this publication (precomputed Publication.metabolite_count). Non-zero on metabolomics-bearing papers. When > 0, drill via list_metabolite_assays(publication_dois=[...]) to inspect the paper's MetaboliteAssay nodes.")
-        metabolite_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this publication (precomputed). Diverges from metabolite_count when the same metabolite is measured in multiple compartments per paper.")
+        metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this publication. Non-zero on metabolomics-bearing papers. When > 0, drill via list_metabolite_assays(publication_dois=[...]) to inspect the paper's MetaboliteAssay nodes.")
+        metabolite_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this publication. Diverges from metabolite_count when the same metabolite is measured in multiple compartments per paper.")
         metabolite_compartments: list[str] = Field(default_factory=list, description="Wet-lab compartments measured for metabolomics in this publication (e.g. ['whole_cell', 'extracellular']). Populated only when metabolite_assay_count > 0; [] otherwise.")
         # Literature 'discusses' rollup
-        discussed_gene_count: int = Field(default=0, description="Distinct genes this publication discusses in prose (precomputed Publication.discussed_gene_count). Recall-biased narrative index, NOT DE-table expression. When > 0, drill via discussed_by_publication(publication_dois=[doi]).")
-        discussed_pathway_count: int = Field(default=0, description="Distinct KEGG pathways this publication discusses in prose (precomputed Publication.discussed_pathway_count). When > 0, drill via discussed_by_publication(publication_dois=[doi], entity_kind='kegg_pathway').")
+        discussed_gene_count: int = Field(default=0, description="Distinct genes this publication discusses in prose. Recall-biased narrative index, NOT DE-table expression. When > 0, drill via discussed_by_publication(publication_dois=[doi]).")
+        discussed_pathway_count: int = Field(default=0, description="Distinct KEGG pathways this publication discusses in prose. When > 0, drill via discussed_by_publication(publication_dois=[doi], entity_kind='kegg_pathway').")
         score: float | None = Field(default=None, description="Lucene relevance score (only with search_text).")
 
         abstract: str | None = Field(default=None, description="Publication abstract (verbose-only).")
@@ -4526,12 +4509,12 @@ def register_tools(mcp: FastMCP):
         by_metric_type: list[PubMetricTypeBreakdown] = Field(default_factory=list, description="DerivedMetric type frequency rollup across matched publications.")
         by_metric_type_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 (detail and summary calls alike).")
         by_compartment: list[PubCompartmentBreakdown] = Field(default_factory=list, description="Wet-lab compartment frequency rollup across matched publications.")
-        by_discusses_coverage: PubDiscussesCoverageBreakdown = Field(default_factory=PubDiscussesCoverageBreakdown, description="Binary split {has_discusses, no_discusses} of matched publications by whether they carry a narrative 'discusses' literature index (56 vs 4 in the current KG).")
+        by_discusses_coverage: PubDiscussesCoverageBreakdown = Field(default_factory=PubDiscussesCoverageBreakdown, description="Binary split {has_discusses, no_discusses} of matched publications by whether they carry a narrative 'discusses' literature index.")
         returned: int = Field(description="Publications in this response (0 when summary=True).")
         offset: int = Field(default=0, description="Offset into full result set.")
         truncated: bool = Field(description="True if total_matching > returned.")
         not_found: list[str] = Field(default_factory=list, description="Input publication_dois that did not match any Publication node (empty unless publication_dois was provided).")
-        warnings: list[str] = Field(default_factory=list, description="A closed-vocabulary filter value (treatment_type / background_factors / growth_phases / compartment) not found in the live vocabulary (see list_filter_values), or an organism that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="Advisory, never a row change: a treatment_type / background_factors / growth_phases / compartment value not in the live vocabulary (see list_filter_values), or an organism matching nothing. Empty when clean.")
         results: list[PublicationResult]
 
     @mcp.tool(
@@ -4564,7 +4547,7 @@ def register_tools(mcp: FastMCP):
         Use as the study-level discovery entry point; for per-experiment detail use `list_experiments(publication_dois=[...])`, for the entities a paper names `discussed_by_publication`.
         Filters: organism, search_text, author, publication_dois, compartment, plus the condition filters.
         Returns: by_organism, by_treatment_type, by_omics_type, by_compartment, by_discusses_coverage, not_found; one row = one publication.
-        docs://tools/list_publications; summary=True caps the same rollups (smaller than the default call).
+        docs://tools/list_publications; summary=True: counts only; by_organism / by_metric_type cap at 10.
         """
         await ctx.info(f"list_publications organism={organism} treatment_type={treatment_type} "
                        f"growth_phases={growth_phases} search_text={search_text} author={author} "
@@ -4633,7 +4616,7 @@ def register_tools(mcp: FastMCP):
         timepoint: str | None = Field(default=None, description="Time point label, null if unlabeled (e.g. '24h', '5h extended darkness (40h)').")
         timepoint_order: int = Field(description="Sort order within experiment.")
         timepoint_hours: float | None = Field(default=None, description="Time in hours, null if unknown.")
-        growth_phase: str | None = Field(default=None, description="Growth phase observed at this timepoint (e.g. 'exponential', 'nutrient_limited', 'death'). Null when not annotated.")
+        growth_phase: str | None = Field(default=None, description="Growth phase observed at this time point (e.g. 'exponential', 'nutrient_limited', 'death'). Null when not annotated.")
         gene_count: int = Field(description="Total genes with expression data at this time point.")
         genes_by_status: GeneStatusBreakdown = Field(description="Gene counts by expression status at this time point.")
 
@@ -4664,30 +4647,30 @@ def register_tools(mcp: FastMCP):
         organism_name: str = Field(description="Profiled organism (e.g. 'Prochlorococcus MED4').")
         treatment_type: list[str] = Field(description="Treatment categories (e.g. ['coculture'], ['nitrogen', 'coculture']). Live vocabulary: list_filter_values(filter_type='treatment_type') or list_experiments(summary=True).")
         background_factors: list[str] = Field(default_factory=list, description="Background experimental factors (e.g. ['axenic', 'light']). Empty list when none specified. Live vocabulary: list_experiments(summary=True).")
-        coculture_partner: list[str] = Field(default_factory=list, description="Every organism sharing the culture, sorted preferred_names: treatment partners (coculture-vs-axenic, phage infection) AND background partners (the culture was a coculture; the experiment tests something else). [] when axenic. Role per partner is on the Tests_coculture_with edge (partner_role); 'coculture' IN treatment_type does not tell you the role.")
+        coculture_partner: list[str] = Field(default_factory=list, description="Every organism sharing the culture (sorted): treatment partners (coculture vs axenic, phage infection) AND background partners (the experiment tests something else). [] when axenic. Filter by role with coculture_role.")
         omics_type: str = Field(description="Omics platform (e.g. 'RNASEQ', 'MICROARRAY', 'PROTEOMICS').")
         is_time_course: bool = Field(description="Whether experiment has multiple time points.")
-        table_scope: str | None = Field(default=None, description="What genes the source DE table contains. Values: all_detected_genes (tested-absent rows kept — `not_significant` represents real biology), significant_any_timepoint, significant_only (tested-absent rows collapsed), top_n, filtered_subset. Critical for interpreting missing genes — see docs://guide/conventions.")
+        table_scope: str | None = Field(default=None, description="Which genes the source DE table lists: all_detected_genes (every measured gene), significant_any_timepoint, significant_only, top_n, filtered_subset. Read before interpreting a missing gene — docs://guide/conventions.")
         table_scope_detail: str | None = Field(default=None, description="Free-text clarification of table_scope (e.g. 'FDR < 0.05 and |logFC| > 0.8').")
-        control_timing: str | None = Field(default=None, description="Whether the control arm was sampled at the same time / growth state as the treatment ('matched'), at another time ('baseline'), or partly ('mixed'). Null when no DE contrast; timepoint / growth_phase describe the treatment arm.")
-        design_notes: str | None = Field(default=None, description="Curator note on how treatment and control arms were sampled / matched (names timepoints). Present only when the KG has one; read before comparing timepoints.")
+        control_timing: str | None = Field(default=None, description="Whether the control arm was sampled at the same time / growth state as the treatment ('matched'), at another time ('baseline'), or partly ('mixed'). Null when no DE contrast; `timepoint` / growth_phase describe the treatment arm.")
+        design_notes: str | None = Field(default=None, description="Curator note on how treatment and control arms were sampled / matched (names time points). Present only when the KG has one; read before comparing time points.")
         data_caveats: list[str] | None = Field(default=None, description="KG-curated problems with this DE table (e.g. ['fold_change_inflated_at_low_counts']); [] = none found; null without DE. Meanings: list_filter_values('data_caveats').")
         fold_change_provenance: list[str] | None = Field(default=None, description="What the KG did to the published values (e.g. ['sign_reversed_by_kg'], ['computed_by_kg']); not a data problem. Null without DE. Meanings: list_filter_values('fold_change_provenance').")
         fold_change_type: str | None = Field(default=None, description="Fold-change form of the source table ('log2' or 'signed_linear'); log2fc on DE rows is always log2. Null without DE.")
         data_caveats_reviewed_on: str | None = Field(default=None, description="ISO date (YYYY-MM-DD) the KG last reviewed this table for caveats. Null without DE or when not yet reviewed.")
-        gene_count: int = Field(description="Cumulative row count across timepoints (= sum(time_point_totals) for time-course experiments — a 6-TP experiment with 1697 genes/TP has gene_count=10182). Equals distinct_gene_count for non-time-course experiments.")
-        distinct_gene_count: int = Field(description="Distinct gene count across the experiment — unique gene IDs with at least one measurement edge, regardless of timepoint. Use for detection-power / pathway-background sizing. distinct_gene_count <= gene_count.")
+        gene_count: int = Field(description="Cumulative row count across time points (= sum(time_point_totals) for time-course experiments — a six-time-point experiment with 1697 genes per time point has gene_count=10182). Equals distinct_gene_count for non-time-course experiments.")
+        distinct_gene_count: int = Field(description="Distinct gene count across the experiment — unique gene IDs with at least one measurement edge, regardless of time point. Use for detection-power / pathway-background sizing. distinct_gene_count <= gene_count.")
         genes_by_status: GeneStatusBreakdown = Field(description="Gene counts by expression status.")
-        timepoints: list[TimePoint] | None = Field(default=None, description="Per-timepoint gene counts. Omitted for non-time-course experiments.")
+        timepoints: list[TimePoint] | None = Field(default=None, description="Per time point gene counts. Omitted for non-time-course experiments.")
         clustering_analysis_count: int = Field(default=0, description="Number of clustering analyses for this experiment.")
         cluster_types: list[str] = Field(default_factory=list, description="Distinct cluster types (e.g. ['condition_comparison']).")
-        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases in this experiment. Timepoint-level condition, not gene-specific.")
+        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases in this experiment. Time-point-level condition, not gene-specific.")
         derived_metric_count: int = Field(default=0, description="Number of DerivedMetrics associated with this experiment.")
         derived_metric_value_kinds: list[str] = Field(default_factory=list, description="Distinct DerivedMetric value kinds for this experiment (subset of {numeric, boolean, categorical}). Use to route to genes_by_{kind}_metric.")
         compartment: str | None = Field(default=None, description="Wet-lab fraction this experiment profiles (e.g. 'whole_cell', 'vesicle', 'exoproteome'). Scalar per experiment.")
         # Metabolomics measurement rollup
-        metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this experiment (precomputed Experiment.metabolite_count). Non-zero on metabolomics-paired experiments. When > 0, drill via list_metabolite_assays(experiment_ids=[...]).")
-        metabolite_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this experiment (precomputed).")
+        metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this experiment. Non-zero on metabolomics-paired experiments. When > 0, drill via list_metabolite_assays(experiment_ids=[...]).")
+        metabolite_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this experiment.")
         metabolite_compartments: list[str] = Field(default_factory=list, description="Wet-lab compartments measured for metabolomics in this experiment (subset of {'whole_cell', 'extracellular', 'vesicle'}). Populated only when metabolite_assay_count > 0.")
         score: float | None = Field(default=None, description="Lucene relevance score, present only when search_text is used.")
         # verbose-only fields
@@ -4738,7 +4721,7 @@ def register_tools(mcp: FastMCP):
         count: int = Field(description="Number of experiments with this cluster type.")
 
     class GrowthPhaseBreakdown(BaseModel):
-        growth_phase: str = Field(description="Growth phase (e.g. 'exponential'). Timepoint-level condition, not gene-specific.")
+        growth_phase: str = Field(description="Growth phase (e.g. 'exponential'). Time-point-level condition, not gene-specific.")
         count: int = Field(description="Number of experiments with this growth phase.")
 
     class ExpValueKindBreakdown(BaseModel):
@@ -4821,11 +4804,9 @@ def register_tools(mcp: FastMCP):
         omics_type: OmicsTypeParam = None,
         publication_dois: PublicationDoisParam = None,
         coculture_partner: Annotated[str | None, Field(
-            description="Filter by coculture partner organism (case-insensitive "
-            "substring match against any entry of the coculture_partner list). "
-            "Matches treatment AND background partners — do not combine with "
-            "treatment_type=['coculture'] unless you want coculture-vs-axenic "
-            "comparisons only. E.g. 'Alteromonas', 'HOT1A3'.",
+            description="Coculture partner organism (case-insensitive substring "
+            "of any coculture_partner entry). Matches treatment AND background "
+            "partners — pick one with coculture_role. E.g. 'Alteromonas', 'HOT1A3'.",
         )] = None,
         coculture_role: Annotated[Literal["treatment", "background"] | None, Field(
             description="Keep experiments with a partner of this role: 'treatment' (the "
@@ -4851,8 +4832,7 @@ def register_tools(mcp: FastMCP):
         experiment_ids: Annotated[list[str] | None, Field(
             description="Restrict to specific experiments by id (exact match). "
             "Combines with other filters via AND. `not_found` in the response "
-            "lists any provided ids that did not match. Mirrors the filter "
-            "shape on sibling tools (pathway_enrichment, ontology_landscape).",
+            "lists any provided ids that did not match.",
         )] = None,
         control_timing: Annotated[list[str] | None, Field(
             description="Keep experiments whose control arm timing is one of: "
@@ -4881,7 +4861,7 @@ def register_tools(mcp: FastMCP):
         limit: LimitParam = 5,
         offset: OffsetParam = 0,
     ) -> ListExperimentsResponse:
-        """Differential-expression and characterization experiments with per-timepoint, DM and metabolomics rollups.
+        """Differential-expression and characterization experiments with per-time-point, DM and metabolomics rollups.
 
         Use to pick experiment_ids and read their table_scope before interpreting missing DE rows; for study-level metadata use `list_publications`.
         Filters: organism, coculture_partner, coculture_role, table_scope, experiment_ids, search_text, time_course_only, plus publication / condition filters.
@@ -5009,7 +4989,7 @@ def register_tools(mcp: FastMCP):
 
     class ExpressionTimepoint(BaseModel):
         timepoint: str | None = Field(
-            description="Timepoint label (e.g. 'day 18', 'days 60+89')."
+            description="Time point label (e.g. 'day 18', 'days 60+89')."
             " Null when edge has no label.",
         )
         timepoint_hours: float | None = Field(
@@ -5020,14 +5000,14 @@ def register_tools(mcp: FastMCP):
             description="Sort key for time course reconstruction (e.g. 1)",
         )
         matching_genes: int = Field(
-            description="Distinct genes at this timepoint (e.g. 5)",
+            description="Distinct genes at this time point (e.g. 5)",
         )
         rows_by_status: ExpressionStatusBreakdown = Field(
-            description="Row counts by expression_status at this timepoint",
+            description="Row counts by expression_status at this time point",
         )
         growth_phase: str | None = Field(
             default=None,
-            description="Physiological state at this timepoint. Timepoint-level, not gene-specific.",
+            description="Physiological state at this time point. Time-point-level, not gene-specific.",
         )
 
     class ExpressionByExperiment(SparseRow):
@@ -5076,14 +5056,14 @@ def register_tools(mcp: FastMCP):
             default=None,
             description="Control-arm timing: 'matched' (same time or growth"
             " state as treatment), 'baseline' (control sampled at another"
-            " time) or 'mixed'. Row timepoint / growth_phase describe the"
+            " time) or 'mixed'. Row `timepoint` / growth_phase describe the"
             " treatment arm.",
         )
         design_notes: str | None = Field(
             default=None,
             description="Curator note on how treatment and control arms were"
-            " sampled / matched (names timepoints). Omitted when the KG has"
-            " none; read before comparing timepoints.",
+            " sampled / matched (names time points). Omitted when the KG has"
+            " none; read before comparing time points.",
         )
         data_caveats: list[str] | None = Field(
             default=None,
@@ -5102,7 +5082,7 @@ def register_tools(mcp: FastMCP):
             description="Distinct genes with data in this experiment (e.g. 5)",
         )
         rows_by_status: ExpressionStatusBreakdown = Field(
-            description="Row counts by expression_status across all timepoints",
+            description="Row counts by expression_status across all time points",
         )
         rows_by_significance_mark: dict[str, int] | None = Field(
             default=None,
@@ -5112,7 +5092,7 @@ def register_tools(mcp: FastMCP):
         )
         timepoints: list[ExpressionTimepoint] | None = Field(
             default=None,
-            description="Per-timepoint breakdown, sorted by timepoint_order."
+            description="Per time point breakdown, sorted by timepoint_order."
             " Null for non-time-course experiments; present only with"
             " verbose=True.",
         )
@@ -5149,7 +5129,7 @@ def register_tools(mcp: FastMCP):
             " (e.g. ['nitrogen'])",
         )
         timepoint: str | None = Field(
-            description="Timepoint label (e.g. 'days 60+89')."
+            description="Time point label (e.g. 'days 60+89')."
             " Null when edge has no label.",
         )
         timepoint_hours: float | None = Field(
@@ -5163,7 +5143,7 @@ def register_tools(mcp: FastMCP):
             default=None,
             description="Experiment's control-arm timing: 'matched' (same"
             " time or growth state), 'baseline' (control sampled at another"
-            " time) or 'mixed'. timepoint / growth_phase are the treatment"
+            " time) or 'mixed'. `timepoint` / growth_phase are the treatment"
             " arm's; see experiments[].design_notes.",
         )
         log2fc: float = Field(
@@ -5187,24 +5167,22 @@ def register_tools(mcp: FastMCP):
             " sort or combine. Only on marked rows.",
         )
         rank: int = Field(
-            description="Rank by |log2FC| within experiment x timepoint;"
-            " 1 = strongest (e.g. 77). KG property `rank_by_effect`."
+            description="Rank by |log2FC| within experiment x time point;"
+            " 1 = strongest (e.g. 77)."
             " Direction-blind and populated on EVERY reported edge — the"
             " only genome-wide rank on this row (see rank_up / rank_down).",
         )
         rank_up: int | None = Field(
             default=None,
             description="Rank by |log2FC| among significant_up genes"
-            " within experiment x timepoint. Null if not significant_up."
-            " 1 = strongest. NOT a genome-wide directional rank — it is"
-            " populated only on the significant-up subset, so it cannot"
-            " serve as a ranked list over all detected genes (e.g. for"
-            " GSEA); sort `log2fc` yourself for that.",
+            " within experiment x time point. Null if not significant_up."
+            " 1 = strongest. Not a genome-wide ranked list (e.g. for GSEA)"
+            " — sort `log2fc` yourself for that.",
         )
         rank_down: int | None = Field(
             default=None,
             description="Rank by |log2FC| among significant_down genes"
-            " within experiment x timepoint. Null if not significant_down."
+            " within experiment x time point. Null if not significant_down."
             " 1 = strongest. NOT a genome-wide directional rank —"
             " populated only on the significant-down subset (see rank_up).",
         )
@@ -5216,9 +5194,9 @@ def register_tools(mcp: FastMCP):
         )
         growth_phase: str | None = Field(
             default=None,
-            description="Physiological state of the culture at this timepoint "
+            description="Physiological state of the culture at this time point "
             "(e.g. 'exponential', 'nutrient_limited'). "
-            "Timepoint-level condition — not gene-specific.",
+            "Time-point-level condition — not gene-specific.",
         )
         low_signal_reason: str | None = Field(
             default=None,
@@ -5276,7 +5254,7 @@ def register_tools(mcp: FastMCP):
             description="Distinct genes in results after filters (e.g. 5)",
         )
         total_matching: int = Field(
-            description="Total gene x experiment x timepoint rows"
+            description="Total gene x experiment x time point rows"
             " matching filters (e.g. 15)",
         )
         rows_by_status: ExpressionStatusBreakdown = Field(
@@ -5304,16 +5282,13 @@ def register_tools(mcp: FastMCP):
         )
         rows_by_growth_phase: dict[str, int] = Field(
             default_factory=dict,
-            description="Row counts by growth phase. Growth phase is a timepoint-level condition, not gene-specific.",
+            description="Row counts by growth phase. Growth phase is a time-point-level condition, not gene-specific.",
         )
         by_table_scope: dict[str, int] = Field(
-            description="Row counts by experiment table_scope"
-            " (e.g. {'all_detected_genes': 100, 'significant_only': 50})."
-            " `all_detected_genes` keeps tested-absent (`not_significant`)"
-            " rows; any other scope (`significant_only`,"
-            " `significant_any_timepoint`, `filtered_subset`, `top_n`)"
-            " collapses tested-absent with not-detected. Check before"
-            " reading missing rows. See `docs://guide/conventions`.",
+            description="Row counts by experiment table_scope (e.g."
+            " {'all_detected_genes': 100}). Only all_detected_genes lists every"
+            " measured gene; in other scopes a missing gene may be unchanged or"
+            " undetected. See docs://guide/conventions.",
         )
         top_categories: list[ExpressionTopCategory] = Field(
             description="Top gene categories by significant gene count,"
@@ -5321,14 +5296,9 @@ def register_tools(mcp: FastMCP):
         )
         experiments: list[ExpressionByExperiment] = Field(
             description="Per-experiment summary, sorted by significant row"
-            " count desc. Compact by default (experiment_id, treatment_type,"
-            " table_scope, control_timing, design_notes (omitted when absent),"
-            " is_time_course, matching_genes, rows_by_status, omics_type);"
-            " verbose=True restores experiment_name,"
-            " background_factors, coculture_partner, table_scope_detail,"
-            " and the nested per-timepoint breakdown. Capped to the first 10"
-            " entries; summary=True returns the full list — "
-            " experiment_count always reflects the full count.",
+            " count desc; verbose=True adds names, partners, table_scope_detail"
+            " and the per-time-point breakdown. Capped at 10 on detail calls"
+            " (summary=True returns all; experiment_count is the full count).",
         )
         experiments_truncated: bool | None = Field(default=None, description="True when the list was capped at 10 — `summary=True` returns the full list.")
         low_signal_row_count: int = Field(
@@ -5354,11 +5324,8 @@ def register_tools(mcp: FastMCP):
         filtered_out: list[str] = Field(
             default_factory=list,
             description="Locus tags that DO have expression edges but none"
-            " survive the active experiment_ids / direction /"
-            " significant_only / growth_phases / treatment_type /"
-            " background_factors filters — e.g. a growth_phases vocabulary"
-            " typo, or requested experiments that don't report the gene."
-            " Never confuse with no_expression.",
+            " survive the active filters (e.g. a growth_phases typo, or the"
+            " requested experiments don't report the gene). Not no_expression.",
         )
         warnings: list[str] = Field(
             default_factory=list,
@@ -5374,13 +5341,9 @@ def register_tools(mcp: FastMCP):
         )
         not_matched_experiments: list[str] = Field(
             default_factory=list,
-            description="experiment_ids in KG but with no"
-            " Changes_expression_of edges satisfying the active filters"
-            " (e.g. vesicle proteomics / metabolomics experiments that"
-            " never wire up DE edges; or experiments where no row passes"
-            " direction / significant_only / growth_phases /"
-            " treatment_type / background_factors)."
-            " Empty unless experiment_ids was provided.",
+            description="experiment_ids in the KG with no expression rows"
+            " passing the active filters (e.g. metabolomics or vesicle-proteome"
+            " experiments without DE). Empty unless experiment_ids was provided.",
         )
         returned: int = Field(
             description="Rows in results (e.g. 5)",
@@ -5407,11 +5370,9 @@ def register_tools(mcp: FastMCP):
                         "Get these from list_experiments.",
         )] = None,
         direction: Annotated[Literal["up", "down", "both"] | None, Field(
-            description="Filter by expression direction. `'up'` / `'down'` "
-            "restrict to one arm. `'both'` is the union of significant up + "
-            "significant down — functionally identical to "
-            "`direction=None, significant_only=True`; pick whichever spelling "
-            "is clearer at the call site. Default `None` = all statuses.",
+            description="'up' / 'down' keep one significant arm; 'both' = "
+            "significant up + down (same as direction=None, "
+            "significant_only=True). None = all statuses.",
         )] = None,
         significant_only: Annotated[bool, Field(
             description="If true, return only statistically significant"
@@ -5430,10 +5391,10 @@ def register_tools(mcp: FastMCP):
         limit: LimitParam = 5,
         offset: OffsetParam = 0,
     ) -> DifferentialExpressionByGeneResponse:
-        """DE rows for ONE organism (inferred from locus_tags / experiment_ids) — one row per gene × experiment × timepoint, sorted by |log2FC|.
+        """DE rows for ONE organism (inferred from locus_tags / experiment_ids) — one row per gene × experiment × time point, sorted by |log2FC|.
 
-        Use for row-level fold changes and timepoint dynamics; a cross-experiment rollup is `gene_response_profile`, cross-organism `differential_expression_by_ortholog`.
-        Filters: organism, locus_tags, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors.
+        Use for row-level fold changes over time; a cross-experiment rollup is `gene_response_profile`, cross-organism `differential_expression_by_ortholog`.
+        Filters: organism, locus_tags, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors, exclude_low_signal.
         Returns: rows_by_status, by_table_scope, experiments, not_found, no_expression, filtered_out.
         docs://tools/differential_expression_by_gene; summary=True first.
         """
@@ -5558,7 +5519,7 @@ def register_tools(mcp: FastMCP):
             description="Consensus product (e.g. 'photosystem II chlorophyll-binding protein CP47')")
         source: str = Field(description="Source database (e.g. 'cyanorak')")
         taxonomic_level: str = Field(description="Taxonomic scope (e.g. 'curated')")
-        specificity_rank: int = Field(description="0=curated, 1=family, 2=order, 3=domain (e.g. 0)")
+        specificity_rank: int = Field(description="Group breadth: 0 curated, 1 family/genus, 2 phylum, 3 Bacteria (e.g. 0).")
         member_count: int = Field(description="Total genes in group (e.g. 9)")
         organism_count: int = Field(description="Distinct organisms (e.g. 9)")
         score: float = Field(description="Lucene relevance score (e.g. 5.23)")
@@ -5629,8 +5590,10 @@ def register_tools(mcp: FastMCP):
             "E.g. 'curated', 'Prochloraceae', 'Bacteria'.",
         )] = None,
         max_specificity_rank: Annotated[int | None, Field(
-            description="Cap group breadth. 0=curated only, 1=+family, "
-            "2=+order, 3=+domain (all).",
+            description="Cap group breadth: 0 = Cyanorak curated only, 1 = + "
+            "family/genus-level eggNOG (Prochloraceae, Synechococcus, "
+            "Alteromonadaceae), 2 = + phylum (Cyanobacteria, Proteobacteria), "
+            "3 = + Bacteria (all).",
             ge=0, le=3,
         )] = None,
         cyanorak_roles: Annotated[list[str] | None, Field(
@@ -5890,7 +5853,7 @@ def register_tools(mcp: FastMCP):
             " background partners, phage); [] when axenic",
         )
         timepoint: str | None = Field(
-            description="Timepoint label (e.g. '24h')."
+            description="Time point label (e.g. '24h')."
             " Null when edge has no label.",
         )
         timepoint_hours: float | None = Field(
@@ -5904,11 +5867,11 @@ def register_tools(mcp: FastMCP):
             default=None,
             description="Experiment's control-arm timing: 'matched' (same"
             " time or growth state), 'baseline' (control sampled at another"
-            " time) or 'mixed'. timepoint / growth_phase are the treatment"
+            " time) or 'mixed'. `timepoint` / growth_phase are the treatment"
             " arm's; read design_notes via list_experiments(experiment_ids=...).",
         )
         genes_with_expression: int = Field(
-            description="Group members with expression at this timepoint",
+            description="Group members with expression at this time point",
         )
         total_genes: int = Field(
             description="Total group members in this organism (computed)",
@@ -5924,9 +5887,9 @@ def register_tools(mcp: FastMCP):
         )
         growth_phase: str | None = Field(
             default=None,
-            description="Physiological state of the culture at this timepoint "
+            description="Physiological state of the culture at this time point "
             "(e.g. 'exponential', 'nutrient_limited'). "
-            "Timepoint-level condition — not gene-specific.",
+            "Time-point-level condition — not gene-specific.",
         )
         # --- verbose only ---
         experiment_name: str | None = Field(
@@ -6008,7 +5971,7 @@ def register_tools(mcp: FastMCP):
 
     class DifferentialExpressionByOrthologResponse(BaseModel):
         total_matching: int = Field(
-            description="Gene x experiment x timepoint rows"
+            description="Result rows (group × experiment × time point)"
             " matching all filters",
         )
         matching_genes: int = Field(
@@ -6036,7 +5999,8 @@ def register_tools(mcp: FastMCP):
         )
         offset: int = Field(default=0, description="Offset into full result set (e.g. 0)")
         truncated: bool = Field(
-            description="True if more results exist than returned",
+            description="True if total_matching > offset + returned (more"
+            " group rows to page through)",
         )
         by_organism: list[DEByOrthologOrganismBreakdown] = Field(
             description="Rows per organism, sorted by count desc",
@@ -6053,15 +6017,13 @@ def register_tools(mcp: FastMCP):
         )
         rows_by_growth_phase: dict[str, int] = Field(
             default_factory=dict,
-            description="Row counts by growth phase. Growth phase is a timepoint-level condition, not gene-specific.",
+            description="Row counts by growth phase. Growth phase is a time-point-level condition, not gene-specific.",
         )
         by_table_scope: dict[str, int] = Field(
-            description="Row counts by experiment table_scope."
-            " `all_detected_genes` keeps tested-absent (`not_significant`)"
-            " rows; any other scope (`significant_only`,"
-            " `significant_any_timepoint`, `filtered_subset`, `top_n`)"
-            " collapses tested-absent with not-detected."
-            " See `docs://guide/conventions`.",
+            description="Row counts by experiment table_scope. Only"
+            " all_detected_genes lists every measured gene; in other scopes a"
+            " missing gene may be unchanged or undetected."
+            " See docs://guide/conventions.",
         )
         top_groups: list[DifferentialExpressionByOrthologTopGroup] = Field(
             default_factory=list,
@@ -6134,11 +6096,9 @@ def register_tools(mcp: FastMCP):
             "Get IDs from list_experiments.",
         )] = None,
         direction: Annotated[Literal["up", "down", "both"] | None, Field(
-            description="Filter by expression direction. `'up'` / `'down'` "
-            "restrict to one arm. `'both'` is the union of significant up + "
-            "significant down — functionally identical to "
-            "`direction=None, significant_only=True`; pick whichever spelling "
-            "is clearer at the call site. Default `None` = all statuses.",
+            description="'up' / 'down' keep one significant arm; 'both' = "
+            "significant up + down (same as direction=None, "
+            "significant_only=True). None = all statuses.",
         )] = None,
         significant_only: Annotated[bool, Field(
             description="If true, return only statistically significant"
@@ -6157,10 +6117,10 @@ def register_tools(mcp: FastMCP):
         limit: LimitParam = 5,
         offset: OffsetParam = 0,
     ) -> DifferentialExpressionByOrthologResponse:
-        """DE framed by ortholog group across organisms — one row per group × experiment × timepoint, values are member gene counts per status.
+        """DE framed by ortholog group across organisms — one row per group × experiment × time point, values are member gene counts per status.
 
         Use to compare a group's response across strains; per-gene detail is `differential_expression_by_gene`, membership `genes_by_homolog_group`.
-        Filters: group_ids, organisms, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors.
+        Filters: group_ids, organisms, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors, exclude_low_signal.
         Returns: by_organism, rows_by_status, by_table_scope, top_groups, a not_found / not_matched pair per input.
         docs://tools/differential_expression_by_ortholog; summary=True first.
         """
@@ -6254,35 +6214,35 @@ def register_tools(mcp: FastMCP):
     class GeneResponseGroupSummary(SparseRow):
         experiments_total: int = Field(description="Total experiments for this group in the organism (e.g. 4)")
         experiments_tested: int = Field(description="Experiments where this gene has expression edges (e.g. 3)")
-        experiments_up: int = Field(description="Experiments with significant_up in at least one timepoint (e.g. 3)")
-        experiments_down: int = Field(description="Experiments with significant_down in at least one timepoint (e.g. 0)")
-        timepoints_total: int = Field(description="Total timepoints across experiments for this group (e.g. 14)")
-        timepoints_tested: int = Field(description="Timepoints where gene has an expression edge (e.g. 8)")
-        timepoints_up: int = Field(description="Timepoints where gene is significant_up (e.g. 8)")
-        timepoints_down: int = Field(description="Timepoints where gene is significant_down (e.g. 0)")
-        up_best_rank: int | None = Field(default=None, description="Best (lowest) rank_up across significant_up timepoints. 1 = strongest. Present only when experiments_up > 0.")
-        up_median_rank: float | None = Field(default=None, description="Median rank_up across significant_up timepoints. Present only when experiments_up > 0.")
-        up_max_log2fc: float | None = Field(default=None, description="Largest positive log2FC across significant_up timepoints. Present only when experiments_up > 0.")
-        down_best_rank: int | None = Field(default=None, description="Best (lowest) rank_down across significant_down timepoints. 1 = strongest. Present only when experiments_down > 0.")
-        down_median_rank: float | None = Field(default=None, description="Median rank_down across significant_down timepoints. Present only when experiments_down > 0.")
-        down_max_log2fc: float | None = Field(default=None, description="Most negative log2FC across significant_down timepoints. Present only when experiments_down > 0.")
-        experiment_id: str | None = Field(default=None, description="Timepoint grain only. Experiment of this entry (e.g. '10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray').")
-        timepoint: str | None = Field(default=None, description="Timepoint grain only. Time point label (e.g. '6h'); labels can repeat within an experiment, the key uses timepoint_order.")
-        timepoint_order: int | None = Field(default=None, description="Timepoint grain only. Sort order of the time point within the experiment (e.g. 4).")
-        timepoint_hours: float | None = Field(default=None, description="Timepoint grain only. Time in hours (e.g. 6.0); null when the KG has none (e.g. 'steady state').")
+        experiments_up: int = Field(description="Experiments with significant_up in at least one time point (e.g. 3)")
+        experiments_down: int = Field(description="Experiments with significant_down in at least one time point (e.g. 0)")
+        timepoints_total: int = Field(description="Total time points across experiments for this group (e.g. 14)")
+        timepoints_tested: int = Field(description="Time points where gene has an expression edge (e.g. 8)")
+        timepoints_up: int = Field(description="Time points where gene is significant_up (e.g. 8)")
+        timepoints_down: int = Field(description="Time points where gene is significant_down (e.g. 0)")
+        up_best_rank: int | None = Field(default=None, description="Best (lowest) rank_up across significant_up time points. 1 = strongest. Present only when experiments_up > 0.")
+        up_median_rank: float | None = Field(default=None, description="Median rank_up across significant_up time points. Present only when experiments_up > 0.")
+        up_max_log2fc: float | None = Field(default=None, description="Largest positive log2FC across significant_up time points. Present only when experiments_up > 0.")
+        down_best_rank: int | None = Field(default=None, description="Best (lowest) rank_down across significant_down time points. 1 = strongest. Present only when experiments_down > 0.")
+        down_median_rank: float | None = Field(default=None, description="Median rank_down across significant_down time points. Present only when experiments_down > 0.")
+        down_max_log2fc: float | None = Field(default=None, description="Most negative log2FC across significant_down time points. Present only when experiments_down > 0.")
+        experiment_id: str | None = Field(default=None, description="group_by='timepoint' only. Experiment of this entry (e.g. '10.1038/msb4100087_nitrogen_nitrogen_deprivation_med4_med4_microarray').")
+        timepoint: str | None = Field(default=None, description="group_by='timepoint' only. Time point label (e.g. '6h'); labels can repeat within an experiment, the key uses timepoint_order.")
+        timepoint_order: int | None = Field(default=None, description="group_by='timepoint' only. Sort order of the time point within the experiment (e.g. 4).")
+        timepoint_hours: float | None = Field(default=None, description="group_by='timepoint' only. Time in hours (e.g. 6.0); null when the KG has none (e.g. 'steady state').")
 
     class GeneResponseProfileResult(SparseRow):
         locus_tag: str = Field(description="Gene locus tag (e.g. 'PMM0370')")
         gene_name: str | None = Field(description="Gene name (e.g. 'cynA'). Null if unannotated.")
         product: str | None = Field(description="Gene product description (e.g. 'cyanate transporter')")
         gene_category: str | None = Field(description="Functional category (e.g. 'Inorganic ion transport')")
-        groups_responded: list[str] = Field(description="Groups where gene is significant in at least one timepoint")
+        groups_responded: list[str] = Field(description="Groups where gene is significant in at least one time point")
         groups_not_responded: list[str] = Field(description="Groups where expression edges exist but none significant")
-        groups_tested_not_responded: list[str] = Field(description="Groups where every experiment is a significant-only table (table_scope significant_only / significant_any_timepoint) and the gene has no row: it missed the paper's cutoff or was not detected — the table cannot tell which. A weaker 'probably not responding', not a tested negative.")
+        groups_tested_not_responded: list[str] = Field(description="Groups where every table lists only significant genes (significant_only / significant_any_timepoint) and the gene has no row: below cutoff or undetected, the table can't tell. Weak evidence, not a tested negative.")
         groups_not_known: list[str] = Field(description="Groups with no expression edge for this gene where at least one experiment is not a significant-only table — no basis for inference")
         response_summary: dict[str, GeneResponseGroupSummary] = Field(description="Per-group detail. Keys are treatment types, experiment IDs, or '<experiment_id>|<time_point_order>' depending on group_by.")
         groups_paralog_reported: list[str] | None = Field(default=None, description="Present only with paralog_aware=True. Groups with no row for the gene where a paralog is reported in the same table — maybe a collapsed probe or multi-mapped read. An inference, not a non-response.")
-        paralog_reported: dict[str, list[str]] | None = Field(default=None, description="Present only with paralog_aware=True. Per groups_paralog_reported key, the paralog locus tags reported there (e.g. {'E|2': ['PMM1396']}).")
+        paralog_reported: dict[str, list[str]] | None = Field(default=None, description="Present only with paralog_aware=True. Per groups_paralog_reported key, the paralog locus tags reported there (e.g. {'<experiment_id>|2': ['PMM1396']}; keys follow group_by).")
 
     class GeneResponseProfileResponse(BaseModel):
         organism_name: str | None = Field(description="Resolved organism name")
@@ -6290,7 +6250,7 @@ def register_tools(mcp: FastMCP):
         genes_with_response: int = Field(description="Genes with at least one significant expression edge (e.g. 15)")
         not_found: list[str] = Field(default_factory=list, description="Input locus_tags not found in KG")
         no_expression: list[str] = Field(default_factory=list, description="Gene exists but has NO Changes_expression_of edge at all in the organism")
-        filtered_out: list[str] = Field(default_factory=list, description="Gene has expression edges but none survive the active experiment_ids / treatment_type / background_factors filters — e.g. a treatment_type vocabulary typo, or requested experiments that don't report the gene. Never confuse with no_expression. These genes (and no_expression genes) still get a result row, with empty response_summary and groups triaged by table scope.")
+        filtered_out: list[str] = Field(default_factory=list, description="Gene has expression edges but none survive the active filters (e.g. a treatment_type typo). Not no_expression. These genes (and no_expression ones) still get a row with an empty response_summary.")
         warnings: list[str] = Field(default_factory=list, description="Entries for filter values not in the live vocabulary, not_found locus_tags differing only by case, contributing experiments carrying data caveats, and those whose values the KG changed from the paper. Empty when clean.")
         low_signal_excluded_count: int | None = Field(default=None, description="Expression edges dropped by exclude_low_signal=True (e.g. 0); ranks are not recomputed. Present only when exclude_low_signal is on.")
         returned: int = Field(description="Genes in results after pagination (e.g. 15)")
@@ -6309,7 +6269,7 @@ def register_tools(mcp: FastMCP):
         treatment_type: TreatmentTypeParam = None,
         background_factors: BackgroundFactorsParam = None,
         experiment_ids: Annotated[list[str] | None, Field(description="Restrict to specific experiments. Get these from list_experiments.")] = None,
-        group_by: Annotated[Literal["treatment_type", "experiment", "timepoint"], Field(description="Group response summary by treatment_type (across experiments), experiment (one entry per experiment), or timepoint (one entry per experiment x time point, key '<experiment_id>|<time_point_order>'; pair with experiment_ids — many entries per gene).")] = "treatment_type",
+        group_by: Annotated[Literal["treatment_type", "experiment", "timepoint"], Field(description="Group response summary by treatment_type (across experiments), experiment (one entry per experiment), or 'timepoint' (one entry per experiment x time point, key '<experiment_id>|<time_point_order>'; pair with experiment_ids — many entries per gene).")] = "treatment_type",
         exclude_low_signal: Annotated[bool, Field(description="If true, drop expression edges the KG flags low signal before rolling up; dropped edges count as not responded (the group still counts as tested). Ranks are not recomputed. Unflagged = passed or not assessed.")] = False,
         paralog_aware: Annotated[bool, Field(description="Opt-in, labelled inference: a group with no row for the gene where a paralog is reported in the same table moves to groups_paralog_reported (paralogs named in paralog_reported).")] = False,
         limit: LimitParam = 50,
@@ -6317,7 +6277,7 @@ def register_tools(mcp: FastMCP):
     ) -> GeneResponseProfileResponse:
         """Cross-experiment rollup for ONE organism (inferred from locus_tags) — one row per gene, responses per treatment, experiment or time point, broadest first.
 
-        Use to see which treatments a gene set responds to; for log2FC per timepoint use `differential_expression_by_gene`.
+        Use to see which treatments a gene set responds to; for log2FC per time point use `differential_expression_by_gene`.
         Filters: locus_tags, organism, treatment_type, background_factors, experiment_ids, group_by, exclude_low_signal, paralog_aware.
         Returns: genes_queried, genes_with_response, not_found, no_expression, filtered_out; one row = one gene with response_summary and groups_tested_not_responded.
         docs://tools/gene_response_profile.
@@ -6563,7 +6523,7 @@ def register_tools(mcp: FastMCP):
         cluster_id: str = Field(
             description="GeneCluster node ID (e.g. 'cluster:msb4100087:med4_kmeans_nstarvation:8')")
         name: str = Field(
-            description="Cluster name (e.g. 'MED4 cluster 1 (up, N transport)')")
+            description="Cluster name (e.g. 'Prochlorococcus MED4 cluster 8 (37 genes)')")
         member_count: int = Field(
             description="Number of genes in this cluster")
         # verbose-only
@@ -6591,7 +6551,7 @@ def register_tools(mcp: FastMCP):
             description="Total genes across all clusters")
         treatment_type: list[str] = Field(
             description="Treatment types (e.g. ['nitrogen', 'coculture'])")
-        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases. Physiological state of the culture at sampling — timepoint-level, not gene-specific.")
+        growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases. Physiological state of the culture at sampling — time-point-level, not gene-specific.")
         background_factors: list[str] = Field(default_factory=list,
             description="Background experimental factors (e.g. ['axenic', 'light'])")
         omics_type: str | None = Field(default=None,
@@ -6635,7 +6595,7 @@ def register_tools(mcp: FastMCP):
         offset: int = Field(default=0, description="Offset into result set")
         truncated: bool = Field(
             description="True if total_matching > offset + returned")
-        warnings: list[str] = Field(default_factory=list, description="A closed-vocabulary filter value (cluster_type / treatment_type / background_factors / growth_phases / omics_type) not found in the live vocabulary (see list_filter_values), or an organism that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="Advisory, never a row change: a cluster_type / treatment_type / background_factors / growth_phases / omics_type value not in the live vocabulary, or an organism matching nothing. Empty when clean.")
         results: list["ListClusteringAnalysesResult"] = Field(
             default_factory=list, description="One row per clustering analysis")
 
@@ -6654,7 +6614,7 @@ def register_tools(mcp: FastMCP):
         organism: OrganismParam = None,
         cluster_type: Annotated[str | None, Field(
             description="Filter by cluster type. Live vocabulary: "
-                        "list_filter_values(filter_type='cluster_type'). Offline examples: "
+                        "list_filter_values(filter_type='cluster_type'). Examples: "
                         + ", ".join(f"'{v}'" for v in sorted(VALID_CLUSTER_TYPES)) + ".",
         )] = None,
         treatment_type: TreatmentTypeParam = None,
@@ -6808,7 +6768,7 @@ def register_tools(mcp: FastMCP):
                         "carries rank/percentile/bucket extras.")
         has_p_value: bool = Field(
             description="Echoed from parent DM. True iff adjusted_p_value/"
-                        "significant carry data. No DM in current KG has p-values.")
+                        "significant carry data.")
         rank_by_metric: int | None = Field(
             default=None,
             description="Rank by metric value (1 = highest). Populated only "
@@ -6824,8 +6784,7 @@ def register_tools(mcp: FastMCP):
         adjusted_p_value: float | None = Field(
             default=None,
             description="BH-adjusted p-value. Populated only when parent DM "
-                        "has_p_value=True. No DM in current KG has p-values; "
-                        "Cypher RETURN omits this column.")
+                        "has_p_value=True; null otherwise.")
         significant: bool | None = Field(
             default=None,
             description="Significance flag at the DM's p_value_threshold. "
@@ -6924,13 +6883,7 @@ def register_tools(mcp: FastMCP):
             description="True when total_matching > offset + returned.")
         warnings: list[str] = Field(
             default_factory=list,
-            description="A closed-vocabulary filter value (compartment / "
-                        "treatment_type / background_factors) not found in "
-                        "the live vocabulary (see list_filter_values), plus "
-                        "a not_found locus_tag differing only by case from "
-                        "a real one (locus_tags are never case-normalised). "
-                        "Advisory only — never changes which rows are "
-                        "returned. Empty when clean.")
+            description="Advisory, never a row change: a compartment / treatment_type / background_factors value not in the live vocabulary, or a not_found locus_tag differing only by case from a real one. Empty when clean.")
         results: list[GeneDerivedMetricsResult] = Field(
             default_factory=list,
             description="One row per gene × DM. Empty when summary=True.")
@@ -6957,9 +6910,7 @@ def register_tools(mcp: FastMCP):
             description=(
                 "Category tag identifying what is measured "
                 "(e.g. 'diel_amplitude_protein_log2'). The same metric_type may "
-                "appear across organisms / publications — pair with organism or "
-                "publication_dois when that matters, or use derived_metric_id to "
-                "pin one specific DM."
+                "span organisms / publications — use derived_metric_id to pin one DM."
             ),
         )
         value_kind: Literal["numeric", "boolean", "categorical"] = Field(
@@ -6982,7 +6933,7 @@ def register_tools(mcp: FastMCP):
             description=(
                 "True if this DM carries statistical p-values, enabling "
                 "`significant_only` / `max_adjusted_p_value` on drill-downs. "
-                "No DM in the current KG carries p-values. Verbose only."
+                "Verbose only."
             ),
         )
         unit: str = Field(
@@ -7088,8 +7039,7 @@ def register_tools(mcp: FastMCP):
             default=None,
             description=(
                 "Threshold that defines statistical significance for this DM. "
-                "Non-null only when has_p_value=True (verbose mode only; no DM "
-                "in current KG has a threshold)."
+                "Null unless the DM has has_p_value=True. Verbose only."
             ),
         )
 
@@ -7156,11 +7106,7 @@ def register_tools(mcp: FastMCP):
         warnings: list[str] = Field(
             default_factory=list,
             description=(
-                "A closed-vocabulary filter value (compartment / omics_type "
-                "/ treatment_type / background_factors / growth_phases) not "
-                "found in the live vocabulary (see list_filter_values), or "
-                "an organism that matches no OrganismTaxon. Advisory only — "
-                "never changes which rows are returned. Empty when clean."
+                "Advisory, never a row change: a compartment / omics_type / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an organism matching nothing. Empty when clean."
             ),
         )
         results: list["ListDerivedMetricsResult"] = Field(
@@ -7216,19 +7162,16 @@ def register_tools(mcp: FastMCP):
         rankable: Annotated[bool | None, Field(
             description=(
                 "Filter to DMs that support rank / percentile / bucket "
-                "analysis. Set to True before calling `genes_by_numeric_metric` "
-                "with `metric_bucket`, `min/max_percentile`, or `max_rank` — those "
-                "filters require rankable=True on every selected DM. See "
-                "`docs://guide/conventions` (DM family gating)."
+                "analysis — required for genes_by_numeric_metric's metric_bucket, "
+                "min/max_percentile and max_rank. See docs://guide/conventions "
+                "(DM family gating)."
             ),
         )] = None,
         has_p_value: Annotated[bool | None, Field(
             description=(
-                "Filter to DMs that carry statistical p-values. Set to True "
-                "before using `significant_only` / `max_adjusted_p_value` on "
-                "drill-downs. No DM in the current KG carries p-values, so "
-                "has_p_value=True returns zero rows — kept because drill-down "
-                "p-value filters raise when no selected DM supports them."
+                "Filter to DMs that carry statistical p-values — the gate for "
+                "`significant_only` / `max_adjusted_p_value` on drill-downs. "
+                "No DM in the current KG carries p-values, so True returns zero rows."
             ),
         )] = None,
         summary: SummaryParam = False,
@@ -7282,7 +7225,7 @@ def register_tools(mcp: FastMCP):
         cluster_id: str = Field(
             description="Cluster node ID (e.g. 'cluster:msb4100087:med4_kmeans_nstarvation:8')")
         cluster_name: str = Field(
-            description="Cluster name (e.g. 'MED4 cluster 1 (up, N transport)')")
+            description="Cluster name (e.g. 'Prochlorococcus MED4 cluster 8 (37 genes)')")
         cluster_type: str = Field(
             description="Cluster category (e.g. 'condition_comparison')")
         membership_score: float | None = Field(default=None,
@@ -7349,7 +7292,7 @@ def register_tools(mcp: FastMCP):
         offset: int = Field(default=0, description="Offset into result set")
         truncated: bool = Field(
             description="True if total_matching > offset + returned")
-        warnings: list[str] = Field(default_factory=list, description="A closed-vocabulary filter value (cluster_type / treatment_type / background_factors) not found in the live vocabulary (see list_filter_values), plus a not_found locus_tag differing only by case from a real one (locus_tags are never case-normalised). Advisory only — never changes which rows are returned. Empty when clean.")
+        warnings: list[str] = Field(default_factory=list, description="Advisory, never a row change: a cluster_type / treatment_type / background_factors value not in the live vocabulary, or a not_found locus_tag differing only by case from a real one. Empty when clean.")
         results: list["GeneClustersByGeneResult"] = Field(
             default_factory=list, description="One row per gene × cluster")
 
@@ -7366,7 +7309,7 @@ def register_tools(mcp: FastMCP):
         organism: OrganismFromTagsParam = None,
         cluster_type: Annotated[str | None, Field(
             description="Filter by cluster type. Live vocabulary: "
-                        "list_filter_values(filter_type='cluster_type'). Offline examples: "
+                        "list_filter_values(filter_type='cluster_type'). Examples: "
                         + ", ".join(f"'{v}'" for v in sorted(VALID_CLUSTER_TYPES)) + ".",
         )] = None,
         treatment_type: TreatmentTypeParam = None,
@@ -7560,7 +7503,7 @@ def register_tools(mcp: FastMCP):
         product: str | None = Field(default=None,
             description="Gene product (e.g. 'cyanate ABC transporter')")
         gene_category: str | None = Field(default=None,
-            description="Functional category (e.g. 'N-metabolism')")
+            description="Functional category (e.g. 'Inorganic ion transport')")
         organism_name: str = Field(
             description="Organism (e.g. 'Prochlorococcus MED4')")
         cluster_id: str = Field(
@@ -7614,14 +7557,10 @@ def register_tools(mcp: FastMCP):
         not_matched_organism: str | None = Field(default=None,
             description="Organism that didn't match any cluster's organism")
         not_found_analysis: str | None = Field(default=None,
-            description="The analysis_id you passed, when no ClusteringAnalysis "
-            "node with that id exists in the KG. None otherwise — including "
-            "when cluster_ids was used, or when analysis_id exists but has "
-            "zero clusters / member genes (that case is a normal empty result, "
-            "total_matching=0).")
+            description="The analysis_id you passed when no ClusteringAnalysis has that id. None otherwise — including with cluster_ids, or an existing analysis with no members (a normal empty result).")
         warnings: list[str] = Field(default_factory=list,
-            description="Diagnostic strings. Currently emitted: a "
-            "not_found_analysis pointer at list_clustering_analyses(organism=...).")
+            description="Diagnostic strings: a not_found_analysis pointer at "
+            "list_clustering_analyses(organism=...).")
         returned: int = Field(description="Results in this response")
         offset: int = Field(default=0, description="Offset into result set")
         truncated: bool = Field(
@@ -7650,7 +7589,7 @@ def register_tools(mcp: FastMCP):
         limit: LimitParam = 25,
         offset: OffsetParam = 0,
     ) -> GenesInClusterResponse:
-        """Cluster members — one row per gene × cluster. Pass cluster_ids OR analysis_id (mutually exclusive); one organism is enforced even though organism is optional.
+        """Cluster members — one row per gene × cluster. Pass cluster_ids OR analysis_id (mutually exclusive); cluster_ids from several analyses may span organisms; `organism` narrows.
 
         Use for a module's full roster; for one gene's memberships use `gene_clusters_by_gene`, to find IDs `list_clustering_analyses`.
         Filters: cluster_ids, analysis_id, organism.
@@ -7810,19 +7749,22 @@ def register_tools(mcp: FastMCP):
         )] = None,
         experiment_ids: Annotated[
             list[str] | None,
-            Field(description="Restrict coverage computation to genes "
-                              "quantified in these experiments."),
+            Field(description="Add experiment-weighted coverage columns "
+                              "(min/median/max_exp_coverage over these experiments' "
+                              "quantified genes), which then drive relevance_rank; "
+                              "genome_coverage is unchanged."),
         ] = None,
         summary: SummaryParam = False,
         verbose: VerboseParam = False,
         limit: LimitOptionalParam = 15,
         offset: OffsetParam = 0,
         min_gene_set_size: Annotated[int, Field(
-            description="Exclude terms with fewer genes than this (default 5).",
+            description="Exclude terms with fewer genes than this in the organism "
+                        "(genome-wide term size, not the per-test background count).",
             ge=1,
         )] = 5,
         max_gene_set_size: Annotated[int, Field(
-            description="Exclude terms with more genes than this (default 500).",
+            description="Exclude terms with more genes than this in the organism.",
             ge=1,
         )] = 500,
         informative_only: InformativeOnlyParam = True,
@@ -7837,8 +7779,8 @@ def register_tools(mcp: FastMCP):
     ) -> OntologyLandscapeResponse:
         """Rank (ontology × level) strata by enrichment suitability — term sizes, genome coverage, relevance_rank.
 
-        Use as the pre-flight that picks (ontology, level) for `pathway_enrichment` / `cluster_enrichment`; the terms are `search_ontology`, gene sets `genes_by_ontology`.
-        Filters: organism, ontology, tree, experiment_ids, min/max_gene_set_size, informative_only, call_class, tcdb_call, interpro_type.
+        Use as the pre-flight that picks (ontology, level) for `pathway_enrichment` / `cluster_enrichment`; terms: `search_ontology`, gene sets: `genes_by_ontology`.
+        Filters: organism, ontology, tree, experiment_ids, min/max_gene_set_size, informative_only, call_class, tcdb_call, interpro_type, module_type.
         Returns: organism_gene_count, n_ontologies, by_ontology, not_found, not_matched, skipped_ontologies; one row = one stratum (BRITE per tree, InterPro per type).
         docs://tools/ontology_landscape.
         """
@@ -7881,17 +7823,17 @@ def register_tools(mcp: FastMCP):
         ctx: Context,
         organism: OrganismRequiredParam,
         experiment_ids: Annotated[list[str], Field(
-            description="Experiments to pull DE from. Get IDs from list_experiments.",
+            description="Experiments to pull DE from. Get IDs from list_experiments "
+                        "or de_table_qc.",
         )],
         ontology: Annotated[OntologyKey, Field(
             description="Ontology for pathway definitions. Run ontology_landscape first to rank by relevance.",
         )],
         tree: Annotated[str | None, Field(
-            description="BRITE tree name filter (e.g. 'transporters'). REQUIRED when "
-                        "ontology='brite' (12 trees; see list_filter_values(filter_type="
-                        "'brite_tree')) — a tree-less BRITE run raises, since it would mix "
-                        "taxonomy and function terms. Invalid for any other ontology. See "
-                        "docs://guide/conventions for the BRITE-tree scoping rule.",
+            description="BRITE tree name (e.g. 'transporters'). REQUIRED when "
+                        "ontology='brite' — a tree-less BRITE run raises, since it would "
+                        "mix taxonomy and function terms. Invalid for any other ontology. "
+                        "Values: list_filter_values(filter_type='brite_tree').",
         )] = None,
         level: Annotated[int | None, Field(
             description="Hierarchy level (0 = root). At least one of `level` or `term_ids` "
@@ -7904,28 +7846,29 @@ def register_tools(mcp: FastMCP):
                         "to canonical (see `term_validation.resolved_aliases`).",
         )] = None,
         direction: Annotated[Literal["up", "down", "both"], Field(
-            description="DE direction(s) to include in gene_sets.",
+            description="DE direction(s) to test as foreground.",
         )] = "both",
         significant_only: Annotated[bool, Field(
             description="If true, only significant DE rows count as foreground.",
         )] = True,
         background: Annotated[str | list[str], Field(
             description="'auto' (default: a full table's listed genes, else the genome), "
-                        "'table_scope' (the table's rows), 'organism', 'annotated' (auto "
+                        "'table_scope' (the table's rows), 'organism', 'annotated' ('auto' "
                         "genes with >=1 edge in this ontology), or a locus_tag list. "
                         "See docs://analysis/enrichment.",
         )] = "auto",
         p_adjust_across: Annotated[Literal["terms", "tables"], Field(
             description="BH family: 'terms' (default; all terms within one table × "
-                        "timepoint × direction) or 'tables' (one term across every "
-                        "table × timepoint × direction in this call). See docs://analysis/enrichment.",
+                        "time point × direction) or 'tables' (one term across every "
+                        "table × time point × direction in this call). See docs://analysis/enrichment.",
         )] = "terms",
         min_gene_set_size: Annotated[int, Field(
-            description="Per-cluster M filter: drop pathways with fewer members in the background.",
+            description="Skip a term with fewer than this many members in a test's "
+                        "background (per table × time point × direction).",
             ge=0,
         )] = 5,
         max_gene_set_size: Annotated[int | None, Field(
-            description="Per-cluster M filter upper bound. None disables.",
+            description="Upper bound on the same count. None disables.",
             ge=1,
         )] = 500,
         pvalue_cutoff: Annotated[float, Field(
@@ -7935,14 +7878,12 @@ def register_tools(mcp: FastMCP):
         include_nonsignificant: Annotated[bool, Field(
             description=(
                 "Include rows with `p_adjust >= pvalue_cutoff`. Default False — only "
-                "significant rows are returned, and `total_matching` counts just that "
-                "pageable subset (== `n_significant`); pass True to page through every "
-                "tested row, in which case `total_matching` covers all of them. "
-                "`n_significant` itself is unaffected either way."
+                "significant rows are returned and `total_matching` == `n_significant`; "
+                "pass True to page through every tested row."
             ),
         )] = False,
         timepoint_filter: Annotated[list[str] | None, Field(
-            description="Restrict to these timepoint labels. Useful for 10+ timepoint experiments.",
+            description="Restrict to these time point labels. Useful for 10+ time point experiments.",
         )] = None,
         growth_phases: GrowthPhasesParam = None,
         summary: SummaryParam = False,
@@ -7962,11 +7903,11 @@ def register_tools(mcp: FastMCP):
         )] = None,
         module_type: ModuleTypeParam = None,
     ) -> PathwayEnrichmentResponse:
-        """Over-representation analysis (Fisher + BH) over DE gene sets in ONE organism — one test per experiment × timepoint × direction × term.
+        """Over-representation analysis (Fisher + BH) over DE gene sets in ONE organism — one test per experiment × time point × direction × term.
 
-        Use when the gene sets come from DE, after an `ontology_landscape` pre-flight; a clustering analysis is `cluster_enrichment`, a custom list Python `fisher_ora`.
-        Filters: experiment_ids, organism, ontology, level / term_ids, tree, direction, background, gene-set size, trust filters.
-        Returns: n_significant, by_experiment, by_direction, cluster_summary, top_pathways_by_padj; one row = one (cluster, term) test.
+        Use when the gene sets come from DE, after an `ontology_landscape` check; a clustering analysis is `cluster_enrichment`, your own gene sets `gene_set_enrichment`.
+        Filters: experiment_ids, organism, ontology, level / term_ids, tree, direction, background, set size, trust filters.
+        Returns: n_significant, by_experiment, by_direction, by_background_mode, cluster_summary, top_pathways_by_padj.
         docs://tools/pathway_enrichment; summary=True first.
         """
         await ctx.info(
@@ -8043,11 +7984,10 @@ def register_tools(mcp: FastMCP):
         organism: OrganismRequiredParam,
         ontology: Annotated[OntologyKey, Field(description="Ontology for pathway definitions. Run ontology_landscape first.")],
         tree: Annotated[str | None, Field(
-            description="BRITE tree name filter. REQUIRED when ontology='brite' (12 trees; "
-                        "see list_filter_values(filter_type='brite_tree')) — a tree-less "
+            description="BRITE tree name. REQUIRED when ontology='brite' — a tree-less "
                         "BRITE run raises, since it would mix taxonomy and function terms. "
-                        "Invalid for any other ontology. See docs://guide/conventions for "
-                        "the BRITE-tree scoping rule.")] = None,
+                        "Invalid for any other ontology. Values: "
+                        "list_filter_values(filter_type='brite_tree').")] = None,
         level: Annotated[int | None, Field(
             description="Hierarchy level (0 = root). At least one of `level` or `term_ids` "
                         "required. See docs://guide/conventions.", ge=0)] = None,
@@ -8056,26 +7996,24 @@ def register_tools(mcp: FastMCP):
                         "'ko00910', 'GO:0006979') and coerced to canonical (see "
                         "`term_validation.resolved_aliases`).")] = None,
         background: Annotated[str | list[str], Field(
-            description="'cluster_union' (default — union of all clustered genes; differs "
-                        "from `pathway_enrichment`'s 'auto' default), 'organism', "
-                        "'annotated' (clustered genes with >=1 edge in this ontology under the same "
-                        "filters; pass level=), or explicit locus_tag list. See docs://analysis/enrichment.")] = "cluster_union",
+            description="'cluster_union' (default — union of all clustered genes), "
+                        "'organism', 'annotated' (clustered genes with >=1 edge in this "
+                        "ontology under the same filters; pass level=), or a locus_tag "
+                        "list. See docs://analysis/enrichment.")] = "cluster_union",
         p_adjust_across: Annotated[Literal["terms", "clusters"], Field(
             description="BH family: 'terms' (default; all terms within one cluster) or "
                         "'clusters' (one term across every cluster in this call). "
                         "See docs://analysis/enrichment.")] = "terms",
-        min_gene_set_size: Annotated[int, Field(description="Per-cluster M filter: drop pathways with fewer members.", ge=0)] = 5,
-        max_gene_set_size: Annotated[int | None, Field(description="Per-cluster M filter upper bound. None disables.", ge=1)] = 500,
+        min_gene_set_size: Annotated[int, Field(description="Skip a term with fewer than this many members in the cluster's background.", ge=0)] = 5,
+        max_gene_set_size: Annotated[int | None, Field(description="Upper bound on the same count. None disables.", ge=1)] = 500,
         min_cluster_size: Annotated[int, Field(description="Skip clusters with fewer members than this.", ge=0)] = 3,
         max_cluster_size: Annotated[int | None, Field(description="Skip clusters with more members. None disables.", ge=1)] = None,
         pvalue_cutoff: Annotated[float, Field(description="Significance threshold for p_adjust.", gt=0, lt=1)] = 0.05,
         include_nonsignificant: Annotated[bool, Field(
             description=(
                 "Include rows with `p_adjust >= pvalue_cutoff`. Default False — only "
-                "significant rows are returned, and `total_matching` counts just that "
-                "pageable subset (== `n_significant`); pass True to page through every "
-                "tested row, in which case `total_matching` covers all of them. "
-                "`n_significant` itself is unaffected either way."
+                "significant rows are returned and `total_matching` == `n_significant`; "
+                "pass True to page through every tested row."
             ),
         )] = False,
         summary: SummaryParam = False,
@@ -8097,9 +8035,9 @@ def register_tools(mcp: FastMCP):
     ) -> ClusterEnrichmentResponse:
         """Over-representation analysis (Fisher + BH) over one clustering analysis in ONE organism — one test per cluster × term.
 
-        Use when the gene sets are published clusters, after an `ontology_landscape` pre-flight; DE gene sets are `pathway_enrichment`, a custom list Python `fisher_ora`.
-        Filters: analysis_id, organism, ontology, level / term_ids, tree, background, gene-set size, cluster size, trust filters.
-        Returns: n_significant, by_cluster, by_term, clusters_tested, clusters_skipped, term_validation; one row = one (cluster, term) test.
+        Use when the gene sets are published clusters, after an `ontology_landscape` check; DE gene sets are `pathway_enrichment`, your own gene sets against DE `gene_set_enrichment`.
+        Filters: analysis_id, organism, ontology, level / term_ids, tree, background, set / cluster size, trust filters.
+        Returns: n_significant, by_cluster, by_term, by_background_mode, clusters_tested, clusters_skipped, term_validation; one row = one test.
         docs://tools/cluster_enrichment; summary=True first.
         """
         await ctx.info(
@@ -8171,8 +8109,9 @@ def register_tools(mcp: FastMCP):
         )],
         gene_sets: Annotated[dict[str, list[str]], Field(
             description="Your gene sets to test, {set_name: [locus_tags]} (>= 1 set, "
-                        "unique non-empty names). Tags not in the organism land in "
-                        "not_found_genes; a set left empty in empty_gene_sets.",
+                        "unique non-empty names). Tags unknown to the KG land in "
+                        "not_found_genes; a tag from another organism raises; a set "
+                        "left empty is listed in empty_gene_sets.",
         )],
         direction: Annotated[Literal["up", "down", "both"], Field(
             description="DE direction(s) to test as foreground.",
@@ -8187,15 +8126,16 @@ def register_tools(mcp: FastMCP):
         )] = "auto",
         p_adjust_across: Annotated[Literal["tables", "terms"], Field(
             description="BH family: 'tables' (default; one set across every table × "
-                        "timepoint × direction in this call) or 'terms' (all sets within "
-                        "one table × timepoint × direction). See docs://analysis/enrichment.",
+                        "time point × direction in this call) or 'terms' (all sets within "
+                        "one table × time point × direction). See docs://analysis/enrichment.",
         )] = "tables",
         min_gene_set_size: Annotated[int, Field(
-            description="Per-cluster M filter: skip sets with fewer members in the background.",
+            description="Skip a set with fewer than this many members in a test's "
+                        "background (per table × time point × direction).",
             ge=0,
         )] = 1,
         max_gene_set_size: Annotated[int | None, Field(
-            description="Per-cluster M filter upper bound. None disables.",
+            description="Upper bound on the same count. None disables.",
             ge=1,
         )] = None,
         pvalue_cutoff: Annotated[float, Field(
@@ -8210,17 +8150,17 @@ def register_tools(mcp: FastMCP):
             ),
         )] = False,
         timepoint_filter: Annotated[list[str] | None, Field(
-            description="Restrict to these timepoint labels. Useful for 10+ timepoint experiments.",
+            description="Restrict to these time point labels. Useful for 10+ time point experiments.",
         )] = None,
         growth_phases: GrowthPhasesParam = None,
         summary: SummaryParam = False,
         limit: LimitParam = 25,
         offset: OffsetParam = 0,
     ) -> GeneSetEnrichmentResponse:
-        """Test your own gene sets for over-representation (Fisher + BH) among DE genes in ONE organism, per experiment × timepoint × direction × set.
+        """Test your own gene sets for over-representation (Fisher + BH) among DE genes in ONE organism, per experiment × time point × direction × set.
 
         Use for sets you supply (a paper list, `genes_by_ontology`, `genes_in_cluster`); KG terms are `pathway_enrichment`. Pick experiment_ids via `de_table_qc` first.
-        Filters: experiment_ids, gene_sets, direction, background, p_adjust_across, set size, timepoints.
+        Filters: experiment_ids, gene_sets, direction, background, set size, timepoint_filter.
         Returns: n_significant, by_experiment, by_background_mode, not_found_genes, empty_gene_sets; one row = one test.
         docs://tools/gene_set_enrichment; docs://analysis/enrichment; summary=True first.
         """
@@ -8311,32 +8251,32 @@ def register_tools(mcp: FastMCP):
             description="Rows contributed by this DM after filters.")
         # Filtered slice (query-time)
         value_min: float | None = Field(
-            default=None, description="Min `r.value` in filtered slice.")
+            default=None, description="Min `value` in filtered slice.")
         value_q1: float | None = Field(
-            default=None, description="Q1 of `r.value` in filtered slice.")
+            default=None, description="Q1 of `value` in filtered slice.")
         value_median: float | None = Field(
-            default=None, description="Median of `r.value` in filtered slice.")
+            default=None, description="Median of `value` in filtered slice.")
         value_q3: float | None = Field(
-            default=None, description="Q3 of `r.value` in filtered slice.")
+            default=None, description="Q3 of `value` in filtered slice.")
         value_max: float | None = Field(
-            default=None, description="Max `r.value` in filtered slice.")
+            default=None, description="Max `value` in filtered slice.")
         # Full DM (precomputed dm.value_*)
         dm_value_min: float | None = Field(
             default=None,
-            description="Full-DM min (precomputed `dm.value_min`). Populated "
+            description="Full-DM min. Populated "
                         "on every numeric DM.")
         dm_value_q1: float | None = Field(
             default=None,
-            description="Full-DM Q1 (precomputed `dm.value_q1`).")
+            description="Full-DM Q1.")
         dm_value_median: float | None = Field(
             default=None,
-            description="Full-DM median (precomputed `dm.value_median`).")
+            description="Full-DM median.")
         dm_value_q3: float | None = Field(
             default=None,
-            description="Full-DM Q3 (precomputed `dm.value_q3`).")
+            description="Full-DM Q3.")
         dm_value_max: float | None = Field(
             default=None,
-            description="Full-DM max (precomputed `dm.value_max`).")
+            description="Full-DM max.")
         # Rank distribution (filtered, rankable-only)
         rank_min: int | None = Field(
             default=None,
@@ -8518,12 +8458,7 @@ def register_tools(mcp: FastMCP):
                         "present (empty list when no exclusions).")
         warnings: list[str] = Field(
             default_factory=list,
-            description="Human-readable summary of excluded_derived_metrics, "
-                        "a closed-vocabulary filter value (compartment / "
-                        "treatment_type / background_factors / "
-                        "growth_phases) not found in the live vocabulary, "
-                        "or an `organism` that matches no OrganismTaxon at "
-                        "all (distinct from not_matched_organism).")
+            description="Summary of excluded_derived_metrics, a compartment / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an organism matching no OrganismTaxon (distinct from not_matched_organism).")
         returned: int = Field(description="Length of results list.")
         offset: int = Field(default=0, description="Pagination offset used.")
         truncated: bool = Field(
@@ -8541,31 +8476,23 @@ def register_tools(mcp: FastMCP):
         ctx: Context,
         # ── Selection (exactly one required, mutually exclusive) ────────
         derived_metric_ids: Annotated[list[str] | None, Field(
-            description="DerivedMetric node IDs to drill into. Use when the "
-                        "same `metric_type` appears across publications / "
-                        "organisms and you need to pin one. Discover IDs via "
-                        "`list_derived_metrics`. Mutually exclusive with "
-                        "`metric_types`. An id that exists as a different "
-                        "kind (boolean / categorical) moves to "
-                        "`not_matched_ids` with a `warnings` entry naming "
-                        "the sibling tool.",
+            description="DerivedMetric IDs — pins one DM when a "
+                        "metric_type spans organisms / papers (find via "
+                        "`list_derived_metrics(value_kind='numeric')`). Exclusive with metric_types; a "
+                        "different-kind id lands in not_matched_ids with a warning.",
         )] = None,
         metric_types: Annotated[list[str] | None, Field(
-            description="Metric-type tags (e.g. ['damping_ratio', "
-                        "'diel_amplitude_protein_log2']). Unions every DM "
-                        "carrying that tag, then narrows by scoping filters. "
-                        "Same tag can span organisms / publications — pin one "
-                        "specific DM via `derived_metric_ids` instead. "
-                        "Mutually exclusive with `derived_metric_ids`.",
+            description="Metric-type tags (e.g. ['damping_ratio']). Unions "
+                        "every DM with the tag, then applies the scoping filters; "
+                        "pin one DM with derived_metric_ids. Exclusive with "
+                        "derived_metric_ids.",
         )] = None,
         # ── DM-scoping filters (intersected with selection) ─────────────
         organism: OrganismParam = None,
         locus_tags: Annotated[list[str] | None, Field(
-            description="Restrict drill-down to a specific gene set (e.g. DE "
-                        "hits from `differential_expression_by_gene`). Filter "
-                        "on `g.locus_tag IN $locus_tags` post-MATCH. Genes "
-                        "with no edge for the selected DM produce no row "
-                        "(silent — surfaced via `total_genes` shortfall).",
+            description="Restrict rows to these genes (e.g. DE hits from "
+                        "`differential_expression_by_gene`); genes with no edge "
+                        "for the selected DM produce no row (see total_genes).",
         )] = None,
         experiment_ids: Annotated[list[str] | None, Field(
             description="Scope to DMs from one or more experiments.",
@@ -8577,23 +8504,23 @@ def register_tools(mcp: FastMCP):
         growth_phases: GrowthPhasesParam = None,
         # ── Edge-level filters: always-available (any numeric DM) ───────
         min_value: Annotated[float | None, Field(
-            description="Lower bound on `r.value`. Always applicable — no gate. "
+            description="Lower bound on `value`. Always applicable — no gate. "
                         "Use for raw-threshold queries on non-rankable DMs "
                         "(e.g. mascot probability >= 99).",
         )] = None,
         max_value: Annotated[float | None, Field(
-            description="Upper bound on `r.value`. Always applicable.",
+            description="Upper bound on `value`. Always applicable.",
         )] = None,
         # ── Edge-level filters: RANKABLE-GATED ──────────────────────────
         min_percentile: Annotated[float | None, Field(
-            description="Lower bound on `r.metric_percentile` (0-100). "
+            description="Lower bound on `metric_percentile` (0-100). "
                         "**Rankable-gated** — raises if every selected DM has "
                         "`rankable=False`. Soft-excludes non-rankable DMs from "
                         "mixed input, surfaced in `excluded_derived_metrics`.",
             ge=0, le=100,
         )] = None,
         max_percentile: Annotated[float | None, Field(
-            description="Upper bound on `r.metric_percentile`. "
+            description="Upper bound on `metric_percentile`. "
                         "**Rankable-gated.**",
             ge=0, le=100,
         )] = None,
@@ -8606,19 +8533,18 @@ def register_tools(mcp: FastMCP):
             ),
         ] = None,
         max_rank: Annotated[int | None, Field(
-            description="Cap on `r.rank_by_metric` (1 = highest). Use for "
+            description="Cap on `rank_by_metric` (1 = highest). Use for "
                         "top-N drill-down. **Rankable-gated.**",
             ge=1,
         )] = None,
         # ── Edge-level filters: HAS_P_VALUE-GATED ───────────────────────
         significant_only: Annotated[bool, Field(
-            description="Filter to `r.significant='significant'`. **has_p_value-gated** "
-                        "— raises in the current KG (no DM has p-values yet). "
-                        "Forward-compat surface; check "
-                        "`list_derived_metrics(has_p_value=True)` before using.",
+            description="Keep rows flagged significant. **has_p_value-gated**: raises "
+                        "unless a selected DM has p-values (check "
+                        "`list_derived_metrics(has_p_value=True)`).",
         )] = False,
         max_adjusted_p_value: Annotated[float | None, Field(
-            description="Upper bound on `r.adjusted_p_value`. "
+            description="Upper bound on `adjusted_p_value`. "
                         "**has_p_value-gated**.",
             ge=0, le=1,
         )] = None,
@@ -8758,23 +8684,19 @@ def register_tools(mcp: FastMCP):
             description="Rows contributed by this DM after filters.")
         # Filtered slice (query-time)
         true_count: int = Field(
-            description="Rows in filtered slice with r.value='flagged'.")
+            description="Rows with value='flagged', counted after every filter except flag_value.")
         false_count: int = Field(
-            description="Rows in filtered slice with r.value='not_flagged' "
-                        "(tested-absent; populated on 11 of 34 boolean "
-                        "DMs, 0 on positive-only DMs).")
+            description="Rows with value='not_flagged' (tested-absent), counted "
+                        "after every filter except flag_value; 0 on positive-only DMs "
+                        "(see dm_false_count).")
         # Full DM (precomputed)
         dm_total_gene_count: int = Field(
-            description="Full-DM total gene count (precomputed "
-                        "`dm.total_gene_count`).")
+            description="Full-DM total gene count.")
         dm_true_count: int = Field(
-            description="Full-DM positive tally (precomputed "
-                        "`dm.flag_true_count`).")
+            description="Full-DM positive tally.")
         dm_false_count: int = Field(
-            description="Full-DM negative tally (precomputed "
-                        "`dm.flag_false_count` — populated on the boolean "
-                        "DMs that store `not_flagged` edges, 0 on "
-                        "positive-only DMs).")
+            description="Full-DM negative tally — > 0 only on boolean DMs "
+                        "that store `not_flagged` edges; 0 on positive-only DMs.")
 
     class GenesByBooleanMetricResult(SparseRow):
         # Identity / routing (5)
@@ -8813,8 +8735,7 @@ def register_tools(mcp: FastMCP):
                         "Verbose only.")
         # Edge value (1)
         value: str = Field(
-            description="'flagged' or 'not_flagged' (KG two-state literal — see KG-spec "
-                        "BioCypher constraint).")
+            description="'flagged' or 'not_flagged'.")
         # ── Verbose adds (default None) ─────────────────────────────────
         metric_type: str | None = Field(
             default=None, description="Category tag. Verbose only.")
@@ -8870,9 +8791,9 @@ def register_tools(mcp: FastMCP):
             default_factory=list, description="Rows per experiment.")
         by_value: list[GenesByBooleanMetricValueBreakdown] = Field(
             default_factory=list,
-            description="Frequency rollup of `r.value` across surviving rows. "
+            description="Frequency rollup of `value` across surviving rows. "
                         "Values are 'flagged' / 'not_flagged'; not_flagged "
-                        "rows exist on 11 of 34 boolean DMs.")
+                        "rows exist only on DMs that store them (dm_false_count > 0).")
         top_categories: list[GenesByNumericMetricCategoryBreakdown] = Field(
             default_factory=list, description="Top 5 gene categories by count.")
         by_metric: list[GenesByBooleanMetricBreakdown] = Field(
@@ -8915,13 +8836,7 @@ def register_tools(mcp: FastMCP):
                         "consistency.")
         warnings: list[str] = Field(
             default_factory=list,
-            description="No rankable / has_p_value gates exist for boolean "
-                        "DMs, so excluded_derived_metrics stays []; warnings "
-                        "still carries a closed-vocabulary filter value "
-                        "(compartment / treatment_type / background_factors "
-                        "/ growth_phases) not found in the live vocabulary, "
-                        "or an `organism` that matches no OrganismTaxon at "
-                        "all (distinct from not_matched_organism).")
+            description="A compartment / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an organism matching no OrganismTaxon (distinct from not_matched_organism). No gates apply to boolean DMs.")
         returned: int = Field(description="Length of results list.")
         offset: int = Field(default=0, description="Pagination offset used.")
         truncated: bool = Field(
@@ -8938,31 +8853,23 @@ def register_tools(mcp: FastMCP):
         ctx: Context,
         # ── Selection (exactly one required, mutually exclusive) ────────
         derived_metric_ids: Annotated[list[str] | None, Field(
-            description="Boolean DerivedMetric node IDs. Use when the same "
-                        "`metric_type` appears across organisms / publications "
-                        "and you need to pin one. Discover IDs via "
-                        "`list_derived_metrics(value_kind='boolean')`. "
-                        "Mutually exclusive with `metric_types`. An id that "
-                        "exists as a different kind (numeric / categorical) "
-                        "moves to `not_matched_ids` with a `warnings` entry "
-                        "naming the sibling tool.",
+            description="Boolean DerivedMetric IDs — pins one DM when a "
+                        "metric_type spans organisms / papers (find via "
+                        "`list_derived_metrics(value_kind='boolean')`). Exclusive with metric_types; a "
+                        "different-kind id lands in not_matched_ids with a warning.",
         )] = None,
         metric_types: Annotated[list[str] | None, Field(
-            description="Boolean metric-type tags (e.g. "
-                        "['vesicle_proteome_member', "
-                        "'periodic_in_coculture_LD']). Unions every DM "
-                        "carrying that tag, then narrows by scoping filters. "
-                        "Same tag can span organisms / publications — pin "
-                        "one specific DM via `derived_metric_ids` instead. "
-                        "Mutually exclusive with `derived_metric_ids`.",
+            description="Boolean metric-type tags (e.g. ['vesicle_proteome_member']). Unions "
+                        "every DM with the tag, then applies the scoping filters; "
+                        "pin one DM with derived_metric_ids. Exclusive with "
+                        "derived_metric_ids.",
         )] = None,
         # ── DM-scoping filters (intersected with selection) ─────────────
         organism: OrganismParam = None,
         locus_tags: Annotated[list[str] | None, Field(
-            description="Restrict drill-down to a specific gene set (e.g. DE "
-                        "hits from `differential_expression_by_gene`). Filter "
-                        "on `g.locus_tag IN $locus_tags` post-MATCH. Genes "
-                        "with no edge for the selected DM produce no row.",
+            description="Restrict rows to these genes (e.g. DE hits from "
+                        "`differential_expression_by_gene`); genes with no edge "
+                        "for the selected DM produce no row (see total_genes).",
         )] = None,
         experiment_ids: Annotated[list[str] | None, Field(
             description="Scope to DMs from one or more experiments.",
@@ -8974,12 +8881,10 @@ def register_tools(mcp: FastMCP):
         growth_phases: GrowthPhasesParam = None,
         # ── Edge-level filter (kind-specific) ───────────────────────────
         flag_value: Annotated[bool | None, Field(
-            description="Filter on `r.value`: True keeps `'flagged'` edges, "
-                        "False keeps `'not_flagged'` edges (tested-absent — "
-                        "real biology, stored on 11 of 34 boolean DMs; the "
-                        "rest are positive-only and return 0 rows for False). "
-                        "Check `by_metric[*].false_count` before reading an "
-                        "absent gene as 'not flagged' vs 'not assessed'.",
+            description="True keeps 'flagged' edges; False keeps 'not_flagged' "
+                        "(tested-absent) edges, which only some DMs store — "
+                        "positive-only DMs return 0 rows. Check "
+                        "`by_metric[*].dm_false_count` before reading absence.",
         )] = None,
         # ── Result-size controls ────────────────────────────────────────
         summary: SummaryParam = False,
@@ -8991,7 +8896,7 @@ def register_tools(mcp: FastMCP):
 
         Use for flag membership after `list_derived_metrics`; values `genes_by_numeric_metric`, labels `genes_by_categorical_metric`.
         Filters: derived_metric_ids XOR metric_types, organism, locus_tags, flag_value, plus the publication / experiment / condition filters.
-        Returns: by_value, by_metric (vs full-DM, incl. false_count), by_organism, not_found_ids, not_found_metric_types, not_matched_ids, not_matched_metric_types; one row = one edge.
+        Returns: by_value, by_metric (vs full-DM, incl. dm_false_count), by_organism, not_found_ids, not_found_metric_types, not_matched_ids, not_matched_metric_types; one row = one edge.
         docs://tools/genes_by_boolean_metric; summary=True first.
         """
         selection_size = (
@@ -9097,20 +9002,17 @@ def register_tools(mcp: FastMCP):
         # Filtered slice (query-time)
         by_category: list[GenesByCategoricalMetricCategoryFreq] = Field(
             default_factory=list,
-            description="Filtered-slice per-DM frequency, computed via "
-                        "`apoc.coll.frequencies` on filtered rows.")
+            description="Per-category row counts in the filtered slice.")
         allowed_categories: list[str] = Field(
             default_factory=list,
-            description="Schema-declared full set (`dm.allowed_categories`); "
-                        "may be a superset of observed categories.")
+            description="The DM's declared category set; may be a superset "
+                        "of observed categories.")
         # Full DM (precomputed)
         dm_total_gene_count: int = Field(
-            description="Full-DM total gene count (precomputed "
-                        "`dm.total_gene_count`).")
+            description="Full-DM total gene count.")
         dm_by_category: list[GenesByCategoricalMetricCategoryFreq] = Field(
             default_factory=list,
-            description="Full-DM histogram, zip of `dm.category_labels` + "
-                        "`dm.category_counts`. Includes only observed "
+            description="Full-DM histogram. Includes only observed "
                         "categories (may be a strict subset of "
                         "`allowed_categories`).")
 
@@ -9212,7 +9114,7 @@ def register_tools(mcp: FastMCP):
             default_factory=list, description="Rows per experiment.")
         by_category: list[GenesByCategoricalMetricCategoryFreq] = Field(
             default_factory=list,
-            description="Frequency rollup of `r.value` across surviving rows. "
+            description="Frequency rollup of `value` across surviving rows. "
                         "Cross-DM unioned — a category present in two DMs sums.")
         top_categories: list[GenesByNumericMetricCategoryBreakdown] = Field(
             default_factory=list, description="Top 5 gene categories by count.")
@@ -9256,14 +9158,7 @@ def register_tools(mcp: FastMCP):
                         "consistency.")
         warnings: list[str] = Field(
             default_factory=list,
-            description="No rankable / has_p_value gates exist for "
-                        "categorical DMs, so excluded_derived_metrics stays "
-                        "[]; warnings still carries a closed-vocabulary "
-                        "filter value (compartment / treatment_type / "
-                        "background_factors / growth_phases) not found in "
-                        "the live vocabulary, or an `organism` that matches "
-                        "no OrganismTaxon at all (distinct from "
-                        "not_matched_organism).")
+            description="A compartment / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an organism matching no OrganismTaxon (distinct from not_matched_organism). No gates apply to categorical DMs.")
         returned: int = Field(description="Length of results list.")
         offset: int = Field(default=0, description="Pagination offset used.")
         truncated: bool = Field(
@@ -9280,31 +9175,23 @@ def register_tools(mcp: FastMCP):
         ctx: Context,
         # ── Selection (exactly one required, mutually exclusive) ────────
         derived_metric_ids: Annotated[list[str] | None, Field(
-            description="Categorical DerivedMetric node IDs. Use when the "
-                        "same `metric_type` appears across organisms / "
-                        "publications and you need to pin one. Discover IDs "
-                        "via `list_derived_metrics(value_kind='categorical')`."
-                        " Mutually exclusive with `metric_types`. An id that "
-                        "exists as a different kind (numeric / boolean) "
-                        "moves to `not_matched_ids` with a `warnings` entry "
-                        "naming the sibling tool.",
+            description="Categorical DerivedMetric IDs — pins one DM when a "
+                        "metric_type spans organisms / papers (find via "
+                        "`list_derived_metrics(value_kind='categorical')`). Exclusive with metric_types; a "
+                        "different-kind id lands in not_matched_ids with a warning.",
         )] = None,
         metric_types: Annotated[list[str] | None, Field(
-            description="Categorical metric-type tags (e.g. "
-                        "['predicted_subcellular_localization', "
-                        "'darkness_survival_class']). Unions every DM "
-                        "carrying that tag, then narrows by scoping filters. "
-                        "Same tag can span organisms / publications — pin "
-                        "one specific DM via `derived_metric_ids` instead. "
-                        "Mutually exclusive with `derived_metric_ids`.",
+            description="Categorical metric-type tags (e.g. ['darkness_survival_class']). Unions "
+                        "every DM with the tag, then applies the scoping filters; "
+                        "pin one DM with derived_metric_ids. Exclusive with "
+                        "derived_metric_ids.",
         )] = None,
         # ── DM-scoping filters (intersected with selection) ─────────────
         organism: OrganismParam = None,
         locus_tags: Annotated[list[str] | None, Field(
-            description="Restrict drill-down to a specific gene set (e.g. DE "
-                        "hits from `differential_expression_by_gene`). Filter "
-                        "on `g.locus_tag IN $locus_tags` post-MATCH. Genes "
-                        "with no edge for the selected DM produce no row.",
+            description="Restrict rows to these genes (e.g. DE hits from "
+                        "`differential_expression_by_gene`); genes with no edge "
+                        "for the selected DM produce no row (see total_genes).",
         )] = None,
         experiment_ids: Annotated[list[str] | None, Field(
             description="Scope to DMs from one or more experiments.",
@@ -9316,12 +9203,10 @@ def register_tools(mcp: FastMCP):
         growth_phases: GrowthPhasesParam = None,
         # ── Edge-level filter (kind-specific) ───────────────────────────
         categories: Annotated[list[str] | None, Field(
-            description="Filter on `r.value`: keep rows whose value is in "
-                        "this set. Validated against the union of the "
-                        "selected DMs' `allowed_categories` — unknown "
-                        "values raise `ValueError` listing the allowed set. "
-                        "E.g. ['Outer Membrane', 'Periplasmic'] for "
-                        "`predicted_subcellular_localization`.",
+            description="Keep rows whose value is in this set. Must be a "
+                        "subset of the selected DMs' allowed_categories — "
+                        "unknown values raise, listing the allowed set. E.g. "
+                        "['Outer Membrane', 'Periplasmic'].",
         )] = None,
         # ── Result-size controls ────────────────────────────────────────
         summary: SummaryParam = False,
@@ -9461,21 +9346,14 @@ def register_tools(mcp: FastMCP):
             "ones.",
         )] = None,
         elements: Annotated[list[str] | None, Field(
-            description="Element-presence filter (Hill-notation symbols, "
-            "e.g. 'Fe', 'N'). AND of presence — ['N', 'P'] matches "
-            "metabolites containing BOTH. A case-insensitive symbol ('n', "
-            "'fe') or a full element name ('Nitrogen') for one of the 15 "
-            "elements this KG's chemistry layer carries (C, H, N, O, P, S, "
-            "Fe, Mg, Mn, Zn, Cu, Co, Mo, Ni, Se) is normalized silently; "
-            "anything else is dropped from the filter and reported in "
-            "`not_found.elements` with a warning. Use this rather than "
-            "substring-matching on `formula` (Hill notation has "
-            "element-clash footguns: 'Cl' contains 'C', 'Na' contains "
-            "'N'). Empty/null formula metabolites never match.",
+            description="Element-presence filter, AND — ['N', 'P'] matches "
+            "metabolites containing both. Symbols ('Fe', case-insensitive) or "
+            "names ('Nitrogen') are normalized; unknown entries go to "
+            "`not_found.elements`. Metabolites without a formula never match.",
         )] = None,
         min_mass: Annotated[float | None, Field(
             description="Minimum monoisotopic mass (Da). Excludes metabolites "
-            "with null `mass` (~22%). E.g. 60.0.",
+            "with null `mass` (a minority). E.g. 60.0.",
         )] = None,
         max_mass: Annotated[float | None, Field(
             description="Maximum monoisotopic mass (Da). E.g. 1000.0.",
@@ -9650,22 +9528,15 @@ def register_tools(mcp: FastMCP):
         organism: Annotated[OrganismRequiredParam, Field(min_length=1)],
         exclude_metabolite_ids: ExcludeMetaboliteIdsParam = None,
         ec_numbers: Annotated[list[str] | None, Field(
-            description="Narrow metabolism rows to those whose Reaction carries "
-            "any of these EC numbers. **Metabolism arm only — does not affect "
-            "TCDB or GO transport rows**, which are returned unchanged. To restrict to "
-            "metabolism rows alone, combine with `evidence_sources=['metabolism']`. "
-            "E.g. ['6.3.1.2'] for glutamine synthetase.",
+            description="Narrow metabolism rows to reactions with any of these "
+            "EC numbers; TCDB / GO transport rows pass unchanged (add "
+            "evidence_sources=['metabolism'] to drop them). E.g. ['6.3.1.2'].",
         )] = None,
         metabolite_pathway_ids: Annotated[list[str] | None, Field(
-            description="Filter to rows where the **metabolite** is in any of "
-            "these KEGG pathways (`KeggTerm.id`, e.g. ['kegg.pathway:ko00910'] "
-            "for nitrogen metabolism). Anchored on `Metabolite.pathway_ids` "
-            "(transport-extended), so applies uniformly to all three arms. "
-            "**Not gene-anchored** — for filtering by genes' KEGG-pathway "
-            "annotations, route through `genes_by_ontology(ontology=\"kegg\", "
-            "term_ids=[pathway_id], organism=...)` first to obtain locus_tags. "
-            "`not_found.metabolite_pathway_ids` lists IDs that don't exist as "
-            "a KeggTerm.",
+            description="Keep rows whose **metabolite** is in any of these KEGG "
+            "pathways (e.g. ['kegg.pathway:ko00910']); all arms. Not "
+            "gene-anchored — for genes' KO pathways use "
+            "genes_by_ontology(ontology='kegg'). Unknown IDs: not_found.",
         )] = None,
         mass_balance: Annotated[Literal["balanced", "unbalanced"] | None, Field(
             description="Narrow metabolism rows to those whose Reaction has this "
@@ -9861,45 +9732,31 @@ def register_tools(mcp: FastMCP):
     async def metabolites_by_gene(
         ctx: Context,
         locus_tags: Annotated[list[str], Field(
-            description="Gene locus tags to drill into (case-sensitive). "
-            "E.g. ['PMM0963', 'PMM0964', 'PMM0965'] for urease α/β/γ "
-            "subunits. `not_found.locus_tags` lists tags that don't "
-            "resolve to any Gene (every tag when `organism` matches "
-            "nothing); "
-            "`not_matched` lists tags that DO resolve but have no "
-            "chemistry path (no reaction, TCDB or GO transport row).",
+            description="Gene locus tags (case-sensitive), e.g. ['PMM0963', "
+            "'PMM0964', 'PMM0965'] (urease). Unknown tags: "
+            "not_found.locus_tags; tags with no reaction, TCDB or GO "
+            "transport row: not_matched.",
             min_length=1,
         )],
         organism: OrganismFromTagsSingleParam = None,
         metabolite_elements: Annotated[list[str] | None, Field(
             description="Keep rows whose metabolite contains ALL these "
-            "element symbols (presence, e.g. ['N'], ['N', 'P']); "
-            "formula-less metabolites never match (see "
-            "no_formula_excluded). Applies to all three arms. "
-            "`not_found.metabolite_elements` lists symbols that don't "
-            "exist on any KG metabolite.",
+            "element symbols (e.g. ['N', 'P']); all arms. Formula-less "
+            "metabolites never match (no_formula_excluded); unknown symbols: "
+            "not_found.metabolite_elements.",
         )] = None,
         metabolite_ids: MetaboliteIdsChemistryParam = None,
         exclude_metabolite_ids: ExcludeMetaboliteIdsParam = None,
         ec_numbers: Annotated[list[str] | None, Field(
-            description="Narrow metabolism rows to those whose Reaction "
-            "carries any of these EC numbers. **Metabolism arm only — "
-            "does not affect TCDB or GO transport rows**, which are returned "
-            "unchanged. To restrict to metabolism rows alone, combine "
-            "with `evidence_sources=['metabolism']`. E.g. ['3.5.1.5'] "
-            "for urease.",
+            description="Narrow metabolism rows to reactions with any of these "
+            "EC numbers; TCDB / GO transport rows pass unchanged (add "
+            "evidence_sources=['metabolism'] to drop them). E.g. ['3.5.1.5'].",
         )] = None,
         metabolite_pathway_ids: Annotated[list[str] | None, Field(
-            description="Filter to rows where the **metabolite** is in "
-            "any of these KEGG pathways (`KeggTerm.id`, e.g. "
-            "['kegg.pathway:ko00910'] for nitrogen metabolism). Anchored "
-            "on `Metabolite.pathway_ids` (transport-extended), so "
-            "applies uniformly to all three arms. **Not gene-anchored** — for "
-            "filtering by genes' KEGG-pathway annotations, route through "
-            "`genes_by_ontology(ontology=\"kegg\", term_ids=[pathway_id], "
-            "organism=...)` first to obtain locus_tags. "
-            "`not_found.metabolite_pathway_ids` lists IDs that don't "
-            "exist as a KeggTerm.",
+            description="Keep rows whose **metabolite** is in any of these KEGG "
+            "pathways (e.g. ['kegg.pathway:ko00910']); all arms. Not "
+            "gene-anchored — for genes' KO pathways use "
+            "genes_by_ontology(ontology='kegg'). Unknown IDs: not_found.",
         )] = None,
         mass_balance: Annotated[
             Literal["balanced", "unbalanced"] | None, Field(
@@ -9911,12 +9768,9 @@ def register_tools(mcp: FastMCP):
             ),
         ] = None,
         gene_categories: Annotated[list[str] | None, Field(
-            description="Filter on `Gene.gene_category` (exact match, "
-            "applies to all three arms uniformly). Use "
-            "`list_filter_values(filter_type=\"gene_category\")` for "
-            "valid values. Note: somewhat redundant with `locus_tags` "
-            "input; useful when locus_tags is a broad batch and you want "
-            "chemistry from specific functional categories only.",
+            description="Filter on gene_category (exact match, all arms) — "
+            "useful to narrow a broad locus_tags batch. Values: "
+            "list_filter_values(filter_type=\"gene_category\").",
         )] = None,
         evidence_sources: Annotated[
             list[Literal["metabolism", "transport", "go_transport"]] | None,
@@ -10113,7 +9967,7 @@ def register_tools(mcp: FastMCP):
 
     class LmaCompartmentBreakdown(BaseModel):
         compartment: str = Field(
-            description="Compartment ('whole_cell' or 'extracellular')")
+            description="Compartment ('whole_cell', 'extracellular' or 'vesicle')")
         count: int = Field(description="Assay count (e.g. 7)")
 
     class LmaMetricTypeBreakdown(BaseModel):
@@ -10134,8 +9988,7 @@ def register_tools(mcp: FastMCP):
 
     class LmaGrowthPhaseBreakdown(BaseModel):
         growth_phase: str = Field(
-            description="Growth phase (e.g. 'exponential'). Currently "
-            "unpopulated — KG-side backfill pending.")
+            description="Growth phase. Not recorded for metabolomics experiments; always empty.")
         count: int = Field(description="Assay count for this growth phase")
 
     class LmaDetectionStatusBreakdown(BaseModel):
@@ -10203,7 +10056,7 @@ def register_tools(mcp: FastMCP):
             description="Parent publication DOI (e.g. "
             "'10.1073/pnas.2213271120')")
         compartment: str = Field(
-            description="'whole_cell' or 'extracellular'")
+            description="'whole_cell', 'extracellular' or 'vesicle'")
         omics_type: str = Field(
             description="Always 'METABOLOMICS' for assays")
         treatment_type: list[str] = Field(
@@ -10214,8 +10067,7 @@ def register_tools(mcp: FastMCP):
             description="Background factor(s) (e.g. ['axenic', 'light'])")
         growth_phases: list[str] = Field(
             default_factory=list,
-            description="Growth phases. Currently unpopulated — KG-side "
-            "backfill pending.")
+            description="Growth phases. Not recorded for metabolomics experiments; always empty.")
         total_metabolite_count: int = Field(
             description="Distinct metabolites measured by this assay "
             "(e.g. 92)")
@@ -10223,7 +10075,7 @@ def register_tools(mcp: FastMCP):
             description="How replicates were aggregated (e.g. "
             "'mean_across_replicates')")
         preferred_id: str = Field(
-            description="Xref hint (e.g. 'metabolite_assay_id')")
+            description="Name of the field that identifies this assay (always 'metabolite_assay_id').")
         value_min: float | None = Field(
             default=None,
             description="Min observed value across all measurements on "
@@ -10242,15 +10094,14 @@ def register_tools(mcp: FastMCP):
             description="Max (e.g. 0.16)")
         timepoints: list[str] = Field(
             default_factory=list,
-            description="Timepoint labels (e.g. ['4 days', '6 days']). "
+            description="Time point labels (e.g. ['4 days', '6 days']). "
             "Empty list when the parent experiment is not time-resolved "
-            "(sentinel timepoints stripped).")
+            "(sentinel time points stripped).")
         detection_status_counts: list[LmaDetectionStatusCount] = Field(
             default_factory=list,
             description="Per-status counts over outgoing "
             "Assay_quantifies_metabolite edges. Empty list on boolean "
-            "assays. Lets the LLM route to detection-status-rich assays "
-            "without a drill-down round-trip.")
+            "assays. Use to pick detection-status-rich assays without a drill-down.")
         score: float | None = Field(
             default=None,
             description="Lucene relevance score (only when search_text "
@@ -10291,22 +10142,21 @@ def register_tools(mcp: FastMCP):
             description="Counts per compartment")
         top_metric_types: list[LmaMetricTypeBreakdown] = Field(
             default_factory=list,
-            description="Counts per metric_type, sorted desc. Pass to "
-            "metabolites_by_quantifies_assay or "
-            "metabolites_by_flags_assay (assay-id resolution required "
-            "first).")
+            description="Counts per metric_type, sorted desc. Filter here "
+            "with metric_types=[...] to get assay_ids, then pass assay_ids "
+            "to the drill-down.")
         by_treatment_type: list[LmaTreatmentTypeBreakdown] = Field(
             default_factory=list)
         by_background_factors: list[LmaBackgroundFactorBreakdown] = Field(
             default_factory=list)
         by_growth_phase: list[LmaGrowthPhaseBreakdown] = Field(
             default_factory=list,
-            description="Currently unpopulated — KG-side backfill pending.")
+            description="Not recorded for metabolomics experiments; always empty.")
         by_detection_status: list[LmaDetectionStatusBreakdown] = Field(
             default_factory=list,
             description="Envelope-level rollup of detection_status across "
             "all numeric edges of matching assays. Primary qualitative "
-            "headline — about 64% of numeric edges are not_detected "
+            "headline — most numeric edges are not_detected "
             "(tested-absent: assayed and not found, real biology). See "
             "`docs://guide/conventions`.")
         score_max: float | None = Field(
@@ -10328,12 +10178,7 @@ def register_tools(mcp: FastMCP):
             description="Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.")
         warnings: list[str] = Field(
             default_factory=list,
-            description="Diagnostic strings, e.g. a removed-metabolite or "
-            "chemical-role id (kept in not_found, with where to look "
-            "instead), a closed-vocabulary filter "
-            "value (compartment / treatment_type / background_factors / "
-            "growth_phases) not found in the live vocabulary, or an "
-            "organism that matches no OrganismTaxon.")
+            description="Diagnostics: a removed-metabolite or chemical-role id (kept in not_found, with where to look instead), a compartment / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an unmatched organism.")
         results: list[ListMetaboliteAssaysResult] = Field(default_factory=list)
 
     @mcp.tool(
@@ -10508,7 +10353,7 @@ def register_tools(mcp: FastMCP):
 
     class MqaByCompartment(BaseModel):
         compartment: str = Field(
-            description="Sample compartment ('whole_cell' or 'extracellular').")
+            description="Sample compartment ('whole_cell', 'extracellular' or 'vesicle').")
         count: int = Field(description="Row count in this compartment.")
 
     class MqaByOrganism(BaseModel):
@@ -10638,30 +10483,29 @@ def register_tools(mcp: FastMCP):
         # Timepoint / phase (sentinel-coerced)
         timepoint: str | None = Field(
             default=None,
-            description="Timepoint label ('4 days', '6 days'). Null on "
-            "non-temporal experiments (sentinel timepoints stripped).")
+            description="Time point label ('4 days', '6 days'). Null on "
+            "non-temporal experiments (sentinel time points stripped).")
         timepoint_hours: float | None = Field(
             default=None,
-            description="Timepoint in hours. Null on non-temporal "
+            description="Time point in hours. Null on non-temporal "
             "experiments.")
         timepoint_order: int | None = Field(
             default=None,
-            description="Timepoint order index. Null on non-temporal "
+            description="Time point order index. Null on non-temporal "
             "experiments.")
         growth_phase: str | None = Field(
             default=None,
-            description="Growth phase. Currently unpopulated — KG-side "
-            "backfill pending.")
+            description="Growth phase. Not recorded for metabolomics experiments; always null.")
         condition_label: str | None = Field(
             default=None,
             description="Short condition descriptor (e.g. compartment + "
-            "timepoint).")
+            "time point).")
         # Provenance
         assay_id: str = Field(
             description="Parent MetaboliteAssay id.")
         organism_name: str = Field(description="Source organism.")
         compartment: str = Field(
-            description="'whole_cell' or 'extracellular'.")
+            description="'whole_cell', 'extracellular' or 'vesicle'.")
         # Verbose-only
         assay_name: str | None = Field(
             default=None,
@@ -10691,7 +10535,7 @@ def register_tools(mcp: FastMCP):
             default_factory=list,
             description="Counts per detection_status — primary qualitative "
             "headline. 'not_detected' rows are tested-absent (real "
-            "biology, kept by default — about 64% of numeric edges).")
+            "biology, kept by default — most numeric edges).")
         by_stereo_assignment: list[MqaByStereoAssignment] = Field(
             default_factory=list,
             description="Rows per stereo_assignment over the matched set. "
@@ -10702,9 +10546,8 @@ def register_tools(mcp: FastMCP):
             description="Counts per rank-bucket on rankable rows.")
         by_assay: list[MqaByAssay] = Field(
             default_factory=list,
-            description="Counts per assay_id. Pass these `assay_id`s to "
-            "`metabolites_by_flags_assay(assay_ids=[...])` for the boolean "
-            "complement.")
+            description="Counts per assay_id. For boolean evidence on the same "
+            "metabolites use assays_by_metabolite(metabolite_ids=[...]).")
         by_compartment: list[MqaByCompartment] = Field(
             default_factory=list, description="Counts per compartment.")
         by_organism: list[MqaByOrganism] = Field(
@@ -10712,22 +10555,16 @@ def register_tools(mcp: FastMCP):
             description="Counts per organism (cross-organism by default).")
         by_metric: list[MqaByMetric] = Field(
             default_factory=list,
-            description="Per-assay precomputed-vs-filtered: pairs the "
-            "filtered slice min/max with the full-assay precomputed range "
-            "so the LLM can read 'top-decile slice 0.012-0.16 out of full "
-            "range 0-0.16' inline.")
+            description="Per-assay filtered-vs-full: pairs the filtered slice "
+            "min/max with the full-assay range (e.g. 'top-decile slice "
+            "0.012–0.16 of full range 0–0.16').")
         excluded_assays: list[str] = Field(
             default_factory=list,
             description="`assay_ids` soft-excluded under rankable-gating "
             "(non-rankable assays dropped when a rankable filter is set).")
         warnings: list[str] = Field(
             default_factory=list,
-            description="Human-readable rankable-gating diagnostics, "
-            "metabolite-id notes (removed compound, chemical role), a count "
-            "of dominant-form-assumed rows, and a sibling-tool notice when a requested "
-            "assay_id exists as value_kind='boolean' (genuinely found, "
-            "excluded from `not_found.assay_ids` — use "
-            "`metabolites_by_flags_assay` instead).")
+            description="Rankable-gating diagnostics, metabolite-id notes (removed compound, chemical role), the count of dominant-form-assumed rows, and a notice when an assay_id is boolean (use metabolites_by_flags_assay).")
         resolved_aliases: dict[str, list[str]] = Field(
             default_factory=dict,
             description="Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.")
@@ -10751,7 +10588,7 @@ def register_tools(mcp: FastMCP):
             description="MetaboliteAssay IDs to drill into (full prefixed). "
                         "Discover via `list_metabolite_assays(value_kind='numeric')`. "
                         "E.g. ['metabolite_assay:pnas.2213271120:metabolites_intracellular_mit9313:cellular_concentration']. "
-                        "`not_found.assay_ids` lists IDs absent from the KG.",
+                        "Unknown IDs: `not_found.assay_ids`.",
             min_length=1,
         )],
         organism: OrganismContainsParam = None,
@@ -10783,20 +10620,16 @@ def register_tools(mcp: FastMCP):
                         "never default. See `docs://guide/conventions`.",
         )] = None,
         timepoint: Annotated[list[str] | None, Field(
-            description="Timepoint label(s) — exact match. E.g. "
+            description="Time point label(s) — exact match. E.g. "
                         "['4 days'], ['6 days']. Non-temporal experiments "
-                        "expose no timepoint here (rows surface with "
+                        "expose no time point here (rows surface with "
                         "`timepoint=null`).",
         )] = None,
         metric_bucket: Annotated[list[str] | None, Field(
-            description="Bucket label(s) — subset of "
-                        "{'top_decile','top_quartile','mid','low'}. **Rankable-gated** "
-                        "— raises if every selected assay has `rankable=false`. "
-                        "Soft-excludes non-rankable assays from mixed input "
-                        "(surfaced in envelope `excluded_assays`). Tested-absent "
-                        "rows (`detection_status='not_detected'`) never match — "
-                        "their `metric_bucket` is nulled for display regardless "
-                        "of the stored value.",
+            description="Bucket label(s): 'top_decile', 'top_quartile', 'mid', "
+                        "'low'. **Rankable-gated** — raises if no selected assay is "
+                        "rankable; mixed input soft-excludes into excluded_assays. "
+                        "not_detected rows never match.",
         )] = None,
         min_percentile: Annotated[float | None, Field(
             description="Lower bound on `metric_percentile` (0-100). "
@@ -10930,10 +10763,9 @@ def register_tools(mcp: FastMCP):
         """One bucket of the by_value rollup (true / false counts)."""
         flag_value: bool = Field(
             description="The flag's boolean value. `false` rows are "
-            "tested-absent (real biology — about 69% of boolean rows).")
+            "tested-absent (real biology — most boolean rows).")
         count: int = Field(
-            description="Row count for this flag value (e.g. 58 false / "
-            "35 true on the msystems presence_flag_intracellular assay).")
+            description="Row count for this flag value.")
 
     class MfaByAssay(BaseModel):
         assay_id: str = Field(
@@ -10943,7 +10775,7 @@ def register_tools(mcp: FastMCP):
 
     class MfaByCompartment(BaseModel):
         compartment: str = Field(
-            description="Sample compartment ('whole_cell' or 'extracellular').")
+            description="Sample compartment ('whole_cell', 'extracellular' or 'vesicle').")
         count: int = Field(description="Row count in this compartment.")
 
     class MfaByOrganism(BaseModel):
@@ -11005,7 +10837,7 @@ def register_tools(mcp: FastMCP):
         assay_id: str = Field(description="Parent MetaboliteAssay id.")
         organism_name: str = Field(description="Source organism.")
         compartment: str = Field(
-            description="'whole_cell' or 'extracellular'.")
+            description="'whole_cell', 'extracellular' or 'vesicle'.")
         # Verbose-only
         assay_name: str | None = Field(
             default=None,
@@ -11049,12 +10881,7 @@ def register_tools(mcp: FastMCP):
             "envelope-shape consistency with the numeric drill-down.")
         warnings: list[str] = Field(
             default_factory=list,
-            description="No gate diagnostics here (no gates apply); "
-            "metabolite-id notes (removed compound, chemical role), a count "
-            "of dominant-form-assumed rows, and a sibling-tool notice when a requested "
-            "assay_id exists as value_kind='numeric' (genuinely found, "
-            "excluded from `not_found.assay_ids` — use "
-            "`metabolites_by_quantifies_assay` instead). Otherwise `[]`.")
+            description="Metabolite-id notes (removed compound, chemical role), the count of dominant-form-assumed rows, and a notice when an assay_id is numeric (use metabolites_by_quantifies_assay). Otherwise [].")
         resolved_aliases: dict[str, list[str]] = Field(
             default_factory=dict,
             description="Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.")
@@ -11096,7 +10923,7 @@ def register_tools(mcp: FastMCP):
         growth_phases: GrowthPhasesParam = None,
         flag_value: Annotated[bool | None, Field(
             description="True / False / None (both). Both states are "
-                        "stored: False = tested-absent, real rows (~69% of "
+                        "stored: False = tested-absent, real rows (most "
                         "boolean rows).",
         )] = None,
         stereo_assignment: Annotated[list[str] | None, Field(
@@ -11115,7 +10942,7 @@ def register_tools(mcp: FastMCP):
 
         Use for presence / absence calls; pre-flight `list_metabolite_assays`; values `metabolites_by_quantifies_assay`, both arms `assays_by_metabolite`.
         Filters: assay_ids, organism, metabolite_ids, flag_value, stereo_assignment, plus publication / experiment filters.
-        Returns: by_value, by_stereo_assignment, by_assay, by_metric, not_found, excluded_assays (always empty); one row = one flag.
+        Returns: by_value, by_stereo_assignment, by_assay, by_metric, not_found; one row = one flag.
         docs://tools/metabolites_by_flags_assay; summary=True first.
         """
         await ctx.info(
@@ -11210,7 +11037,7 @@ def register_tools(mcp: FastMCP):
 
     class AbmByCompartment(BaseModel):
         compartment: str = Field(
-            description="Sample compartment ('whole_cell' or 'extracellular').")
+            description="Sample compartment ('whole_cell', 'extracellular' or 'vesicle').")
         count: int = Field(description="Row count in this compartment.")
 
     class AbmByStereoAssignment(BaseModel):
@@ -11246,7 +11073,7 @@ def register_tools(mcp: FastMCP):
             description="Short condition descriptor.")
         organism_name: str = Field(description="Source organism.")
         compartment: str = Field(
-            description="'whole_cell' or 'extracellular'.")
+            description="'whole_cell', 'extracellular' or 'vesicle'.")
         experiment_id: str | None = Field(
             default=None, description="Parent experiment id.")
         publication_doi: str | None = Field(
@@ -11283,17 +11110,16 @@ def register_tools(mcp: FastMCP):
             description="'detected'/'sporadic'/'not_detected'. Numeric arm only.")
         timepoint: str | None = Field(
             default=None,
-            description="Timepoint label. Numeric arm only.")
+            description="Time point label. Numeric arm only.")
         timepoint_hours: float | None = Field(
             default=None,
-            description="Timepoint in hours. Numeric arm only.")
+            description="Time point in hours. Numeric arm only.")
         timepoint_order: int | None = Field(
             default=None,
-            description="Timepoint order index. Numeric arm only.")
+            description="Time point order index. Numeric arm only.")
         growth_phase: str | None = Field(
             default=None,
-            description="Growth phase. Numeric arm only — currently "
-            "unpopulated (KG-side backfill pending).")
+            description="Growth phase. Numeric arm only; not recorded for metabolomics experiments, always null.")
         # Boolean-only (sparse on quantifies rows)
         flag_value: bool | None = Field(
             default=None,
@@ -11349,10 +11175,7 @@ def register_tools(mcp: FastMCP):
         metabolites_with_evidence: list[str] = Field(
             default_factory=list,
             description="Input `metabolite_ids` with at least one row in "
-            "the filtered slice (parallel to `gene_derived_metrics`'s "
-            "`genes_with_metrics`). Computed from the full filtered match "
-            "set, not from the (paginated, possibly empty) `results` page — "
-            "populated the same way whether or not `summary=True`.")
+            "the filtered slice, computed over the full filtered set.")
         metabolites_without_evidence: list[str] = Field(
             default_factory=list,
             description="Input `metabolite_ids` with no row in the filtered "
@@ -11367,10 +11190,8 @@ def register_tools(mcp: FastMCP):
         not_matched: list[str] = Field(
             default_factory=list,
             description="Flat `list[str]` — IDs in KG with no edge after "
-            "filters (unmeasured for this scope). Distinct from `not_found`. "
-            "Computed from the full filtered match set (see "
-            "`metabolites_with_evidence`) — correct even with "
-            "`summary=True` or a batch larger than `limit`.")
+            "filters (unmeasured for this scope), computed over the full "
+            "filtered set. Distinct from `not_found`.")
         resolved_aliases: dict[str, list[str]] = Field(
             default_factory=dict,
             description="Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.")
@@ -11394,11 +11215,10 @@ def register_tools(mcp: FastMCP):
         metabolite_ids: Annotated[MetaboliteIdsRequiredParam, Field(min_length=1)],
         organism: OrganismContainsParam = None,
         evidence_kind: Annotated[Literal["quantifies", "flags"] | None, Field(
-            description="Filter by edge type. `'quantifies'` = numeric arm "
-                        "only (rows carry value, detection_status, timepoint*). "
-                        "`'flags'` = boolean arm only (rows carry flag_value, "
-                        "n_positive). Default `None` = both arms merged "
-                        "(polymorphic rows; cross-arm fields explicit `None`).",
+            description="'quantifies' = numeric arm only (value, "
+                        "detection_status, timepoint*); 'flags' = boolean arm only "
+                        "(flag_value, n_positive). None = both arms merged "
+                        "(cross-arm fields None).",
         )] = None,
         exclude_metabolite_ids: ExcludeMetaboliteIdsParam = None,
         metric_types: Annotated[list[str] | None, Field(
@@ -11527,7 +11347,7 @@ def register_tools(mcp: FastMCP):
         by_organism: list["OrganismCount"] = Field(default_factory=list, description="Matched-gene count per organism, sorted desc. E.g. [{'organism_name': 'Alteromonas macleodii HOT1A3', 'count': 2}].")
         sequence_length_stats: "SequenceLengthStats" = Field(description="Amino-acid-length distribution over ALL matched genes (page-independent — stable across limit/offset).")
         not_found: list[str] = Field(default_factory=list, description="Input locus_tags absent from the KG. Distinct from not_matched (those exist but lack a sequence). E.g. ['NOTAREAL'].")
-        not_matched: list[str] = Field(default_factory=list, description="Locus_tags whose gene exists but has a null sequence (expression-only, no genome match). Distinct from not_found. E.g. ['SYNW1755'].")
+        not_matched: list[str] = Field(default_factory=list, description="Locus_tags whose gene exists but has no stored sequence. Distinct from not_found. E.g. ['RH83_RS00005'].")
         warnings: list[str] = Field(default_factory=list, description="Advisory diagnostics — e.g. a not_found locus_tag differs only by case from a real one (locus_tags are never case-normalised).")
         fasta: str = Field(default="", description="Multi-FASTA blob covering the returned page (non-empty only when fasta=true; '' otherwise). Header: '>{locus_tag} {organism_name}|{protein_id}|{product}'.")
         results: list["GeneAaSequenceResult"] = Field(default_factory=list, description="One row per matched gene, sorted by organism_name then locus_tag. Empty when summary=true.")
@@ -11620,7 +11440,7 @@ def register_tools(mcp: FastMCP):
         anchors: list["AnchorBlock"] = Field(default_factory=list, description="One block per anchor that has coordinates, with anchor metadata and per-anchor neighbor counts.")
         by_organism: list["OrganismCount"] = Field(default_factory=list, description="Neighbor-row count per organism, sorted desc. E.g. [{'organism_name': 'Alteromonas macleodii HOT1A3', 'count': 2}].")
         not_found: list[str] = Field(default_factory=list, description="Anchor locus_tags absent from the KG. Distinct from not_matched (those exist but lack coordinates). E.g. ['NOTAREAL'].")
-        not_matched: list[str] = Field(default_factory=list, description="Anchors that exist but lack genomic coordinates (null start/contig) → no neighborhood. Distinct from not_found. E.g. ['SYNW1755'].")
+        not_matched: list[str] = Field(default_factory=list, description="Anchors that exist but lack genomic coordinates (null start/contig) → no neighborhood. Distinct from not_found. E.g. ['EV12_3058'].")
         warnings: list[str] = Field(default_factory=list, description="Advisory notes, e.g. same_strand requested but an anchor's own strand is null → its neighbors returned unfiltered; or a not_found locus_tag differs only by case from a real one (locus_tags are never case-normalised).")
         results: list["GeneNeighborsResult"] = Field(default_factory=list, description="One row per anchor × neighbor, sorted by anchor_locus_tag then rank_offset. Empty when summary=true.")
 

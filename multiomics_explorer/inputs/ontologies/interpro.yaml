@@ -17,7 +17,8 @@ method: |
   matched). Verbose native detail records which member libraries hit
   (`libraries`), the best library and e-value (`evalue_library`, `evalue`),
   `match_count`, and the matched region (`start`, `end`). No
-  `evidence_score` — InterProScan is a single source. Entries bridge *out*
+  `evidence_score` — InterProScan is a single source; `min_evidence_score`
+  raises (no score axis). Entries bridge *out*
   to EC numbers and CAZy families (`Interpro_entry_related_to_ec_number`,
   `_cazy_family`) as a `router`: a computed cross-reference that is
   recall-biased. `ontology_term_details(verbose=True)` derives
@@ -28,7 +29,7 @@ method: |
 id_form: |
   `interpro:IPR000362` — prefix plus the `IPR` accession; node
   `interpro_id` holds the bare accession, `interpro_type` the entry type,
-  `member_count` the number of integrated member signatures.
+  `member_count` the number of child entries in the InterPro hierarchy.
 
 hierarchy: |
   InterPro's parent/child relationships (`Interpro_entry_is_a_interpro_entry`)
@@ -52,9 +53,9 @@ interpretation: |
   entry's family clusters with that EC / CAZy family".
 
 informativeness_rule: |
-  About a thousand entries are flagged uninformative and dropped by
-  `informative_only=True` — mostly `FAMILY` (644) and `DOMAIN` (372)
-  entries with generic names, plus a handful of sites, repeats and
+  About 2,200 entries are flagged uninformative and dropped by
+  `informative_only=True` — mostly `DOMAIN` (about two thirds) and
+  `FAMILY` (about a third) entries with generic names, plus a handful of sites, repeats and
   `HOMOLOGOUS_SUPERFAMILY` entries. The flag is name-based, so broad
   superfamilies are mostly *not* flagged; manage them with
   `max_gene_set_size`. Keep the default on for enrichment and combine with
@@ -73,7 +74,7 @@ pitfalls: |
     those links from the `pfam` / `ncbifam` term.
 
 typical_questions:
-  - "Which InterPro FAMILY entries are enriched among genes up under iron limitation in MED4? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='interpro', interpro_type='FAMILY', direction='up')`"
+  - "Which InterPro FAMILY entries are enriched among genes up under iron limitation in MED4? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='interpro', interpro_type='FAMILY', level=0, direction='up')`"
   - "What is the parent entry of `interpro:IPR001907` (Clp protease proteolytic subunit), which EC number does it route to, and is the routing ambiguous? — `ontology_term_details(term_ids=['interpro:IPR001907'], verbose=True)`"
   - "Which member libraries support this gene's InterPro hits? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['interpro'], verbose=True)` and read `libraries`"
   - "Walk from a TCDB family to its Pfam domains and on to the InterPro entries that integrate them — `ontology_term_details(term_ids=['tcdb:3.A.1'], link_kinds=['composition'])`, then `ontology_term_details(term_ids=[...pfam ids...], link_kinds=['membership'])`"

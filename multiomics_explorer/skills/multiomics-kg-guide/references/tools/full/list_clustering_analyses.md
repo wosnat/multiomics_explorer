@@ -15,10 +15,10 @@ docs://tools/list_clustering_analyses; summary=True first.
 |---|---|---|---|
 | search_text | string \| None | None | Lucene full-text query over analysis name, cluster names, functional/behavioral descriptions, experimental_context. Results ranked by score. |
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. See list_organisms. |
-| cluster_type | string \| None | None | Filter by cluster type. Live vocabulary: list_filter_values(filter_type='cluster_type'). Offline examples: 'condition_comparison', 'decay_pattern', 'diel', 'expression_bin', 'genomic_island', 'time_course'. |
+| cluster_type | string \| None | None | Filter by cluster type. Live vocabulary: list_filter_values(filter_type='cluster_type'). Examples: 'condition_comparison', 'decay_pattern', 'diel', 'expression_bin', 'genomic_island', 'time_course'. |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | omics_type | list[string] \| None | None | Keep experiments whose omics_type is in this list. Values: list_filter_values('omics_type'). |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
 | experiment_ids | list[string] \| None | None | Filter by experiment IDs. |
@@ -51,7 +51,7 @@ total_entries, total_matching, by_organism, by_cluster_type, by_treatment_type, 
 - **returned** (int): Results in this response
 - **offset** (int): Offset into result set
 - **truncated** (bool): True if total_matching > offset + returned
-- **warnings** (list[string]): A closed-vocabulary filter value (cluster_type / treatment_type / background_factors / growth_phases / omics_type) not found in the live vocabulary (see list_filter_values), or an organism that matches no OrganismTaxon. Advisory only — never changes which rows are returned. Empty when clean.
+- **warnings** (list[string]): Advisory, never a row change: a cluster_type / treatment_type / background_factors / growth_phases / omics_type value not in the live vocabulary, or an organism matching nothing. Empty when clean.
 
 ### Per-result fields
 
@@ -65,7 +65,7 @@ total_entries, total_matching, by_organism, by_cluster_type, by_treatment_type, 
 | cluster_count | int | Number of clusters in this analysis |
 | total_gene_count | int | Total genes across all clusters |
 | treatment_type | list[string] | Treatment types (e.g. ['nitrogen', 'coculture']) |
-| growth_phases | list[string] (optional) | Distinct growth phases. Physiological state of the culture at sampling — timepoint-level, not gene-specific. |
+| growth_phases | list[string] (optional) | Distinct growth phases. Physiological state of the culture at sampling — time-point-level, not gene-specific. |
 | background_factors | list[string] (optional) | Background experimental factors (e.g. ['axenic', 'light']) |
 | omics_type | string \| None (optional) | Omics data type (e.g. 'MICROARRAY') |
 | experiment_ids | list[string] (optional) | Linked experiment IDs |
@@ -88,7 +88,7 @@ total_entries, total_matching, by_organism, by_cluster_type, by_treatment_type, 
 list_clustering_analyses(summary=True)
 ```
 
-### Example 2: Search for nitrogen-related analyses
+### Example 2: Search for starvation analyses
 
 ```example-call
 list_clustering_analyses(search_text="starvation")
@@ -143,9 +143,9 @@ len(results)  # actual count
 response['total_matching']  # use total, not len — results may be truncated
 ```
 
-- growth_phase is a timepoint-level condition describing the culture's physiological state at sampling — NOT a gene-specific property
+- growth_phase is a time-point-level condition describing the culture's physiological state at sampling — NOT a gene-specific property
 
-- Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type') (currently six: time_course, diel, condition_comparison, expression_bin, decay_pattern, genomic_island). The list quoted in the parameter description is documentation, not the source.
+- Valid `cluster_type` values come from the KG vocabulary — enumerate them with list_filter_values(filter_type='cluster_type'). The list quoted in the parameter description is documentation, not the source.
 
 - `treatment_type` is dense and never empty. A characterization study with no perturbation names what was measured — `rna_decay` (decay_pattern clusters from an mRNA half-life survey), `genomic_analysis` (sequence-predicted genomic-island sets) — so `treatment_type=[...]` filters reach it. `background_factors` is `[]` only on the genomic_island analyses (sequence-only, no experimental context); every expression-derived analysis carries at least one factor.
 

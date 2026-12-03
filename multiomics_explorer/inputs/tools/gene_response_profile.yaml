@@ -5,6 +5,7 @@
 examples:
   - title: Gene response overview
     call: gene_response_profile(locus_tags=["PMM0370", "PMM0920"])
+    note: "Each gene's treatment groups fall into four buckets: groups_responded, groups_not_responded (tested, no significant change), groups_tested_not_responded (only significant-only tables, gene not listed) and groups_not_known (no data)."
     response: |
       {
         "organism_name": "Prochlorococcus MED4",
@@ -220,123 +221,6 @@ examples:
     call: gene_response_profile(locus_tags=["PMM0370"], treatment_type=["nitrogen", "coculture"])
     note: "treatment_type values come from the live treatment_type vocabulary ('nitrogen', 'light', 'coculture', ...). An unknown value (e.g. 'Fe' instead of 'iron') reports in the envelope `warnings`, and any gene whose edges exist but don't match the requested treatment_type lands in `filtered_out` — never in `no_expression` (reserved for a gene with no expression edges at all)."
 
-  - title: Read the four group buckets (incl. groups_tested_not_responded)
-    call: gene_response_profile(locus_tags=["PMM0370"])
-    response: |
-      {
-        "organism_name": "Prochlorococcus MED4",
-        "genes_queried": 1,
-        "genes_with_response": 1,
-        "not_found": [],
-        "...": "3 empty fields omitted (no_expression, filtered_out, low_signal_excluded_count)",
-        "warnings": ["1 experiment(s) in these results carry data caveats: 10.1038/ismej.2016.70_coculture_alteromonas_..."],
-        "returned": 1,
-        "offset": 0,
-        "truncated": false,
-        "results": [
-          {
-            "locus_tag": "PMM0370",
-            "gene_name": "cynA",
-            "product": "cyanate ABC transporter, substrate-binding protein",
-            "gene_category": "Central intermediary metabolism",
-            "groups_responded": ["carbon", "coculture", "darkness", ...],
-            "groups_not_responded": ["light", "salt"],
-            "groups_tested_not_responded": ["viral"],
-            "groups_not_known": ["phosphorus"],
-            "response_summary": {
-              "carbon": {
-                "experiments_total": 8,
-                "experiments_tested": 2,
-                "experiments_up": 0,
-                "experiments_down": 2,
-                "timepoints_total": 8,
-                "timepoints_tested": 2,
-                "timepoints_up": 0,
-                "timepoints_down": 2,
-                "down_best_rank": 121,
-                "down_median_rank": 122.5,
-                "down_max_log2fc": -1.1
-              },
-              "coculture": {
-                "experiments_total": 2,
-                "experiments_tested": 2,
-                "experiments_up": 1,
-                "experiments_down": 1,
-                "timepoints_total": 3,
-                "timepoints_tested": 3,
-                "timepoints_up": 1,
-                "timepoints_down": 1,
-                "up_best_rank": 11,
-                "up_median_rank": 11.0,
-                "up_max_log2fc": 3.1049891422154707,
-                "down_best_rank": 61,
-                "down_median_rank": 61.0,
-                "down_max_log2fc": -2.189091416993404
-              },
-              "darkness": {
-                "experiments_total": 1,
-                "experiments_tested": 1,
-                "experiments_up": 1,
-                "experiments_down": 0,
-                "timepoints_total": 2,
-                "timepoints_tested": 2,
-                "timepoints_up": 1,
-                "timepoints_down": 0,
-                "up_best_rank": 147,
-                "up_median_rank": 147.0,
-                "up_max_log2fc": 1.6108981
-              },
-              "iron": {
-                "experiments_total": 2,
-                "experiments_tested": 2,
-                "experiments_up": 0,
-                "experiments_down": 1,
-                "timepoints_total": 4,
-                "timepoints_tested": 4,
-                "timepoints_up": 0,
-                "timepoints_down": 1,
-                "down_best_rank": 50,
-                "down_median_rank": 50.0,
-                "down_max_log2fc": -1.1
-              },
-              "light": {
-                "experiments_total": 11,
-                "experiments_tested": 1,
-                "experiments_up": 0,
-                "experiments_down": 0,
-                "timepoints_total": 19,
-                "timepoints_tested": 2,
-                "timepoints_up": 0,
-                "timepoints_down": 0
-              },
-              "nitrogen": {
-                "experiments_total": 8,
-                "experiments_tested": 8,
-                "experiments_up": 5,
-                "experiments_down": 0,
-                "timepoints_total": 25,
-                "timepoints_tested": 25,
-                "timepoints_up": 15,
-                "timepoints_down": 0,
-                "up_best_rank": 1,
-                "up_median_rank": 4.0,
-                "up_max_log2fc": 5.7284866494887
-              },
-              "salt": {
-                "experiments_total": 1,
-                "experiments_tested": 1,
-                "experiments_up": 0,
-                "experiments_down": 0,
-                "timepoints_total": 1,
-                "timepoints_tested": 1,
-                "timepoints_up": 0,
-                "timepoints_down": 0
-              }
-            }
-          }
-        ]
-      }
-
   - title: Per-experiment breakdown
     call: gene_response_profile(locus_tags=["PMM0370"], group_by="experiment")
 
@@ -494,20 +378,20 @@ chaining:
 
 mistakes:
   - "A treatment group can mix experiments whose control was sampled alongside the treatment (`control_timing='matched'`) with ones compared to an early reference (`baseline` / `mixed`); check `control_timing` via list_experiments(experiment_ids=[...]) before reading a group's direction as one contrast."
-  - "Sibling tools: gene_response_profile is the cross-experiment ROLLUP (one row per gene, responses bucketed per treatment group, timepoints collapsed unless group_by='timepoint'). differential_expression_by_gene is the row-level view (gene × experiment × timepoint with log2fc / padj). Profile first to see which treatments matter, then drill into one experiment with differential_expression_by_gene."
+  - "Sibling tools: gene_response_profile is the cross-experiment ROLLUP (one row per gene, responses bucketed per treatment group, time points collapsed unless group_by='timepoint'). differential_expression_by_gene is the row-level view (gene × experiment × time point with log2fc / padj). Profile first to see which treatments matter, then drill into one experiment with differential_expression_by_gene."
   - wrong: "Assuming groups_not_known means 'gene does not respond to this treatment'"
     right: "groups_not_known means no expression data exists — the gene was not profiled or not reported for that treatment. Check experiments_total in the response_summary for coverage. groups_tested_not_responded is the groups where every experiment is a significant-only table (`significant_only` / `significant_any_timepoint`) and the gene has no row: it missed the paper's cutoff or was not detected — the table cannot tell which. A weaker 'probably not responding', not a tested negative."
   - wrong: "Assuming a treatment_type typo silently returns 0 rows with no signal"
     right: "A treatment_type value not in the live vocabulary lands in the envelope `warnings` (one entry per bad value), and any gene whose expression edges exist but fail to match experiment_ids / treatment_type / background_factors lands in `filtered_out` — never in `no_expression`, which is reserved for a gene with NO Changes_expression_of edge at all in the organism. Live value sets: list_filter_values; semantics: docs://guide/conventions."
-  - "`no_expression` is this tool's name for the not_matched bucket — a gene exists but has NO Changes_expression_of edge at all in the organism; `filtered_out` is the DIFFERENT bucket for a gene that DOES have edges but none survive experiment_ids / treatment_type / background_factors (including a vocabulary typo, or requested experiments that don't report the gene); `not_found` = locus_tag absent. Both filtered_out and no_expression genes still get a result row (after the others): empty `response_summary`, each group in `groups_tested_not_responded` (every experiment significant-only) or `groups_not_known`. See docs://guide/conventions for the shared not_found / not_matched semantics."
+  - "Genes in `filtered_out` or `no_expression` still get a result row (after the others) with an empty `response_summary`; each group lands in `groups_tested_not_responded` (every experiment significant-only) or `groups_not_known`."
   - wrong: "Comparing up_max_log2fc across different organisms or platforms"
     right: "log2FC magnitudes are not directly comparable across platforms (microarray vs RNA-seq). Ranks are more robust than log2FC but still depend on the table's size and `table_scope`; compare within like-scoped experiments."
   - wrong: "Using this tool to see time course dynamics"
-    right: "By default this tool aggregates across timepoints. group_by='timepoint' (with experiment_ids) shows which time points responded; for log2FC / padj per time point use differential_expression_by_gene with a specific experiment."
+    right: "By default this tool aggregates across time points. group_by='timepoint' (with experiment_ids) shows which time points responded; for log2FC / padj per time point use differential_expression_by_gene with a specific experiment."
   - "`exclude_low_signal=True` drops edges carrying `low_signal_reason` before the rollup, but the precomputed edge ranks behind `up_best_rank` / `up_median_rank` / `down_best_rank` / `down_median_rank` are not recomputed — they still rank each gene against the full table. Experiments without `low_signal_basis` were never assessed, so nothing is dropped there."
   - wrong: "Reading a group in `groups_tested_not_responded` under `exclude_low_signal=True` as 'the gene was tested and did not respond'"
     right: "With `exclude_low_signal=True`, a gene whose only edges in a group are low-signal is listed under `groups_tested_not_responded`: excluded edges count as not responded, and ranks are not recomputed. Rerun with `exclude_low_signal=False` (or check `low_signal_reason` in differential_expression_by_gene) to tell a low-signal gene from a non-responder."
-  - "A `warnings` entry naming experiments with data caveats means some responses come from tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')); drill into those experiments with de_table_qc or differential_expression_by_gene before trusting a group's direction. A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`."
+  - "`warnings` names experiments with data caveats or KG-changed values (`fold_change_provenance`); drill into them with de_table_qc or differential_expression_by_gene before trusting a group's direction. Meanings: de_table_qc `caveat_descriptions` / `provenance_descriptions`, docs://analysis/expression ('Caveats vs provenance')."
   - "Results are sorted by response breadth — genes responding to more treatments appear first"
   - "Single organism enforced — call once per organism"
   - wrong: "Calling group_by='timepoint' without experiment_ids"

@@ -6,7 +6,7 @@ what_it_is: |
   COG functional categories — the 26 single-letter classes of the Clusters
   of Orthologous Groups system (`cog.category:E` amino acid transport and
   metabolism, `cog.category:J` translation, `cog.category:S` function
-  unknown). The coarsest functional partition in the KG: every gene lands
+  unknown). The coarsest functional partition in the KG: most genes land
   in one or a few letters, which makes it the quickest whole-genome
   composition view and the weakest enrichment axis.
 
@@ -15,7 +15,8 @@ method: |
   (`sources=['eggnog']`, `evidence='family_inferred'` on every edge). A gene
   can carry several letters when its group is multi-category. No curated
   rung, no `evidence_score` — the trust surface is uniform, so filters on
-  `sources`/`evidence` do not separate anything.
+  `sources`/`evidence` do not separate anything. `min_evidence_score`
+  raises (no score axis).
 
 id_form: |
   `cog.category:E` — prefix plus the single capital letter; node `code`
@@ -30,14 +31,14 @@ interpretation: |
   Use for genome-level composition ("what fraction of the genome is
   informational vs metabolic") and for a first-pass enrichment when the
   gene set is small and any finer ontology would fail `min_gene_set_size`.
-  Category `S` (function unknown) and `R` (general function prediction
-  only) are the "we don't know" bins; a gene set enriched in `S` is a set
-  of poorly annotated genes, not a biological signal.
+  Category `S` (function unknown) is the "we don't know" bin; a gene set
+  enriched in `S` is a set of poorly annotated genes, not a biological
+  signal.
 
 informativeness_rule: |
   `cog.category:S` (function unknown) is flagged uninformative and dropped
-  by `informative_only=True`. `R` is not flagged but carries the same
-  caveat.
+  by `informative_only=True`. `R` (general function prediction only)
+  exists as a node but no gene carries it here.
 
 pitfalls: |
   - Only 26 terms — an enrichment run over COG gives at most 26 tests and
@@ -48,9 +49,9 @@ pitfalls: |
     `gene_count`s overlap.
 
 typical_questions:
-  - "What is the COG category composition of MED4 vs MIT9313? — `genes_by_ontology(ontology='cog_category', organism='MED4', level=0, summary=True)`"
-  - "Which COG categories are over-represented in the darkness-responsive cluster?"
-  - "How many genes in this organism have no functional category beyond `S`?"
+  - "What is the COG category composition of MED4 vs MIT9313? — `genes_by_ontology(ontology='cog_category', organism=['MED4','MIT9313'], level=0, summary=True)` and compare `by_organism` (the list form has no gene-set gate; for one organism pass `min_gene_set_size=1, max_gene_set_size=100000`)"
+  - "Which COG categories are over-represented in the darkness-responsive cluster? — `cluster_enrichment(analysis_id=..., organism='MED4', ontology='cog_category', level=0)`"
+  - "Which of these genes have no functional category beyond `S`? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['cog_category'])`, then keep genes whose only term is `cog.category:S`"
 
 see_also:
   - docs://ontologies/kegg

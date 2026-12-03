@@ -41,8 +41,8 @@ ontologies — all but PSORTb / SignalP, which carry no trust axes (brite and
 kegg_module share kegg's `Gene_has_kegg_ko` edge, so 14 distinct edge types
 serve these 16). `sources`,
 `evidence_score`, `tier` are verbose. All four are filterable (`sources=`,
-`evidence=`, `max_tier=`, `min_evidence_score=`), default `None` — a call with
-no trust filters returns exactly what it always did.
+`evidence=`, `max_tier=`, `min_evidence_score=`), default `None` — no filtering
+unless you set one.
 
 ### Native trust detail
 
@@ -87,7 +87,7 @@ Why one compact column and not four: rollups already carry the distribution
 (`by_evidence`, `by_tier`, `by_sources`), so the per-row payload only needs
 the one axis an agent can read on **every** functional-edge row —
 `evidence`. `evidence_score` is null on most of the 16 (only MEROPS,
-GO×3, EC, Pfam, CAZy carry it), so it moved to verbose and kept its role as
+GO×3, EC, Pfam, CAZy carry it), so it is verbose and keeps its role as
 the within-ontology sort key and the *only* numeric cutoff in the whole
 surface (`min_evidence_score`).
 
@@ -238,8 +238,7 @@ buckets, and mixing them up is the most common mistake:
 
 Defaults never filter: every trust param (`sources`, `evidence`, `max_tier`,
 `min_evidence_score`, `call_class`, `tcdb_call`) is `None` by default, so a
-call with no trust filters returns the same rows it always did — the trust
-surface is purely additive until you opt in. TCDB is the one exception at
+call with no trust filters is unfiltered. TCDB is the one exception at
 the edge level: its rows are gated by the KG (`tcdb_gate`), and weak hits
 appear only with `include_weak_tcdb_hits=True`.
 
@@ -314,8 +313,7 @@ calls are unaffected (filters validate live, `list_filter_values` reads
 live), but the value lists quoted in `docs://ontologies/{key}` pages and in
 parameter descriptions were rendered from the pinned vocabulary and may be
 stale. When the warn is up, trust `list_filter_values` over any quoted
-list. The pin is re-set at explorer release time to equal the live KG's
-hash.
+list.
 
 ---
 
@@ -435,6 +433,9 @@ without_call_class = genes_by_ontology(
 ```
 
 Read `by_call_class` on either call to see the split without a second query.
+The example script runs the census variant (`min_gene_set_size=1,
+max_gene_set_size=None`), which keeps every clan in both calls; there the
+difference shows in `total_genes` and the warning, not the clan count.
 
 ---
 

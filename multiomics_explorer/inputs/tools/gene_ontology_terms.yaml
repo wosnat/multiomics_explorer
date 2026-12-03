@@ -376,7 +376,7 @@ examples:
 
   - title: Filter out uninformative terms (KOs named "uncharacterized protein")
     call: gene_ontology_terms(locus_tags=["PMM0001"], organism="Prochlorococcus MED4", ontology="kegg", informative_only=True)
-    note: "Each result row carries `is_informative: bool` (always populated; coalesce of the sparse term-side `is_uninformative='true'` flag). Genome-wide effect on MED4 KEGG leaf rows: 1124 → 1094 with informative_only=True (30 rows, all KO-level — leaf mode never returns pathway-map rows; the flagged overview maps matter only in rollup / level queries). PMM0001's single KO is informative, so its row count is unchanged."
+    note: "Each result row carries `is_informative: bool` (always populated; coalesce of the sparse term-side `is_uninformative='true'` flag). Genome-wide on MED4 KEGG leaf rows, informative_only=True drops a few dozen rows, all KO-level (leaf mode never returns pathway-map rows; the flagged overview maps matter only in rollup / level queries). PMM0001's single KO is informative, so its row count is unchanged."
     response: |
       {
         "total_matching": 1,
@@ -555,4 +555,4 @@ mistakes:
   - "Compact rows carry `evidence` on the 16 functional-edge ontologies (null on PSORTb/SignalP), plus `call_class` on MEROPS, `interpro_type` on InterPro, `module_type` on KEGG modules and `tcdb_call` / `tcdb_gate` / `tcdb_calls` on TCDB. `sources` / `evidence_score` / `tier` and native scalars (`identity` / `qcov` in percent, `evalue`, ...) are verbose. Per-ontology table: `docs://analysis/annotation_evidence`."
   - "CAZy rollup at `level=0` returns the 6 top-level classes (GH, GT, PL, CE, AA, CBM). Genes commonly belong to multiple top-level classes (e.g. a CBM-domain-containing GH); duplicates per `(gene × class)` are de-duped automatically."
   - "TCDB substrate-level questions ('which genes does this metabolite bind to?') chain via `genes_by_metabolite`, NOT this tool. Use `gene_ontology_terms(ontology='tcdb')` for the TC ids a gene is called to (e.g. 'which TCDB system or family is PMM1129 placed in?')."
-  - "`informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/annotation_evidence."
+  - "`informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/enrichment."

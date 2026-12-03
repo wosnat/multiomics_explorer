@@ -20,8 +20,8 @@ docs://tools/list_metabolites; summary=True first.
 | chebi_ids | list[string] \| None | None | ChEBI ids, bare digits or 'CHEBI:' form (e.g. ['4167', 'CHEBI:15422']). Matches any of the metabolite's identifiers, including secondary and retired ones. |
 | hmdb_ids | list[string] \| None | None | HMDB ids (e.g. ['HMDB0000122']; short 'HMDB02878' is padded). Matches any of the metabolite's identifiers, including secondary and retired ones. |
 | mnxm_ids | list[string] \| None | None | MetaNetX ids (e.g. ['MNXM1364061']). Matches any of the metabolite's identifiers, including secondary and retired ones. |
-| elements | list[string] \| None | None | Element-presence filter (Hill-notation symbols, e.g. 'Fe', 'N'). AND of presence — ['N', 'P'] matches metabolites containing BOTH. A case-insensitive symbol ('n', 'fe') or a full element name ('Nitrogen') for one of the 15 elements this KG's chemistry layer carries (C, H, N, O, P, S, Fe, Mg, Mn, Zn, Cu, Co, Mo, Ni, Se) is normalized silently; anything else is dropped from the filter and reported in `not_found.elements` with a warning. Use this rather than substring-matching on `formula` (Hill notation has element-clash footguns: 'Cl' contains 'C', 'Na' contains 'N'). Empty/null formula metabolites never match. |
-| min_mass | float \| None | None | Minimum monoisotopic mass (Da). Excludes metabolites with null `mass` (~22%). E.g. 60.0. |
+| elements | list[string] \| None | None | Element-presence filter, AND — ['N', 'P'] matches metabolites containing both. Symbols ('Fe', case-insensitive) or names ('Nitrogen') are normalized; unknown entries go to `not_found.elements`. Metabolites without a formula never match. |
+| min_mass | float \| None | None | Minimum monoisotopic mass (Da). Excludes metabolites with null `mass` (a minority). E.g. 60.0. |
 | max_mass | float \| None | None | Maximum monoisotopic mass (Da). E.g. 1000.0. |
 | organism_names | list[string] \| None | None | Metabolites reached by ANY of these organisms (case-insensitive `preferred_name`), by any route. With `evidence_sources`, a listed organism must reach it by one of those routes. E.g. ['Prochlorococcus MED4']. Unknown: `not_found.organism_names`. |
 | pathway_ids | list[string] \| None | None | Filter by KEGG pathway membership (`KeggTerm.id`). E.g. ['kegg.pathway:ko00910'] for nitrogen metabolism. Joined via `Metabolite_in_pathway`. `not_found.pathway_ids` lists unknown IDs. |
@@ -70,20 +70,20 @@ total_entries, total_matching, top_organisms, top_metabolite_pathways, by_eviden
 | metabolite_id | string | Full prefixed ID (e.g. 'kegg.compound:C00031'). Most carry the kegg.compound: namespace; a smaller set carry chebi: (TCDB-curated transport-only substrates). |
 | name | string | Metabolite name (e.g. 'D-Glucose', 'L-Glutamate'). |
 | formula | string \| None (optional) | Hill-notation chemical formula (e.g. 'C6H12O6'). Null on a minority of metabolites (mostly TCDB-curated generic substrates). |
-| elements | list[string] (optional) | Sorted unique element symbols present in formula (e.g. ['C','H','O']). Empty when formula is null. Filter on this — never on `formula` substring (Hill notation has element-clash footguns: 'Cl' contains 'C', 'Na' contains 'N'). Presence list (no atom counts; stoichiometry lives in `formula`). |
+| elements | list[string] (optional) | Sorted unique element symbols present in formula (e.g. ['C','H','O']); presence only, no atom counts. Empty when formula is null. Filter on this, never on a `formula` substring ('Cl' contains 'C'). |
 | mass | float \| None (optional) | Monoisotopic mass in Da (e.g. 180.156). Null on a minority of metabolites. |
 | catalyst_gene_count | int (optional) | Distinct catalyst genes via Gene → Reaction → Metabolite (catalysis arm only). Transport-only metabolites read 0 here with transporter_gene_count > 0; evidence_sources==['metabolomics'] means no gene path at all. Drill in via genes_by_metabolite. |
-| organism_count | int (optional) | Distinct organisms reaching this metabolite via KEGG reactions or TCDB transport only; GO reach is go_transport_organism_count. The organism_names filter matches either. |
+| organism_count | int (optional) | Distinct organisms reaching this metabolite via KEGG reactions, TCDB transport or a metabolomics assay; GO reach is go_transport_organism_count. The organism_names filter matches either. |
 | transporter_count | int (optional) | Distinct TCDB systems curated with this metabolite that some gene points at directly (tcdb_gate='direct'). Systems, not genes — pair with transporter_gene_count and catalyst_gene_count; drill via genes_by_metabolite. |
-| transporter_gene_count | int (optional) | Distinct genes (all organisms) with a direct TCDB system curated with this metabolite (precomputed Metabolite.transporter_gene_count). catalyst_gene_count=0 with transporter_gene_count>0 = transport-only; drill via genes_by_metabolite. |
+| transporter_gene_count | int (optional) | Distinct genes (all organisms) with a direct TCDB system curated with this metabolite. catalyst_gene_count=0 with transporter_gene_count>0 = transport-only; drill via genes_by_metabolite. |
 | evidence_sources | list[string] (optional) | Path provenance, any of 'metabolism', 'transport', 'metabolomics', 'go_transport' (e.g. ['metabolism', 'transport']). Definitions: list_filter_values(filter_type='evidence_source'). |
 | go_transport_organism_names | list[string] \| None (optional) | Organisms with a gene directly annotated to a GO transport term for this target. Absent = no directly annotated gene path, not 'no GO transport edge'. Drill via genes_by_metabolite(evidence_sources=['go_transport']). |
 | go_transport_organism_count | int \| None (optional) | Number of organisms in go_transport_organism_names. Absent = no directly annotated gene path, not 'no GO transport edge'. |
-| chebi_id | string \| None (optional) | ChEBI ID (raw numeric, e.g. '4167'). Populated on most metabolites — 100% of chebi:-IDed transport-only metabolites (extracted from the ID itself), plus the kegg.compound:-IDed metabolites that cross-ref ChEBI. |
+| chebi_id | string \| None (optional) | ChEBI ID (raw numeric, e.g. '4167'). Populated on most metabolites — every chebi:-IDed metabolite, plus the kegg.compound:-IDed metabolites that cross-ref ChEBI. |
 | pathway_ids | list[string] (optional) | KEGG pathway memberships (e.g. ['kegg.pathway:ko00010', 'kegg.pathway:ko01100']). Empty when no Metabolite_in_pathway edges. Drill in via genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...). |
 | pathway_count | int (optional) | Distinct count of KEGG pathways this metabolite is in (e.g. 5). Routing signal — when > 0, drill in via genes_by_ontology(ontology='kegg', term_ids=[pathway_id], organism=...) for genes annotated to those pathways. Equal to size(pathway_ids). |
-| measured_assay_count | int (optional) | Distinct MetaboliteAssay edges anchored to this metabolite (precomputed Metabolite.measured_assay_count). When > 0, the metabolite has experimental measurement coverage. |
-| measured_paper_count | int (optional) | Distinct papers measuring this metabolite (precomputed). Non-zero on metabolites with metabolomics evidence. |
+| measured_assay_count | int (optional) | Distinct MetaboliteAssay edges anchored to this metabolite. When > 0, the metabolite has experimental measurement coverage. |
+| measured_paper_count | int (optional) | Distinct papers measuring this metabolite. Non-zero on metabolites with metabolomics evidence. |
 | measured_organisms | list[string] (optional) | Organism preferred_names with at least one MetaboliteAssay anchored to this metabolite. Populated when measured_assay_count > 0; [] otherwise. |
 | measured_compartments | list[string] (optional) | Wet-lab compartments observed for this metabolite (subset of {'whole_cell', 'extracellular', 'vesicle'}). Empty on unmeasured metabolites — use len(measured_compartments) >= 1 to filter for measurement-anchored rows. |
 | score | float \| None (optional) | Lucene relevance score (only with `search_text`). |
@@ -98,8 +98,8 @@ total_entries, total_matching, top_organisms, top_metabolite_pathways, by_eviden
 |---|---|---|
 | inchikey | string \| None (optional) | InChIKey structural fingerprint (e.g. 'WQZGKKKJIJFFOK-GASJEMHNSA-N'). Verbose only. |
 | smiles | string \| None (optional) | SMILES structural string (e.g. 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O'). Verbose only. |
-| mnxm_id | string \| None (optional) | MetaNetX canonical ID (e.g. 'MNXM1364061'). Verbose only — populated on 100% of metabolites. |
-| hmdb_id | string \| None (optional) | HMDB ID (e.g. 'HMDB0304632'). Verbose only — populated on 47%. |
+| mnxm_id | string \| None (optional) | MetaNetX canonical ID (e.g. 'MNXM1364061'). Verbose only — populated on nearly all metabolites. |
+| hmdb_id | string \| None (optional) | HMDB ID (e.g. 'HMDB0304632'). Verbose only — populated on about half. |
 | pathway_names | list[string] \| None (optional) | Pathway names aligned with pathway_ids (verbose only). |
 
 ## Few-shot examples
@@ -756,7 +756,7 @@ Step 2: genes_by_metabolite(metabolite_ids=[chosen_ids], organism="Prochlorococc
         → catalysing genes per metabolite
 ```
 
-### Example 15: Currency-cofactor strip — exclude ATP/ADP/NADH/NADPH/H2O when top_metabolites is dominated by them
+### Example 15: Currency-cofactor strip — exclude ATP/ADP/NADH/NADPH/H2O when a roster is dominated by them
 
 ```example-call
 list_metabolites(
@@ -897,7 +897,7 @@ list_metabolites(metabolite_ids=['C00064'])  # then treating `C00064` in `not_fo
 ```
 
 ```correction
-IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning (roles go to `genes_by_metabolite`). The xref filters normalise the same way but add nothing to `resolved_aliases`. See docs://analysis/metabolites, 'Metabolite ID forms'.
+IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning (roles go to `genes_by_metabolite`). The xref filters normalise the same way but add nothing to `resolved_aliases`. See docs://analysis/metabolite_ids.
 ```
 
 - See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://analysis/transport` for reading the transport routes; `docs://guide/concepts` has the chemistry layer overview.

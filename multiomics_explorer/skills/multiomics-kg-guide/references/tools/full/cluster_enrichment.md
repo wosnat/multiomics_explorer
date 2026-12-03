@@ -4,9 +4,9 @@
 
 Over-representation analysis (Fisher + BH) over one clustering analysis in ONE organism — one test per cluster × term.
 
-Use when the gene sets are published clusters, after an `ontology_landscape` pre-flight; DE gene sets are `pathway_enrichment`, a custom list Python `fisher_ora`.
-Filters: analysis_id, organism, ontology, level / term_ids, tree, background, gene-set size, cluster size, trust filters.
-Returns: n_significant, by_cluster, by_term, clusters_tested, clusters_skipped, term_validation; one row = one (cluster, term) test.
+Use when the gene sets are published clusters, after an `ontology_landscape` check; DE gene sets are `pathway_enrichment`, your own gene sets against DE `gene_set_enrichment`.
+Filters: analysis_id, organism, ontology, level / term_ids, tree, background, set / cluster size, trust filters.
+Returns: n_significant, by_cluster, by_term, by_background_mode, clusters_tested, clusters_skipped, term_validation; one row = one test.
 docs://tools/cluster_enrichment; summary=True first.
 
 ## Parameters
@@ -16,23 +16,23 @@ docs://tools/cluster_enrichment; summary=True first.
 | analysis_id | string | — | Clustering analysis ID. Get from list_clustering_analyses. |
 | organism | string | — | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'). Must resolve to ONE organism — an ambiguous match (e.g. a genus word) raises; see list_organisms. |
 | ontology | string ('go_bp', 'go_mf', 'go_cc', 'ec', 'kegg', 'cog_category', 'cyanorak_role', 'tigr_role', 'pfam', 'brite', 'tcdb', 'cazy', 'subcellular_localization', 'signal_peptide_type', 'interpro', 'ncbifam', 'merops', 'kegg_module') | — | Ontology for pathway definitions. Run ontology_landscape first. |
-| tree | string \| None | None | BRITE tree name filter. REQUIRED when ontology='brite' (12 trees; see list_filter_values(filter_type='brite_tree')) — a tree-less BRITE run raises, since it would mix taxonomy and function terms. Invalid for any other ontology. See docs://guide/conventions for the BRITE-tree scoping rule. |
+| tree | string \| None | None | BRITE tree name. REQUIRED when ontology='brite' — a tree-less BRITE run raises, since it would mix taxonomy and function terms. Invalid for any other ontology. Values: list_filter_values(filter_type='brite_tree'). |
 | level | int \| None | None | Hierarchy level (0 = root). At least one of `level` or `term_ids` required. See docs://guide/conventions. |
 | term_ids | list[string] \| None | None | Specific term IDs to test. Bare ids are accepted (e.g. 'ko00910', 'GO:0006979') and coerced to canonical (see `term_validation.resolved_aliases`). |
-| background | string \| list[string] | cluster_union | 'cluster_union' (default — union of all clustered genes; differs from `pathway_enrichment`'s 'auto' default), 'organism', 'annotated' (clustered genes with >=1 edge in this ontology under the same filters; pass level=), or explicit locus_tag list. See docs://analysis/enrichment. |
+| background | string \| list[string] | cluster_union | 'cluster_union' (default — union of all clustered genes), 'organism', 'annotated' (clustered genes with >=1 edge in this ontology under the same filters; pass level=), or a locus_tag list. See docs://analysis/enrichment. |
 | p_adjust_across | string ('terms', 'clusters') | terms | BH family: 'terms' (default; all terms within one cluster) or 'clusters' (one term across every cluster in this call). See docs://analysis/enrichment. |
-| min_gene_set_size | int | 5 | Per-cluster M filter: drop pathways with fewer members. |
-| max_gene_set_size | int \| None | 500 | Per-cluster M filter upper bound. None disables. |
+| min_gene_set_size | int | 5 | Skip a term with fewer than this many members in the cluster's background. |
+| max_gene_set_size | int \| None | 500 | Upper bound on the same count. None disables. |
 | min_cluster_size | int | 3 | Skip clusters with fewer members than this. |
 | max_cluster_size | int \| None | None | Skip clusters with more members. None disables. |
 | pvalue_cutoff | float | 0.05 | Significance threshold for p_adjust. |
-| include_nonsignificant | bool | False | Include rows with `p_adjust >= pvalue_cutoff`. Default False — only significant rows are returned, and `total_matching` counts just that pageable subset (== `n_significant`); pass True to page through every tested row, in which case `total_matching` covers all of them. `n_significant` itself is unaffected either way. |
+| include_nonsignificant | bool | False | Include rows with `p_adjust >= pvalue_cutoff`. Default False — only significant rows are returned and `total_matching` == `n_significant`; pass True to page through every tested row. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | limit | int | 25 | Max rows returned (paging). |
 | offset | int | 0 | Rows to skip (paging). |
 | informative_only | bool | True | True drops terms the KG flags uninformative (roots, catch-alls). |
-| sources | list[string] \| None | None | Keep rows whose edge sources[] contains any of these values. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See list_filter_values('sources'). |
-| evidence | list[string] \| None | None | Keep rows whose compact evidence-ladder value is in this list. Valid on the 15 functional-edge ontologies (all but PSORTb/SignalP; brite shares kegg's edge). See docs://analysis/annotation_evidence. |
+| sources | list[string] \| None | None | Keep rows whose edge sources[] contains any of these values. Valid on every ontology except PSORTb / SignalP. See list_filter_values('sources'). |
+| evidence | list[string] \| None | None | Keep rows whose compact evidence-ladder value is in this list. Valid on every ontology except PSORTb / SignalP. See docs://analysis/annotation_evidence. |
 | max_tier | int \| None | None | Keep rows with tier <= this OR tier null (1-3; e.g. TCDB eggnog). tcdb, merops only. TCDB: consensus tier on diamond_tier, identity band on diamond_best_hit; gated rows are never tier 3. Never compare tiers across kinds or ontologies. |
 | min_evidence_score | float \| None | None | Keep rows with edge evidence_score >= this cutoff (0-1; the only native-scalar cutoff allowed). Valid on go_bp/mf/cc, ec, pfam, cazy, merops; TCDB carries no evidence_score (raises). |
 | call_class | list[string ('peptidase', 'inhibitor', 'nonpeptidase_homolog')] \| None | None | MEROPS peptidase-call filter: keep rows whose call_class is in this list. Merops only; unfiltered mixes in catalytically-dead nonpeptidase_homolog rows. |
@@ -93,7 +93,7 @@ analysis_id, analysis_name, organism_name, cluster_method, cluster_type, omics_t
 | term_id | string | Ontology term ID |
 | term_name | string | Ontology term display name |
 | level | int \| None (optional) | Hierarchy depth (0 = root) |
-| is_informative | bool | True if the term is not flagged is_uninformative in the KG. Always present, regardless of informative_only setting, so callers can post-filter or diagnose. With default informative_only=True, all rows have is_informative=True by construction; pass informative_only=False to opt out and see uninformative terms. |
+| is_informative | bool | True if the KG does not flag the term uninformative. Always present; with the default informative_only=True every row is True — pass informative_only=False to see uninformative terms. |
 | tree | string \| None (optional) | BRITE tree name (sparse: BRITE only) |
 | tree_code | string \| None (optional) | BRITE tree code (sparse: BRITE only) |
 | module_type | string \| None (optional) | KEGG module type: 'pathway' (a route) or 'signature' (a marker set). kegg_module only. |
@@ -104,7 +104,7 @@ analysis_id, analysis_name, organism_name, cluster_method, cluster_type, omics_t
 | rich_factor | float | k/M — fraction of pathway's background members in cluster (clusterProfiler: RichFactor) |
 | fold_enrichment | float | (k/n) / (M/N) — observed over null (clusterProfiler: FoldEnrichment) |
 | pvalue | float | Fisher-exact p-value (one-sided enrichment) |
-| p_adjust | float | Benjamini-Hochberg FDR within cluster (clusterProfiler: p.adjust) |
+| p_adjust | float | Benjamini-Hochberg FDR over the family set by p_adjust_across: all terms in this cluster ('terms') or this term across all clusters ('clusters'). clusterProfiler: p.adjust |
 | count | int | k — cluster genes in pathway (clusterProfiler: Count) |
 | bg_count | int | M — pathway members in cluster's background |
 | background_mode | string \| None (optional) | Background this test used: 'cluster_union', 'organism', 'annotated' or 'explicit'. |
@@ -159,7 +159,93 @@ cluster_enrichment(analysis_id="clustering_analysis:journal.pone.0005135:med4_di
 cluster_enrichment(analysis_id="clustering_analysis:journal.pone.0005135:med4_diel_clusters", organism="MED4", ontology="cyanorak_role", level=1, background="organism")
 ```
 
-### Example 5: InterPro enrichment requires interpro_type
+### Example 5: BH across clusters
+
+```example-call
+cluster_enrichment(analysis_id="clustering_analysis:journal.pone.0005135:med4_diel_clusters", organism="MED4", ontology="cyanorak_role", level=1, p_adjust_across="clusters", summary=True)
+```
+
+*`p_adjust_across='clusters'` corrects each term across all clusters of the analysis instead of within each cluster, so `n_significant` can differ from the default run; the choice is echoed in `enrichment_params`.*
+
+```example-response
+{
+  "analysis_id": "clustering_analysis:journal.pone.0005135:med4_diel_clusters",
+  "analysis_name": "MED4 diel cycling expression clusters",
+  "organism_name": "Prochlorococcus MED4",
+  "cluster_method": "Soft clustering (Mfuzz, c=16, m=1.25)",
+  "cluster_type": "diel",
+  "omics_type": "MICROARRAY",
+  "treatment_type": ["diel"],
+  "background_factors": ["axenic", "diel"],
+  "...": "7 empty fields omitted",
+  "experiment_ids": ["10.1371/journal.pone.0005135_diel_cycling_med4_microarray"],
+  "ontology": "cyanorak_role",
+  "level": 1,
+  "total_matching": 17,
+  "returned": 0,
+  "truncated": true,
+  "offset": 0,
+  "n_significant": 17,
+  "by_cluster": [
+    {
+      "cluster_id": "cluster:journal.pone.0005135:med4_diel_clusters:1",
+      "cluster_name": "Prochlorococcus cluster 1 (photosystem I and II)",
+      "member_count": 57,
+      "significant_terms": 2
+    },
+    {
+      "cluster_id": "cluster:journal.pone.0005135:med4_diel_clusters:10",
+      "cluster_name": "Prochlorococcus cluster 10",
+      "member_count": 76,
+      "significant_terms": 0
+    },
+    {
+      "cluster_id": "cluster:journal.pone.0005135:med4_diel_clusters:11",
+      "cluster_name": "Prochlorococcus cluster 11",
+      "member_count": 91,
+      "significant_terms": 1
+    },
+    ...
+  ],
+  "by_term": [
+    {
+      "term_id": "cyanorak.role:J.3",
+      "term_name": "Photosynthesis and respiration > Cytochrome b6/f complex",
+      "n_clusters": 2
+    },
+    {
+      "term_id": "cyanorak.role:J.8",
+      "term_name": "Photosynthesis and respiration > Photosystem II",
+      "n_clusters": 2
+    },
+    {
+      "term_id": "cyanorak.role:F.1",
+      "term_name": "DNA metabolism > DNA replication, recombination, and repair",
+      "n_clusters": 1
+    },
+    ...
+  ],
+  "by_background_mode": [{"background_mode": "cluster_union", "n_tests": 1206, "n_significant": 17}],
+  "clusters_tested": 18,
+  "not_found": [],
+  "not_matched": [],
+  "term_validation": {"not_found": [], "wrong_ontology": [], "wrong_level": [], "filtered_out": [], "resolved_aliases": {}},
+  "enrichment_params": {
+    "analysis_id": "clustering_analysis:journal.pone.0005135:med4_diel_clusters",
+    "organism": "MED4",
+    "ontology": "cyanorak_role",
+    "level": 1,
+    "term_ids": null,
+    "tree": null,
+    "...": "+20 more"
+  },
+  "trust_axes": {"cyanorak_role": ["sources", "evidence"]},
+  "background_filtered": false,
+  "results": []
+}
+```
+
+### Example 6: InterPro enrichment requires interpro_type
 
 ```example-call
 cluster_enrichment(analysis_id="clustering_analysis:journal.pone.0005135:med4_diel_clusters", organism="MED4", ontology="interpro", interpro_type="HOMOLOGOUS_SUPERFAMILY", level=0)
@@ -167,13 +253,13 @@ cluster_enrichment(analysis_id="clustering_analysis:journal.pone.0005135:med4_di
 
 *Same requirement as pathway_enrichment: ontology='interpro' without interpro_type raises (InterPro types size too differently to pool).*
 
-### Example 6: MEROPS enrichment restricted to peptidase calls (call_class)
+### Example 7: MEROPS enrichment restricted to peptidase calls (call_class)
 
 ```example-call
 cluster_enrichment(analysis_id="clustering_analysis:journal.pone.0005135:med4_diel_clusters", organism="MED4", ontology="merops", call_class=["peptidase"], level=0)
 ```
 
-### Example 7: From landscape to cluster enrichment
+### Example 8: From landscape to cluster enrichment
 
 ```
 Step 1: list_clustering_analyses(organism="MED4")
@@ -189,7 +275,7 @@ Step 3: cluster_enrichment(analysis_id=<picked>, organism="MED4", ontology=<pick
 ## Chaining patterns
 
 ```
-Cluster-anchored ORA: cluster_enrichment tests each cluster of one clustering analysis; the sibling pathway_enrichment runs the same Fisher + BH test over DE gene sets (experiment × timepoint × direction). Same row/envelope shape.
+Cluster-anchored ORA: cluster_enrichment tests each cluster of one clustering analysis; the sibling pathway_enrichment runs the same Fisher + BH test over DE gene sets (experiment × time point × direction), and gene_set_enrichment over your own gene sets against DE tables. Same row/envelope shape.
 list_clustering_analyses → cluster_enrichment
 ontology_landscape → cluster_enrichment
 cluster_enrichment → gene_overview
@@ -201,11 +287,11 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry and rank-v
 
 ## Common mistakes
 
-- cluster_enrichment is cluster-anchored (needs `analysis_id`); for DE gene sets use `pathway_enrichment(experiment_ids=...)`. `enrichment_params` (incl. `term2gene_row_count`) echoes what was tested, same as pathway_enrichment.
+- cluster_enrichment is cluster-anchored (needs `analysis_id`); for DE gene sets use `pathway_enrichment(experiment_ids=...)`, for your own gene sets against DE tables `gene_set_enrichment(gene_sets=...)`. `enrichment_params` (incl. `term2gene_row_count`) echoes what was tested, same as pathway_enrichment.
 
 - No rows ≠ nothing tested: read `n_significant`, always the full tested-set count. Default `limit=25` + `include_nonsignificant=False` return only significant rows (`p_adjust < pvalue_cutoff`); `total_matching` then counts just that pageable subset (== `n_significant`), so an empty `results` page always means `total_matching=0`. Pass `include_nonsignificant=True` to page through every tested row — `total_matching` then covers all of them; `n_significant` is unaffected either way.
 
-- `informative_only=True` (default) changes the tested term set, and with it the BH-adjusted p-values. For results comparable to a run that kept every term, pass `informative_only=False` and post-filter on `is_informative`. See docs://guide/conventions.
+- `informative_only=True` (default) changes the tested term set, and with it the BH-adjusted p-values. For results comparable to a run that kept every term, pass `informative_only=False` and post-filter on `is_informative`. See docs://analysis/enrichment.
 
 - Default background is `cluster_union` (union of all clustered genes, including size-filtered). Use `'organism'` only when clustering covers the full genome. `'annotated'` keeps only clustered genes with at least one edge in the chosen ontology (same filters as the gene sets; intersected with `cluster_union`) — for partial-coverage ontologies such as `tigr_role`. Each row's `background_mode` names the background used; the envelope counts them in `by_background_mode`.
 
@@ -213,13 +299,15 @@ See `docs://analysis/annotation_evidence` for the trust-axis registry and rank-v
 
 - Single-organism enforced.
 
+- In Python, `include_nonsignificant` defaults to True: `result.results` holds every test, p = 1 rows included; filter on `p_adjust < pvalue_cutoff` yourself. The MCP default is False (significant rows only); `n_significant` counts the same either way.
+
 - A `warnings` entry naming experiments with data caveats means the clustering was built from DE / expression tables with a known problem (meanings: list_filter_values(filter_type='data_caveats')). An analysis with no linked experiment — the sequence-based genomic-island analyses, built from no DE table — has nothing to check and never warns; that silence is not a clean bill. A second entry names experiments whose values the KG changed from the paper (`fold_change_provenance`: significance_rule_differs_from_paper, sign_reversed_by_kg, adjusted_p_value_is_significance_mark) — counts or signs there differ from the paper's own table; meanings: de_table_qc `provenance_descriptions`.
 
 - No signed_score — clusters aren't directional. For direction-aware enrichment, use pathway_enrichment with DE experiments.
 
 - At least one of `level` or `term_ids` must be provided.
 
-- `min/max_gene_set_size` is the pathway M filter (per-cluster, clusterProfiler semantics). `min/max_cluster_size` is the cluster membership filter.
+- `min/max_gene_set_size` counts a pathway's members within each cluster's background (clusterProfiler's M). `min/max_cluster_size` is the cluster membership filter.
 
 - `ontology='brite'` requires `tree=` (raises without it). Use `list_filter_values('brite_tree')` to discover trees.
 

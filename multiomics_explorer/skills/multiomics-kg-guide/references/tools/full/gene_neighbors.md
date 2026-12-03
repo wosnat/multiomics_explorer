@@ -34,7 +34,7 @@ total_matching, returned, truncated, anchors, by_organism, not_found, not_matche
 - **anchors** (list[AnchorBlock]): One block per anchor that has coordinates, with anchor metadata and per-anchor neighbor counts.
 - **by_organism** (list[OrganismCount]): Neighbor-row count per organism, sorted desc. E.g. [{'organism_name': 'Alteromonas macleodii HOT1A3', 'count': 2}].
 - **not_found** (list[string]): Anchor locus_tags absent from the KG. Distinct from not_matched (those exist but lack coordinates). E.g. ['NOTAREAL'].
-- **not_matched** (list[string]): Anchors that exist but lack genomic coordinates (null start/contig) → no neighborhood. Distinct from not_found. E.g. ['SYNW1755'].
+- **not_matched** (list[string]): Anchors that exist but lack genomic coordinates (null start/contig) → no neighborhood. Distinct from not_found. E.g. ['EV12_3058'].
 - **warnings** (list[string]): Advisory notes, e.g. same_strand requested but an anchor's own strand is null → its neighbors returned unfiltered; or a not_found locus_tag differs only by case from a real one (locus_tags are never case-normalised).
 
 ### Per-result fields
@@ -345,7 +345,7 @@ Treating gene_neighbors as a co-expression / operon-membership call.
 It reports positional adjacency only — genes next to the anchor on the same contig. Co-regulation lives in the expression / DerivedMetric tools; an operon is a hypothesis you confirm by layering DE direction + tight bp_gap + same_strand, not an output of this tool.
 ```
 
-- Neighbors are scoped to the same contig and organism. Genomes are often fragmented (e.g. the Alteromonas MarRef v6 assembly has 573 contigs; HOT1A3 by contrast is closed — chromosome + plasmid), so an anchor near a contig end returns fewer neighbors on that side — and a gene alone on its contig returns none (still reported in `anchors`).
+- Neighbors are scoped to the same contig and organism. Genomes are often fragmented (e.g. genes of the Alteromonas MarRef v6 assembly sit on 573 contigs; HOT1A3 by contrast is closed — chromosome + plasmid), so an anchor near a contig end returns fewer neighbors on that side — and a gene alone on its contig returns none (still reported in `anchors`).
 
 - rank_offset gives direction (signed); bp_gap is always unsigned (use rank_offset's sign for upstream/downstream).
 

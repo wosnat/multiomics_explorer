@@ -2,7 +2,7 @@
 
 **Served as:** `docs://analysis/enrichment`  
 **Runnable examples:** `docs://examples/pathway_enrichment.py`
-(`--scenario landscape | de | cluster | ortholog | custom`)
+(`--scenario landscape | de | gene_sets | cluster | ortholog | custom`)
 
 How to run over-representation analysis (ORA) with the `multiomics_explorer`
 package: the building blocks, one worked recipe per gene-set source (DE,
@@ -19,7 +19,7 @@ For the MCP wrappers see `docs://tools/pathway_enrichment`,
 ## 1. What enrichment is
 
 Given a **gene set** (for example the significant DE genes of one experiment ×
-timepoint × direction) and a **background** (the genes that could have appeared
+time point × direction) and a **background** (the genes that could have appeared
 in that set), ORA asks which functional terms are more represented in the gene
 set than chance predicts. The test is a one-sided Fisher exact test per
 (gene set, term) pair, Benjamini-Hochberg corrected within each gene set by
@@ -27,7 +27,7 @@ default (section 9 covers the alternative, `p_adjust_across`).
 
 The primitive (`fisher_ora`) is gene-list-first: it knows nothing about
 experiments or the KG. It takes any gene sets, any backgrounds, any TERM2GENE
-mapping. The DE-wired and cluster-wired paths (including both MCP tools) are
+mapping. The DE-wired and cluster-wired paths (including the three MCP enrichment tools) are
 convenience layers on top of it.
 
 ---
@@ -49,7 +49,7 @@ from multiomics_explorer import (
 | Name | Role |
 |---|---|
 | `EnrichmentInputs(organism_name, gene_sets, background, cluster_metadata, ...)` | Pydantic bundle. `gene_sets` and `background` are both `dict[str, list[str]]` keyed by gene-set name (`cluster` in the output) — a background is **per gene set**, never one shared list. `cluster_metadata` is `dict[str, dict]` with the same keys; pass `{name: {}}` when there is no context. |
-| `fisher_ora(inputs, term2gene, *, min_gene_set_size=5, max_gene_set_size=500)` | The Fisher + BH primitive. Returns `EnrichmentResult`. There is no `background` parameter — it reads `inputs.background`. |
+| `fisher_ora(inputs, term2gene, *, min_gene_set_size=5, max_gene_set_size=500, p_adjust_across="terms")` | The Fisher + BH primitive. Returns `EnrichmentResult`. There is no `background` parameter — it reads `inputs.background`. |
 | `de_enrichment_inputs(experiment_ids, organism, direction='both', significant_only=True, timepoint_filter=None, growth_phases=None)` | Calls `differential_expression_by_gene`, partitions rows into gene sets named `"{experiment_id}|{timepoint}|{direction}"`, and sets per-set `table_scope` backgrounds plus `not_found` / `not_matched` / `no_expression` buckets. |
 | `cluster_enrichment_inputs(analysis_id, organism, min_cluster_size=3, max_cluster_size=None)` | Calls `genes_in_cluster(analysis_id=...)`, one gene set per cluster, `cluster_union` background, `clusters_skipped` for size-filtered clusters, `analysis_metadata`. |
 | `genes_by_ontology(ontology, organism, level=None, term_ids=None, ...)` | The canonical TERM2GENE source; `to_dataframe()` of its result has the required `term_id`, `term_name`, `locus_tag` columns. Pass `min_gene_set_size=0, max_gene_set_size=None, limit=None` so the size filter is applied once, by `fisher_ora`, against each gene set's own background. |
@@ -86,7 +86,7 @@ df.sort_values("relevance_rank")[
 Rows are (ontology × level) — the column is `ontology_type`. `relevance_rank`
 (1 = best) bakes in `genome_coverage` and `median_genes_per_term`; passing
 `experiment_ids` adds experiment-weighted coverage columns. For MED4 the top
-ranks are `tigr_role` 1, `cyanorak_role` 1, `go_mf` 2, `go_bp` 3. GO rows also
+ranks go to `tigr_role` level 1, `go_mf` level 2 and `cyanorak_role` level 1. GO rows also
 carry `best_effort_share` — the fraction of terms whose depth is a min-path
 proxy because GO is a DAG (section 10).
 
@@ -137,7 +137,7 @@ result = pathway_enrichment(
     organism="MED4", experiment_ids=experiment_ids,
     ontology="go_bp", level=3, direction="both",
 )
-result.results.head()                        # 1,242 rows over 20 gene sets on the live KG
+result.results.head()                        # ~1,300 rows over 18 gene sets on the live KG
 first = result.results.iloc[0]
 result.explain(first["cluster"], first["term_id"])._repr_markdown_()
 result.to_compare_cluster_frame().head()     # clusterProfiler compareCluster columns
@@ -195,9 +195,10 @@ a `genes` list — no such field exists.
 ## 6. Ortholog-group path (non-DE)
 
 `genes_by_homolog_group` rows are per gene too (`group_id`, `locus_tag`,
-`organism_name`). Most groups have one member per organism, so pool the groups
-that answer your question into one gene set and test against the organism gene
-universe:
+`organism_name`). Groups that have a member in your organism usually have
+exactly one, so pool the groups that answer your question into one gene set and
+test against the organism gene universe. Scope the search to your clade
+(`taxonomic_level`) — most KG-wide groups have no member in a given strain:
 
 ```python
 from multiomics_explorer import (
@@ -205,7 +206,9 @@ from multiomics_explorer import (
     EnrichmentInputs, genes_by_ontology, fisher_ora, to_dataframe,
 )
 
-groups = search_homolog_groups(search_text="transporter", limit=100)
+groups = search_homolog_groups(
+    search_text="transporter", taxonomic_level="Prochloraceae", limit=None,
+)                                               # 56 MED4 genes, one per group
 members = genes_by_homolog_group(
     group_ids=[r["group_id"] for r in groups["results"]],
     organisms=["MED4"], limit=None,
@@ -266,14 +269,15 @@ Fisher test, rows, envelope and warnings) with each set as one term:
 nearly no correction. Tags not in the organism are reported per set in
 `not_found_genes`; a set left empty lands in `empty_gene_sets` and is not
 tested. The result is an `EnrichmentResult` with `kind="gene_set"` and
-`ontology` / `level` set to `None`; every accessor works. Use `fisher_ora`
+`ontology` / `level` set to `None`; every accessor works (`--scenario gene_sets`
+in the example script runs one). Use `fisher_ora`
 directly when the foregrounds are not DE tables (clusters, ortholog groups,
 any list).
 
 **Accessors on a bare `fisher_ora` result.** `explain`, `overlap_genes`,
 `background_genes`, `to_compare_cluster_frame`, `cluster_context`,
 `why_skipped` and `missing_terms` all work. `generate_summary()` and
-`to_envelope()` do not — they read the DE / cluster metadata that the two
+`to_envelope()` do not — they read the DE / cluster metadata that the
 wrappers merge in (`experiment_id`, `direction`, `omics_type` columns,
 `result.params`) and raise `KeyError` without it. Use `result.results`
 directly; the envelope is for wrapper output.
@@ -284,7 +288,7 @@ directly; the envelope is for wrapper output.
 
 **BRITE** is 12 independent trees; `enzymes` alone has ~10× the terms of
 `transporters`, so mixing trees would make every run an enzyme run. Both
-enrichment tools require `tree=` on BRITE (`list_filter_values("brite_tree")`
+ontology enrichment tools (`pathway_enrichment`, `cluster_enrichment`) require `tree=` on BRITE (`list_filter_values("brite_tree")`
 lists them):
 
 ```python
@@ -368,8 +372,7 @@ covers most of the universe, so the run warns; pass `level`. The annotated
 set is intersected with each gene set's default universe (`auto` on
 `pathway_enrichment`, `cluster_union` on `cluster_enrichment`), so it means
 "annotated and in the auto background" / "annotated and clustered". Gene-set genes
-outside the universe drop out of `n`. Before this mode existed the workaround
-was an explicit `background=` list.
+outside the universe drop out of `n`.
 
 **BH scope — `p_adjust_across`.** Each wrapper takes `p_adjust_across`, which
 sets what one Benjamini-Hochberg correction runs over:
@@ -397,20 +400,20 @@ and `explain()`.
 `gene_ontology_terms` default to `False`. The filter drops terms flagged
 `is_uninformative='true'` in the KG at the term-match stage of the TERM2GENE
 query — gene sets and backgrounds are untouched; only the set of (gene set,
-term) pairs tested shrinks. Because BH is per gene set, `p_adjust` is only
+term) pairs tested shrinks. Because the filter changes the set of tests BH corrects over, `p_adjust` is only
 comparable between runs with the same setting; raw `pvalue` is unaffected.
 
 **What the flag actually covers (live KG).** GO roots (`go:0008150`,
 `go:0003674`, `go:0005575`) and other root / catch-all terms are flagged. KEGG
 is flagged at two levels: KO catch-alls (`K…; uncharacterized protein`, 216 of
-4,808 KOs) and the global / overview pathway maps — `kegg.pathway:ko01100`
+~4,800 KOs) and the global / overview pathway maps — `kegg.pathway:ko01100`
 "Metabolic pathways" (519 of 1,973 MED4 genes, 26%), `ko01110`, `ko01120` and
 the `ko012xx` block, 11 of the 13 parentless pathway nodes — so a `level=2`
 KEGG run under `informative_only=True` has those rows removed. `ko01310`
 Nitrogen cycle and `ko01320` Sulfur cycle are deliberately kept (narrow,
 class-bearing subsets). Category / subcategory nodes are never flagged; they
-are not `level=2` targets. The `map…`-style id quoted in older docs never
-existed in the KG.
+are not `level=2` targets. Pathway ids are `kegg.pathway:ko…`; `map…` ids do
+not exist in the KG.
 
 `is_informative` is on every result row in either mode, so one
 `informative_only=False` run gives both views. `result.params["informative_only"]`
@@ -462,11 +465,11 @@ folds `nonpeptidase_homolog` genes into every gene set.
   `D.1` "Adaptation / acclimation" enrich in many treatments because they are
   large; `fold_enrichment` penalises large `M` better than `p_adjust` does.
 - **FDR is per gene set by default.** Under `p_adjust_across="terms"` BH
-  controls the false-discovery rate within one experiment × timepoint ×
+  controls the false-discovery rate within one experiment × time point ×
   direction. The same term significant across many experiments
   (`by_experiment`) is replication, not a correction artefact; to correct each
   term across the call's tables pass `p_adjust_across="tables"` (section 9).
-- **Timepoints do not align across experiments** (`T0` ≠ `T0`), so there is no
+- **Time points do not align across experiments** (`T0` ≠ `T0`), so there is no
   `by_timepoint` rollup. Group by `treatment_type`, or use
   `differential_expression_by_ortholog` for cross-organism comparison.
 - **GO depth is best-effort.** GO is a DAG; `level` is the min path from root.
@@ -490,7 +493,7 @@ folds `nonpeptidase_homolog` genes into every gene set.
   filter is applied once.
 - **`limit`.** `genes_by_ontology` defaults to a paged response; pass
   `limit=None` for a complete TERM2GENE frame.
-- **Null timepoints become the gene set `"NA"`** (`"<exp>|NA|up"`), not dropped.
+- **Null time points become the gene set `"NA"`** (`"<exp>|NA|up"`), not dropped.
 - **`clusters_skipped` shapes differ.** Pathway and gene-set kinds: `{cluster, reason}` with
   `empty_background` / `empty_gene_set` / `no_pathways_in_size_range`. Cluster
   kind: `{cluster_id, cluster_name, member_count, reason}` with
@@ -547,7 +550,7 @@ are clusterProfiler-compatible; `cluster` ↔ `Cluster`, `term_id` / `term_name`
 | `pvalue`, `p_adjust` | `pvalue`, `p.adjust` | Fisher p; BH within the gene set, or across gene sets per term (`p_adjust_across`) |
 | `signed_score` | — | Pathway and gene-set kinds only: `sign × −log10(p_adjust)` |
 | `background_mode` | — | All wrapper kinds: the background used for this test (section 9) |
-| `experiment_id`, `name`, `timepoint`, `timepoint_hours`, `timepoint_order`, `direction`, `omics_type`, `table_scope`, `treatment_type`, `background_factors`, `is_time_course`, `growth_phase` | — | Pathway and gene-set kinds: `cluster_metadata` merged per row |
+| `experiment_id`, `experiment_name`, `name`, `timepoint`, `timepoint_hours`, `timepoint_order`, `direction`, `omics_type`, `table_scope`, `treatment_type`, `background_factors`, `is_time_course`, `growth_phase` | — | Pathway and gene-set kinds: `cluster_metadata` merged per row |
 | `cluster_id`, `cluster_name`, `member_count`, `cluster_functional_description`, ... | — | Cluster kind: `cluster_metadata` merged per row |
 
 Edge-level trust columns (`evidence`, `sources`, ...) are deliberately **not**
@@ -563,8 +566,9 @@ filtered_out, resolved_aliases}` for `term_ids` — `resolved_aliases` is a
 passthrough of `genes_by_ontology`'s bare-term-ID coercion, `{input:
 [canonical]}`, empty when none of your `term_ids` were bare), `clusters_skipped`,
 `warnings` (= `result.warnings`), `enrichment_params` (= `result.params`),
-`by_background_mode` (tests per background used). The gene-set kind has no
-`term_validation` (and no trust block, below) and adds `not_found_genes`
+`by_background_mode` (tests per background used). On the gene-set kind `term_validation` and the
+trust block (below) are present but always empty (the MCP `gene_set_enrichment`
+response omits them); it adds `not_found_genes`
 (`{set_name: [locus_tags]}`) and `empty_gene_sets`.
 
 Pathway and gene-set kinds add `no_expression`, `not_found_experiments`, `by_experiment[]` (`n_tests`, `n_significant`,
@@ -585,26 +589,26 @@ Cluster kind adds `analysis_id`, `analysis_name`, `cluster_method`,
 by number of gene sets where significant), `clusters_tested`.
 
 `to_envelope(summary=False, limit=None, offset=0)` adds the trust block
-(`filters_applied`, `trust_axes`, `background_filtered`, `interpro_type`) and
+(`filters_applied`, `trust_axes`, `background_filtered`, `interpro_type`,
+`module_type`) and
 pagination (`results`, `returned`, `truncated`, `offset`). `results` is sorted by
 `p_adjust`, then `cluster`, then `term_id` — the same ranking `top_pathways_by_padj`
 uses for its top-10, so paging `results` recovers the full ranking beyond
 position 10.
 
 `include_nonsignificant` (an `EnrichmentResult.params` key, not a `to_envelope`
-argument — set it via the `pathway_enrichment`/`cluster_enrichment` call) gates
+argument — set it on the wrapper call: `pathway_enrichment`,
+`gene_set_enrichment` or `cluster_enrichment`) gates
 a `p_adjust < pvalue_cutoff` filter applied to the sorted frame, before the
 `offset`/`limit` slice. The MCP tools default `include_nonsignificant=False` +
 `limit=25`, so the default response carries only significant rows; the Python
 package default is `include_nonsignificant=True` (the full ranked list), so
-scripts calling `pathway_enrichment`/`cluster_enrichment` directly are
-unaffected unless they pass the flag explicitly.
+scripts get every tested row unless they pass `include_nonsignificant=False`.
 
 `total_matching` counts the rows actually pageable under this filter: the
 full tested-set size when `include_nonsignificant=True`, or exactly
 `n_significant` when False — so an empty `results` page always implies
-`total_matching == 0` (the repo-wide empty-layer invariant: a well-formed
-empty result never pairs a zero page with a nonzero total). `n_significant`
+`total_matching == 0` — an empty page never comes with a non-zero total. `n_significant`
 itself, and every other `generate_summary()` aggregate (`by_experiment`,
 `by_cluster`, `clusters_skipped`, `cluster_summary`, ...), are unaffected by
 the flag and always reflect the full tested set — the all-tested count is

@@ -15,7 +15,7 @@ docs://tools/assays_by_metabolite; summary=True first for 50+ IDs.
 |---|---|---|---|
 | metabolite_ids | list[string] | — | Metabolite IDs in any form (KEGG, ChEBI, MNX, HMDB, InChIKey; bare or prefixed). Retired ids resolve (see resolved_aliases); removed compounds and chemical roles warn. docs://analysis/metabolite_ids. |
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) ('MED4'); a genus word matches every strain. See list_organisms. |
-| evidence_kind | string ('quantifies', 'flags') \| None | None | Filter by edge type. `'quantifies'` = numeric arm only (rows carry value, detection_status, timepoint*). `'flags'` = boolean arm only (rows carry flag_value, n_positive). Default `None` = both arms merged (polymorphic rows; cross-arm fields explicit `None`). |
+| evidence_kind | string ('quantifies', 'flags') \| None | None | 'quantifies' = numeric arm only (value, detection_status, timepoint*); 'flags' = boolean arm only (flag_value, n_positive). None = both arms merged (cross-arm fields None). |
 | exclude_metabolite_ids | list[string] \| None | None | Drop these metabolites; any id form, bare or prefixed, retired ids resolve (see resolved_aliases); exclude wins on overlap. |
 | metric_types | list[string] \| None | None | Filter by metric_type tag(s) on the parent assay, e.g. ['cellular_concentration']. Values: `list_metabolite_assays(summary=True)` → `top_metric_types`. |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
@@ -43,11 +43,11 @@ total_matching, by_evidence_kind, by_organism, by_compartment, by_assay, by_dete
 - **by_detection_status** (list[AbmByDetectionStatus]): Numeric-row subset rollup; empty when `evidence_kind='flags'`.
 - **by_flag_value** (list[AbmByFlagValue]): Boolean-row subset rollup; empty when `evidence_kind='quantifies'`.
 - **by_stereo_assignment** (list[AbmByStereoAssignment]): Rows per stereo_assignment over the matched set. 'dominant_form_assumed' rows had no form named by the paper; filter stereo_assignment=['as_reported'] to drop them.
-- **metabolites_with_evidence** (list[string]): Input `metabolite_ids` with at least one row in the filtered slice (parallel to `gene_derived_metrics`'s `genes_with_metrics`). Computed from the full filtered match set, not from the (paginated, possibly empty) `results` page — populated the same way whether or not `summary=True`.
+- **metabolites_with_evidence** (list[string]): Input `metabolite_ids` with at least one row in the filtered slice, computed over the full filtered set.
 - **metabolites_without_evidence** (list[string]): Input `metabolite_ids` with no row in the filtered slice (includes both `not_found` and `not_matched` IDs).
 - **metabolites_matched** (int): Distinct-metabolite count — use this for unique tallies (NOT `total_matching`, which is row-count).
 - **not_found** (list[string]): Flat `list[str]` — single-batch reverse-lookup. Input metabolite IDs absent from the KG.
-- **not_matched** (list[string]): Flat `list[str]` — IDs in KG with no edge after filters (unmeasured for this scope). Distinct from `not_found`. Computed from the full filtered match set (see `metabolites_with_evidence`) — correct even with `summary=True` or a batch larger than `limit`.
+- **not_matched** (list[string]): Flat `list[str]` — IDs in KG with no edge after filters (unmeasured for this scope), computed over the full filtered set. Distinct from `not_found`.
 - **resolved_aliases** (object): Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.
 - **warnings** (list[string]): Diagnostic strings, e.g. a removed compound (names the id now holding its measurements), a chemical role rather than a metabolite, or a count of dominant-form-assumed rows.
 - **returned** (int): Length of `results`.
@@ -67,7 +67,7 @@ total_matching, by_evidence_kind, by_organism, by_compartment, by_assay, by_dete
 | metric_type | string | Parent assay's metric tag. |
 | condition_label | string \| None (optional) | Short condition descriptor. |
 | organism_name | string | Source organism. |
-| compartment | string | 'whole_cell' or 'extracellular'. |
+| compartment | string | 'whole_cell', 'extracellular' or 'vesicle'. |
 | experiment_id | string \| None (optional) | Parent experiment id. |
 | publication_doi | string \| None (optional) | Parent publication DOI. |
 | stereo_assignment | string \| None (optional) | 'as_reported' (the paper named this stereo form) or 'dominant_form_assumed' (it named none; the KG placed the measurement on the dominant form, e.g. 'Alanine' on L-Alanine). Both arms. |
@@ -77,10 +77,10 @@ total_matching, by_evidence_kind, by_organism, by_compartment, by_assay, by_dete
 | metric_percentile | float \| None (optional) | Percentile (0-100). Numeric, rankable subset only; null on tested-absent rows (see `metric_bucket`). |
 | rank_by_metric | int \| None (optional) | Rank by value (1=highest). Numeric, rankable subset only; null on tested-absent rows (see `metric_bucket`). |
 | detection_status | string \| None (optional) | 'detected'/'sporadic'/'not_detected'. Numeric arm only. |
-| timepoint | string \| None (optional) | Timepoint label. Numeric arm only. |
-| timepoint_hours | float \| None (optional) | Timepoint in hours. Numeric arm only. |
-| timepoint_order | int \| None (optional) | Timepoint order index. Numeric arm only. |
-| growth_phase | string \| None (optional) | Growth phase. Numeric arm only — currently unpopulated (KG-side backfill pending). |
+| timepoint | string \| None (optional) | Time point label. Numeric arm only. |
+| timepoint_hours | float \| None (optional) | Time point in hours. Numeric arm only. |
+| timepoint_order | int \| None (optional) | Time point order index. Numeric arm only. |
+| growth_phase | string \| None (optional) | Growth phase. Numeric arm only; not recorded for metabolomics experiments, always null. |
 | flag_value | bool \| None (optional) | Boolean flag. Boolean arm only. `false` is tested-absent (real biology, kept by default). |
 | n_positive | int \| None (optional) | Number of replicates flagged positive. Boolean arm only. |
 
@@ -331,9 +331,9 @@ Use total_matching for unique-metabolite count.
 ```correction
 `total_matching` is row count (one row per metabolite × assay-edge,
 merged across both arms). Use `metabolites_matched` for distinct
-metabolite count. PEP returns total_matching=20 but
-metabolites_matched=1 — the same compound surfaces 20 times across
-18 numeric edges + 2 boolean edges.
+metabolite count. PEP (Example 1) returns many rows but
+metabolites_matched=1 — the same compound surfaces once per numeric
+and per boolean edge.
 
 ```
 
@@ -387,24 +387,11 @@ layer. See `docs://guide/conventions`.
 ```
 
 ```mistake
-assays_by_metabolite(metabolite_ids=[...], summary=True)  # then read not_matched / metabolites_without_evidence off the (empty) results page
-```
-
-```correction
-`not_matched` / `metabolites_with_evidence` / `metabolites_without_evidence`
-are computed from the full filtered match set, not from `results` —
-correct whether or not `summary=True` and regardless of `limit`. A
-matched metabolite is never reported as `not_matched` just because its
-row didn't make the current page.
-
-```
-
-```mistake
 assays_by_metabolite(metabolite_ids=['C00064'])  # then treating `C00064` in `not_found` as 'no such metabolite'
 ```
 
 ```correction
-IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'.
+IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolite_ids.
 ```
 
 - See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for the not_found vs not_matched convention across batch tools.

@@ -784,7 +784,7 @@ examples:
 
   - title: Filter out uninformative terms (term-side filter, opt-in)
     call: genes_by_ontology(ontology="kegg", organism="MED4", level=3, informative_only=True, min_gene_set_size=1)
-    note: "`informative_only=True` excludes terms flagged `is_uninformative='true'` (GO roots, catch-all Cyanorak / TIGR / COG roles, KEGG KOs named 'uncharacterized protein' — for KEGG also the global / overview pathway maps such as `kegg.pathway:ko01100`). Term-side only — never narrows the gene set. Every detail row carries `is_informative: bool`. MED4 KEGG level 3: 1124 → 1094 rows. `min_gene_set_size=1` is needed here because most KOs carry a single MED4 gene and the default size filter (5) would drop them all."
+    note: "`informative_only=True` excludes terms flagged `is_uninformative='true'` (GO roots, catch-all Cyanorak / TIGR / COG roles, KEGG KOs named 'uncharacterized protein' — for KEGG also the global / overview pathway maps such as `kegg.pathway:ko01100`). Term-side only — never narrows the gene set. Every detail row carries `is_informative: bool`; compare `total_matching` with an `informative_only=False` run to see how many rows the flag drops. `min_gene_set_size=1` is needed here because most KOs carry a single MED4 gene and the default size filter (5) would drop them all."
 
   - title: From level-survey to pathway defs
     steps: |
@@ -792,10 +792,10 @@ examples:
               → identify best (ontology, level) pair, e.g. (cyanorak_role, level=1)
 
       Step 2: genes_by_ontology(ontology="cyanorak_role", organism="MED4", level=1)
-              → get TERM2GENE pathway definitions at that level
+              → inspect the TERM2GENE gene sets at that level
 
       Step 3: pathway_enrichment(ontology="cyanorak_role", organism="MED4", level=1, experiment_ids=[...])
-              → run ORA with those pathway definitions
+              → tests the same gene sets (built internally — nothing to pass in)
 
 verbose_fields:
   - function_description
@@ -831,12 +831,11 @@ chaining:
   - "ontology_landscape → genes_by_ontology(level=N)"
   - "search_ontology → genes_by_ontology(term_ids=[...])"
   - "search_ontology → genes_by_ontology(term_ids=[...], organism=None, summary=True) → `by_organism` / `organisms_without_genes` for which strains carry the term"
-  - "genes_by_ontology → pathway_enrichment"
+  - "genes_by_ontology(term_ids=[...]) → gene_set_enrichment(gene_sets={term: [locus_tags]}) — test hand-picked terms against DE tables (pathway_enrichment / cluster_enrichment build their gene sets themselves)"
   - "genes_by_ontology → gene_overview"
   - "genes_by_ontology(ontology='kegg_module', term_ids=[...], organism=...) → kegg_module_completeness(organism=..., module_ids=[...]) — a module gene set is not a route; this says whether every step is covered and which KOs are missing"
   - "genes_by_ontology(ontology='tcdb' | 'ec', term_ids=[...]) → genes_by_metabolite (substrate-anchored pivot — see docs://analysis/metabolites)"
-  - "From PSORTb-filtered genes → differential_expression_by_gene to ask: are
-     outer-membrane proteins enriched in the up-regulated set?"
+  - "genes_by_ontology(ontology='subcellular_localization', term_ids=['psortb_OuterMembrane']) → gene_set_enrichment(gene_sets={'outer_membrane': [...]}) — or pathway_enrichment(ontology='subcellular_localization', level=0) — to ask whether outer-membrane proteins are enriched among DE genes"
   - "list_filter_values(filter_type='trust_axes') → check which trust params an ontology supports before filtering — see docs://analysis/annotation_evidence"
   - "genes_by_ontology(ontology='merops', call_class=['peptidase']) → pathway_enrichment(ontology='merops', call_class=['peptidase']) to keep the TERM2GENE definitions and the enrichment test on the same trust-filtered gene set"
 
@@ -873,13 +872,13 @@ mistakes:
     right: "genes_by_ontology(ontology='go_bp', organism='MED4', level=3)"
   - wrong: "len(response.results)  # wrong — that's the row count after limit"
     right: "response.total_genes  # distinct genes across all matches"
-  - "TERM2GENE source for enrichment. Pass the result through `to_dataframe(...)` and feed it directly into `fisher_ora` / `pathway_enrichment` / `cluster_enrichment` — no manual column renaming. See `docs://analysis/enrichment` for the building blocks and the worked DE-path code example."
+  - "TERM2GENE source for enrichment. In Python, pass the result through `to_dataframe(...)` and feed it into `fisher_ora` — no manual column renaming. Over MCP, pass term gene lists to `gene_set_enrichment(gene_sets={term: [locus_tags]})`; pathway_enrichment / cluster_enrichment build TERM2GENE themselves. See `docs://analysis/enrichment` for the building blocks and the worked DE-path code example."
   - "`localization_score` / `signal_peptide_probability` are **edge** properties —
      they appear in rows only when querying their owner ontology. Other ontology
      queries omit those columns entirely (sparse-null stripping at the api layer)."
   - "PSORTb and SignalP are 1:1 (≤1 edge per gene). Don't expect multiple rows
      per gene for the same ontology. Some genes will have **no** edge (no
      confident call); those genes are absent from the result set entirely."
-  - "`informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/annotation_evidence."
+  - "`informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/enrichment."
   - "`limit` defaults to 50 over MCP; the Python package defaults to unbounded (all rows), which `pathway_enrichment` / `cluster_enrichment` rely on for a complete TERM2GENE."
   - "`tcdb_call` filters edges before the row's representative edge is chosen, so the same (gene, term) row can report a different `tcdb_call` under the filter: pstS (PMM0710) on tcdb:3.A.1.7 reads `diamond_best_hit` by default and `eggnog` with `tcdb_call=['eggnog']`. The filter selects genes with a call of that kind under the term; it does not rank them."

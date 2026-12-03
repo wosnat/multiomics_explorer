@@ -17,8 +17,7 @@ method: |
   compact `evidence` rung (`curated` / `family_inferred` /
   `domain_inferred`) and an `evidence_score` composite in [0, 1] that
   rewards agreement between sources; the rung semantics are defined once
-  in `docs://analysis/annotation_evidence`. On this edge type the live
-  mapping is: eggNOG-only edges read `family_inferred` (the bulk of the
+  in `docs://analysis/annotation_evidence`. In this KG, eggNOG-only edges read `family_inferred` (the bulk of the
   edges, about three quarters), curated sources (`cyanorak` / `ncbi`) read
   `curated`, UniProt-only edges (unreviewed TrEMBL) read `family_inferred`, and InterProScan-only edges read `family_inferred` or
   `domain_inferred`.
@@ -71,8 +70,8 @@ pitfalls: |
     level-4 term on another branch; check `level_is_best_effort`.
   - Subtree counts overlap — never sum `gene_count` across siblings.
   - `domain_inferred` GO terms come from InterPro signatures and can be very
-    broad (a single ATP-binding domain implies `go:0005524` for every
-    ATPase); rank rather than trust them equally with `curated`.
+    broad (one domain implies the same process for every protein that
+    carries it); rank rather than trust them equally with `curated`.
   - TCDB families link *out* to GO terms (composition); the bridge is
     forward-only, so `ontology_term_details` on a GO term shows no TCDB
     links — walk it from the `tcdb` term, or use `run_cypher` over

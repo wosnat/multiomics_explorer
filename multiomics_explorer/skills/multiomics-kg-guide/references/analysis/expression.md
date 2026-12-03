@@ -14,14 +14,14 @@ Three tools cover DE at different grains — pick by the shape of the question:
 
 | Tool | Role |
 |---|---|
-| `differential_expression_by_gene` | DE rows for ONE organism (inferred from `locus_tags` / `experiment_ids`) — one row per gene × experiment × timepoint, sorted by \|log2FC\| |
-| `differential_expression_by_ortholog` | DE framed by ortholog group across organisms — one row per group × experiment × timepoint, values are member gene counts per status |
+| `differential_expression_by_gene` | DE rows for ONE organism (inferred from `locus_tags` / `experiment_ids`) — one row per gene × experiment × time point, sorted by \|log2FC\| |
+| `differential_expression_by_ortholog` | DE framed by ortholog group across organisms — one row per group × experiment × time point, values are member gene counts per status |
 | `gene_response_profile` | Cross-experiment rollup for ONE organism (inferred from `locus_tags`) — one row per gene, responses bucketed per treatment group (or per experiment / experiment × time point with `group_by`), broadest first |
 
 Use `differential_expression_by_gene` for row-level fold changes and
-timepoint dynamics — a row's timepoint and `growth_phase` are the treatment
+time-point dynamics — a row's time point and `growth_phase` are the treatment
 arm's; check its `control_timing` and the experiment's `design_notes` before
-comparing timepoints (docs://guide/conventions). Use `differential_expression_by_ortholog` to compare a
+comparing time points (docs://guide/conventions). Use `differential_expression_by_ortholog` to compare a
 group's response across strains — per-gene detail still comes from
 `differential_expression_by_gene`, membership from `genes_by_homolog_group`.
 Both DE tools take `treatment_type=` / `background_factors=` /
@@ -36,7 +36,7 @@ a \|log2FC\| of 0.5 can be significant in one paper and not in another.
 Filter on `log2fc` yourself when the question needs a common effect size.
 An edge with `log2_fold_change = 0` has no direction and reads `not_significant`.
 Use `gene_response_profile` to see which treatments a gene set responds to
-without per-timepoint log2FC; for the numbers behind a response, drop back to
+without per-time-point log2FC; for the numbers behind a response, drop back to
 `differential_expression_by_gene`.
 
 `response_matrix` and `gene_set_compare` (below) both wrap
@@ -70,8 +70,8 @@ places surface them:
   time point) for choosing experiments without targets.
   `exclude_data_caveats=[...]` drops caveated experiments; `data_caveats=[...]`
   keeps only them.
-- The DE tools, `gene_response_profile`, `pathway_enrichment` and
-  `cluster_enrichment` add one warning when an experiment that contributed
+- The DE tools, `gene_response_profile`, `pathway_enrichment`,
+  `gene_set_enrichment` and `cluster_enrichment` add one warning when an experiment that contributed
   rows or tests carries a caveat. A clustering analysis with no linked
   experiment (the sequence-based genomic-island analyses) has no DE table
   to check.
@@ -98,8 +98,7 @@ places surface them:
 - **`adjusted_p_value_is_significance_mark`** — the paper marks significance
   with asterisks and prints no p-values (Tolonen 2006, Thompson 2011,
   Steglich 2006, Lindell 2007, Biller 2016, Biller 2018, Coe 2024, Fang 2019;
-  23 experiments). Their DE rows have no `padj` (null, not 1.0 — earlier KG
-  builds stored a stand-in), so a `padj < 0.05` filter returns nothing
+  23 experiments). Their DE rows have no `padj` (null, not 1.0), so a `padj < 0.05` filter returns nothing
   there: read `significant` / `expression_status`, the paper's own call. The
   mark itself comes on the `differential_expression_by_gene` rows of those
   experiments (`significance_mark`, 0 = unmarked, and
@@ -118,7 +117,8 @@ places surface them:
 
 Results of `differential_expression_by_gene`,
 `differential_expression_by_ortholog`, `gene_response_profile`,
-`pathway_enrichment` and `cluster_enrichment` add a `warnings` line naming
+`pathway_enrichment`, `gene_set_enrichment` and `cluster_enrichment` add a
+`warnings` line naming
 the experiments whose provenance changes what values or significance mean
 (`significance_rule_differs_from_paper`, `sign_reversed_by_kg`,
 `adjusted_p_value_is_significance_mark`), separate from the caveat line.
@@ -218,7 +218,8 @@ read only the table-level fields for those tables.
 2. `de_table_qc(locus_tags=[...])` — drop or set aside caveated tables,
    check `absent_gene_means` and the paralog flags, note the statistics.
 3. `differential_expression_by_gene(locus_tags=[...], experiment_ids=[...])`
-   (or `pathway_enrichment(experiment_ids=[...])`) on the tables you kept.
+   (or `pathway_enrichment` / `gene_set_enrichment` on them) on the tables you
+   kept.
 
 For several strains, map the targets per strain with `gene_homologs` and
 run step 2 once per organism.
@@ -250,8 +251,8 @@ before reading a group's direction as one contrast.
 ### `response_matrix(genes, organism=None, ...)` — gene × group pivot
 
 Returns a `pandas.DataFrame` indexed by `locus_tag` with one column per
-group. Metadata columns `gene_name`, `product`, `gene_category` are
-appended. One row per found gene, including genes with no edge in the
+group. Metadata columns `gene_name`, `product`, `gene_category` come
+first. One row per found gene, including genes with no edge in the
 selected experiments (their cells follow the table scope: absent from an
 all-significant-only group → `not_responded`, otherwise `not_known`);
 locus tags not in the KG are dropped and listed in `df.attrs["not_found"]`;
@@ -264,6 +265,14 @@ own edge carries a low-signal flag; with `exclude_low_signal=True`, a group
 whose only edges for the gene are low-signal keeps its usual label (the gene
 is in that table). Empty DataFrame (with
 `index.name="locus_tag"`) when no gene is found.
+
+A `paralog_reported` cell is an inference. Whether a paper can tell two
+paralogs apart depends on how it measured them (its probes, its read mapping,
+shared peptides), so treat the missing gene as an unresolvable twin only when
+another table of the same paper and omics type lists both genes with identical
+values (log2FC and padj) at every time point where both have rows. A pair that
+matches at some time points and differs at others is a chance tie, not a twin.
+Otherwise read the cell as the table's `absent_gene_means` (`de_table_qc`).
 
 With `group_by='timepoint'` the columns are the profile's group keys,
 `"<experiment_id>|<time_point_order>"` (one per experiment × time point), and
@@ -298,8 +307,8 @@ df = response_matrix(
     genes=["PMM0370", "PMM0920", "PMM0965"],
     organism="MED4",
 )
-# Columns: one per treatment_type value (e.g. "nitrogen", "light", ...),
-# then "gene_name", "product", "gene_category"
+# Columns: "gene_name", "product", "gene_category", then one per
+# treatment_type value (e.g. "nitrogen", "light", ...)
 print(df[["nitrogen", "light"]])
 ```
 
@@ -316,7 +325,7 @@ df = response_matrix(
     genes=["PMM0370", "PMM0920"],
     group_map=group_map,
 )
-# Columns: "early_N", "late_N", "gene_name", "product", "gene_category"
+# Columns: "gene_name", "product", "gene_category", "early_N", "late_N"
 ```
 
 **Chaining from gene search:**
@@ -334,10 +343,10 @@ df = response_matrix(genes=locus_tags, organism="MED4")
 | Mistake | Fix |
 |---|---|
 | Passing `experiment_ids` when `group_map` is set | `group_map` overrides — pass experiments via `group_map` for custom grouping |
-| Expecting numeric values (log2FC, p-values) in cells | `response_matrix` cells are categorical strings. Use `gene_response_profile` for rank/log2FC, or `differential_expression_by_gene` for per-timepoint numerics |
+| Expecting numeric values (log2FC, p-values) in cells | `response_matrix` cells are categorical strings. Use `gene_response_profile` for rank/log2FC, or `differential_expression_by_gene` for per-time-point numerics |
 | Calling for a single gene | `gene_response_profile` directly returns richer per-group statistics |
 | Assuming `"not_responded"` always means edge-based | Can also come from `groups_tested_not_responded` (no row in a significant-only table — not a tested negative). Use `gene_response_profile` to distinguish |
-| Reading `"paralog_reported"` as the paralog's response transferred to the gene | It only says a paralog is reported where the gene is missing. Most such cells are not twins. Whether a paper can tell two paralogs apart depends on how it measured them (its probes, its read mapping, shared peptides). So treat the missing gene as an unresolvable twin only when another table of the same paper and omics type lists both genes with identical values (log2FC and padj) at every time point where both have rows. A paper where the pair matches at some time points and differs at others shows a chance tie, not a twin. Otherwise read the cell as the table's `absent_gene_means` (`de_table_qc`). |
+| Reading `"paralog_reported"` as the paralog's response transferred to the gene | An inference: read it with the table's `absent_gene_means` (`de_table_qc`); a twin only under the same-paper rule above |
 
 ### `gene_set_compare(set_a, set_b, ...)` — two-set partition
 

@@ -11,7 +11,7 @@ Canonical `Metabolite.id` carries a namespace prefix: `kegg.compound:C00064`
 (KEGG-keyed, the large majority) or `chebi:17234` (ChEBI-only, mostly TCDB substrates). Each
 node also lists every identifier it answers to in `all_identifiers` — lower-case-prefixed
 CURIEs for KEGG, ChEBI (primary and secondary), MetaNetX, HMDB and InChIKey
-(`kegg.compound:C00244`, `chebi:14654`, `mnx:MNXM732398`, `hmdb:HMDB0000122`,
+(`kegg.compound:C00244`, `chebi:14654`, `mnx:MNXM732399`, `hmdb:HMDB0000122`,
 `inchikey:GRYLNZFGIOXLOG-UHFFFAOYSA-N`). Every entry sits on exactly one node.
 
 Every `metabolite_ids` / `exclude_metabolite_ids` parameter on the seven chemistry /
@@ -20,8 +20,8 @@ metabolomics tools (`list_metabolites`, `genes_by_metabolite`, `metabolites_by_g
 `assays_by_metabolite`) resolves its inputs before the query runs:
 
 1. **Normalise the form.** `C00064` / `kegg.compound:c00064` → `kegg.compound:C00064`;
-   `CHEBI:17234` / bare `17234` → `chebi:17234`; `MNXM732398` → `mnx:MNXM732398`;
-   `HMDB02878` → `hmdb:HMDB0002878` (digits padded to 7); a bare InChIKey →
+   `CHEBI:17234` / bare `17234` → `chebi:17234`; `MNXM732399` → `mnx:MNXM732399`;
+   `HMDB00122` → `hmdb:HMDB0000122` (digits padded to 7); a bare InChIKey →
    `inchikey:<KEY>`.
 2. **Look it up** as a node id first, then in every node's `all_identifiers`. This is how
    **retired ids** resolve: ids of nodes an earlier KG build merged or re-keyed now sit in

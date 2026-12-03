@@ -14,9 +14,9 @@ method: |
   merged into one edge per (gene, term) with `sources[]`, a compact
   `evidence` rung (`curated` / `family_inferred` / `domain_inferred`) and an
   `evidence_score` in [0, 1] — rung semantics in
-  `docs://analysis/annotation_evidence`. Live on this edge type: eggNOG-only
+  `docs://analysis/annotation_evidence`. In this KG, eggNOG-only
   edges read `family_inferred` (about 40% of the branch); curated sources
-  (`cyanorak` / `ncbi`) read `curated` (the largest rung on this branch);
+  (`cyanorak` / `ncbi`) read `curated` (nearly half the branch);
   UniProt-only edges (unreviewed TrEMBL) read `family_inferred`; InterProScan-only edges
   read `domain_inferred` or `family_inferred`.
   Molecular function is the branch where `domain_inferred` is most common,
@@ -39,7 +39,7 @@ hierarchy: |
 interpretation: |
   Molecular-function terms are precise about *what* an enzyme does but say
   nothing about pathway context — pair them with `go_bp`, KEGG or EC when the
-  question is "which pathway". `domain_inferred` edges are common and often
+  question is "which pathway". `domain_inferred` edges (a few percent) are often
   correct but broad (`ATP binding` on every P-loop protein); rank by
   `evidence_score`; `curated` is backed by a reference source
   (`cyanorak` / `ncbi`; UniProt is unreviewed TrEMBL and does not count), an eggNOG-only transfer reads
@@ -56,7 +56,7 @@ interpretation: |
 informativeness_rule: |
   Root `molecular_function` (`go:0003674`) is flagged uninformative. Level-1
   `binding` / `catalytic activity` are unflagged but cover most of the
-  proteome; use `level` >= 2 or a `min_gene_count`/`max_gene_set_size` guard
+  proteome; use `level` >= 2 or a `max_gene_set_size` guard
   instead of trusting them.
 
 pitfalls: |

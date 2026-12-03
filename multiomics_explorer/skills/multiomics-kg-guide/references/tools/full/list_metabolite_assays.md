@@ -20,7 +20,7 @@ docs://tools/list_metabolite_assays; summary=True first.
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
 | experiment_ids | list[string] \| None | None | Experiment node id(s). |
 | assay_ids | list[string] \| None | None | MetaboliteAssay id(s). `not_found.assay_ids` lists unknowns. |
@@ -48,11 +48,11 @@ total_entries, total_matching, metabolite_count_total, by_organism, by_value_kin
 - **by_organism** (list[LmaOrganismBreakdown]): Counts per organism, sorted desc
 - **by_value_kind** (list[LmaValueKindBreakdown]): Counts per value_kind. Routes drill-down: numeric → metabolites_by_quantifies_assay, boolean → metabolites_by_flags_assay.
 - **by_compartment** (list[LmaCompartmentBreakdown]): Counts per compartment
-- **top_metric_types** (list[LmaMetricTypeBreakdown]): Counts per metric_type, sorted desc. Pass to metabolites_by_quantifies_assay or metabolites_by_flags_assay (assay-id resolution required first).
+- **top_metric_types** (list[LmaMetricTypeBreakdown]): Counts per metric_type, sorted desc. Filter here with metric_types=[...] to get assay_ids, then pass assay_ids to the drill-down.
 - **by_treatment_type** (list[LmaTreatmentTypeBreakdown])
 - **by_background_factors** (list[LmaBackgroundFactorBreakdown])
-- **by_growth_phase** (list[LmaGrowthPhaseBreakdown]): Currently unpopulated — KG-side backfill pending.
-- **by_detection_status** (list[LmaDetectionStatusBreakdown]): Envelope-level rollup of detection_status across all numeric edges of matching assays. Primary qualitative headline — about 64% of numeric edges are not_detected (tested-absent: assayed and not found, real biology). See `docs://guide/conventions`.
+- **by_growth_phase** (list[LmaGrowthPhaseBreakdown]): Not recorded for metabolomics experiments; always empty.
+- **by_detection_status** (list[LmaDetectionStatusBreakdown]): Envelope-level rollup of detection_status across all numeric edges of matching assays. Primary qualitative headline — most numeric edges are not_detected (tested-absent: assayed and not found, real biology). See `docs://guide/conventions`.
 - **score_max** (float | None): Max Lucene score (only with search_text)
 - **score_median** (float | None): Median Lucene score (only with search_text)
 - **returned** (int): Rows in this response
@@ -60,7 +60,7 @@ total_entries, total_matching, metabolite_count_total, by_organism, by_value_kin
 - **truncated** (bool): True when total_matching > returned
 - **not_found** (LmaNotFound): Per-batch-input unknown IDs (4 buckets: assay_ids, metabolite_ids, experiment_ids, publication_dois).
 - **resolved_aliases** (object): Metabolite inputs resolved to a different canonical ID (bare, xref, secondary or retired ids), `{input: [canonical]}`, across `metabolite_ids` and `exclude_metabolite_ids`. Inputs already canonical are not listed.
-- **warnings** (list[string]): Diagnostic strings, e.g. a removed-metabolite or chemical-role id (kept in not_found, with where to look instead), a closed-vocabulary filter value (compartment / treatment_type / background_factors / growth_phases) not found in the live vocabulary, or an organism that matches no OrganismTaxon.
+- **warnings** (list[string]): Diagnostics: a removed-metabolite or chemical-role id (kept in not_found, with where to look instead), a compartment / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an unmatched organism.
 
 ### Per-result fields
 
@@ -76,21 +76,21 @@ total_entries, total_matching, metabolite_count_total, by_organism, by_value_kin
 | organism_name | string | Full organism name (e.g. 'Prochlorococcus MIT9313') |
 | experiment_id | string | Parent Experiment node id |
 | publication_doi | string | Parent publication DOI (e.g. '10.1073/pnas.2213271120') |
-| compartment | string | 'whole_cell' or 'extracellular' |
+| compartment | string | 'whole_cell', 'extracellular' or 'vesicle' |
 | omics_type | string | Always 'METABOLOMICS' for assays |
 | treatment_type | list[string] (optional) | Treatment type(s) (e.g. ['carbon']) |
 | background_factors | list[string] (optional) | Background factor(s) (e.g. ['axenic', 'light']) |
-| growth_phases | list[string] (optional) | Growth phases. Currently unpopulated — KG-side backfill pending. |
+| growth_phases | list[string] (optional) | Growth phases. Not recorded for metabolomics experiments; always empty. |
 | total_metabolite_count | int | Distinct metabolites measured by this assay (e.g. 92) |
 | aggregation_method | string | How replicates were aggregated (e.g. 'mean_across_replicates') |
-| preferred_id | string | Xref hint (e.g. 'metabolite_assay_id') |
+| preferred_id | string | Name of the field that identifies this assay (always 'metabolite_assay_id'). |
 | value_min | float \| None (optional) | Min observed value across all measurements on this assay (e.g. 0.0) |
 | value_q1 | float \| None (optional) | Q1 of values (e.g. 0.0012) |
 | value_median | float \| None (optional) | Median (e.g. 0.0056) |
 | value_q3 | float \| None (optional) | Q3 (e.g. 0.012) |
 | value_max | float \| None (optional) | Max (e.g. 0.16) |
-| timepoints | list[string] (optional) | Timepoint labels (e.g. ['4 days', '6 days']). Empty list when the parent experiment is not time-resolved (sentinel timepoints stripped). |
-| detection_status_counts | list[LmaDetectionStatusCount] (optional) | Per-status counts over outgoing Assay_quantifies_metabolite edges. Empty list on boolean assays. Lets the LLM route to detection-status-rich assays without a drill-down round-trip. |
+| timepoints | list[string] (optional) | Time point labels (e.g. ['4 days', '6 days']). Empty list when the parent experiment is not time-resolved (sentinel time points stripped). |
+| detection_status_counts | list[LmaDetectionStatusCount] (optional) | Per-status counts over outgoing Assay_quantifies_metabolite edges. Empty list on boolean assays. Use to pick detection-status-rich assays without a drill-down. |
 | score | float \| None (optional) | Lucene relevance score (only when search_text was provided) |
 
 **Verbose-only fields** (included when `verbose=True`):
@@ -201,7 +201,7 @@ growth_phases=[] means the assay has no growth-state metadata.
 ```
 
 ```correction
-growth_phase is not yet recorded on any metabolomics experiment in the KG, so `by_growth_phase` is empty and a `growth_phases` filter matches nothing; don't read that as 'no growth phase'.
+growth_phase is not recorded for metabolomics experiments, so `by_growth_phase` is empty and a `growth_phases` filter matches nothing; don't read that as 'no growth phase'.
 ```
 
 ```mistake
@@ -225,7 +225,7 @@ list_metabolite_assays(metabolite_ids=['C00064'])  # then treating `C00064` in `
 ```
 
 ```correction
-IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolites, 'Metabolite ID forms'.
+IDs in any form (bare, prefixed, ChEBI / HMDB / MNX / InChIKey, retired) resolve before the query; read `resolved_aliases`. Removed compounds and chemical-role ids stay in `not_found` with a warning. See docs://analysis/metabolite_ids.
 ```
 
 - See `docs://analysis/metabolites` (evidence sources: metabolism, TCDB transport, GO transport, metabolomics) and `docs://guide/conventions` for tested-absent semantics across the metabolomics layer.

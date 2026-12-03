@@ -13,7 +13,7 @@ docs://tools/list_organisms; summary=True caps rollups at 10.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| organism_names | list[string] \| None | None | Each entry matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'; synonym 'Meiothermus taiwanensis' → 'Meiothermus ruber'); a genus word like 'Alteromonas' matches every strain. Unknown names go to not_found. |
+| organism_names | list[string] \| None | None | Matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. Gene-less treatment taxa (phages, E. coli, …) match only by exact preferred_name. Unknown → not_found. |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | assembly_levels | list[string] \| None | None | Keep organisms with these NCBI assembly levels (complete_genome, chromosome, scaffold, contig). Values: list_filter_values with filter_type assembly_level. Judge gene absence by assembly level, not CheckM. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |

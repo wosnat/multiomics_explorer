@@ -117,8 +117,8 @@ def response_matrix(
                         aggregation, instead of dropping the whole experiment.
 
     Returns:
-        DataFrame with index=locus_tag, group columns, and metadata columns
-        (gene_name, product, gene_category). Empty DataFrame (index.name="locus_tag")
+        DataFrame with index=locus_tag, metadata columns (gene_name,
+        product, gene_category) first, then one column per group. Empty DataFrame (index.name="locus_tag")
         if no results.
     """
     if group_map is not None and group_by == "timepoint":

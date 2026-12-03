@@ -7,7 +7,7 @@ Publications with experiment, DM, metabolomics and literature-index rollups.
 Use as the study-level discovery entry point; for per-experiment detail use `list_experiments(publication_dois=[...])`, for the entities a paper names `discussed_by_publication`.
 Filters: organism, search_text, author, publication_dois, compartment, plus the condition filters.
 Returns: by_organism, by_treatment_type, by_omics_type, by_compartment, by_discusses_coverage, not_found; one row = one publication.
-docs://tools/list_publications; summary=True caps the same rollups (smaller than the default call).
+docs://tools/list_publications; summary=True: counts only; by_organism / by_metric_type cap at 10.
 
 ## Parameters
 
@@ -16,7 +16,7 @@ docs://tools/list_publications; summary=True caps the same rollups (smaller than
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. See list_organisms. |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | search_text | string \| None | None | Free-text search on title, abstract, and description (Lucene syntax). E.g. 'nitrogen', 'co-culture AND phage'. |
 | author | string \| None | None | Filter by author name (case-insensitive). E.g. 'Sher', 'Chisholm'. |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
@@ -46,7 +46,7 @@ Result row: `doi, title, authors, year, journal, study_type, organisms, experime
 
 ## Common mistakes
 
-- organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — the only tool where they match; gene tools reject them.
+- organism also matches taxa without genes that papers name (named cyanophages such as Prochlorococcus phage P-SSP7, Escherichia coli, Vibrio parahaemolyticus, Thalassiosira pseudonana) — gene tools reject them (warnings: 'matched no organism').
 
 - Phages are named per paper (Prochlorococcus phage P-SSP7 / P-HM2 / P-SSM2, Synechococcus phage S-RSM4 / S-SBP1 / syn9); there is no generic 'Phage' organism. organism='phage' pools every phage paper (6 publications) and organism='Prochlorococcus phage' pools the three Prochlorococcus phages; name one (organism='P-SSP7') for a single phage. A phage is either the treatment (treatment_type 'viral', partner role 'treatment') or the culture context of another treatment (background_factors 'viral', role 'background': Lin 2015, Thompson 2016).
 

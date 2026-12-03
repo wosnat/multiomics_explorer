@@ -14,7 +14,7 @@ method: |
   UniProt records (`sources[]`); compact `evidence` is `signature` (an HMM
   match — the native Pfam rung), `curated` or `family_inferred`, with an `evidence_score` in
   [0, 1] reflecting source agreement; rung semantics in
-  `docs://analysis/annotation_evidence`. Live on this edge type:
+  `docs://analysis/annotation_evidence`. In this KG,
   InterProScan-only and eggNOG+InterProScan edges read `signature` (the
   HMM hit is kept even when eggNOG agrees); eggNOG-only edges read
   `family_inferred` (a minority); any edge with a `cyanorak` source
@@ -52,10 +52,10 @@ interpretation: |
   `interpro`.
 
 informativeness_rule: |
-  No Pfam entry or clan is flagged uninformative in the current KG. Very
+  No Pfam entry or clan is flagged uninformative. Very
   common domains (`PF00005` ABC transporter, `PF00072` response regulator
   receiver, `PF02518` histidine kinase ATPase) behave like catch-alls in
-  enrichment; use `max_gene_set_size` or `min_gene_count` to manage them.
+  enrichment; use `max_gene_set_size` to manage them.
 
 pitfalls: |
   - Domain edges are many-to-many: a gene with four domains is in four
@@ -70,10 +70,10 @@ pitfalls: |
     row's `tcdb_gate` (`direct` = a system call), for functional calls.
 
 typical_questions:
-  - "Which Pfam domains are enriched among genes up in the vesicle proteome?"
+  - "Which Pfam domains are enriched among genes up in the vesicle proteome? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='pfam', level=1, direction='up')`"
   - "Which MED4 genes carry `pfam:PF00005`? — `genes_by_ontology(ontology='pfam', organism='MED4', term_ids=['pfam:PF00005'])`; the TCDB families built from that domain are read from the `tcdb` side (`ontology_term_details(term_ids=['tcdb:3.A.1'], link_kinds=['composition'])`)"
   - "What are the member domains of clan `pfam.clan:CL0023`, and which InterPro entry does each map to? — `ontology_term_details(term_ids=['pfam.clan:CL0023'])` for the children, then `ontology_term_details(term_ids=[...children...], link_kinds=['membership'])`"
-  - "Does this gene's domain architecture match its MEROPS or TCDB family call?"
+  - "Does this gene's domain architecture match its MEROPS or TCDB family call? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['pfam','merops','tcdb'])`, then compare against the family's Pfam `composition` links on `ontology_term_details`"
 
 see_also:
   - docs://ontologies/interpro

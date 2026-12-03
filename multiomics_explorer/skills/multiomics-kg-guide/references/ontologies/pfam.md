@@ -17,7 +17,7 @@ Gene → Pfam edges pool InterProScan HMM hits with Cyanorak, eggNOG and
 UniProt records (`sources[]`); compact `evidence` is `signature` (an HMM
 match — the native Pfam rung), `curated` or `family_inferred`, with an `evidence_score` in
 [0, 1] reflecting source agreement; rung semantics in
-`docs://analysis/annotation_evidence`. Live on this edge type:
+`docs://analysis/annotation_evidence`. In this KG,
 InterProScan-only and eggNOG+InterProScan edges read `signature` (the
 HMM hit is kept even when eggNOG agrees); eggNOG-only edges read
 `family_inferred` (a minority); any edge with a `cyanorak` source
@@ -103,10 +103,10 @@ transfer with no HMM hit of its own. For the *integrated* view of a domain
 
 ## Informativeness rule
 
-No Pfam entry or clan is flagged uninformative in the current KG. Very
+No Pfam entry or clan is flagged uninformative. Very
 common domains (`PF00005` ABC transporter, `PF00072` response regulator
 receiver, `PF02518` histidine kinase ATPase) behave like catch-alls in
-enrichment; use `max_gene_set_size` or `min_gene_count` to manage them.
+enrichment; use `max_gene_set_size` to manage them.
 
 ## Pitfalls
 
@@ -123,16 +123,16 @@ enrichment; use `max_gene_set_size` or `min_gene_count` to manage them.
 
 ## Typical questions
 
-- Which Pfam domains are enriched among genes up in the vesicle proteome?
+- Which Pfam domains are enriched among genes up in the vesicle proteome? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='pfam', level=1, direction='up')`
 - Which MED4 genes carry `pfam:PF00005`? — `genes_by_ontology(ontology='pfam', organism='MED4', term_ids=['pfam:PF00005'])`; the TCDB families built from that domain are read from the `tcdb` side (`ontology_term_details(term_ids=['tcdb:3.A.1'], link_kinds=['composition'])`)
 - What are the member domains of clan `pfam.clan:CL0023`, and which InterPro entry does each map to? — `ontology_term_details(term_ids=['pfam.clan:CL0023'])` for the children, then `ontology_term_details(term_ids=[...children...], link_kinds=['membership'])`
-- Does this gene's domain architecture match its MEROPS or TCDB family call?
+- Does this gene's domain architecture match its MEROPS or TCDB family call? — `gene_ontology_terms(locus_tags=[...], organism='MED4', ontology=['pfam','merops','tcdb'])`, then compare against the family's Pfam `composition` links on `ontology_term_details`
 
 ## Tools
 
-- `search_ontology(ontology=['pfam'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['pfam'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='pfam', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['pfam'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='pfam', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['pfam'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['pfam'])` then `pathway_enrichment` / `cluster_enrichment(ontology='pfam', level=N)` — ORA.
 
 ## See also

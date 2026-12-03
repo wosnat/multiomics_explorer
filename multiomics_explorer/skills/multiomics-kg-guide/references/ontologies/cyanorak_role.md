@@ -18,7 +18,8 @@ Every edge is `evidence='curated'` from `sources=['cyanorak']`: a Cyanorak
 curator assigned the role to the gene's ortholog cluster. That makes this
 the highest-trust functional annotation in the KG, but only for genomes
 Cyanorak covers — Alteromonas and other non-picocyanobacteria have no
-Cyanorak roles at all. No `evidence_score` (single source, single rung).
+Cyanorak roles at all. No `evidence_score` (single source, single rung);
+`min_evidence_score` raises (no score axis).
 
 ## Identifier form
 
@@ -82,7 +83,7 @@ Vocabulary snapshot (build time):
 
 The go-to axis for Prochlorococcus/Synechococcus enrichment: curated,
 organism-appropriate, and sized for these small genomes. Level 1 is the
-usual enrichment unit (a few dozen roles of tens to hundreds of genes
+usual enrichment unit (about 120 roles of tens to hundreds of genes
 each); level 0 is genome-composition scale. Cross-organism comparisons
 are only meaningful *within* the picocyanobacteria — a zero for
 Alteromonas means "not covered", never "absent".
@@ -98,10 +99,11 @@ Other. They are the largest roles in every genome.
 ## Pitfalls
 
 - Coverage is organism-bounded: `organism_count` tops out at the number of
-  Cyanorak-covered genomes, and a cross-organism enrichment that includes
-  Alteromonas will silently have half its background unannotated. Check
-  `ontology_landscape(ontology=['cyanorak_role'], organism=...)`
-  `genome_coverage` first.
+  Cyanorak-covered genomes. An Alteromonas (or other non-Cyanorak)
+  organism has no Cyanorak roles at all:
+  `ontology_landscape(ontology=['cyanorak_role'], organism=...)` returns
+  no row, and enrichment there finds nothing. In cross-organism
+  comparisons a zero means not covered.
 - Curated does not mean specific — `Other > Conserved hypothetical
   proteins` is curated too.
 - Role names are breadcrumbs; search the last segment (`search_text`) or
@@ -110,15 +112,15 @@ Other. They are the largest roles in every genome.
 ## Typical questions
 
 - Which Cyanorak roles are enriched among MED4 genes up under iron limitation? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='cyanorak_role', level=1, direction='up')`
-- How many genes per level-1 role does MIT9313 carry vs MED4? — `genes_by_ontology(ontology='cyanorak_role', organism='MIT9313', level=1, summary=True)`
+- How many genes per level-1 role does MIT9313 carry vs MED4? — `genes_by_ontology(ontology='cyanorak_role', organism=['MIT9313','MED4'], level=1, summary=True)` and compare `by_organism` (the list form has no gene-set gate)
 - Which MED4 genes are curated under Photosynthesis and respiration? — `genes_by_ontology(ontology='cyanorak_role', organism='MED4', term_ids=['cyanorak.role:J'])`
 - Which organisms in the KG have Cyanorak coverage at all? — `ontology_term_details(term_ids=['cyanorak.role:J'], verbose=True)` and read `genes_by_organism[]`
 
 ## Tools
 
-- `search_ontology(ontology=['cyanorak_role'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['cyanorak_role'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='cyanorak_role', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['cyanorak_role'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='cyanorak_role', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['cyanorak_role'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['cyanorak_role'])` then `pathway_enrichment` / `cluster_enrichment(ontology='cyanorak_role', level=N)` — ORA.
 
 ## See also

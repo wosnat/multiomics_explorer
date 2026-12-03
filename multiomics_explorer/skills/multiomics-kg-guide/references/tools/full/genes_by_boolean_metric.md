@@ -6,24 +6,24 @@ Boolean DerivedMetric edges — one row per gene × DM × edge value; cross-orga
 
 Use for flag membership after `list_derived_metrics`; values `genes_by_numeric_metric`, labels `genes_by_categorical_metric`.
 Filters: derived_metric_ids XOR metric_types, organism, locus_tags, flag_value, plus the publication / experiment / condition filters.
-Returns: by_value, by_metric (vs full-DM, incl. false_count), by_organism, not_found_ids, not_found_metric_types, not_matched_ids, not_matched_metric_types; one row = one edge.
+Returns: by_value, by_metric (vs full-DM, incl. dm_false_count), by_organism, not_found_ids, not_found_metric_types, not_matched_ids, not_matched_metric_types; one row = one edge.
 docs://tools/genes_by_boolean_metric; summary=True first.
 
 ## Parameters
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| derived_metric_ids | list[string] \| None | None | Boolean DerivedMetric node IDs. Use when the same `metric_type` appears across organisms / publications and you need to pin one. Discover IDs via `list_derived_metrics(value_kind='boolean')`. Mutually exclusive with `metric_types`. An id that exists as a different kind (numeric / categorical) moves to `not_matched_ids` with a `warnings` entry naming the sibling tool. |
-| metric_types | list[string] \| None | None | Boolean metric-type tags (e.g. ['vesicle_proteome_member', 'periodic_in_coculture_LD']). Unions every DM carrying that tag, then narrows by scoping filters. Same tag can span organisms / publications — pin one specific DM via `derived_metric_ids` instead. Mutually exclusive with `derived_metric_ids`. |
+| derived_metric_ids | list[string] \| None | None | Boolean DerivedMetric IDs — pins one DM when a metric_type spans organisms / papers (find via `list_derived_metrics(value_kind='boolean')`). Exclusive with metric_types; a different-kind id lands in not_matched_ids with a warning. |
+| metric_types | list[string] \| None | None | Boolean metric-type tags (e.g. ['vesicle_proteome_member']). Unions every DM with the tag, then applies the scoping filters; pin one DM with derived_metric_ids. Exclusive with derived_metric_ids. |
 | organism | string \| None | None | Organism, matched by name (exact first, then whole words, then partial) on preferred_name / synonyms ('MED4'); a genus word matches every strain. See list_organisms. |
-| locus_tags | list[string] \| None | None | Restrict drill-down to a specific gene set (e.g. DE hits from `differential_expression_by_gene`). Filter on `g.locus_tag IN $locus_tags` post-MATCH. Genes with no edge for the selected DM produce no row. |
+| locus_tags | list[string] \| None | None | Restrict rows to these genes (e.g. DE hits from `differential_expression_by_gene`); genes with no edge for the selected DM produce no row (see total_genes). |
 | experiment_ids | list[string] \| None | None | Scope to DMs from one or more experiments. |
 | publication_dois | list[string] \| None | None | Restrict to these publication DOIs. |
 | compartment | string \| None | None | Keep rows in this compartment. Values: list_filter_values('compartment'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
-| flag_value | bool \| None | None | Filter on `r.value`: True keeps `'flagged'` edges, False keeps `'not_flagged'` edges (tested-absent — real biology, stored on 11 of 34 boolean DMs; the rest are positive-only and return 0 rows for False). Check `by_metric[*].false_count` before reading an absent gene as 'not flagged' vs 'not assessed'. |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| flag_value | bool \| None | None | True keeps 'flagged' edges; False keeps 'not_flagged' (tested-absent) edges, which only some DMs store — positive-only DMs return 0 rows. Check `by_metric[*].dm_false_count` before reading absence. |
 | summary | bool | False | True = envelope breakdowns only, no rows — the cheap first call. |
 | verbose | bool | False | True adds the fields listed under verbose_fields on this tool's full page, docs://tools/{tool}/full. |
 | limit | int | 25 | Max rows returned (paging). |
@@ -46,7 +46,7 @@ total_matching, total_derived_metrics, total_genes, by_organism, by_compartment,
 - **by_compartment** (list[GenesByNumericMetricCompartmentBreakdown]): Rows per compartment.
 - **by_publication** (list[GenesByNumericMetricPublicationBreakdown]): Rows per publication.
 - **by_experiment** (list[GenesByNumericMetricExperimentBreakdown]): Rows per experiment.
-- **by_value** (list[GenesByBooleanMetricValueBreakdown]): Frequency rollup of `r.value` across surviving rows. Values are 'flagged' / 'not_flagged'; not_flagged rows exist on 11 of 34 boolean DMs.
+- **by_value** (list[GenesByBooleanMetricValueBreakdown]): Frequency rollup of `value` across surviving rows. Values are 'flagged' / 'not_flagged'; not_flagged rows exist only on DMs that store them (dm_false_count > 0).
 - **top_categories** (list[GenesByNumericMetricCategoryBreakdown]): Top 5 gene categories by count.
 - **by_metric** (list[GenesByBooleanMetricBreakdown]): Per-DM rollup: filtered-slice true/false counts + full-DM precomputed tallies. Sorted by count desc.
 - **genes_per_metric_max** (int): Largest per-DM gene count.
@@ -57,7 +57,7 @@ total_matching, total_derived_metrics, total_genes, by_organism, by_compartment,
 - **not_matched_metric_types** (list[string]): `metric_types` whose DMs produced 0 rows.
 - **not_matched_organism** (string | None): `organism` arg that matched no surviving (correct-kind) DM — set only when the DM(s) genuinely exist elsewhere; `warnings` lists the organisms they belong to.
 - **excluded_derived_metrics** (list[ExcludedDerivedMetric]): Always [] for boolean DMs (no rankable / has_p_value gates). Kept for cross-tool envelope-shape consistency.
-- **warnings** (list[string]): No rankable / has_p_value gates exist for boolean DMs, so excluded_derived_metrics stays []; warnings still carries a closed-vocabulary filter value (compartment / treatment_type / background_factors / growth_phases) not found in the live vocabulary, or an `organism` that matches no OrganismTaxon at all (distinct from not_matched_organism).
+- **warnings** (list[string]): A compartment / treatment_type / background_factors / growth_phases value not in the live vocabulary, or an organism matching no OrganismTaxon (distinct from not_matched_organism). No gates apply to boolean DMs.
 - **returned** (int): Length of results list.
 - **offset** (int): Pagination offset used.
 - **truncated** (bool): True when total_matching > offset + returned.
@@ -71,7 +71,7 @@ total_matching, total_derived_metrics, total_genes, by_organism, by_compartment,
 | product | string \| None (optional) | Gene product. |
 | gene_category | string \| None (optional) | Coarse functional category. |
 | derived_metric_id | string | Unique parent-DM id. |
-| value | string | 'flagged' or 'not_flagged' (KG two-state literal — see KG-spec BioCypher constraint). |
+| value | string | 'flagged' or 'not_flagged'. |
 
 **Verbose-only fields** (included when `verbose=True`):
 
@@ -409,9 +409,7 @@ genes_by_boolean_metric (no organism filter) → split via envelope by_organism 
 
 ## Common mistakes
 
-- Two storage conventions coexist. 11 of 34 boolean DMs store `not_flagged` edges, so `flag_value=False` returns tested-absent rows there; the rest are positive-only and return 0 rows for `flag_value=False`. Read `by_metric[*].false_count` before reading an absent gene as "not flagged" rather than "not assessed"; `dm_false_count` is the full-DM precomputed twin (0 on positive-only DMs). Contrast `metabolites_by_flags_assay`, whose edges always store both states.
-
-- Sparse `rankable` / `has_p_value` echoes. Both are always `False` on every row from boolean DMs in the current KG — kept for cross-tool row-shape consistency with `genes_by_numeric_metric`, not because this tool reads them as a meaningful signal. Don't gate downstream logic on them.
+- Two storage conventions coexist. Some boolean DMs store `not_flagged` edges, so `flag_value=False` returns tested-absent rows there; the rest are positive-only and return 0 rows for `flag_value=False`. Read `by_metric[*].dm_false_count` (full DM; 0 on positive-only DMs) before reading an absent gene as "not flagged" rather than "not assessed". Contrast `metabolites_by_flags_assay`, whose edges always store both states.
 
 ```mistake
 genes_by_boolean_metric(derived_metric_ids=['derived_metric:...:damping_ratio'])
@@ -421,7 +419,7 @@ genes_by_boolean_metric(derived_metric_ids=['derived_metric:...:damping_ratio'])
 genes_by_boolean_metric(metric_types=['vesicle_proteome_member'])
 ```
 
-- See `docs://analysis/derived_metrics` for the DM family overview. Note: `flag_value=False` returns rows only on DMs that store `not_flagged` edges (11 of 34); metabolomics `metabolites_by_flags_assay` always stores both states.
+- See `docs://analysis/derived_metrics` for the DM family overview. Note: `flag_value=False` returns rows only on DMs that store `not_flagged` edges (`dm_false_count > 0`); metabolomics `metabolites_by_flags_assay` always stores both states.
 
 - `excluded_derived_metrics` is always `[]` here — no rankable / has_p_value gate applies to boolean DMs; it is kept for envelope-shape parity with `genes_by_numeric_metric`. `warnings` carries the closed-vocabulary, organism-existence, positive-only-flag and kind-mismatch notices instead.
 

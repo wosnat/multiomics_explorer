@@ -114,7 +114,7 @@ chaining:
 
 mistakes:
   - wrong: "genes_by_function(search_text='GO:0015977')"
-    right: "genes_by_ontology(ontology='go_bp', organism='MED4', term_ids=['go:0015977']) for ontology term lookup (ontology + organism required); genes_by_function is for free-text search."
+    right: "genes_by_ontology(ontology='go_bp', organism='MED4', term_ids=['go:0015977']) for ontology term lookup (`ontology` required; `organism` optional — omit it for every strain); genes_by_function is for free-text search."
   - wrong: "len(result['results'])  # to count matches"
     right: "result['total_matching']  # results may be truncated"
   - wrong: "genes_by_function(search_text='ABC transporter permease', organism='HOT1A3', gene_categories=['Transport'])  # large total_search_hits, total_matching 1 -> 'no transporters in HOT1A3'"

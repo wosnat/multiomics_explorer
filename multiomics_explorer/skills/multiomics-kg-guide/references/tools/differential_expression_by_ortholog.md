@@ -2,10 +2,10 @@
 
 ## What it does
 
-DE framed by ortholog group across organisms — one row per group × experiment × timepoint, values are member gene counts per status.
+DE framed by ortholog group across organisms — one row per group × experiment × time point, values are member gene counts per status.
 
 Use to compare a group's response across strains; per-gene detail is `differential_expression_by_gene`, membership `genes_by_homolog_group`.
-Filters: group_ids, organisms, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors.
+Filters: group_ids, organisms, experiment_ids, direction, significant_only, growth_phases, treatment_type, background_factors, exclude_low_signal.
 Returns: by_organism, rows_by_status, by_table_scope, top_groups, a not_found / not_matched pair per input.
 docs://tools/differential_expression_by_ortholog; summary=True first.
 
@@ -16,9 +16,9 @@ docs://tools/differential_expression_by_ortholog; summary=True first.
 | group_ids | list[string] | — | Ortholog group IDs (from search_homolog_groups or gene_homologs). E.g. ['cyanorak:CK_00000570']. Bare ids are accepted (e.g. 'CK_00000570', 'COG0592@2') and coerced to canonical (see `resolved_aliases`). |
 | organisms | list[string] \| None | None | Organisms, each entry matched by name (exact first, then whole words, then partial); a genus word matches every strain. Omit for all. |
 | experiment_ids | list[string] \| None | None | Filter to these experiments. Get IDs from list_experiments. |
-| direction | string ('up', 'down', 'both') \| None | None | Filter by expression direction. `'up'` / `'down'` restrict to one arm. `'both'` is the union of significant up + significant down — functionally identical to `direction=None, significant_only=True`; pick whichever spelling is clearer at the call site. Default `None` = all statuses. |
+| direction | string ('up', 'down', 'both') \| None | None | 'up' / 'down' keep one significant arm; 'both' = significant up + down (same as direction=None, significant_only=True). None = all statuses. |
 | significant_only | bool | False | If true, return only statistically significant rows. |
-| growth_phases | list[string] \| None | None | Keep timepoints whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
+| growth_phases | list[string] \| None | None | Keep rows with ≥1 time point whose growth_phase is in this list. Values: list_filter_values('growth_phase'). |
 | treatment_type | list[string] \| None | None | Keep experiments with any of these treatment_type values. Values: list_filter_values('treatment_type'). |
 | background_factors | list[string] \| None | None | Keep experiments with any of these background_factors. Values: list_filter_values('background_factors'). |
 | exclude_low_signal | bool | False | If true, drop rows the KG flags low signal (row low_signal_reason set). Absent flag = passed or not assessed; check the experiment's low_signal_basis (list_experiments verbose). |
@@ -47,7 +47,7 @@ Result row: `group_id, consensus_gene_name, consensus_product, experiment_id, tr
 
 ## Common mistakes
 
-- A DE timepoint label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check the row's `control_timing`, and `design_notes` via list_experiments(experiment_ids=[...]), before reading it as both arms' state. See docs://guide/conventions.
+- A DE time point label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check the row's `control_timing`, and `design_notes` via list_experiments(experiment_ids=[...]), before reading it as both arms' state. See docs://guide/conventions.
 
 - Bare group ids ('CK_00000570', 'COG0592@2') are accepted and coerced to canonical — check `resolved_aliases` for the mapping; prefer the prefixed form ('cyanorak:CK_00000570') to skip coercion.
 

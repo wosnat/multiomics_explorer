@@ -17,9 +17,9 @@ transfer, InterProScan signature-to-GO mapping, NCBI and UniProt records,
 merged into one edge per (gene, term) with `sources[]`, a compact
 `evidence` rung (`curated` / `family_inferred` / `domain_inferred`) and an
 `evidence_score` in [0, 1] — rung semantics in
-`docs://analysis/annotation_evidence`. Live on this edge type: eggNOG-only
+`docs://analysis/annotation_evidence`. In this KG, eggNOG-only
 edges read `family_inferred` (about 40% of the branch); curated sources
-(`cyanorak` / `ncbi`) read `curated` (the largest rung on this branch);
+(`cyanorak` / `ncbi`) read `curated` (nearly half the branch);
 UniProt-only edges (unreviewed TrEMBL) read `family_inferred`; InterProScan-only edges
 read `domain_inferred` or `family_inferred`.
 Molecular function is the branch where `domain_inferred` is most common,
@@ -87,7 +87,7 @@ Vocabulary snapshot (build time):
 
 Molecular-function terms are precise about *what* an enzyme does but say
 nothing about pathway context — pair them with `go_bp`, KEGG or EC when the
-question is "which pathway". `domain_inferred` edges are common and often
+question is "which pathway". `domain_inferred` edges (a few percent) are often
 correct but broad (`ATP binding` on every P-loop protein); rank by
 `evidence_score`; `curated` is backed by a reference source
 (`cyanorak` / `ncbi`; UniProt is unreviewed TrEMBL and does not count), an eggNOG-only transfer reads
@@ -105,7 +105,7 @@ reading rules in `docs://analysis/transport`.
 
 Root `molecular_function` (`go:0003674`) is flagged uninformative. Level-1
 `binding` / `catalytic activity` are unflagged but cover most of the
-proteome; use `level` >= 2 or a `min_gene_count`/`max_gene_set_size` guard
+proteome; use `level` >= 2 or a `max_gene_set_size` guard
 instead of trusting them.
 
 ## Pitfalls
@@ -130,9 +130,9 @@ instead of trusting them.
 
 ## Tools
 
-- `search_ontology(ontology=['go_mf'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['go_mf'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='go_mf', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['go_mf'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='go_mf', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['go_mf'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['go_mf'])` then `pathway_enrichment` / `cluster_enrichment(ontology='go_mf', level=N)` — ORA.
 
 ## See also

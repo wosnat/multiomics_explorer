@@ -28,7 +28,7 @@ names a module enzyme.
 
 Two id shapes under one `kegg.module:` prefix. Modules use the real KEGG
 module CURIE, `kegg.module:M00531` (`module_id` holds the bare
-`M00531`). Class nodes use house-minted dotted slugs,
+`M00531`). Class nodes use KG-assigned dotted slugs,
 `kegg.module:pathway_modules.energy_metabolism.nitrogen_metabolism` —
 they route in every tool but are not KEGG accessions and will fail an
 external CURIE check. Both forms are valid in `term_ids=[...]`.
@@ -121,10 +121,10 @@ kinds, and pooling them in one test is valid. Gate class nodes with
 ## Pitfalls
 
 - `organism_count` counts organisms with a gene whose KO is in the
-  module. It is not the number of organisms with a module edge: an
+  module. It is not the number of organisms with a completeness row: an
   organism can reach a module only through EC-only genes or a module
-  reference, so a module with `organism_count = 0` can still have
-  organism edges. For completeness call `kegg_module_completeness`.
+  reference, so a module with `organism_count = 0` can still get a
+  completeness row from `kegg_module_completeness`. For completeness call `kegg_module_completeness`.
 - A module gene set is not a complete route — finding genes for one
   step says nothing about the others. Ask `kegg_module_completeness`
   whether every step is covered before calling a route present.
@@ -134,25 +134,25 @@ kinds, and pooling them in one test is valid. Gate class nodes with
   (`Gene_has_kegg_ko`): a module enrichment re-partitions the same KOs,
   it is not independent evidence. Trust filters do nothing (single
   rung) and `min_evidence_score` raises.
-- Class ids are house slugs, not KEGG accessions — do not send them to
+- Class ids are KG-assigned slugs, not KEGG accessions — do not send them to
   external KEGG services.
 - One KO can sit in several modules, so sibling module `gene_count`s
   overlap. Never sum them.
 
 ## Typical questions
 
-- Which modules match 'nitrate'? — `search_ontology(search_text='nitrate', ontology='kegg_module')`
+- Which modules match 'nitrate'? — `search_ontology(search_text='nitrate', ontology=['kegg_module'])`
 - Which WH8102 genes make up assimilatory nitrate reduction? — `genes_by_ontology(ontology='kegg_module', term_ids=['kegg.module:M00531'], organism='Synechococcus WH8102', min_gene_set_size=1)` (SYNW2464, SYNW2477)
 - Which KEGG modules are enriched among genes up in this experiment? — `pathway_enrichment(organism='MED4', experiment_ids=[...], ontology='kegg_module', level=3, module_type='pathway')`
 - Which subclass and pathway maps does M00531 sit under? — `ontology_term_details(term_ids=['kegg.module:M00531'])` and read `parents[]` / `links_out[]`
 - Does MED4 have a complete assimilatory nitrate reduction module? — `kegg_module_completeness(organism='Prochlorococcus MED4', module_ids=['M00531'])` (no row: no step covered; read `top_modules[0].organisms_without_edge`)
-- Which modules do these genes' KOs belong to? — `gene_ontology_terms(locus_tags=[...], ontology='kegg_module')`
+- Which modules do these genes' KOs belong to? — `gene_ontology_terms(locus_tags=[...], ontology=['kegg_module'])`
 
 ## Tools
 
-- `search_ontology(ontology=['kegg_module'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['kegg_module'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='kegg_module', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['kegg_module'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='kegg_module', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['kegg_module'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['kegg_module'])` then `pathway_enrichment` / `cluster_enrichment(ontology='kegg_module', level=N)` — ORA.
 
 ## See also

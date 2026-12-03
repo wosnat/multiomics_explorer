@@ -883,7 +883,7 @@ _NODE_PROP_NOTES = {
     "gene_count": "genes annotated to the term — subtree-inclusive on hierarchical labels, direct on flat ones",
     "direct_gene_count": "genes attached to this exact node (not descendants); absent where it would be vacuous",
     "organism_count": "organisms with at least one gene annotated to the term (subtree-inclusive where `gene_count` is)",
-    "member_count": "upstream family size (source-database members), not KG genes",
+    "member_count": "number of direct child terms in the hierarchy (0 on leaves), not KG genes",
     "ncbifam_family_count": "NCBIfam families bridged to this role via `Ncbifam_family_has_tigr_role`; subtree sum on mainroles",
     # --- per-ontology props (baseline labels) ---
     "code": "source-database short code (COG one-letter category, Cyanorak / TIGR numeric role code) — the un-prefixed tail of `id`",
@@ -1328,8 +1328,8 @@ def render_ontology(key: str, data: dict, vocab_values: dict | None = None) -> s
     L.append("")
     L.append(
         f"- `search_ontology(ontology=['{key}'])` — browse (no `search_text`; "
-        "sorted by `gene_count`, filter with `level` / `min_gene_count` / "
-        "`organism`) or Lucene search over term names."
+        "sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; "
+        "filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names."
     )
     L.append(
         "- `ontology_term_details(term_ids=[...])` — one term or a batch: "
@@ -1339,7 +1339,10 @@ def render_ontology(key: str, data: dict, vocab_values: dict | None = None) -> s
     L.append(
         f"- `genes_by_ontology(ontology='{key}', organism=..., term_ids=[...] | level=N)` "
         "— term → genes (TERM2GENE for enrichment); "
-        f"`gene_ontology_terms(ontology=['{key}'], locus_tags=[...])` — genes → terms."
+        f"`gene_ontology_terms(ontology=['{key}'], locus_tags=[...])` — genes → terms. "
+        "For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: "
+        "the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and "
+        "catch-all terms; a list `organism=[...]` has no gate by default."
     )
     L.append(
         f"- `ontology_landscape(ontology=['{key}'])` then `pathway_enrichment` / "
@@ -1531,7 +1534,9 @@ READ_WHEN_OVERRIDES: dict[str, str] = {
     "docs://analysis/annotation_evidence":
         "Read before trusting, filtering or ranking gene→term annotations: evidence ladder, tiers, gates.",
     "docs://analysis/enrichment":
-        "Read before pathway_enrichment / cluster_enrichment: building blocks, backgrounds, levels, pitfalls.",
+        "Read before any enrichment tool (pathway, gene-set, cluster): building blocks, backgrounds, levels, pitfalls.",
+    "docs://analysis/transport":
+        "Read for transport questions: the KEGG, TCDB and GO routes side by side, agreement, empty answers.",
     "docs://analysis/derived_metrics":
         "Read for non-DE gene evidence (rhythmicity, amplitudes, classes): discover DMs, then drill down.",
     "docs://analysis/metabolite_ids":

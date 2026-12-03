@@ -131,7 +131,7 @@ mistakes:
   - "Sequences are amino-acid only — the KG stores no nucleotide sequence. There is no DNA/CDS export here."
   - "fasta carries the sequence in exactly one place: rows when fasta=False, the envelope `fasta` blob when fasta=True (rows then have sequence=null). Never both — do not expect the row `sequence` to be populated when fasta=True."
   - "sequence_length_stats and by_organism cover the full match, not just the returned page — they are stable across limit / offset. Page with `offset` to walk a large batch."
-  - "not_matched (gene exists but `sequence` is null — every current Gene carries one, so expect it empty) is distinct from not_found (locus_tag absent from the KG). See docs://guide/conventions."
+  - "not_matched = the gene exists but has no stored sequence (a small set, e.g. Prochlorococcus HNLC1 / HNLC2 genes such as RH83_RS00005); not_found = locus_tag absent from the KG. See docs://guide/conventions."
   - "`protein_id` is null for genes only Cyanorak called (no RefSeq protein): their `sequence` is Cyanorak's translation (stop glyph stripped, start residue normalised to M). `gene_details` shows `sequence_source` (`ncbi` / `cyanorak`); cite the Cyanorak ORF id from `all_identifiers`, and treat the 5′ end as one caller's start call."
 
   - "`limit` defaults to every input gene (min 25) rather than a small page — pass an explicit number to page."

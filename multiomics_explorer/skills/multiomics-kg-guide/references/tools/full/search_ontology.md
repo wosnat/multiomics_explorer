@@ -2,12 +2,12 @@
 
 ## What it does
 
-Search (Lucene over term names) or browse (omit search_text: terms by gene_count) across one or many of the 18 ontologies.
+Search (Lucene, term names) or browse (omit search_text: terms by gene_count) across one or many of the 18 ontologies.
 
 Use to find term IDs or size an ontology; a term's hierarchy and bridges are `ontology_term_details`, its genes `genes_by_ontology`.
-Filters: search_text, ontology, level, tree, interpro_type, min_gene_count, organism, informative_only.
+Filters: search_text, ontology, level, tree, interpro_type, module_type, min_gene_count, organism, informative_only.
 Returns: mode, by_ontology, by_level, score stats, skipped_ontologies; one row = one term. Counts are subtree-scoped; limit / offset apply per ontology.
-docs://tools/search_ontology and docs://ontologies/{key}; summary=True first.
+docs://tools/search_ontology, docs://ontologies/{key}; summary=True first.
 
 ## Parameters
 
@@ -67,8 +67,8 @@ mode, total_entries, total_matching, score_max, score_median, returned, offset, 
 | interpro_type | string \| None (optional) | InterPro entry type (sparse: interpro only), e.g. 'DOMAIN', 'FAMILY', 'HOMOLOGOUS_SUPERFAMILY'. |
 | module_type | string \| None (optional) | KEGG module type: 'pathway' (a route) or 'signature' (a marker set). kegg_module only. |
 | discussed_by_n_publications | int \| None (optional) | Publications that discuss this KEGG pathway in prose (KEGG only; None on other ontologies). Recall-biased narrative mention, NOT gene annotation. When > 0, set verbose=True for the per-paper DOI list, or call discussed_by_publication. |
-| gene_count | int \| None (optional) | Subtree gene count on this term (precomputed Node.gene_count; sparse until every ontology's builder emits it). |
-| organism_count | int \| None (optional) | Distinct organisms reaching this term (precomputed Node.organism_count; sparse until every ontology's builder emits it). |
+| gene_count | int \| None (optional) | Subtree gene count on this term. |
+| organism_count | int \| None (optional) | Distinct organisms reaching this term. |
 | organism_gene_count | int \| None (optional) | Genes of `organism` in the term's SUBTREE (term + descendants; same scope as gene_count and as ontology_term_details.organism_gene_count); only when organism is set; browse sorts by it. |
 
 **Verbose-only fields** (included when `verbose=True`):
@@ -1240,7 +1240,7 @@ search_ontology(ontology=['interpro'], interpro_type=...) / ['ncbifam'] / ['mero
 
 ## Common mistakes
 
-- search_ontology finds term IDs — use genes_by_ontology to find (gene × term) pairs annotated to those terms (single organism required, hierarchy expanded DOWN by default), and ontology_term_details for a term's parents / children / bridges. Neither search nor browse walks the hierarchy for you — but the counts they show (`gene_count`, `organism_gene_count`) are subtree-scoped on hierarchical ontologies.
+- search_ontology finds term IDs — use genes_by_ontology to find (gene × term) pairs annotated to those terms (one, several or all organisms; hierarchy expanded DOWN by default), and ontology_term_details for a term's parents / children / bridges. Neither search nor browse walks the hierarchy for you — but the counts they show (`gene_count`, `organism_gene_count`) are subtree-scoped on hierarchical ontologies.
 
 - `ontology` is a list (a single string is accepted); omit it to fan out over all 18 in registry order. `limit` / `offset` apply PER ontology (lockstep paging — `returned <= limit x n`); read `by_ontology[].truncated` to see which ontology still has pages. See docs://guide/conventions.
 
@@ -1286,7 +1286,7 @@ search_ontology(search_text='*', ontology=['merops'])  # trying to list everythi
 search_ontology(ontology=['merops'], level=1)  # browse mode: omit search_text, narrow with level
 ```
 
-- `informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/annotation_evidence.
+- `informative_only` (default False here) drops terms the KG flags uninformative — ontology roots and catch-all KO terms, plus the KEGG global / overview maps. It is term-side only and never restricts the gene set. See docs://analysis/enrichment.
 
 - `search_text` is Lucene: fuzzy `~`, wildcards `*`, quoted phrases and AND / OR are supported — see docs://guide/conventions for syntax and scoring.
 

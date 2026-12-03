@@ -125,7 +125,7 @@ def scenario_term_details_batch() -> None:
         "tcdb:3.A.1",           # ABC superfamily — many children, many bridges
         "merops.family:S14",    # Clp protease family
         "interpro:IPR000362",   # router links to EC
-        "ncbifam:NF000812",     # flat, no hierarchy, no links
+        "ncbifam:NF000282",     # RND efflux permease — flat, no hierarchy, no links
         "go:0006979",           # response to oxidative stress
         "bogus:xyz",            # not a term
     ]

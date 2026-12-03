@@ -377,7 +377,7 @@ examples:
 
   - title: One organism's completeness status on a KEGG module
     call: ontology_term_details(term_ids=["kegg.module:M00531"], organism="Synechococcus WH8102")
-    note: "On level-3 KEGG module rows, `organism=` adds `organism_module_status` and `organism_steps_present`; with organism=\"Prochlorococcus MED4\" the status is null (no step covered). Bands and missing KOs across strains: kegg_module_completeness."
+    note: "On level-3 KEGG module rows, `organism=` adds `organism_module_status` and `organism_steps_present`. Here WH8102 reads `complete`; with organism=\"Prochlorococcus MED4\" the status is null (no step covered). Bands and missing KOs across strains: kegg_module_completeness."
     response: |
       {
         "total_matching": 1,

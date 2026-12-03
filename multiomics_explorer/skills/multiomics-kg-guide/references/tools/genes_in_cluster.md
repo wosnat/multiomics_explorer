@@ -2,7 +2,7 @@
 
 ## What it does
 
-Cluster members — one row per gene × cluster. Pass cluster_ids OR analysis_id (mutually exclusive); one organism is enforced even though organism is optional.
+Cluster members — one row per gene × cluster. Pass cluster_ids OR analysis_id (mutually exclusive); cluster_ids from several analyses may span organisms; `organism` narrows.
 
 Use for a module's full roster; for one gene's memberships use `gene_clusters_by_gene`, to find IDs `list_clustering_analyses`.
 Filters: cluster_ids, analysis_id, organism.

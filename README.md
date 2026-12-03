@@ -12,7 +12,7 @@ Tools for exploring a Prochlorococcus/Alteromonas multi-omics knowledge graph. P
 
 ```bash
 # Clone and install
-git clone <repo-url>
+git clone https://github.com/wosnat/multiomics_explorer.git
 cd multiomics_explorer
 cp .env.example .env
 # Edit .env with your Neo4j settings
@@ -66,9 +66,9 @@ See `docs://guide/python_api` (served by the MCP server; source at `multiomics_e
 
 The Neo4j knowledge graph integrates, for Prochlorococcus, Synechococcus, Alteromonas and their co-culture partners:
 
-- Genomes (protein-coding genes with sequences and coordinates), ortholog groups, and 17 functional / structural ontologies with an annotation-trust surface
+- Genomes (protein-coding genes with sequences and coordinates), ortholog groups, and 18 functional / structural ontologies with an annotation-trust surface
 - Differential expression from RNAseq, microarray and proteomics studies, plus published co-expression clusterings and derived per-gene metrics
-- A chemistry layer (KEGG reactions, TCDB transport substrates) and a metabolomics measurement layer
+- A chemistry layer (KEGG reactions; TCDB and GO transport substrates) and a metabolomics measurement layer
 - A recall-biased literature index of the genes and pathways each paper discusses
 
 Call `kg_release_info` for the live counts and release identity.

@@ -367,16 +367,16 @@ mistakes:
     the envelope's `excluded_derived_metrics` + `warnings` pinpoint the
     excluded ones.
   - >-
-    P-value filter on current KG. `significant_only=True` or
-    `max_adjusted_p_value=0.05` raises in the current KG because no DM has
+    P-value filters are has_p_value-gated. `significant_only=True` or
+    `max_adjusted_p_value=0.05` raises unless a selected DM has
     `has_p_value=True`. Check
     `list_derived_metrics(has_p_value=True)` first.
   - >-
     Sparse columns in results. `rank_by_metric` / `metric_percentile` /
     `metric_bucket` are null in rows from non-rankable DMs (e.g.
     `peak_time_*_h`); don't treat null as missing data — it's gate-driven.
-    Per-row `rankable` (echoed from the parent DM) tells you which to
-    expect.
+    Verbose rows carry `rankable` (echoed from the parent DM), or check
+    list_derived_metrics(rankable=True).
   - >-
     Cross-organism by default. No single-organism enforcement.
     `metric_types=['cell_abundance_biovolume_normalized']` returns rows

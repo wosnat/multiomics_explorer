@@ -6,8 +6,8 @@ Generated from `inputs/ontologies/merops.yaml`, the `ONTOLOGY_CONFIG` registry a
 
 MEROPS — the peptidase (protease) and peptidase-inhibitor database.
 Families are grouped by catalytic mechanism (`catalytic_type`: serine,
-cysteine, metallo, aspartic, threonine, asparagine lyase, mixed,
-unknown; `glutamic` is in the vocabulary but on no node here) into clans
+cysteine, metallo, aspartic, threonine, glutamic, asparagine lyase,
+mixed, unknown) into clans
 that share a fold (`merops.clan:SC`,
 `merops.clan:MA`), with families (`merops.family:S33` prolyl
 aminopeptidase, `merops.family:S14` Clp protease) and some subfamilies
@@ -47,7 +47,8 @@ Three levels via `Merops_family_is_a_merops_family`, `level_kind`
 hit including non-peptidase homologs; `peptidase_gene_count` /
 `peptidase_organism_count` count only `call_class='peptidase'` edges and
 are the numbers to quote for "how many proteases". `direct_gene_count` is
-node-local; `member_count` is MEROPS's own family size.
+node-local; `member_count` is the number of child nodes (families in a
+clan, subfamilies in a family), not KG genes.
 
 ## Graph shape (from the registry)
 
@@ -82,7 +83,7 @@ Bridges are forward-only: `ontology_term_details` lists `links_out` on the sourc
 | `known_cleavage_count` | int | number of MEROPS-recorded cleavage sites behind the specificity summary (sparse) |
 | `level` | int | hierarchy depth, 0 = root / broadest |
 | `level_kind` | string | what a level means in this ontology (e.g. `tc_family`, `pathway`) — read values via `list_filter_values` |
-| `member_count` | int | upstream family size (source-database members), not KG genes |
+| `member_count` | int | number of direct child terms in the hierarchy (0 on leaves), not KG genes |
 | `merops_id` | string | bare MEROPS identifier (clan e.g. `SC`, family `S8`, subfamily `S8A`); `id` is the `merops.*:` CURIE |
 | `name` | string | term name (what `search_ontology` indexes) |
 | `organism_count` | int | organisms with at least one gene annotated to the term (subtree-inclusive where `gene_count` is) |
@@ -147,16 +148,16 @@ test from an all-hits ORA.
 
 ## Typical questions
 
-- How many active peptidases, by clan, does MIT1002 carry vs MED4? — `genes_by_ontology(ontology='merops', organism='MIT1002', level=0, call_class=['peptidase'], summary=True)`
+- How many active peptidases, by clan, does MIT1002 carry vs MED4? — `genes_by_ontology(ontology='merops', organism=['MIT1002','MED4'], level=0, call_class=['peptidase'], summary=True)` and compare `by_organism` (the list form has no gene-set gate)
 - Which MEROPS families are enriched among genes up in stationary phase, counting peptidase calls only? — `pathway_enrichment(..., ontology='merops', level=1, direction='up', call_class=['peptidase'])`
 - Is the `merops.family:S14` hit on `PMM0742` (clpP1) an active Clp protease or a non-peptidase homolog? — `gene_ontology_terms(locus_tags=['PMM0742'], organism='MED4', ontology=['merops'])` and read `call_class` (`peptidase`)
 - Which Pfam domains define `merops.family:S33`, and what are its cleavage-site preferences? — `ontology_term_details(term_ids=['merops.family:S33'], verbose=True)`
 
 ## Tools
 
-- `search_ontology(ontology=['merops'])` — browse (no `search_text`; sorted by `gene_count`, filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
+- `search_ontology(ontology=['merops'])` — browse (no `search_text`; sorted by `gene_count`, or by `organism_gene_count` when `organism=` is set; filter with `level` / `min_gene_count` / `organism`) or Lucene search over term names.
 - `ontology_term_details(term_ids=[...])` — one term or a batch: parents, children, `links_out` bridges, `gene_count` / `organism_count`, and per-organism counts with `verbose=True`.
-- `genes_by_ontology(ontology='merops', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['merops'], locus_tags=[...])` — genes → terms.
+- `genes_by_ontology(ontology='merops', organism=..., term_ids=[...] | level=N)` — term → genes (TERM2GENE for enrichment); `gene_ontology_terms(ontology=['merops'], locus_tags=[...])` — genes → terms. For a census of one organism pass `min_gene_set_size=1, max_gene_set_size=100000`: the single-organism defaults (5 / 500 genes) are enrichment gates and drop small and catch-all terms; a list `organism=[...]` has no gate by default.
 - `ontology_landscape(ontology=['merops'])` then `pathway_enrichment` / `cluster_enrichment(ontology='merops', level=N)` — ORA.
 
 ## See also
