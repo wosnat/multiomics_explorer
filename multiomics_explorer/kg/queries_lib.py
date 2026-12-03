@@ -6373,12 +6373,11 @@ def build_gene_aa_sequence(
         "ORDER BY g.organism_name, g.locus_tag"
     )
     params: dict = {"locus_tags": locus_tags}
+    if offset:
+        cypher += "\nSKIP $offset"
+        params["offset"] = offset
     if limit is not None:
-        if offset:
-            cypher += "\nSKIP $offset LIMIT $limit"
-            params["offset"] = offset
-        else:
-            cypher += "\nLIMIT $limit"
+        cypher += "\nLIMIT $limit"
         params["limit"] = limit
     return cypher, params
 

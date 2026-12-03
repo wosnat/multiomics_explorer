@@ -2614,6 +2614,12 @@ class TestBuildLocusTagCaseMatches:
 # gene_aa_sequence
 # ---------------------------------------------------------------------------
 class TestBuildGeneAaSequence:
+    def test_offset_without_limit_skips(self):
+        """limit=None (the package default) must still honour offset."""
+        cypher, params = build_gene_aa_sequence(locus_tags=["a"], offset=10)
+        assert "SKIP $offset" in cypher and "LIMIT" not in cypher
+        assert params["offset"] == 10
+
     def test_returns_expected_columns(self):
         """Detail RETURN exposes the export columns."""
         cypher, _ = build_gene_aa_sequence(locus_tags=["ACZ81_08860"])

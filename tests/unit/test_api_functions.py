@@ -13589,6 +13589,11 @@ class TestAssaysByMetabolite:
 # gene_aa_sequence
 # ---------------------------------------------------------------------------
 class TestGeneAaSequence:
+    def test_default_limit_is_none(self):
+        """Package default returns the whole batch, like the other gene-batch tools."""
+        import inspect
+        assert inspect.signature(api.gene_aa_sequence).parameters["limit"].default is None
+
     """gene_aa_sequence orchestration (existence + summary + detail)."""
 
     _ENVELOPE_KEYS = {
@@ -13851,6 +13856,11 @@ class TestGeneAaSequence:
 # gene_neighbors
 # ---------------------------------------------------------------------------
 class TestGeneNeighbors:
+    def test_default_limit_is_none(self):
+        """Package default returns the whole batch, like the other gene-batch tools."""
+        import inspect
+        assert inspect.signature(api.gene_neighbors).parameters["limit"].default is None
+
     """gene_neighbors orchestration (existence + anchor metadata + detail)."""
 
     _ENVELOPE_KEYS = {

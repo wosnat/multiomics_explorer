@@ -14847,7 +14847,7 @@ def gene_aa_sequence(
     locus_tags: list[str],
     fasta: bool = False,
     summary: bool = False,
-    limit: int = 25,
+    limit: int | None = None,
     offset: int = 0,
     *,
     conn: GraphConnection | None = None,
@@ -14982,7 +14982,7 @@ def gene_neighbors(
     max_bp_distance: int | None = None,
     same_strand: bool | None = None,
     summary: bool = False,
-    limit: int = 25,
+    limit: int | None = None,
     *,
     conn: GraphConnection | None = None,
 ) -> dict:

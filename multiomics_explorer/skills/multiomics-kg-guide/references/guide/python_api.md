@@ -128,8 +128,7 @@ contains every matching row and `total_matching == len(result["results"])`.
 A handful keep numeric defaults (`genes_by_metabolite` /
 `metabolites_by_gene` 10; `assays_by_metabolite` /
 `metabolites_by_quantifies_assay` / `metabolites_by_flags_assay` 5;
-`discussed_by_publication` / `ontology_term_details` 50;
-`gene_aa_sequence` / `gene_neighbors` 25) — pass `limit=None` explicitly
+`discussed_by_publication` / `ontology_term_details` 50) — pass `limit=None` explicitly
 there for bulk extraction. `returned` and `truncated` are present in the
 dict; they only diverge from the full set when a `limit` is in effect.
 
