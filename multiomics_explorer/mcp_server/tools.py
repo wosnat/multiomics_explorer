@@ -4638,20 +4638,31 @@ def register_tools(mcp: FastMCP):
         extreme_fc_count: int | None = Field(default=None, description="Reported genes with |log2FC| > 10 (e.g. 265). Usually near-zero-count genes with inflated fold changes.")
         low_signal_count: int | None = Field(default=None, description="Reported genes flagged low signal. None = not assessed (the experiment has no low_signal_basis), not zero.")
 
+    # Row fields left out when empty / zero: "not applicable" (no partner,
+    # no clustering / DM / metabolomics layer). Keeps 50-100-row pages under
+    # the MCP output limit. data_caveats / fold_change_provenance stay: [] there
+    # means "reviewed, none".
+    _EXP_OMIT_WHEN_EMPTY = frozenset({
+        "background_factors", "coculture_partner", "table_scope_detail",
+        "clustering_analysis_count", "cluster_types",
+        "derived_metric_count", "derived_metric_value_kinds",
+        "metabolite_count", "metabolite_assay_count", "metabolite_compartments",
+    })
+
     class ExperimentResult(SparseRow):
         # compact fields (always returned)
         experiment_id: str = Field(description="Experiment identifier (e.g. '10.1038/ismej.2016.70_coculture_alteromonas_hot1a3_med4_rnaseq').")
         experiment_name: str = Field(description="Experiment display name.")
         publication_doi: str = Field(description="Publication DOI (e.g. '10.1038/ismej.2016.70').")
-        authors: list[str] = Field(default_factory=list, description="Publication authors. Sourced from Publication.authors via the Has_experiment edge — no need to join with list_publications for author attribution.")
+        first_author: str | None = Field(default=None, description="First author of the publication (e.g. 'Giovanna Capovilla'); null when the KG lists none. Full list: verbose `authors` or list_publications.")
         organism_name: str = Field(description="Profiled organism (e.g. 'Prochlorococcus MED4').")
         treatment_type: list[str] = Field(description="Treatment categories (e.g. ['coculture'], ['nitrogen', 'coculture']). Live vocabulary: list_filter_values(filter_type='treatment_type') or list_experiments(summary=True).")
-        background_factors: list[str] = Field(default_factory=list, description="Background experimental factors (e.g. ['axenic', 'light']). Empty list when none specified. Live vocabulary: list_experiments(summary=True).")
-        coculture_partner: list[str] = Field(default_factory=list, description="Every organism sharing the culture (sorted): treatment partners (coculture vs axenic, phage infection) AND background partners (the experiment tests something else). [] when axenic. Filter by role with coculture_role.")
+        background_factors: list[str] = Field(default_factory=list, description="Background experimental factors (e.g. ['axenic', 'light']). Omitted when none specified. Live vocabulary: list_experiments(summary=True).")
+        coculture_partner: list[str] = Field(default_factory=list, description="Every organism sharing the culture (sorted): treatment partners (coculture vs axenic, phage infection) AND background partners (the experiment tests something else). Omitted when axenic. Filter by role with coculture_role.")
         omics_type: str = Field(description="Omics platform (e.g. 'RNASEQ', 'MICROARRAY', 'PROTEOMICS').")
         is_time_course: bool = Field(description="Whether experiment has multiple time points.")
         table_scope: str | None = Field(default=None, description="Which genes the source DE table lists: all_detected_genes (every measured gene), significant_any_timepoint, significant_only, top_n, filtered_subset. Read before interpreting a missing gene — docs://guide/conventions.")
-        table_scope_detail: str | None = Field(default=None, description="Free-text clarification of table_scope (e.g. 'FDR < 0.05 and |logFC| > 0.8').")
+        table_scope_detail: str | None = Field(default=None, description="Free-text clarification of table_scope (e.g. 'FDR < 0.05 and |logFC| > 0.8'). Omitted when empty.")
         control_timing: str | None = Field(default=None, description="Whether the control arm was sampled at the same time / growth state as the treatment ('matched'), at another time ('baseline'), or partly ('mixed'). Null when no DE contrast; `timepoint` / growth_phase describe the treatment arm.")
         design_notes: str | None = Field(default=None, description="Curator note on how treatment and control arms were sampled / matched (names time points). Present only when the KG has one; read before comparing time points.")
         data_caveats: list[str] | None = Field(default=None, description="KG-curated problems with this DE table (e.g. ['fold_change_inflated_at_low_counts']); [] = none found; null without DE. Meanings: list_filter_values('data_caveats').")
@@ -4662,18 +4673,19 @@ def register_tools(mcp: FastMCP):
         distinct_gene_count: int = Field(description="Distinct gene count across the experiment — unique gene IDs with at least one measurement edge, regardless of time point. Use for detection-power / pathway-background sizing. distinct_gene_count <= gene_count.")
         genes_by_status: GeneStatusBreakdown = Field(description="Gene counts by expression status.")
         timepoints: list[TimePoint] | None = Field(default=None, description="Per time point gene counts. Omitted for non-time-course experiments.")
-        clustering_analysis_count: int = Field(default=0, description="Number of clustering analyses for this experiment.")
-        cluster_types: list[str] = Field(default_factory=list, description="Distinct cluster types (e.g. ['condition_comparison']).")
+        clustering_analysis_count: int = Field(default=0, description="Number of clustering analyses for this experiment. Omitted when 0.")
+        cluster_types: list[str] = Field(default_factory=list, description="Distinct cluster types (e.g. ['condition_comparison']). Omitted when empty.")
         growth_phases: list[str] = Field(default_factory=list, description="Distinct growth phases in this experiment. Time-point-level condition, not gene-specific.")
-        derived_metric_count: int = Field(default=0, description="Number of DerivedMetrics associated with this experiment.")
-        derived_metric_value_kinds: list[str] = Field(default_factory=list, description="Distinct DerivedMetric value kinds for this experiment (subset of {numeric, boolean, categorical}). Use to route to genes_by_{kind}_metric.")
+        derived_metric_count: int = Field(default=0, description="Number of DerivedMetrics associated with this experiment. Omitted when 0.")
+        derived_metric_value_kinds: list[str] = Field(default_factory=list, description="Distinct DerivedMetric value kinds for this experiment (subset of {numeric, boolean, categorical}). Use to route to genes_by_{kind}_metric. Omitted when empty.")
         compartment: str | None = Field(default=None, description="Wet-lab fraction this experiment profiles (e.g. 'whole_cell', 'vesicle', 'exoproteome'). Scalar per experiment.")
         # Metabolomics measurement rollup
-        metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this experiment. Non-zero on metabolomics-paired experiments. When > 0, drill via list_metabolite_assays(experiment_ids=[...]).")
-        metabolite_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this experiment.")
-        metabolite_compartments: list[str] = Field(default_factory=list, description="Wet-lab compartments measured for metabolomics in this experiment (subset of {'whole_cell', 'extracellular', 'vesicle'}). Populated only when metabolite_assay_count > 0.")
+        metabolite_count: int = Field(default=0, description="Distinct metabolites measured in this experiment. Non-zero on metabolomics-paired experiments. When > 0, drill via list_metabolite_assays(experiment_ids=[...]). Omitted when 0.")
+        metabolite_assay_count: int = Field(default=0, description="Distinct MetaboliteAssay edges anchored to this experiment. Omitted when 0.")
+        metabolite_compartments: list[str] = Field(default_factory=list, description="Wet-lab compartments measured for metabolomics in this experiment (subset of {'whole_cell', 'extracellular', 'vesicle'}). Populated only when metabolite_assay_count > 0. Omitted when empty.")
         score: float | None = Field(default=None, description="Lucene relevance score, present only when search_text is used.")
         # verbose-only fields
+        authors: list[str] | None = Field(default=None, description="Verbose only. Publication authors in order (from Publication.authors).")
         publication_title: str | None = Field(default=None, description="Publication title (verbose-only).")
         treatment: str | None = Field(default=None, description="Treatment description (verbose-only, e.g. 'Coculture with Alteromonas HOT1A3').")
         control: str | None = Field(default=None, description="Control description (verbose-only).")
@@ -4914,11 +4926,16 @@ def register_tools(mcp: FastMCP):
                     if tp_data else None
                 )
                 gbs = GeneStatusBreakdown(**r.pop("genes_by_status"))
-                experiments.append(ExperimentResult(
-                    **{k: v for k, v in r.items() if k != "timepoints"},
-                    genes_by_status=gbs,
-                    timepoints=tp_list,
-                ))
+                row = {k: v for k, v in r.items()
+                       if k != "timepoints"
+                       and not (k in _EXP_OMIT_WHEN_EMPTY and v in (None, 0, [], ""))}
+                authors = row.pop("authors", None) or []
+                row["first_author"] = authors[0] if authors else None
+                if verbose:
+                    row["authors"] = authors
+                if tp_list:
+                    row["timepoints"] = tp_list
+                experiments.append(ExperimentResult(**row, genes_by_status=gbs))
 
             response = ListExperimentsResponse(
                 total_entries=result["total_entries"],

@@ -51,7 +51,7 @@ list_experiments(summary=True)
 total_entries, total_matching, returned, offset, truncated, by_organism, by_treatment_type, by_background_factors, by_omics_type, by_publication, by_table_scope, by_control_timing, by_cluster_type, by_growth_phase, by_value_kind, by_metric_type, by_compartment, by_coculture_role, by_data_caveat, by_fold_change_provenance, by_fold_change_type, unreviewed_count, time_course_count, score_max, score_median, not_found, warnings, results
 ```
 
-Result row: `experiment_id, experiment_name, publication_doi, authors, organism_name, treatment_type, background_factors, coculture_partner, omics_type, is_time_course, table_scope, table_scope_detail, …`
+Result row: `experiment_id, experiment_name, publication_doi, first_author, organism_name, treatment_type, background_factors, coculture_partner, omics_type, is_time_course, table_scope, table_scope_detail, …`
 
 ## Common mistakes
 

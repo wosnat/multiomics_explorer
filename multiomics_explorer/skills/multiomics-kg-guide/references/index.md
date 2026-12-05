@@ -38,7 +38,7 @@
 - `docs://tools/kg_schema` — ~623 tok
 - `docs://tools/list_clustering_analyses` — ~992 tok
 - `docs://tools/list_derived_metrics` — ~1501 tok
-- `docs://tools/list_experiments` — ~1951 tok
+- `docs://tools/list_experiments` — ~1952 tok
 - `docs://tools/list_filter_values` — ~1935 tok
 - `docs://tools/list_metabolite_assays` — ~1364 tok
 - `docs://tools/list_metabolites` — ~1901 tok
@@ -88,7 +88,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
 - `docs://tools/list_derived_metrics/full` — ~3368 tok
-- `docs://tools/list_experiments/full` — ~10899 tok
+- `docs://tools/list_experiments/full` — ~10844 tok
 - `docs://tools/list_filter_values/full` — ~7884 tok
 - `docs://tools/list_metabolite_assays/full` — ~3650 tok
 - `docs://tools/list_metabolites/full` — ~12440 tok

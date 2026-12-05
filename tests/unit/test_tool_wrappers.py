@@ -2749,8 +2749,87 @@ class TestListExperimentsWrapper:
             "multiomics_explorer.api.functions.list_experiments",
             return_value=self._make_detail(),
         ):
-            result = await tool_fns["list_experiments"](mock_ctx)
+            result = await tool_fns["list_experiments"](mock_ctx, verbose=True)
         assert result.results[0].authors == ["Smith J", "Jones K"]
+
+    @pytest.mark.asyncio
+    async def test_compact_row_has_first_author_not_authors(self, tool_fns, mock_ctx):
+        """Compact rows carry first_author; the full list is verbose-only."""
+        with patch(
+            "multiomics_explorer.api.functions.list_experiments",
+            return_value=self._make_detail(),
+        ):
+            result = await tool_fns["list_experiments"](mock_ctx)
+        row = result.results[0].model_dump()
+        assert row["first_author"] == "Smith J"
+        assert "authors" not in row
+
+    @pytest.mark.asyncio
+    async def test_verbose_row_has_both_author_fields(self, tool_fns, mock_ctx):
+        with patch(
+            "multiomics_explorer.api.functions.list_experiments",
+            return_value=self._make_detail(),
+        ):
+            result = await tool_fns["list_experiments"](mock_ctx, verbose=True)
+        row = result.results[0].model_dump()
+        assert row["first_author"] == "Smith J"
+        assert row["authors"] == ["Smith J", "Jones K"]
+
+    @pytest.mark.asyncio
+    async def test_no_authors_gives_null_first_author(self, tool_fns, mock_ctx):
+        import copy
+        exp = {**copy.deepcopy(self._SAMPLE_EXP), "authors": []}
+        with patch(
+            "multiomics_explorer.api.functions.list_experiments",
+            return_value=self._make_detail([exp]),
+        ):
+            result = await tool_fns["list_experiments"](mock_ctx)
+        assert result.results[0].model_dump()["first_author"] is None
+
+    @pytest.mark.asyncio
+    async def test_compact_row_omits_not_applicable_fields(self, tool_fns, mock_ctx):
+        """Zero / empty rollups and absent timepoints are left out of the row."""
+        import copy
+        exp = {**copy.deepcopy(self._SAMPLE_EXP),
+               "coculture_partner": [], "table_scope_detail": "",
+               "clustering_analysis_count": 0, "cluster_types": [],
+               "derived_metric_count": 0, "derived_metric_value_kinds": [],
+               "metabolite_count": 0, "metabolite_assay_count": 0,
+               "metabolite_compartments": [], "data_caveats": [],
+               "fold_change_provenance": []}
+        with patch(
+            "multiomics_explorer.api.functions.list_experiments",
+            return_value=self._make_detail([exp]),
+        ):
+            result = await tool_fns["list_experiments"](mock_ctx)
+        row = result.results[0].model_dump()
+        for k in ("background_factors", "coculture_partner", "table_scope_detail",
+                  "clustering_analysis_count", "cluster_types",
+                  "derived_metric_count", "derived_metric_value_kinds",
+                  "metabolite_count", "metabolite_assay_count",
+                  "metabolite_compartments", "timepoints"):
+            assert k not in row, k
+        # data_caveats [] means "reviewed, none found" — kept.
+        assert row["data_caveats"] == []
+        assert row["fold_change_provenance"] == []
+        assert row["gene_count"] == 1696
+
+    @pytest.mark.asyncio
+    async def test_compact_row_keeps_nonempty_rollups(self, tool_fns, mock_ctx):
+        import copy
+        exp = {**copy.deepcopy(self._SAMPLE_EXP),
+               "metabolite_count": 12, "metabolite_compartments": ["whole_cell"],
+               "background_factors": ["axenic"]}
+        with patch(
+            "multiomics_explorer.api.functions.list_experiments",
+            return_value=self._make_detail([exp]),
+        ):
+            result = await tool_fns["list_experiments"](mock_ctx)
+        row = result.results[0].model_dump()
+        assert row["metabolite_count"] == 12
+        assert row["metabolite_compartments"] == ["whole_cell"]
+        assert row["background_factors"] == ["axenic"]
+        assert row["coculture_partner"] == ["Alteromonas macleodii HOT1A3"]
 
     @pytest.mark.asyncio
     async def test_default_is_detail(self, tool_fns, mock_ctx):

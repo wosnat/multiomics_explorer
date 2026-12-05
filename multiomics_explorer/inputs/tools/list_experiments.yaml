@@ -288,11 +288,10 @@ examples:
             "experiment_id": "10.1093/femsml/uqac025_vesicle_proteomics_ad45",
             "experiment_name": "AD45 vesicle vs whole-cell proteome (label-free LC-MS/MS)",
             "publication_doi": "10.1093/femsml/uqac025",
-            "authors": ["Eduard Fadeev", "Cécile Carpaneto Bastos", "Jennifer H. Hennenfeind", ...],
+            "first_author": "Eduard Fadeev",
             "organism_name": "Alteromonas macleodii AD45",
             "treatment_type": ["compartment"],
             "background_factors": ["axenic", "darkness"],
-            "coculture_partner": [],
             "omics_type": "VESICLE_PROTEOMICS",
             "is_time_course": false,
             "table_scope": "top_n",
@@ -300,26 +299,20 @@ examples:
             "gene_count": 0,
             "distinct_gene_count": 0,
             "genes_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-            "clustering_analysis_count": 0,
-            "cluster_types": [],
             "growth_phases": [],
             "derived_metric_count": 3,
             "derived_metric_value_kinds": ["numeric"],
             "compartment": "vesicle",
-            "metabolite_count": 0,
-            "metabolite_assay_count": 0,
-            "metabolite_compartments": [],
-            "...": "6 null fields omitted"
+            "...": "5 null fields omitted"
           },
           {
             "experiment_id": "10.1093/femsml/uqac025_vesicle_proteomics_atcc27126",
             "experiment_name": "ATCC27126 vesicle vs whole-cell proteome (label-free LC-MS/MS)",
             "publication_doi": "10.1093/femsml/uqac025",
-            "authors": ["Eduard Fadeev", "Cécile Carpaneto Bastos", "Jennifer H. Hennenfeind", ...],
+            "first_author": "Eduard Fadeev",
             "organism_name": "Alteromonas macleodii ATCC27126",
             "treatment_type": ["compartment"],
             "background_factors": ["axenic", "darkness"],
-            "coculture_partner": [],
             "omics_type": "VESICLE_PROTEOMICS",
             "is_time_course": false,
             "table_scope": "top_n",
@@ -327,16 +320,11 @@ examples:
             "gene_count": 0,
             "distinct_gene_count": 0,
             "genes_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-            "clustering_analysis_count": 0,
-            "cluster_types": [],
             "growth_phases": [],
             "derived_metric_count": 3,
             "derived_metric_value_kinds": ["numeric"],
             "compartment": "vesicle",
-            "metabolite_count": 0,
-            "metabolite_assay_count": 0,
-            "metabolite_compartments": [],
-            "...": "6 null fields omitted"
+            "...": "5 null fields omitted"
           }
         ]
       }
@@ -371,53 +359,41 @@ examples:
             "experiment_id": "10.1128/msystems.01261-22_kujawinski_metabolomics_9301_whole_cell",
             "experiment_name": "MIT9301 metabolite diversity (intracellular pool)",
             "publication_doi": "10.1128/msystems.01261-22",
-            "authors": ["Elizabeth B. Kujawinski", "Rogier Braakman", "Krista Longnecker", ...],
+            "first_author": "Elizabeth B. Kujawinski",
             "organism_name": "Prochlorococcus MIT9301",
             "treatment_type": ["phosphorus"],
             "background_factors": ["axenic"],
-            "coculture_partner": [],
             "omics_type": "METABOLOMICS",
             "is_time_course": false,
-            "table_scope_detail": "",
             "gene_count": 0,
             "distinct_gene_count": 0,
             "genes_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-            "clustering_analysis_count": 0,
-            "cluster_types": [],
             "growth_phases": [],
-            "derived_metric_count": 0,
-            "derived_metric_value_kinds": [],
             "compartment": "whole_cell",
             "metabolite_count": 95,
             "metabolite_assay_count": 2,
             "metabolite_compartments": ["whole_cell"],
-            "...": "7 null fields omitted"
+            "...": "6 null fields omitted"
           },
           {
             "experiment_id": "10.1073/pnas.2213271120_chitosan_addition_mit9313_metabolomics",
             "experiment_name": "MIT9313 chitosan addition — intracellular metabolomics",
             "publication_doi": "10.1073/pnas.2213271120",
-            "authors": ["Giovanna Capovilla", "Rogier Braakman", "Gregory P. Fournier", ...],
+            "first_author": "Giovanna Capovilla",
             "organism_name": "Prochlorococcus MIT9313",
             "treatment_type": ["carbon"],
             "background_factors": ["axenic", "light"],
-            "coculture_partner": [],
             "omics_type": "METABOLOMICS",
             "is_time_course": false,
-            "table_scope_detail": "",
             "gene_count": 0,
             "distinct_gene_count": 0,
             "genes_by_status": {"significant_up": 0, "significant_down": 0, "not_significant": 0},
-            "clustering_analysis_count": 0,
-            "cluster_types": [],
             "growth_phases": [],
-            "derived_metric_count": 0,
-            "derived_metric_value_kinds": [],
             "compartment": "whole_cell",
             "metabolite_count": 16,
             "metabolite_assay_count": 1,
             "metabolite_compartments": ["whole_cell"],
-            "...": "7 null fields omitted"
+            "...": "6 null fields omitted"
           }
         ]
       }
@@ -437,6 +413,7 @@ examples:
       sizing. Per-time-point detail lives in `timepoints[].gene_count`.
 
 verbose_fields:
+  - authors
   - publication_title
   - treatment
   - control
@@ -481,9 +458,11 @@ mistakes:
   - "`data_caveats` are problems visible in the published data that change how its numbers read; `fold_change_provenance` is what the KG did to the table (recomputed, sign reversed, a different significance rule) — values differ from the paper, but it is not a data problem. Don't filter on provenance as if it were a caveat. Both are null on experiments without a DE table; those never match `data_caveats=` / `fold_change_provenance=` and always pass `exclude_data_caveats=`. An empty `data_caveats` with `data_caveats_reviewed_on` = reviewed, nothing found; summary `unreviewed_count` counts DE experiments not yet reviewed. See docs://analysis/expression."
   - "`table_stats[].low_signal_count` None means the table was not assessed for low signal (no `low_signal_basis`), not zero flagged genes. The statistics describe what the table reports, so read them against `table_scope`: a significant-only table has no near-zero fold changes by construction."
   - "`table_scope` is sparse: absent on an experiment means the experiment has no differential-expression table at all (a characterization or metabolomics-only experiment), never an empty string. `by_table_scope` has no '' bucket; `table_scope=[...]` filters simply never match those experiments."
-  - "`treatment_type` is dense and never empty on Experiment — a non-empty list is the marker of a real experiment. A characterization study with no perturbation names what was measured: `rna_decay` (mRNA half-life survey), `tss_mapping` (promoter / TSS survey), `growth_phase` (growth-curve profiling), `compartment` (vesicle vs whole-cell fractionation). Filter on those values to list characterization experiments; do not look for `treatment_type == []`. `genomic_analysis` marks annotation-only experiments (`omics_type='BIOINFORMATIC'`: computed from genome sequence or annotation, no sample, no culture — e.g. Ford 2021's per-genome SBP survey, which carries categorical DMs and no expression). `background_factors` is never null on Experiment and is non-empty on every wet-lab experiment; it is `[]` only on these `BIOINFORMATIC` / `genomic_analysis` experiments (and on the sequence-only genomic-island clustering analyses). Pass `omics_type=[...]` without `BIOINFORMATIC` to list wet-lab experiments only."
+  - "`treatment_type` is dense and never empty on Experiment — a non-empty list is the marker of a real experiment. A characterization study with no perturbation names what was measured: `rna_decay` (mRNA half-life survey), `tss_mapping` (promoter / TSS survey), `growth_phase` (growth-curve profiling), `compartment` (vesicle vs whole-cell fractionation). Filter on those values to list characterization experiments; do not look for `treatment_type == []`. `genomic_analysis` marks annotation-only experiments (`omics_type='BIOINFORMATIC'`: computed from genome sequence or annotation, no sample, no culture — e.g. Ford 2021's per-genome SBP survey, which carries categorical DMs and no expression). `background_factors` is never null on Experiment and is non-empty on every wet-lab experiment; it is empty (so left out of the row) only on these `BIOINFORMATIC` / `genomic_analysis` experiments (and on the sequence-only genomic-island clustering analyses). Pass `omics_type=[...]` without `BIOINFORMATIC` to list wet-lab experiments only."
   - "`growth_phase` values (on `timepoints[].growth_phase` and the `growth_phases` filter) grow as papers are added — enumerate them with list_filter_values(filter_type='growth_phase') rather than assuming a fixed set."
-  - "`authors` is on every result row — no need to join with list_publications when you only need author attribution. list_publications is still the right call for richer publication metadata (abstract, journal, year)."
+  - "Rows carry `first_author`; the full `authors` list comes with `verbose=True` (or from list_publications, with abstract, journal and year)."
+  - "Rows leave out fields that don't apply instead of sending `0` / `[]`: no `coculture_partner` when axenic, no `background_factors` when none, and no clustering, derived-metric or metabolomics counts / lists when the experiment has none. Read a missing `metabolite_count` as 0. `data_caveats` / `fold_change_provenance` stay as `[]` (reviewed, none)."
+  - "Many rows at once can exceed the MCP output limit (roughly 80+ rows of a genus): call `summary=True` first, then page with `limit` / `offset` (e.g. 50 at a time), or narrow with `experiment_ids` / filters."
   - "`organism=` filters the profiled organism only (case-insensitive name match on preferred_name + name_synonyms, exact first — 'MED4' works). It does NOT match coculture partners — for partner-side filtering use `coculture_partner=`. The two filters AND-compose. A genus word alone ('Prochlorococcus') matches every strain of the genus — fine here, but the single-organism expression tools raise on it."
   - "Phage infection is a treatment partner: role `treatment` with `treatment_type=['viral']`, not `['coculture']`. `coculture_role='treatment'` therefore returns phage experiments too unless you also pass `coculture_partner=` or `treatment_type=`."
   - "metabolite_count > 0 indicates a metabolomics-paired experiment. Drill into MetaboliteAssay nodes via list_metabolite_assays(experiment_ids=[...])."

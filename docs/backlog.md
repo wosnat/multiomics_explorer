@@ -16,7 +16,6 @@ Empty.
 | # | Item | Size | Origin |
 |---|---|---|---|
 | 2d.16 | `pytest -m kg tests/integration/ tests/regression/` in one process ran the machine out of memory (~40% in, 31 GB box) on 2026-11-30 — other jobs were likely running on the box at the time, so it may not be ours. First re-run it on a quiet machine and watch RSS; only if it still climbs, find the leak / split the run (e.g. per-directory, or `pytest-xdist` with a worker cap) so the release preflight can run it. Workaround that passed 2026-11-30: one `pytest <file> -m kg` process per integration file. | S | hli re-check fix 2026-11-30 |
-| 2d.17 | `list_experiments(organism="Prochlorococcus", limit=80)` returned 111k chars, over the MCP output limit (`summary=True` + jq worked). Measure the compact row size and trim what `verbose=False` sends (long `table_stats` / caveat text?). | S | spock hli_non_med4 2026-12-04 |
 | 2d.12 | Lint: extend `LINT_PATTERN` to catch internal review/backlog ids (`llm-review`, `carried-over`, `backlog 2b.x`) in rendered docs and public docstrings; private comments in api/functions.py and tools.py carry them today, so scope the scan or move them first. | S | de_table_qc code review 2026-11-25 |
 
 ## 3. Larger — needs a spec / design
