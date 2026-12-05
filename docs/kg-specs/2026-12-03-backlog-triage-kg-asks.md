@@ -19,8 +19,10 @@ one of them turned out to be wider than first reported.
 
 They do carry a sequence and Cyanorak ortholog groups, so the gap is the
 eggNOG pass, not the gene. In MED4 that is 96 genes, among them the hli genes
-PMM0815 (hli19) and PMM1396 (hli9), whose identical-protein twins PMM0816 /
-PMM1397 have a seed and 4 ortholog groups each.
+PMM0815 (hli19) and PMM1396 (hli9), which share one 42-aa protein; their
+RefSeq-called neighbours PMM0816 / PMM1397 (hli18 / hli8, a different
+86-aa protein) have a seed and 4 ortholog groups each. (Corrected
+2026-12-05: an earlier version called them identical-protein twins.)
 
 The K5 reply in the spock open-items doc explains the missing `protein_id`
 ("expected … among the 3,837 Cyanorak-only genes") but not the missing eggNOG

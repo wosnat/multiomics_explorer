@@ -213,7 +213,7 @@ roles, and on some genes Pfam, GO and EC terms (`sources = ['cyanorak']`).
 
 How to spot them: `gene_details` reads `sequence_source = 'cyanorak'` and
 `protein_id` null. Their `contributing_sources` names no protein-level
-tool (MED4 PMM0815 reads `['cyanorak']`; its identical-protein paralog
+tool (MED4 PMM0815 reads `['cyanorak']`; its RefSeq-called neighbour
 PMM0816 reads `['cyanorak', 'eggnog', 'ncbi', 'psortb', 'signalp',
 'uniprot']`).
 
@@ -226,8 +226,10 @@ What it changes:
   `gene_homologs` eggNOG groups, `differential_expression_by_ortholog`)
   miss them. Cyanorak ortholog groups still cover them within
   Prochlorococcus / Synechococcus.
-- MED4's hli genes PMM0815 and PMM1396 are examples: their identical-protein
-  paralogs PMM0816 and PMM1397 have eggNOG annotation, they do not.
+- MED4's hli genes PMM0815 (hli19) and PMM1396 (hli9) are examples: they
+  share one 42-aa protein and have no eggNOG annotation, while their
+  RefSeq-called neighbours PMM0816 and PMM1397 (hli18, hli8) each have an
+  eggNOG seed and 4 ortholog groups.
 
 ---
 
