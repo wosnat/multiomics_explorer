@@ -649,7 +649,7 @@ list_filter_values(filter_type='partner_role') → list_experiments(coculture_ro
 
 - Rows leave out fields that don't apply instead of sending `0` / `[]`: no `coculture_partner` when axenic, no `background_factors` when none, and no clustering, derived-metric or metabolomics counts / lists when the experiment has none. Read a missing `metabolite_count` as 0. `data_caveats` / `fold_change_provenance` stay as `[]` (reviewed, none).
 
-- Many rows at once can exceed the MCP output limit (roughly 80+ rows of a genus): call `summary=True` first, then page with `limit` / `offset` (e.g. 50 at a time), or narrow with `experiment_ids` / filters.
+- A page of more than about 50 compact rows (about 25 with `verbose=True`) can exceed the MCP output limit: call `summary=True` first, then page with `limit` / `offset` (50 at a time), or narrow with `experiment_ids` / filters.
 
 - `organism=` filters the profiled organism only (case-insensitive name match on preferred_name + name_synonyms, exact first — 'MED4' works). It does NOT match coculture partners — for partner-side filtering use `coculture_partner=`. The two filters AND-compose. A genus word alone ('Prochlorococcus') matches every strain of the genus — fine here, but the single-organism expression tools raise on it.
 

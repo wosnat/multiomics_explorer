@@ -88,7 +88,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
 - `docs://tools/list_derived_metrics/full` — ~3368 tok
-- `docs://tools/list_experiments/full` — ~10844 tok
+- `docs://tools/list_experiments/full` — ~10849 tok
 - `docs://tools/list_filter_values/full` — ~7884 tok
 - `docs://tools/list_metabolite_assays/full` — ~3650 tok
 - `docs://tools/list_metabolites/full` — ~12440 tok
