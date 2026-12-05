@@ -212,8 +212,10 @@ annotation: curated product, Cyanorak ortholog groups, Cyanorak and TIGR
 roles, and on some genes Pfam, GO and EC terms (`sources = ['cyanorak']`).
 
 How to spot them: `gene_details` reads `sequence_source = 'cyanorak'` and
-`protein_id` null. Their `contributing_sources` still lists `ncbi`, so do
-not use that list to tell "ran but found nothing" from "never ran".
+`protein_id` null. Their `contributing_sources` names no protein-level
+tool (MED4 PMM0815 reads `['cyanorak']`; its identical-protein paralog
+PMM0816 reads `['cyanorak', 'eggnog', 'ncbi', 'psortb', 'signalp',
+'uniprot']`).
 
 What it changes:
 - A missing KO, module step, transporter call or localization on such a
