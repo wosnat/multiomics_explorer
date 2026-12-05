@@ -106,7 +106,10 @@ and `vesicle` simultaneously — distinct rows. Filter via
   `gene_aa_sequence` / `gene_neighbors`. Most come from
   NCBI; genes only Cyanorak called (no RefSeq protein, so `protein_id` is
   null) take Cyanorak's coordinates and translation, flagged by
-  `coordinate_source` / `sequence_source` (`ncbi` / `cyanorak`). Exposed by
+  `coordinate_source` / `sequence_source` (`ncbi` / `cyanorak`). The
+  protein-level tools (eggNOG / KO, InterPro, TCDB, CAZy, MEROPS, PSORTb,
+  SignalP) ran on NCBI proteins only, so `cyanorak`-sequence genes have none
+  of their annotations. Exposed by
   `gene_aa_sequence` (sequences) and `gene_neighbors` (coordinates →
   positional neighborhood).
 - **`Protein`** / **`Polypeptide`** — each Gene has at most one

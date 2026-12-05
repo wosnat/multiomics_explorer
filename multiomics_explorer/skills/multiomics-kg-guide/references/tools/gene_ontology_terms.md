@@ -58,7 +58,7 @@ Result row: `locus_tag, term_id, term_name, level, is_informative, ontology_type
 
 - `tcdb_call` filters edges before the row's representative edge is chosen, but in leaf mode the ancestor drop still runs over every gated edge. So a call kind that sits only on an ancestor of the gene's leaf returns nothing: `gene_ontology_terms(['PMM0710'], 'MED4', ontology=['tcdb'], tcdb_call=['eggnog'])` returns 0 rows, because pstS's eggNOG call is on tcdb:3.A.1.7, an ancestor of its best-hit leaf tcdb:3.A.1.7.6. The gene then lands in `no_terms` although it has TCDB rows without the filter. Zero rows under `tcdb_call` means no leaf of that kind, not no call of that kind; drop the filter and read `tcdb_calls`, or use `mode='rollup'`.
 
-- Default mode='leaf' returns only leaf (most specific) terms — ancestor terms like 'metabolic process' are excluded because they are implied by the more specific child terms
+- A gene with `sequence_source = 'cyanorak'` (`gene_details`) has no eggNOG, KO, InterPro, TCDB, CAZy, MEROPS, PSORTb or SignalP rows: those tools ran on RefSeq proteins only. What it keeps is Cyanorak's own annotation (Cyanorak and TIGR roles, and on some genes Pfam, GO and EC), so a missing term there is no biological negative.
 
 ## Chaining patterns
 

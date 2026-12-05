@@ -1,15 +1,14 @@
 # Cross-tool conventions
 
-Patterns that hold across most or all 45 tools — things you'd otherwise
-re-learn tool by tool.
+Patterns that hold across most or all 45 tools.
 
 Node/edge meanings: `docs://guide/concepts`. Tool-by-tool routing
 (families, decision tree, discover → drill pairs): `docs://guide/start_here`.
 Python package (pagination defaults, return shapes, DataFrames):
 `docs://guide/python_api`.
 
-> **Numbers in example responses are illustrative snapshots** — one KG
-> build's shape, not current values. For real counts, run the call.
+> **Numbers in example responses are illustrative snapshots** of one KG
+> build, not current values. For real counts, run the call.
 
 **Contents:** Response shape · Filter semantics · Partial-failure buckets
 · Empty per-gene results · Tested-absent rows · Annotation quality `[AQ]`
@@ -195,21 +194,24 @@ Always inspect both: empty `results` with a populated `not_found` /
 A per-gene tool returning nothing for a gene (`gene_homologs`
 `no_groups`, `gene_ontology_terms` zero rows, `gene_clusters_by_gene` /
 `gene_derived_metrics` `not_matched`) does **not** by itself mean the
-biology is absent. Three cases collapse into "empty": ran but found
-nothing ("no hit"); the source never applied to this gene ("out of
-scope"); the gene isn't in the KG (`not_found` — distinguished above).
+biology is absent. Three cases look alike: ran but found nothing
+("no hit"); the source never applied ("out of scope"); the gene isn't
+in the KG (`not_found`, above).
 
-Don't read an empty result as a biological negative. The actionable
-signal is on `gene_overview`: **`annotation_state`** (`no_evidence` /
-`catch_all_only` / `informative_single` / `informative_multi`) tells you
-whether the gene has informative evidence at all. For the rarer
-"ran-but-empty vs never-ran" distinction, `gene_details.contributing_sources`
-lists the pipelines that contributed at least one field.
+Don't read an empty result as a biological negative. `gene_overview`
+**`annotation_state`** (`no_evidence` / `catch_all_only` /
+`informative_single` / `informative_multi`) says whether the gene has
+informative evidence at all; `gene_details.contributing_sources` lists
+the pipelines that contributed a field.
 
 **Cross-organism caveat:** Cyanorak annotations (roles, curated
 products, many ortholog groups) cover **Prochlorococcus /
 Synechococcus only**; heterotroph genes lack them **by design**, not
 from poor annotation.
+
+**`sequence_source = 'cyanorak'` genes** (`gene_details`) have no
+tool annotation (KO, eggNOG, InterPro, TCDB, ...): a missing call there
+is no negative (`docs://analysis/annotation_evidence`).
 
 **Gene absent from a strain:** trust it only on a closed genome —
 `list_organisms` `assembly_level` = `complete_genome` (filter with

@@ -543,7 +543,9 @@ pathway_enrichment(ontology='kegg_module', level=3) → kegg_module_completeness
 
 ## Common mistakes
 
-- No edge does not mean no genes. A strain has an edge to a module only when at least one step is covered, and a one-step complex module needs every subunit: Synechococcus elongatus PCC 7942 carries 5 of the 6 Photosystem II (M00161) subunit KOs, but psbD (K02706) has no KO, so the single step is uncovered and there is no row. Check `genes_by_ontology(ontology='kegg_module', term_ids=[...], organism=..., min_gene_set_size=1)` before calling a module absent (the default size floor of 5 drops most single-genome module gene sets).
+- No edge does not mean no genes. A strain has an edge to a module only when at least one step is covered, and a one-step complex module needs every subunit: Synechococcus elongatus PCC 7942 carries 5 of the 6 Photosystem II (M00161) subunit KOs, but its draft genome has no psbD (K02706) gene, so the single step is uncovered and there is no row. Check `genes_by_ontology(ontology='kegg_module', term_ids=[...], organism=..., min_gene_set_size=1)` before calling a module absent (the default size floor of 5 drops most single-genome module gene sets).
+
+- A missing step is not a missing gene when the strain's copy is a Cyanorak-only gene (`gene_details` `sequence_source = 'cyanorak'`): those genes carry no KO. Check with `genes_by_function` or the Cyanorak ortholog groups (`docs://analysis/annotation_evidence`).
 
 - `complete` means every step has an annotated gene (KO, or the EC fallback), not that the route runs — expression, regulation and enzyme activity are not tested.
 

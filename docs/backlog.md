@@ -16,6 +16,7 @@ Empty.
 | # | Item | Size | Origin |
 |---|---|---|---|
 | 2d.16 | `pytest -m kg tests/integration/ tests/regression/` in one process ran the machine out of memory (~40% in, 31 GB box) on 2026-11-30 — other jobs were likely running on the box at the time, so it may not be ours. First re-run it on a quiet machine and watch RSS; only if it still climbs, find the leak / split the run (e.g. per-directory, or `pytest-xdist` with a worker cap) so the release preflight can run it. Workaround that passed 2026-11-30: one `pytest <file> -m kg` process per integration file. | S | hli re-check fix 2026-11-30 |
+| 2d.17 | `list_experiments(organism="Prochlorococcus", limit=80)` returned 111k chars, over the MCP output limit (`summary=True` + jq worked). Measure the compact row size and trim what `verbose=False` sends (long `table_stats` / caveat text?). | S | spock hli_non_med4 2026-12-04 |
 | 2d.12 | Lint: extend `LINT_PATTERN` to catch internal review/backlog ids (`llm-review`, `carried-over`, `backlog 2b.x`) in rendered docs and public docstrings; private comments in api/functions.py and tools.py carry them today, so scope the scan or move them first. | S | de_table_qc code review 2026-11-25 |
 
 ## 3. Larger — needs a spec / design
@@ -51,8 +52,8 @@ Empty.
 - D7. Culture-level measurement node type (cell counts, medium NH₄⁺/NO₃⁻, N biomass, DON): organism, condition, bottle id, time, growth phase, value, unit, measured/derived, extraction method. Medium nutrients can already go in as `spent_medium` metabolite assays. Not urgent.
 
 **T — backlog triage 2026-12-03** — `docs/kg-specs/2026-12-03-backlog-triage-kg-asks.md` (old E1/E3/E5/F closed there; E4 → T1, E6 → T2); filed in the spock open-items doc as X8 / X9 (2026-12-03)
-- T1. Genes with a Cyanorak-sourced sequence (23,723, 95 genomes) get no eggNOG seed and no KO, so KO-based answers miss them (MED4 hli PMM0815 / PMM1396 among 96 in MED4). Not addressed by K5 (protein_id only).
-- T2. Synechococcus elongatus PCC 7942 is a 9-contig draft (ASM1469890v1) with no psbD and one psbA; ask for the complete reference assembly.
+- T1. Genes with a Cyanorak-sourced sequence (23,723, 95 genomes) get no protein-level annotation (eggNOG / KO, InterPro, TCDB, PSORTb, SignalP; joined on `protein_id`). KG confirmed 2026-12-04, fix planned for KG alpha.11 (also drops the spurious `ncbi` in their `contributing_sources`). Interim: documented in `docs://analysis/annotation_evidence` + conventions. On absorb: KO / module / ortholog counts rise; reword those docs and the `contributing_sources` caveat.
+- T2. Synechococcus elongatus PCC 7942 draft (GCF_014698905.1, `H6G84_`, chosen for Kratzl 2024's ids) has no psbD. KG confirmed 2026-12-04: alpha.11 loads complete GCF_000012525 (`Synpcc7942_`), Kratzl bridged by protein match. **Breaking for the strain** (gene ids change): on absorb re-point `H6G84_` examples (`genes_by_function` yaml) and ~8 goldens, rewrite the `kegg_module_completeness` PSII no-edge mistake + its kg_claim, CHANGELOG Breaking line.
 
 **C — notes, no action**: `expression_bin` declared but unused (drift test checks in-use ⊆ declared); `direct_gene_count` absent on PfamClan / BriteCategory (documented); 4 publications without `discusses` edges (extraction gaps); no KEGG reactions on di-/tripeptides and KO gaps on transporters (`amt1`, `focA`) — annotation limits.
 

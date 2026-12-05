@@ -86,3 +86,27 @@ row for the strain.
   (explorer backlog 2e.4, KG X4 / X5).
 - **DE value provenance** — delivered in the 2026-11-25 build and surfaced
   with `de_table_qc`.
+
+## KG reply (2026-12-04)
+
+Both confirmed on the 2026-12-02 dev build. Neither is in alpha.10; both are planned for
+alpha.11 and tracked in the KG `plans/backlog.md` (KG semantics).
+
+- **T1 — confirmed, and wider than eggNOG.** The 23,723 `sequence_source = 'cyanorak'` genes
+  (95 genomes) have no RefSeq `protein_id`, and every per-strain tool runs on NCBI's
+  `protein.faa` and is joined back on `protein_id`. So they have no eggNOG seed / KO, and also
+  0 InterPro, 0 TCDB, 0 PSORTb, 0 SignalP (MEROPS / CAZy follow the same path). **The K5 figure
+  3,837** was the count on 2026-10-13, over the 21 Cyanorak strains then loaded; the 74 Ford 2021
+  genomes bring it to 23,723 (23,407 of them also take Cyanorak coordinates). The K5 reply should
+  read 23,723. Their `contributing_sources` was wrong too: the merge added `ncbi` to every gene,
+  and `eggnog` whenever `eggnog_ogs` was set, a field that also carries the eggNOG v4 ids in
+  Cyanorak's own GFF (the 2,242 with no seed). Fixed in alpha.10: `ncbi` only with an NCBI
+  record, `eggnog` only with an eggNOG-mapper hit, so these genes read `['cyanorak']`. Fix: run all protein-level tools
+  on the Cyanorak translations keyed by locus tag, join on locus tag, rebuild; your check query
+  is the acceptance test. Until then, treat `sequence_source = 'cyanorak'` as "no tool-based
+  annotation": a missing KO or module step on such a gene is not evidence of absence.
+- **T2 — confirmed.** The draft (`GCF_014698905.1`) was chosen because Kratzl 2024 reports
+  `H6G84_` ids; it has one psbA, psbC, and no psbD. We will load the complete genome
+  `GCF_000012525` (`Synpcc7942_`) and bridge Kratzl's ids by protein match; Rubin 2015 uses
+  `Synpcc7942_` tags already. **Breaking for this strain:** its gene ids change. Your check
+  (complete_genome, psbD with K02706, an M00161 row) is the acceptance test.

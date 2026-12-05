@@ -2,8 +2,8 @@
 
 ## Guides
 
-- `docs://guide/concepts` — ~6957 tok — Read when an entity in a tool output is unfamiliar: what each node and…
-- `docs://guide/conventions` — ~7044 tok — Read when a cross-tool behaviour surprises you: envelopes, filters…
+- `docs://guide/concepts` — ~7002 tok — Read when an entity in a tool output is unfamiliar: what each node and…
+- `docs://guide/conventions` — ~7043 tok — Read when a cross-tool behaviour surprises you: envelopes, filters…
 - `docs://guide/python_api` — ~4377 tok — Read before scripting: Python vs MCP, imports, the three return…
 - `docs://guide/start_here` — ~4017 tok — Read first: the tool families, a question-shape decision tree, and…
 
@@ -21,7 +21,7 @@
 - `docs://tools/gene_details` — ~760 tok
 - `docs://tools/gene_homologs` — ~710 tok
 - `docs://tools/gene_neighbors` — ~793 tok
-- `docs://tools/gene_ontology_terms` — ~1822 tok
+- `docs://tools/gene_ontology_terms` — ~1860 tok
 - `docs://tools/gene_overview` — ~1530 tok
 - `docs://tools/gene_response_profile` — ~1279 tok
 - `docs://tools/gene_set_enrichment` — ~1465 tok
@@ -33,7 +33,7 @@
 - `docs://tools/genes_by_numeric_metric` — ~1570 tok
 - `docs://tools/genes_by_ontology` — ~1583 tok
 - `docs://tools/genes_in_cluster` — ~773 tok
-- `docs://tools/kegg_module_completeness` — ~1211 tok
+- `docs://tools/kegg_module_completeness` — ~1202 tok
 - `docs://tools/kg_release_info` — ~677 tok
 - `docs://tools/kg_schema` — ~623 tok
 - `docs://tools/list_clustering_analyses` — ~992 tok
@@ -71,7 +71,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/gene_details/full` — ~2302 tok
 - `docs://tools/gene_homologs/full` — ~2101 tok
 - `docs://tools/gene_neighbors/full` — ~3358 tok
-- `docs://tools/gene_ontology_terms/full` — ~9725 tok
+- `docs://tools/gene_ontology_terms/full` — ~9808 tok
 - `docs://tools/gene_overview/full` — ~9752 tok
 - `docs://tools/gene_response_profile/full` — ~6422 tok
 - `docs://tools/gene_set_enrichment/full` — ~5801 tok
@@ -83,7 +83,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/genes_by_numeric_metric/full` — ~6242 tok
 - `docs://tools/genes_by_ontology/full` — ~14913 tok
 - `docs://tools/genes_in_cluster/full` — ~1967 tok
-- `docs://tools/kegg_module_completeness/full` — ~5712 tok
+- `docs://tools/kegg_module_completeness/full` — ~5783 tok
 - `docs://tools/kg_release_info/full` — ~2365 tok
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
@@ -107,7 +107,7 @@ Append /full for the complete page — all worked examples + full response forma
 
 ## Analysis
 
-- `docs://analysis/annotation_evidence` — ~7716 tok — Read before trusting, filtering or ranking gene→term annotations…
+- `docs://analysis/annotation_evidence` — ~8116 tok — Read before trusting, filtering or ranking gene→term annotations…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes)…
 - `docs://analysis/enrichment` — ~9267 tok — Read before any enrichment tool (pathway, gene-set, cluster): building…
 - `docs://analysis/expression` — ~5909 tok — Read for DE questions: the DE tool family, plus response_matrix /…

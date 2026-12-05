@@ -82,6 +82,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
 - **`gene_ontology_terms(mode='rollup')` without `level` explains itself.** It still raises (there is no default level), and the error now names the ontology's level range (e.g. `kegg` 0–3, flat ontologies 0) or, for several ontologies, where to look them up, and points at `mode='leaf'`.
 - **Python `gene_aa_sequence` and `gene_neighbors` return the whole batch by default** (`limit=None`, was 25), like the other gene-batch functions and like their MCP tools.
 - **`differential_expression_by_gene` returns `product` without `verbose=True`**, like the other gene-row tools.
+- **The docs say which genes carry no tool-based annotation.** Genes only Cyanorak called (`gene_details` `sequence_source = 'cyanorak'`, no RefSeq protein) have no eggNOG / KO, InterPro, TCDB, CAZy, MEROPS, PSORTb or SignalP calls, so a missing KO or module step on them is not evidence of absence (`docs://analysis/annotation_evidence`). The KG plans to annotate them in a later release.
 - **`docs://analysis/metabolites` is about a third shorter**: the decision tree comes first, id and stereo detail moved to `docs://analysis/metabolite_ids`, TCDB direct-vs-family detail to `docs://analysis/transport`.
 - **New data in KG `0.1.0-alpha.10`** (details in the [KG release notes](https://github.com/wosnat/multiomics_biocypher_kg/releases/tag/kg-0.1.0-alpha.10)), so some counts differ from alpha.6:
   - KEGG modules (414) with per-genome completeness, and DE table caveats, statistics and low-signal flags.

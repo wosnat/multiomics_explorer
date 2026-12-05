@@ -717,7 +717,7 @@
     - '5 of the 6 Photosystem II (M00161) subunit KOs'
   used_in:
     - multiomics_explorer/inputs/tools/kegg_module_completeness.yaml
-  note: "no-edge-is-not-no-genes example: PCC 7942 has 5/6 PSII KOs (psbD K02706 missing), one-step module → no Organism_has_kegg_module edge"
+  note: "no-edge-is-not-no-genes example: PCC 7942 has 5/6 PSII KOs (no psbD gene in the draft genome), one-step module → no Organism_has_kegg_module edge"
 
 - id: de_experiments_with_low_signal_basis
   cypher: >

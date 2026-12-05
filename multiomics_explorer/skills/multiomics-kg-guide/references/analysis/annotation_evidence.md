@@ -199,6 +199,36 @@ read `tcdb_calls`).
 
 ---
 
+## Genes with no tool-based annotation
+
+Every protein-level annotator in the KG (eggNOG-mapper and its KOs,
+InterProScan, the TCDB and CAZy searches, MEROPS, PSORTb, SignalP) ran on
+NCBI's RefSeq proteins and was joined back on `protein_id`. Genes that only
+Cyanorak called have no RefSeq protein, so they carry none of these
+annotations: no eggNOG seed or ortholog group, no KO, no KEGG pathway or
+module membership, no InterPro / TCDB / CAZy / MEROPS edge, no localization
+or signal-peptide call. They keep their sequence and Cyanorak's own
+annotation: curated product, Cyanorak ortholog groups, Cyanorak and TIGR
+roles, and on some genes Pfam, GO and EC terms (`sources = ['cyanorak']`).
+
+How to spot them: `gene_details` reads `sequence_source = 'cyanorak'` and
+`protein_id` null. Their `contributing_sources` still lists `ncbi`, so do
+not use that list to tell "ran but found nothing" from "never ran".
+
+What it changes:
+- A missing KO, module step, transporter call or localization on such a
+  gene is not evidence of absence. `kegg_module_completeness` can report a
+  step missing when the strain's only copy of the gene is Cyanorak-called.
+- KO- and eggNOG-routed answers (`genes_by_ontology` on `kegg` /
+  `kegg_module`, KO-routed `genes_by_metabolite`, KEGG enrichment,
+  `gene_homologs` eggNOG groups, `differential_expression_by_ortholog`)
+  miss them. Cyanorak ortholog groups still cover them within
+  Prochlorococcus / Synechococcus.
+- MED4's hli genes PMM0815 and PMM1396 are examples: their identical-protein
+  paralogs PMM0816 and PMM1397 have eggNOG annotation, they do not.
+
+---
+
 ## Rank vs. filter — the one rule that matters most
 
 Every numeric trust field in this surface falls into exactly one of two
