@@ -27,6 +27,14 @@ ahead of the KG release.
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
+### Fixed
+
+## [0.1.0-alpha.7] - 2026-12-09
+
 **KG requirement:** KG `0.1.0-alpha.10` ([release notes](https://github.com/wosnat/multiomics_biocypher_kg/releases/tag/kg-0.1.0-alpha.10)). It adds KEGG modules, DE table quality data (caveats, table statistics, low-signal flags), genome assembly quality and named cyanophages. Against KG `0.1.0-alpha.9` the KEGG-module tools, the DE table quality fields and the assembly fields have no data.
 
 ### Highlights
@@ -35,6 +43,7 @@ ahead of the KG release.
 - **One call across strains.** `genes_by_ontology` answers "which strains carry this term, and how many copies" across organisms; `genes_by_homolog_group` shows a group's spread across clades; the locus-tag tools take genes from several organisms at once; and `list_organisms` says which genomes are closed, so an absence can be trusted.
 - **Response over time.** `gene_response_profile` and `response_matrix` can group by experiment × time point, and can mark a gene whose paralog was reported in place of it.
 - **Test your own gene sets against DE tables.** `gene_set_enrichment` runs the pathway enrichment test on gene lists you supply (an hli set, a paper's regulon). All DE enrichment now picks the background per table, the genes a full table lists or the whole genome for a table of selected genes, and you choose what the multiple-testing correction runs over.
+- **Cite the databases behind a result.** `kg_release_info` lists every source database with its version, DOIs and reference text, keyed like the `contributing_sources` and `sources` your results carry.
 - **Fewer silent wrong answers.** Exact strain names select one strain, a repeated id no longer doubles results, `experiment_ids` no longer hides genes from response profiles, and every tool returns `warnings`.
 
 Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now raises; cyanophages are named; a short list of changes that may alter a script's output, including `pathway_enrichment`'s default background).
@@ -102,7 +111,6 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - Apostrophes in all text are stored as ’ (U+2019) instead of `^`; a `^` left in the graph is a real caret.
   - `contributing_sources` lists `ncbi` only for genes with an NCBI record and `eggnog` only for genes with an eggNOG hit.
   - Expasy ENZYME 2026-12 (98 new EC numbers; 1.2.8.1 now on 10 pyruvate:flavodoxin oxidoreductase genes).
-  - Each source database says how to cite it, with DOIs; `kg_release_info` returns them in `data_sources`.
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed
