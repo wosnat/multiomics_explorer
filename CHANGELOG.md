@@ -52,6 +52,8 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - MCP `gene_response_profile` rows omit rank / log2FC fields that don't apply instead of sending `null`.
   - `evidence=['curated']` returns fewer annotations: UniProt is no longer a curated source (KG alpha.10).
   - `padj` is null on the 23 asterisk-marked experiments (Tolonen 2006, Thompson 2011, Biller 2016 / 2018, …), so a `padj < 0.05` filter drops their genes; use `significant` / `expression_status` (KG alpha.10).
+  - Text that held an apostrophe reads ’ (U+2019) instead of `^` ("5’-nucleotidase"), so a script matching names or titles on `^` needs ’ (KG alpha.10).
+  - The three Hackl 2023 MIT0604 DNA-damage experiments have their rows on the right genes; most were on a neighbouring gene before (KG alpha.10).
   - Significant gene sets change for a few papers the KG re-read against their original tables: Steglich 2006 (all six conditions), Oleza 2017, the Aharonovich 2016 HOT1A3 tables, Martiny 2006 (pstS1 in MIT9313 is no longer significant), Thompson 2011, Al-Hosani 2015 (17 genes added). Kujawinski 2023 extracellular metabolite values below 1% extraction efficiency are withheld (KG alpha.10).
 
 ### Added
@@ -84,6 +86,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
 - **Python `gene_aa_sequence` and `gene_neighbors` return the whole batch by default** (`limit=None`, was 25), like the other gene-batch functions and like their MCP tools.
 - **`differential_expression_by_gene` returns `product` without `verbose=True`**, like the other gene-row tools.
 - **The docs say which genes carry no tool-based annotation.** Genes only Cyanorak called (`gene_details` `sequence_source = 'cyanorak'`, no RefSeq protein) have no eggNOG / KO, InterPro, TCDB, CAZy, MEROPS, PSORTb or SignalP calls, so a missing KO or module step on them is not evidence of absence (`docs://analysis/annotation_evidence`). The KG plans to annotate them in a later release.
+- **The docs state what absence and the `auto` background assume.** A gene missing from a significant-only table reads `not_responded` only if the platform measured it, and the organism background on such a table is an upper bound; the KG has no per-platform gene list (`docs://analysis/expression`, `docs://analysis/enrichment`).
 - **`docs://analysis/metabolites` is about a third shorter**: the decision tree comes first, id and stereo detail moved to `docs://analysis/metabolite_ids`, TCDB direct-vs-family detail to `docs://analysis/transport`.
 - **New data in KG `0.1.0-alpha.10`** (details in the [KG release notes](https://github.com/wosnat/multiomics_biocypher_kg/releases/tag/kg-0.1.0-alpha.10)), so some counts differ from alpha.6:
   - KEGG modules (414) with per-genome completeness, and DE table caveats, statistics and low-signal flags.
@@ -93,10 +96,15 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - Clustering analyses count only genes loaded into their clusters, lower on 12 of 26 analyses.
   - UniProt is no longer a curated annotation source: every loaded UniProt entry is unreviewed (TrEMBL), so GO / EC / Pfam calls backed only by UniProt read `family_inferred` (Pfam: `signature`) and `evidence_score` drops on them; `curated` now means NCBI or Cyanorak. No Swiss-Prot entry is loaded yet.
   - 23 experiments from 8 papers that mark significance with asterisks and print no p-values have no `padj` on their DE rows (earlier builds stored a stand-in: the threshold on marked genes, 1.0 on the rest). They carry `fold_change_provenance` `adjusted_p_value_is_significance_mark`; filter on `significant` / `expression_status` there (`docs://analysis/expression`).
+  - Hackl 2023 MIT0604 DNA damage (mitomycin C, UV): the authors' gene ids were matched to the wrong genes, so most rows sat on a neighbouring gene. They are now matched by genome position; lexA, recA and umuC rise under mitomycin C as the paper reports.
+  - Experiments that change the light regime or run under a light–dark cycle (74) say in their `control` text (verbose `list_experiments`) which light phase the control arm was in at each sampled time.
+  - Apostrophes in all text are stored as ’ (U+2019) instead of `^`; a `^` left in the graph is a real caret.
+  - `contributing_sources` lists `ncbi` only for genes with an NCBI record and `eggnog` only for genes with an eggNOG hit.
+  - Expasy ENZYME 2026-12 (98 new EC numbers; 1.2.8.1 now on 10 pyruvate:flavodoxin oxidoreductase genes).
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed
-- **An apostrophe in `search_text` matches again.** The KG now stores `'` as ’ (U+2019) instead of `^`, so text reads "5’-nucleotidase", "the ocean’s". The fulltext tools convert a typed `'` to ’, so `list_publications(search_text="ocean's")` finds the titles it missed. In `run_cypher`, write ’ in string literals; a `^` in the graph is now a real caret.
+- **A typed apostrophe in `search_text` finds matches.** The fulltext tools convert `'` to ’, the form the KG stores, so `list_publications(search_text="ocean's")` finds the titles it missed. In `run_cypher`, write ’ in string literals.
 - **`cluster_enrichment(background='organism')` with a short organism name tested nothing.** `organism='MED4'` skipped every cluster as `empty_background`; only the full name worked. Short names now resolve as on the other tools.
 - **`differential_expression_by_ortholog` reported `truncated=True` on complete results.** `total_matching` counted gene-level edges while rows are group × experiment × time point, so a call that returned every row could still read as truncated. `total_matching` now counts rows.
 - **Enrichment gene lists lost DE stats on tables without p-values.** In `pathway_enrichment` Python results (and `de_enrichment_inputs`), genes from such tables, including the asterisk-marked experiments, now keep their log2FC and rank, with `padj` empty. The enrichment test itself is unchanged.
