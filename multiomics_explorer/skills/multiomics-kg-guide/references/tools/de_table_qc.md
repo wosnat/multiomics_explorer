@@ -77,6 +77,7 @@ None means the table was not assessed for low signal (the experiment has no `low
 - list_experiments → de_table_qc(locus_tags=[...], experiment_ids=[...]) when the experiments are already chosen
 - de_table_qc (caveat names) → list_filter_values(filter_type='data_caveats') for every caveat's meaning, including those not in scope
 - de_table_qc (provenance values) → list_filter_values(filter_type='fold_change_provenance') for every provenance value's meaning, including those not in scope
+- de_table_qc (experiments kept) → list_derived_metrics(experiment_ids=[...]) — evidence beyond the DE tables on the same experiments (e.g. periodicity or rhythmicity calls), read with genes_by_{boolean,numeric,categorical}_metric
 - gene_homologs → de_table_qc once per strain — orthologs of the targets in each organism, then one check per organism
 - See docs://analysis/expression for how caveats, table statistics, absent_gene_means and paralog hints combine
 

@@ -657,6 +657,8 @@ list_filter_values(filter_type='partner_role') → list_experiments(coculture_ro
 
 - metabolite_count > 0 indicates a metabolomics-paired experiment. Drill into MetaboliteAssay nodes via list_metabolite_assays(experiment_ids=[...]).
 
+- derived_metric_count > 0 means the experiment carries evidence beyond its DE table, often answering a design question the fold changes cannot. Example: the NATL2A extended-darkness experiments (Biller 2018) carry the paper's 24-h periodicity calls as boolean metrics, which say which genes cycle daily in light–dark controls. List them with list_derived_metrics(experiment_ids=[...]) before interpreting the DE values.
+
 ```mistake
 result['results'][0]['time_point_growth_phases']
 ```

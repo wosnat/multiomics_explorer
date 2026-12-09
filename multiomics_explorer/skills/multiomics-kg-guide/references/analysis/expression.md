@@ -257,6 +257,14 @@ selected experiments (their cells follow the table scope: absent from an
 all-significant-only group → `not_responded`, otherwise `not_known`);
 locus tags not in the KG are dropped and listed in `df.attrs["not_found"]`;
 the profile's `warnings` are in `df.attrs["warnings"]`.
+Reading absence from a significant-only table as `not_responded` assumes the
+gene was on the platform. The KG has no per-platform gene list. A microarray
+may not carry every gene in the organism, and two studies on one strain may
+use different arrays (MIT9313 nitrogen vs iron). Report such a cell as "not
+reported as changed". Where a conclusion turns on it, treat it as `not_known`.
+A `filtered_subset` or `top_n` table never gives `not_responded` for an absent
+gene. The `background='auto'` organism background makes the same assumption
+(`docs://analysis/enrichment`).
 With `group_map`, a label reads `not_responded` for an absent gene only when
 every experiment under it is significant-only; with `paralog_aware=True` it
 reads `paralog_reported` when any of its experiments is in the gene's

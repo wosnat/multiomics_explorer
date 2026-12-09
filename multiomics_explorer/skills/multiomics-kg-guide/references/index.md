@@ -11,7 +11,7 @@
 
 - `docs://tools/assays_by_metabolite` — ~1346 tok
 - `docs://tools/cluster_enrichment` — ~1933 tok
-- `docs://tools/de_table_qc` — ~1398 tok
+- `docs://tools/de_table_qc` — ~1457 tok
 - `docs://tools/differential_expression_by_gene` — ~1287 tok
 - `docs://tools/differential_expression_by_ortholog` — ~1299 tok
 - `docs://tools/discussed_by_publication` — ~815 tok
@@ -61,7 +61,7 @@ Append /full for the complete page — all worked examples + full response forma
 
 - `docs://tools/assays_by_metabolite/full` — ~5146 tok
 - `docs://tools/cluster_enrichment/full` — ~5723 tok
-- `docs://tools/de_table_qc/full` — ~4582 tok
+- `docs://tools/de_table_qc/full` — ~4640 tok
 - `docs://tools/differential_expression_by_gene/full` — ~7805 tok
 - `docs://tools/differential_expression_by_ortholog/full` — ~3430 tok
 - `docs://tools/discussed_by_publication/full` — ~3519 tok
@@ -88,7 +88,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
 - `docs://tools/list_derived_metrics/full` — ~3368 tok
-- `docs://tools/list_experiments/full` — ~10849 tok
+- `docs://tools/list_experiments/full` — ~10955 tok
 - `docs://tools/list_filter_values/full` — ~7884 tok
 - `docs://tools/list_metabolite_assays/full` — ~3650 tok
 - `docs://tools/list_metabolites/full` — ~12440 tok
@@ -109,8 +109,8 @@ Append /full for the complete page — all worked examples + full response forma
 
 - `docs://analysis/annotation_evidence` — ~8163 tok — Read before trusting, filtering or ranking gene→term annotations…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes)…
-- `docs://analysis/enrichment` — ~9267 tok — Read before any enrichment tool (pathway, gene-set, cluster): building…
-- `docs://analysis/expression` — ~5909 tok — Read for DE questions: the DE tool family, plus response_matrix /…
+- `docs://analysis/enrichment` — ~9466 tok — Read before any enrichment tool (pathway, gene-set, cluster): building…
+- `docs://analysis/expression` — ~6052 tok — Read for DE questions: the DE tool family, plus response_matrix /…
 - `docs://analysis/metabolite_ids` — ~4447 tok — Read when an id didn't resolve, an answer splits across stereo forms…
 - `docs://analysis/metabolites` — ~9140 tok — Read before any metabolite question: which pipeline answers it, then…
 - `docs://analysis/transport` — ~4629 tok — Read for transport questions: the KEGG, TCDB and GO routes side by…

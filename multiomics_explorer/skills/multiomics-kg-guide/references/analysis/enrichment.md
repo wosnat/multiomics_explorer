@@ -350,6 +350,18 @@ the process that produced the gene set? It matters more than the ontology.
 | `annotated` | The ontology covers only part of the genome and unannotated genes should not count as "drawn but not in any term". | `background="annotated"` on `pathway_enrichment` / `cluster_enrichment` (not on `gene_set_enrichment`, which has no ontology). |
 | explicit list | You know the candidate pool. | `background=[...]` on any wrapper (shared across sets), or a per-set dict on `EnrichmentInputs`. |
 
+**`auto` on a selected table is an upper bound.** The organism's gene count
+is the most genes the platform could have measured, not what it did measure.
+The KG has no per-platform gene list. A microarray may not carry every gene,
+and two studies on one strain can use different arrays. For example, MIT9313's
+iron tables hold genes missing from its nitrogen table's 2,241-gene list. So
+one table's gene list is not the platform either. A too-large background
+makes p-values smaller, so a borderline term on a selected table is weaker
+than it looks. `response_matrix` makes the same assumption when it reads a
+gene's absence as `not_responded` (`docs://analysis/expression`). No
+warning fires: a selected table always lists fewer genes than the organism,
+so a size check would flag every one.
+
 Backgrounds are per gene set, so `N` differs between sets and
 `fold_enrichment` is not comparable across experiments. That is intended.
 Every wrapper row carries `background_mode`, the background actually used for
