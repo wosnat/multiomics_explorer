@@ -51,6 +51,7 @@ async def lifespan(server: FastMCP):
             "explorer_version": _get_explorer_version(),
             "kg": {},
             "asserts": [],
+            "data_sources": [],
             "warnings": [],
         }
 

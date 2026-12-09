@@ -71,6 +71,7 @@ chaining:
   - "kg_release_info → any analysis tool (if verdict != 'ok', surface warning before running real analysis)"
   - "kg_release_info (controlled_vocabularies_hash assert failed) → list_filter_values(filter_type=...) for the live value set instead of any quoted list"
   - "kg_release_info → kg.go_transport_excluded_targets / kg.tcdb_substrate_excluded_targets → read before interpreting an empty `go_transport` / `transport` answer from genes_by_metabolite / metabolites_by_gene"
+  - "gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version and DOIs to cite for each source the results came from"
 
 mistakes:
   - wrong: "Calling kg_release_info on every tool invocation"
@@ -91,3 +92,5 @@ mistakes:
     only KEGG rows can still answer. Like the other identity fields both are
     passed through from Schema_info and are null on a build that does not stamp
     them.
+  - wrong: "Citing a source database by name only, or by a version guessed from memory"
+    right: "Look the source up in `data_sources` (its `source` key is the same value as `contributing_sources` and the verbose row `sources`) and cite its `dois` with its `version`. `version` is null for sources that record none: for KEGG the release dates are in `kg.kegg_release`; otherwise cite the KG release (`kg.version`) and its `built_at` as the retrieval point."

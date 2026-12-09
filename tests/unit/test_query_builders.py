@@ -11220,6 +11220,48 @@ class TestBuildKGReleaseInfoQuery:
         assert "AS rel_types" in cypher
 
 
+class TestBuildKGReleaseInfoDataSources:
+    """kg_release_info data_sources subquery
+    (docs/tool-specs/kg-release-info-data-sources.md)."""
+
+    def _cypher(self):
+        from multiomics_explorer.kg.queries_lib import build_kg_release_info
+
+        cypher, params = build_kg_release_info()
+        assert params == {}
+        return cypher
+
+    def test_cypher_has_datasource_subquery(self):
+        cypher = self._cypher()
+        # Optional so a KG without DataSource nodes still returns one row.
+        assert "OPTIONAL MATCH (d:DataSource)" in cypher
+        assert "AS data_sources" in cypher
+
+    def test_return_includes_data_sources_column(self):
+        cypher = self._cypher()
+        final_return = cypher.strip().splitlines()[-1]
+        assert final_return.startswith("RETURN")
+        for col in ("schema_info", "labels", "rel_types", "data_sources"):
+            assert col in final_return
+
+    def test_data_sources_ordered_by_id(self):
+        cypher = self._cypher()
+        assert "ORDER BY d.id" in cypher
+
+    def test_data_sources_dois_coalesced(self):
+        cypher = self._cypher()
+        assert "coalesce(d.dois, [])" in cypher
+
+    def test_data_sources_projects_fields(self):
+        cypher = self._cypher()
+        for field in ("d.id", "d.name", "d.version", "d.scope", "d.url"):
+            assert field in cypher
+
+    def test_data_sources_omits_citations(self):
+        cypher = self._cypher()
+        assert "citations" not in cypher
+
+
 # ===========================================================================
 # Publication "discusses" literature-index surface
 # (docs/tool-specs/publication-discusses-surface.md)

@@ -2,7 +2,7 @@
 
 ## Guides
 
-- `docs://guide/concepts` — ~7044 tok — Read when an entity in a tool output is unfamiliar: what each node and…
+- `docs://guide/concepts` — ~7080 tok — Read when an entity in a tool output is unfamiliar: what each node and…
 - `docs://guide/conventions` — ~7029 tok — Read when a cross-tool behaviour surprises you: envelopes, filters…
 - `docs://guide/python_api` — ~4377 tok — Read before scripting: Python vs MCP, imports, the three return…
 - `docs://guide/start_here` — ~4017 tok — Read first: the tool families, a question-shape decision tree, and…
@@ -34,7 +34,7 @@
 - `docs://tools/genes_by_ontology` — ~1583 tok
 - `docs://tools/genes_in_cluster` — ~773 tok
 - `docs://tools/kegg_module_completeness` — ~1202 tok
-- `docs://tools/kg_release_info` — ~677 tok
+- `docs://tools/kg_release_info` — ~740 tok
 - `docs://tools/kg_schema` — ~623 tok
 - `docs://tools/list_clustering_analyses` — ~992 tok
 - `docs://tools/list_derived_metrics` — ~1501 tok
@@ -84,7 +84,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/genes_by_ontology/full` — ~14913 tok
 - `docs://tools/genes_in_cluster/full` — ~1967 tok
 - `docs://tools/kegg_module_completeness/full` — ~5783 tok
-- `docs://tools/kg_release_info/full` — ~2365 tok
+- `docs://tools/kg_release_info/full` — ~2599 tok
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
 - `docs://tools/list_derived_metrics/full` — ~3368 tok

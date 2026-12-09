@@ -1807,6 +1807,57 @@ class TestKGReleaseInfoLive:
             )
 
 
+@pytest.mark.kg
+class TestKGReleaseInfoDataSourcesLive:
+    """Live contract for kg_release_info `data_sources`
+    (docs/tool-specs/kg-release-info-data-sources.md)."""
+
+    def _sources(self, conn):
+        from multiomics_explorer import kg_release_info
+        report = kg_release_info(conn=conn)
+        assert "data_sources" in report
+        return report["data_sources"]
+
+    def test_has_data_sources(self, conn):
+        sources = self._sources(conn)
+        assert len(sources) >= 1
+        n_nodes = conn.execute_query(
+            "MATCH (d:DataSource) RETURN count(d) AS n")[0]["n"]
+        assert len(sources) == n_nodes
+
+    def test_entry_shape(self, conn):
+        for d in self._sources(conn):
+            assert set(d) == {"source", "name", "version", "scope", "url", "dois"}
+            assert not d["source"].startswith("data_source:")
+            assert d["version"] != ""  # '' mapped to None
+
+    def test_every_entry_has_doi_and_url(self, conn):
+        for d in self._sources(conn):
+            assert isinstance(d["dois"], list) and len(d["dois"]) >= 1, d["source"]
+            assert d["url"], d["source"]
+
+    def test_sorted_by_source(self, conn):
+        keys = [d["source"] for d in self._sources(conn)]
+        assert keys == sorted(keys)
+
+    def test_contributing_sources_all_join(self, conn):
+        keys = {d["source"] for d in self._sources(conn)}
+        contributing = conn.execute_query(
+            "MATCH (g:Gene) UNWIND coalesce(g.contributing_sources, []) AS s "
+            "RETURN collect(DISTINCT s) AS s")[0]["s"]
+        assert contributing, "expected Gene.contributing_sources values"
+        assert set(contributing) <= keys, set(contributing) - keys
+
+    def test_trust_sources_vocabulary_all_join(self, conn):
+        keys = {d["source"] for d in self._sources(conn)}
+        vocab = conn.execute_query(
+            "MATCH (v:ControlledVocabulary) WHERE v.property = 'sources' "
+            "UNWIND coalesce(v.values, []) AS s "
+            "RETURN collect(DISTINCT s) AS s")[0]["s"]
+        assert vocab, "expected ControlledVocabulary 'sources' values"
+        assert set(vocab) <= keys, set(vocab) - keys
+
+
 
 # ---------------------------------------------------------------------------
 # PR 3b — term side: ontology_term_details + search_ontology browse / multi

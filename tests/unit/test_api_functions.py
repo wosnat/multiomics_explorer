@@ -14640,6 +14640,127 @@ class TestKGReleaseInfo:
         assert report["verdict"] == "ok"  # absence is not a compat failure
 
 
+class TestKGReleaseInfoDataSources:
+    """kg_release_info `data_sources` envelope list
+    (docs/tool-specs/kg-release-info-data-sources.md)."""
+
+    _RAW = [
+        {"id": "data_source:cyanorak", "name": "Cyanorak", "version": "2.1",
+         "scope": "organism_restricted", "url": "https://cyanorak.sb-roscoff.fr",
+         "dois": ["10.1093/nar/gkaa958"]},
+        {"id": "data_source:eggnog", "name": "EggNOG-mapper",
+         "version": "eggNOG 5.0.2 (eggNOG-mapper 2.1.13)", "scope": "gene_level",
+         "url": "http://eggnog-mapper.embl.de",
+         "dois": ["10.1093/nar/gky1085", "10.1093/molbev/msab293"]},
+        {"id": "data_source:kegg", "name": "KEGG", "version": "",
+         "scope": "global", "url": "https://www.kegg.jp",
+         "dois": ["10.1093/nar/gkae909"]},
+    ]
+
+    def _conn(self, *, schema_info="ok", data_sources="raw", omit_key=False):
+        from unittest.mock import MagicMock
+        base = TestKGReleaseInfo()
+        si = base._ok_schema_info() if schema_info == "ok" else schema_info
+        row = {
+            "schema_info": si,
+            "labels": base._ok_labels() if si is not None else [],
+            "rel_types": base._ok_rel_types() if si is not None else [],
+        }
+        if not omit_key:
+            row["data_sources"] = (
+                [dict(d) for d in self._RAW] if data_sources == "raw"
+                else data_sources)
+        conn = MagicMock()
+        conn.execute_query.return_value = [row]
+        return conn
+
+    def test_data_sources_key_present(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        assert "data_sources" in report
+        assert isinstance(report["data_sources"], list)
+        assert len(report["data_sources"]) == 3
+
+    def test_source_prefix_stripped(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        assert [d["source"] for d in report["data_sources"]] == [
+            "cyanorak", "eggnog", "kegg"]
+
+    def test_order_preserved(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        raw = list(reversed(self._RAW))
+        report = kg_release_info(conn=self._conn(data_sources=raw))
+        assert [d["source"] for d in report["data_sources"]] == [
+            "kegg", "eggnog", "cyanorak"]
+
+    def test_empty_version_maps_to_none(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        by_src = {d["source"]: d for d in report["data_sources"]}
+        assert by_src["kegg"]["version"] is None
+        assert by_src["cyanorak"]["version"] == "2.1"
+        assert by_src["eggnog"]["version"] == "eggNOG 5.0.2 (eggNOG-mapper 2.1.13)"
+
+    def test_entry_keys_exact(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        for d in report["data_sources"]:
+            assert set(d) == {"source", "name", "version", "scope", "url", "dois"}
+
+    def test_entry_values_passthrough(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        eggnog = report["data_sources"][1]
+        assert eggnog["name"] == "EggNOG-mapper"
+        assert eggnog["scope"] == "gene_level"
+        assert eggnog["url"] == "http://eggnog-mapper.embl.de"
+        assert eggnog["dois"] == ["10.1093/nar/gky1085", "10.1093/molbev/msab293"]
+
+    def test_missing_key_in_row_yields_empty_list(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn(omit_key=True))
+        assert report["data_sources"] == []
+        assert report["verdict"] == "ok"
+
+    def test_empty_data_sources_yields_empty_list(self):
+        """KG without DataSource nodes -> collect() returns []."""
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn(data_sources=[]))
+        assert report["data_sources"] == []
+
+    def test_unknown_verdict_carries_empty_data_sources(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn(schema_info=None, data_sources=[]))
+        assert report["verdict"] == "unknown"
+        assert report["data_sources"] == []
+
+    def test_unknown_verdict_still_lists_present_sources(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn(schema_info=None, data_sources=[
+            {"id": "data_source:cyanorak", "name": "Cyanorak", "version": "2.1",
+             "scope": "organism_restricted", "url": "u", "dois": ["d"]}]))
+        assert report["verdict"] == "unknown"
+        assert [d["source"] for d in report["data_sources"]] == ["cyanorak"]
+
+    def test_no_rows_carries_empty_data_sources(self):
+        from unittest.mock import MagicMock
+        from multiomics_explorer.api.functions import kg_release_info
+        conn = MagicMock()
+        conn.execute_query.return_value = []
+        report = kg_release_info(conn=conn)
+        assert report["verdict"] == "unknown"
+        assert report["data_sources"] == []
+
+    def test_verdict_and_asserts_unaffected_by_data_sources(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        with_src = kg_release_info(conn=self._conn())
+        without = kg_release_info(conn=self._conn(omit_key=True))
+        assert with_src["verdict"] == without["verdict"] == "ok"
+        assert with_src["asserts"] == without["asserts"]
+        assert with_src["warnings"] == []
+
+
 # ===========================================================================
 # Publication "discusses" literature-index surface
 # (docs/tool-specs/publication-discusses-surface.md)

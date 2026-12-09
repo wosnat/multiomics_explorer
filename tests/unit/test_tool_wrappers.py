@@ -10515,6 +10515,62 @@ class TestKGReleaseInfoTool:
         assert response.kg.deployment_role is None
 
 
+class TestKGReleaseInfoDataSourcesWrapper:
+    """kg_release_info `data_sources` on the response model
+    (docs/tool-specs/kg-release-info-data-sources.md)."""
+
+    _SOURCES = [
+        {"source": "cyanorak", "name": "Cyanorak", "version": "2.1",
+         "scope": "organism_restricted", "url": "https://cyanorak.sb-roscoff.fr",
+         "dois": ["10.1093/nar/gkaa958"]},
+        {"source": "kegg", "name": "KEGG", "version": None, "scope": "global",
+         "url": "https://www.kegg.jp", "dois": ["10.1093/nar/gkae909"]},
+    ]
+
+    def test_data_source_info_fields(self):
+        from multiomics_explorer.mcp_server.tools import DataSourceInfo
+        assert set(DataSourceInfo.model_fields) == {
+            "source", "name", "version", "scope", "url", "dois"}
+
+    def test_response_validates_with_data_sources(self):
+        from multiomics_explorer.mcp_server.tools import (
+            DataSourceInfo, KGReleaseInfoResponse,
+        )
+        report = TestKGReleaseInfoTool()._ok_report()
+        report["data_sources"] = [dict(s) for s in self._SOURCES]
+        response = KGReleaseInfoResponse(**report)
+        assert len(response.data_sources) == 2
+        assert all(isinstance(d, DataSourceInfo) for d in response.data_sources)
+        assert response.data_sources[0].source == "cyanorak"
+        assert response.data_sources[0].dois == ["10.1093/nar/gkaa958"]
+        assert response.data_sources[1].version is None
+
+    def test_source_without_name_validates(self):
+        from multiomics_explorer.mcp_server.tools import KGReleaseInfoResponse
+        report = TestKGReleaseInfoTool()._ok_report()
+        report["data_sources"] = [{"source": "x", "name": None, "version": None,
+                                   "scope": None, "url": None, "dois": []}]
+        assert KGReleaseInfoResponse(**report).data_sources[0].name is None
+
+    def test_response_data_sources_default_empty(self):
+        from multiomics_explorer.mcp_server.tools import KGReleaseInfoResponse
+        response = KGReleaseInfoResponse(**TestKGReleaseInfoTool()._ok_report())
+        assert response.data_sources == []
+
+    def test_response_validates_empty_data_sources(self):
+        from multiomics_explorer.mcp_server.tools import KGReleaseInfoResponse
+        report = TestKGReleaseInfoTool()._ok_report()
+        report["data_sources"] = []
+        assert KGReleaseInfoResponse(**report).data_sources == []
+
+    def test_data_sources_in_dump(self):
+        from multiomics_explorer.mcp_server.tools import KGReleaseInfoResponse
+        report = TestKGReleaseInfoTool()._ok_report()
+        report["data_sources"] = [dict(s) for s in self._SOURCES]
+        dumped = KGReleaseInfoResponse(**report).model_dump()
+        assert [d["source"] for d in dumped["data_sources"]] == ["cyanorak", "kegg"]
+
+
 # ===========================================================================
 # Publication "discusses" literature-index surface
 # (docs/tool-specs/publication-discusses-surface.md)

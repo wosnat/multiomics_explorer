@@ -42,7 +42,7 @@ The MCP server (`multiomics_explorer/mcp_server/`) is the primary interface for 
 
 | Tool | Purpose |
 |---|---|
-| `kg_release_info` | KG release identity (version, built_at, counts, `controlled_vocabularies_hash`) + compatibility verdict `ok` / `warn` / `unknown`. Recommended first call. `warn` = quoted value lists in docs may be stale; calls are unaffected. `go_transport_excluded_targets` / `tcdb_substrate_excluded_targets` explain empty GO / TCDB transport answers (curation, not biology). |
+| `kg_release_info` | KG release identity (version, built_at, counts, `controlled_vocabularies_hash`) + compatibility verdict `ok` / `warn` / `unknown`. Recommended first call. `warn` = quoted value lists in docs may be stale; calls are unaffected. `go_transport_excluded_targets` / `tcdb_substrate_excluded_targets` explain empty GO / TCDB transport answers (curation, not biology). `data_sources`: source databases with versions and DOIs to cite, keyed like `contributing_sources`. |
 | `kg_schema` | Graph schema with node labels, relationship types, property names; edge descriptions carry reading caveats (e.g. the GO transport edges are term definitions, not gene facts). Read before `run_cypher`. |
 | `resolve_gene` | Resolve an exact gene identifier (case-insensitive name / locus tag / alias) to matching Gene nodes, sorted by organism. First step when the input isn't a locus tag; free text → `genes_by_function`. |
 | `genes_by_function` | Free-text Lucene search across gene functional annotations; `organism` / `gene_categories` / `min_quality` filters. Envelope `by_organism`, `by_category`, score stats. `[AQ]` |

@@ -6,7 +6,7 @@ KG release identity (version, built_at, node counts) plus a compatibility verdic
 
 Use as the first call of a session; for the graph shape use `kg_schema`, for live vocabulary values `list_filter_values`.
 Filters: none.
-Returns: verdict, explorer_version, kg (incl. the *_excluded_targets lists that explain an empty transport answer), asserts, summary. `warn` = an assert failed (see `asserts`): a vocabulary-hash miss alone only stales quoted value lists; a version or label failure can make calls fail.
+Returns: verdict, explorer_version, kg (incl. *_excluded_targets: why a transport answer is empty), data_sources (version + DOIs per source database, keyed like contributing_sources), asserts, summary. `warn` from a vocabulary-hash miss only stales quoted value lists; from a version or label miss, calls can fail.
 docs://tools/kg_release_info.
 
 ## Parameters
@@ -19,12 +19,13 @@ docs://tools/kg_release_info.
 ### Envelope
 
 ```expected-keys
-verdict, explorer_version, kg, asserts, summary, warnings
+verdict, explorer_version, kg, data_sources, asserts, summary, warnings
 ```
 
 - **verdict** (string ('ok', 'warn', 'unknown')): 'ok' = explorer satisfies mcp_min_version and every assert passes. 'warn' = ≥1 assert failed (see `asserts`); a vocabulary-hash miss alone only stales quoted value lists. 'unknown' = no release metadata (wrong DB or older build).
 - **explorer_version** (string): Installed multiomics-explorer version (PEP 440 form, e.g. '0.1.0a1').
 - **kg** (KGIdentity): The KG's self-declared release identity.
+- **data_sources** (list[DataSourceInfo]): One entry per source database the KG was built from, with version and DOIs to cite (e.g. source='kegg'); join on `source`. [] when the KG has no DataSource nodes.
 - **asserts** (list[KGAssert]): Every assertion evaluated, pass + fail. Filter `passed=False` for the failure list.
 - **summary** (string): One-line human-readable verdict.
 - **warnings** (list[string]): Always [] (failed checks are in `asserts` + `verdict`) — the field exists for envelope-shape parity with the other tools.
@@ -113,6 +114,7 @@ kg_release_info → kg_schema (verify compat, then introspect schema)
 kg_release_info → any analysis tool (if verdict != 'ok', surface warning before running real analysis)
 kg_release_info (controlled_vocabularies_hash assert failed) → list_filter_values(filter_type=...) for the live value set instead of any quoted list
 kg_release_info → kg.go_transport_excluded_targets / kg.tcdb_substrate_excluded_targets → read before interpreting an empty `go_transport` / `transport` answer from genes_by_metabolite / metabolites_by_gene
+gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version and DOIs to cite for each source the results came from
 ```
 
 ## Common mistakes
@@ -147,13 +149,21 @@ It is a warn, never worse. The hash covers the vocabulary VALUE SETS (ids, value
 
 - `kg.go_transport_excluded_targets` lists the canonical ids deliberately removed from the GO transport route (coupling ions H+ and Na+, upper-level ChEBI classes such as ion and chemical entity). `kg.tcdb_substrate_excluded_targets` does the same for the TCDB substrate route and is a superset (it adds placeholders such as molecule, cation, anion), so Na+/H+ antiporters carry no metabolite rows. An empty answer for these ids is curation, not biology; only KEGG rows can still answer. Like the other identity fields both are passed through from Schema_info and are null on a build that does not stamp them.
 
+```mistake
+Citing a source database by name only, or by a version guessed from memory
+```
+
+```correction
+Look the source up in `data_sources` (its `source` key is the same value as `contributing_sources` and the verbose row `sources`) and cite its `dois` with its `version`. `version` is null for sources that record none: for KEGG the release dates are in `kg.kegg_release`; otherwise cite the KG release (`kg.version`) and its `built_at` as the retrieval point.
+```
+
 ## Package import equivalent
 
 ```python
 from multiomics_explorer import kg_release_info
 
 result = kg_release_info()
-# returns dict with keys: verdict, explorer_version, kg, asserts, summary, warnings
+# returns dict with keys: verdict, explorer_version, kg, data_sources, asserts, summary, warnings
 ```
 
 Use package import for bulk data extraction in scripts.

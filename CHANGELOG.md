@@ -75,6 +75,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
 - **Response by time point.** `gene_response_profile(group_by='timepoint')` gives one group per experiment × time point, with the label and hours in each entry; pair it with `experiment_ids`. `response_matrix` takes `group_by` (`treatment_type`, `experiment` or `timepoint`; it was always by treatment type), with time-point columns labelled in `df.attrs["timepoints"]`. `response_matrix` and `gene_set_compare` also take `exclude_low_signal=True` (as `gene_response_profile` does), dropping low-signal rows instead of whole experiments.
 - **`paralog_aware=True`** on `gene_response_profile`, `response_matrix` and `gene_set_compare`: when a gene has no row in a table but its paralog does, that group moves to `groups_paralog_reported` (matrix cell `paralog_reported`), naming the paralogs, instead of reading as not responded or not known. An inference (a shared probe or multi-mapped reads can stand for both genes), so off by default.
 - **`list_organisms` shows genome assembly quality.** Rows carry `assembly_level`, `assembly_status`, `checkm_completeness` and `checkm_contamination`; verbose adds the assembly name and dates, genome length, contig count and N50, GC %, and the CheckM marker set. An `assembly_levels` filter (e.g. `['complete_genome']`) restricts a presence / absence comparison to closed genomes, and the envelope adds `by_assembly_level` and `by_assembly_status`. `list_filter_values` gains `assembly_level` and `assembly_status`. Judge absence by `assembly_level`, not CheckM, which under-scores streamlined genomes.
+- **Cite the databases behind a result: `kg_release_info` lists `data_sources`.** One entry per source database (Cyanorak, eggNOG, InterProScan, UniProt, NCBI, KEGG, ...) with `name`, `version`, `scope`, `url` and `dois`. Its `source` key is the same value as `contributing_sources` on `gene_overview` / `gene_details` and the `sources` on verbose annotation rows, so you can look up what to cite for the sources your results came from. `version` is null where the source records none; cite the KG release and its `built_at` instead (for KEGG, `kg.kegg_release`).
 - **`docs://analysis/metabolite_ids`**: metabolite id forms and resolution, stereo forms (Cysteine vs L-Cysteine) and compound classes. Read it when an id lands in `not_found`, a `stereo_relatives` hint appears, or a row is a class.
 
 ### Changed
@@ -101,7 +102,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - Apostrophes in all text are stored as ’ (U+2019) instead of `^`; a `^` left in the graph is a real caret.
   - `contributing_sources` lists `ncbi` only for genes with an NCBI record and `eggnog` only for genes with an eggNOG hit.
   - Expasy ENZYME 2026-12 (98 new EC numbers; 1.2.8.1 now on 10 pyruvate:flavodoxin oxidoreductase genes).
-  - Each source database (`DataSource` node) says how to cite it, with DOIs; read them with `run_cypher` (`docs://guide/concepts`).
+  - Each source database says how to cite it, with DOIs; `kg_release_info` returns them in `data_sources`.
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed

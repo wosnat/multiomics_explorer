@@ -64,18 +64,19 @@ release. Ask the KG to stamp a version or retrieval date on each.
 ## Change
 
 **Return envelope (added):** top-level `data_sources: list[DataSourceInfo]`,
-sorted by `source`. `[]` on a KG with no `DataSource` nodes, and on
-`verdict='unknown'`.
+sorted by `source`. `[]` on a KG with no `DataSource` nodes. On
+`verdict='unknown'` (no `Schema_info`) it still lists any `DataSource` nodes
+present.
 
 **Per entry:**
 
 | Field | Type | Description |
 |---|---|---|
 | `source` | str | Key, `id` without `data_source:` (e.g. `'cyanorak'`); matches `contributing_sources` / trust `sources` values |
-| `name` | str | Display name (e.g. `'EggNOG-mapper'`) |
+| `name` | str \| None | Display name (e.g. `'EggNOG-mapper'`) |
 | `version` | str \| None | Version the KG used (e.g. `'eggNOG 5.0.2 (eggNOG-mapper 2.1.13)'`); None when the KG records none (`''` mapped to None) |
 | `scope` | str \| None | `global` (reference database), `gene_level` (per-gene tool or annotation), `organism_restricted` (covers some organisms only, e.g. Cyanorak) |
-| `url` | str \| None | Home page |
+| `url` | str \| None | Citation or home page URL |
 | `dois` | list[str] | DOIs to cite (e.g. `['10.1093/nar/gkaa958']`) |
 
 Size: ~3.4k characters for 17 sources. No params, no verbose split (the tool
@@ -105,7 +106,7 @@ RETURN schema_info, labels, rel_types, data_sources
 
 `kg_release_info` adds `data_sources` to the returned dict: strip the
 `data_source:` prefix into `source`, map `version == ''` to None, keep the
-order. Present (as `[]`) on the `verdict='unknown'` early return too.
+order. Present on the `verdict='unknown'` early return too (the mapped list).
 
 ## MCP wrapper
 

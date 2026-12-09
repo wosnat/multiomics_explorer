@@ -6,7 +6,7 @@ KG release identity (version, built_at, node counts) plus a compatibility verdic
 
 Use as the first call of a session; for the graph shape use `kg_schema`, for live vocabulary values `list_filter_values`.
 Filters: none.
-Returns: verdict, explorer_version, kg (incl. the *_excluded_targets lists that explain an empty transport answer), asserts, summary. `warn` = an assert failed (see `asserts`): a vocabulary-hash miss alone only stales quoted value lists; a version or label failure can make calls fail.
+Returns: verdict, explorer_version, kg (incl. *_excluded_targets: why a transport answer is empty), data_sources (version + DOIs per source database, keyed like contributing_sources), asserts, summary. `warn` from a vocabulary-hash miss only stales quoted value lists; from a version or label miss, calls can fail.
 docs://tools/kg_release_info.
 
 ## Parameters
@@ -25,7 +25,7 @@ kg_release_info()
 ## Response sketch
 
 ```expected-keys
-verdict, explorer_version, kg, asserts, summary, warnings
+verdict, explorer_version, kg, data_sources, asserts, summary, warnings
 ```
 
 ## Common mistakes
@@ -60,5 +60,6 @@ It is a warn, never worse. The hash covers the vocabulary VALUE SETS (ids, value
 - kg_release_info → any analysis tool (if verdict != 'ok', surface warning before running real analysis)
 - kg_release_info (controlled_vocabularies_hash assert failed) → list_filter_values(filter_type=...) for the live value set instead of any quoted list
 - kg_release_info → kg.go_transport_excluded_targets / kg.tcdb_substrate_excluded_targets → read before interpreting an empty `go_transport` / `transport` answer from genes_by_metabolite / metabolites_by_gene
+- gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version and DOIs to cite for each source the results came from
 
 Full reference (all examples, full response format, verbose fields): `docs://tools/kg_release_info/full`

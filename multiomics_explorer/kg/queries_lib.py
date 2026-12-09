@@ -14190,7 +14190,14 @@ def build_kg_release_info() -> tuple[str, dict]:
     KGs (no Schema_info node) return a null `schema_info` rather than
     zero rows. The api-layer caller treats null as verdict='unknown'.
 
-    See docs/superpowers/specs/2026-06-02-kg-compatibility-check-design.md §6.
+    RETURN columns: ``schema_info`` (map or null), ``labels``,
+    ``rel_types``, ``data_sources``. ``data_sources`` is one map per
+    DataSource node (id, name, version, scope, url, dois), ordered by
+    ``d.id``; it is ``[]`` on a KG without DataSource nodes (the OPTIONAL
+    MATCH yields a single null that the CASE drops from the collect).
+
+    See docs/superpowers/specs/2026-06-02-kg-compatibility-check-design.md §6
+    and docs/tool-specs/kg-release-info-data-sources.md.
     """
     cypher = """CALL {
   OPTIONAL MATCH (s:Schema_info {id: 'schema_info'})
@@ -14200,7 +14207,13 @@ CALL { CALL db.labels() YIELD label
        RETURN collect(label) AS labels }
 CALL { CALL db.relationshipTypes() YIELD relationshipType
        RETURN collect(relationshipType) AS rel_types }
-RETURN schema_info, labels, rel_types"""
+CALL { OPTIONAL MATCH (d:DataSource)
+       WITH d ORDER BY d.id
+       RETURN collect(CASE WHEN d IS NULL THEN null ELSE {
+         id: d.id, name: d.name, version: d.version, scope: d.scope,
+         url: d.url, dois: coalesce(d.dois, [])
+       } END) AS data_sources }
+RETURN schema_info, labels, rel_types, data_sources"""
     return cypher.strip(), {}
 
 

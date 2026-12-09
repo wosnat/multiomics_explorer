@@ -290,9 +290,11 @@ tool call.
 ### Anchors that aren't measurement
 
 - **`DataSource`** — one node per source database (Cyanorak, eggNOG,
-  CAZy, ChEBI, …) with version, scope and how to cite it (`citations`,
-  `dois`). No tool returns them; read via `run_cypher`
-  (`MATCH (d:DataSource) RETURN d.name, d.version, d.dois`).
+  CAZy, ChEBI, …) with version, scope and how to cite it. Read via
+  `kg_release_info` → `data_sources`: version, scope, URL and DOIs per
+  source, keyed by `source` — the same values as `contributing_sources`
+  and the trust `sources` on verbose annotation rows. The full citation text
+  (`citations`) is only via `run_cypher`.
 - **`Schema_info`** (1 node) — release identity: version, `built_at`,
   counts, `controlled_vocabularies_hash`. Read via `kg_release_info`.
 - **`ControlledVocabulary`** — one node per closed value set the tools

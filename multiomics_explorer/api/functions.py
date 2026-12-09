@@ -15336,6 +15336,27 @@ def _evaluate_version_compat(explorer_version: str, kg_min: str | None) -> dict:
     }
 
 
+_DATA_SOURCE_PREFIX = "data_source:"
+
+
+def _map_data_sources(raw: list[dict] | None) -> list[dict]:
+    """Map raw DataSource rows to the public `data_sources` entries."""
+    out: list[dict] = []
+    for d in raw or []:
+        sid = d.get("id") or ""
+        if sid.startswith(_DATA_SOURCE_PREFIX):
+            sid = sid[len(_DATA_SOURCE_PREFIX):]
+        out.append({
+            "source": sid,
+            "name": d.get("name"),
+            "version": d.get("version") or None,
+            "scope": d.get("scope"),
+            "url": d.get("url"),
+            "dois": list(d.get("dois") or []),
+        })
+    return out
+
+
 def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
     """Compute the KG release identity + compatibility verdict.
 
@@ -15359,6 +15380,15 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
     for the TCDB substrate route; a superset of the GO list that adds
     placeholders such as molecule / cation / anion). `warnings` is always
     [] (failed checks are reported in `asserts` and `verdict`).
+
+    `data_sources` (list[dict], always present, `[]` when the KG records
+    none) cites the source databases the KG was built from, ordered by
+    `source`. Each entry has exactly the keys `source` (str: short key that
+    matches `Gene.contributing_sources` and annotation-row `sources` values,
+    e.g. 'cyanorak', 'eggnog', 'kegg'), `name` (display name), `version`
+    (str | None: the release the KG ingested; None when the KG records no
+    version — cite the KG release / `built_at` instead), `scope`, `url`
+    and `dois` (list[str], the papers to cite; may be []).
     """
     conn = _default_conn(conn)
     cypher, params = build_kg_release_info()
@@ -15376,6 +15406,7 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
     rel_types = set(row.get("rel_types") or [])
 
     explorer_version = _get_explorer_version()
+    data_sources = _map_data_sources(row.get("data_sources"))
 
     # No Schema_info node -> verdict='unknown', short-circuit
     if schema_info is None:
@@ -15389,6 +15420,7 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
                 "(legacy KG build without release metadata, or wrong database?)."
             ),
             "warnings": [],
+            "data_sources": data_sources,
         }
 
     asserts: list[dict] = []
@@ -15477,4 +15509,5 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
         "asserts": asserts,
         "summary": summary,
         "warnings": [],
+        "data_sources": data_sources,
     }

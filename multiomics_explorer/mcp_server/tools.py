@@ -1979,6 +1979,16 @@ class KGAssert(BaseModel):
     )
 
 
+class DataSourceInfo(BaseModel):
+    """One source database the KG was built from — version + DOIs to cite."""
+    source: str = Field(description="Source key (e.g. 'cyanorak'); matches Gene.contributing_sources and annotation-row `sources` values.")
+    name: str | None = Field(default=None, description="Display name (e.g. 'EggNOG-mapper').")
+    version: str | None = Field(default=None, description="Version the KG used (e.g. 'eggNOG 5.0.2 (eggNOG-mapper 2.1.13)'); null when the KG records none.")
+    scope: str | None = Field(default=None, description="'global' (reference database), 'gene_level' (per-gene tool or annotation) or 'organism_restricted' (covers some organisms only, e.g. Cyanorak).")
+    url: str | None = Field(default=None, description="Citation or home page URL (e.g. 'https://www.kegg.jp/kegg/kegg1.html').")
+    dois: list[str] = Field(default_factory=list, description="DOIs to cite (e.g. ['10.1093/nar/gkaa958']).")
+
+
 class KGIdentity(BaseModel):
     """Schema_info node properties — the KG's self-declared release identity.
     Mostly-null on verdict='unknown'."""
@@ -2053,6 +2063,10 @@ class KGReleaseInfoResponse(BaseModel):
     )
     explorer_version: str = Field(description="Installed multiomics-explorer version (PEP 440 form, e.g. '0.1.0a1').")
     kg: KGIdentity = Field(description="The KG's self-declared release identity.")
+    data_sources: list[DataSourceInfo] = Field(
+        default_factory=list,
+        description="One entry per source database the KG was built from, with version and DOIs to cite (e.g. source='kegg'); join on `source`. [] when the KG has no DataSource nodes.",
+    )
     asserts: list[KGAssert] = Field(description="Every assertion evaluated, pass + fail. Filter `passed=False` for the failure list.")
     summary: str = Field(description="One-line human-readable verdict.")
     warnings: list[str] = Field(default_factory=list, description="Always [] (failed checks are in `asserts` + `verdict`) — the field exists for envelope-shape parity with the other tools.")
@@ -2184,7 +2198,7 @@ def register_tools(mcp: FastMCP):
 
         Use as the first call of a session; for the graph shape use `kg_schema`, for live vocabulary values `list_filter_values`.
         Filters: none.
-        Returns: verdict, explorer_version, kg (incl. the *_excluded_targets lists that explain an empty transport answer), asserts, summary. `warn` = an assert failed (see `asserts`): a vocabulary-hash miss alone only stales quoted value lists; a version or label failure can make calls fail.
+        Returns: verdict, explorer_version, kg (incl. *_excluded_targets: why a transport answer is empty), data_sources (version + DOIs per source database, keyed like contributing_sources), asserts, summary. `warn` from a vocabulary-hash miss only stales quoted value lists; from a version or label miss, calls can fail.
         docs://tools/kg_release_info.
         """
         await ctx.info("kg_release_info")
