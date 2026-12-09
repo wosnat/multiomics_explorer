@@ -274,6 +274,18 @@ _WRITE_KEYWORDS = re.compile(
 _LUCENE_SPECIAL = re.compile(r'[+\-!(){}\[\]^"~*?:\\/]')
 
 
+def _normalize_search_text(search_text: str | None) -> str | None:
+    """Map an ASCII apostrophe to ’ (U+2019), the form the KG stores.
+
+    The fulltext index keeps "ocean’s" as one token, so "ocean's" would
+    match nothing. None passes through.
+    """
+    if search_text is None:
+        return None
+    return search_text.replace("'", "\u2019")
+
+
+
 def _run_fulltext(conn: "GraphConnection", cypher: str, params: dict, search_text: str):
     """Execute a `db.index.fulltext.queryNodes` query, turning a Lucene
     parse error — or a missing / unavailable fulltext index — into a
@@ -1743,6 +1755,7 @@ def genes_by_function(
 
     Raises ValueError if search_text is empty.
     """
+    search_text = _normalize_search_text(search_text)
     if not search_text or not search_text.strip():
         raise ValueError("search_text must not be empty.")
     if summary:
@@ -2989,6 +3002,7 @@ def list_publications(
     shape on sibling list_* tools (list_experiments.experiment_ids).
     `not_found` in the envelope lists any provided DOIs that did not match.
     """
+    search_text = _normalize_search_text(search_text)
     # `summary` is rebound to the summary *row* below — keep the flag apart.
     summary_flag = summary
     conn = _default_conn(conn)
@@ -3300,6 +3314,7 @@ def list_experiments(
     regardless of timepoint. For non-time-course experiments the two are
     equal. Per-TP detail lives in ``timepoints[].gene_count``.
     """
+    search_text = _normalize_search_text(search_text)
     if coculture_role is not None and coculture_role not in (
         "treatment", "background",
     ):
@@ -3696,6 +3711,7 @@ def search_ontology(
     Raises ValueError on an unknown ontology key, or when a facet's owning
     ontology is not in the requested set.
     """
+    search_text = _normalize_search_text(search_text)
     from collections import Counter
 
     mode = "search" if search_text and search_text.strip() else "browse"
@@ -3856,6 +3872,7 @@ def search_homolog_groups(
 
     summary=True: results=[], summary fields only.
     """
+    search_text = _normalize_search_text(search_text)
     if not search_text or not search_text.strip():
         raise ValueError("search_text must not be empty.")
     if summary:
@@ -7664,6 +7681,7 @@ def list_clustering_analyses(
     growth_phases: if provided, restricts to analyses whose growth_phases
     array contains any of the specified values (case-insensitive).
     """
+    search_text = _normalize_search_text(search_text)
     if search_text is not None and not search_text.strip():
         raise ValueError("search_text must not be empty.")
     if summary:
@@ -7828,6 +7846,7 @@ def list_derived_metrics(
 
     summary=True: results=[], summary fields only.
     """
+    search_text = _normalize_search_text(search_text)
     if search_text is not None and not search_text.strip():
         raise ValueError("search_text must not be empty.")
     if summary:
@@ -11335,6 +11354,7 @@ def list_metabolites(
             contains values outside {"metabolism", "transport",
             "metabolomics", "go_transport"}.
     """
+    search_text = _normalize_search_text(search_text)
 
     # 1. Validate search_text (non-empty when provided)
     if search_text is not None and not search_text.strip():
@@ -13842,6 +13862,7 @@ def list_metabolite_assays(
     nodes — `"organism '<name>' has no metabolomics assays — organisms
     with assays: <names>"`, distinct from the unmatched-organism case).
     """
+    search_text = _normalize_search_text(search_text)
     if search_text is not None and not search_text.strip():
         raise ValueError("search_text must not be empty if provided.")
 

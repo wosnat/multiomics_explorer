@@ -96,6 +96,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed
+- **An apostrophe in `search_text` matches again.** The KG now stores `'` as ’ (U+2019) instead of `^`, so text reads "5’-nucleotidase", "the ocean’s". The fulltext tools convert a typed `'` to ’, so `list_publications(search_text="ocean's")` finds the titles it missed. In `run_cypher`, write ’ in string literals; a `^` in the graph is now a real caret.
 - **`cluster_enrichment(background='organism')` with a short organism name tested nothing.** `organism='MED4'` skipped every cluster as `empty_background`; only the full name worked. Short names now resolve as on the other tools.
 - **`differential_expression_by_ortholog` reported `truncated=True` on complete results.** `total_matching` counted gene-level edges while rows are group × experiment × time point, so a call that returned every row could still read as truncated. `total_matching` now counts rows.
 - **Enrichment gene lists lost DE stats on tables without p-values.** In `pathway_enrichment` Python results (and `de_enrichment_inputs`), genes from such tables, including the asterisk-marked experiments, now keep their log2FC and rank, with `padj` empty. The enrichment test itself is unchanged.

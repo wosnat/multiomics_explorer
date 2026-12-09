@@ -31392,3 +31392,48 @@ class TestGeneSetEnrichment:
         assert exp.p_adjust_across == "tables"
         assert exp.cluster_metadata["background_mode"] == "table_scope"
         assert exp.cluster_metadata["experiment_id"] == "e1"
+
+
+class _StopAtFirstQuery(BaseException):
+    """Raised by the mock connection to end a call after its first query."""
+
+
+class TestSearchTextApostrophe:
+    """The KG stores ' as ’ (U+2019), and the fulltext index keeps "ocean’s"
+    as one token, so an ASCII apostrophe in search_text would match nothing.
+    Every fulltext tool maps ' -> ’ before querying."""
+
+    CASES = {
+        "genes_by_function": {},
+        "list_publications": {},
+        "list_experiments": {},
+        "search_ontology": {"ontology": "go_bp"},
+        "search_homolog_groups": {},
+        "list_clustering_analyses": {},
+        "list_derived_metrics": {},
+        "list_metabolites": {},
+        "list_metabolite_assays": {},
+    }
+
+    def test_helper(self):
+        assert api._normalize_search_text("ocean's") == "ocean’s"
+        assert api._normalize_search_text("5'-nucleotidase") == "5’-nucleotidase"
+        assert api._normalize_search_text("ocean’s") == "ocean’s"
+        assert api._normalize_search_text(None) is None
+
+    @pytest.mark.parametrize("fn_name", sorted(CASES))
+    def test_apostrophe_reaches_cypher_as_u2019(self, fn_name):
+        captured = []
+
+        def _first_query(cypher, **params):
+            captured.append(params)
+            raise _StopAtFirstQuery
+
+        conn = MagicMock()
+        conn.execute_query.side_effect = _first_query
+        with pytest.raises(_StopAtFirstQuery):
+            getattr(api, fn_name)(
+                search_text="ocean's", conn=conn, **self.CASES[fn_name])
+        values = [v for v in captured[0].values() if isinstance(v, str)]
+        assert "ocean’s" in values, captured[0]
+        assert not any("'" in v for v in values), captured[0]

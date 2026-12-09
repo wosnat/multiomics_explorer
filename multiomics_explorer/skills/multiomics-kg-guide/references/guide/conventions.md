@@ -547,5 +547,5 @@ operators, phrase matching, fuzzy `~`, field-boosting), e.g.
 `list_metabolites`, `list_experiments`, `list_publications`, + 4 more.
 
 The KG stores an apostrophe as ’ (U+2019) and a pipe as a comma; a `^`
-is a real caret. A `search_text` or `run_cypher` literal with `'` misses
-— write ’ (`5’-nucleotidase`).
+is a real caret. `search_text` converts `'` for you; a `run_cypher`
+literal must use ’ (`5’-nucleotidase`).
