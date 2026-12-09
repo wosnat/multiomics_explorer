@@ -60,6 +60,9 @@ Empty.
 - S1. Light phase of the control arm: **absorbed** (2026-12-09T08:58Z build; `Experiment.control` ends with 'Light phase at sampling: ...' on 74 experiments; `list_experiments` note + kg_claim). Template calls `list_derived_metrics` per selected experiment in the Plan.
 - Order for the release triple (R1): KG fixes → KG alpha.10 → explorer absorb + L3 → tag v0.1.0-alpha.7 → spock pins the tag.
 
+**V — data-source versions (2026-12-09)**
+- V1. `DataSource.version` is `''` on 7 of 17 sources (cazy, expasy_enzyme, kegg, ncbi, ncbi_taxonomy, tcdb_diamond, uniprot); `kg_release_info.data_sources` reports them as null. Ask the KG to stamp a version or retrieval date on each (Expasy is the 2026-12 release; KEGG could repeat `kegg_release`).
+
 **C — notes, no action**: `expression_bin` declared but unused (drift test checks in-use ⊆ declared); `direct_gene_count` absent on PfamClan / BriteCategory (documented); 4 publications without `discusses` edges (extraction gaps); no KEGG reactions on di-/tripeptides and KO gaps on transporters (`amt1`, `focA`) — annotation limits.
 
 ## 6. Conventions this file relies on
