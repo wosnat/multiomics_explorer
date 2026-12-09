@@ -546,7 +546,6 @@ operators, phrase matching, fuzzy `~`, field-boosting), e.g.
 `search_text=`: `genes_by_function`, `search_ontology`,
 `list_metabolites`, `list_experiments`, `list_publications`, + 4 more.
 
-The KG build replaces reserved characters before loading: an apostrophe
-becomes a caret (`^`), a pipe becomes a comma. A `search_text` or
-`run_cypher` literal containing `'` will therefore miss — search on the
-surrounding words instead.
+The KG stores an apostrophe as ’ (U+2019) and a pipe as a comma; a `^`
+is a real caret. A `search_text` or `run_cypher` literal with `'` misses
+— write ’ (`5’-nucleotidase`).

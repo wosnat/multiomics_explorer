@@ -84,7 +84,7 @@ by_metric:
 - count: 1
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:tss_distance_to_cds
   metric_type: tss_distance_to_cds
-  name: TSS distance to CDS (5^UTR length)
+  name: TSS distance to CDS (5’UTR length)
   value_kind: numeric
 - count: 1
   derived_metric_id: derived_metric:journal.pone.0043432:table_s2_waldbauer_diel_metrics:damping_ratio
@@ -231,7 +231,7 @@ results:
     in Pro99 (no organic solvent) to 150 ug/ml final; decay followed on high-density
     Affymetrix MD4-9313 microarrays; per-gene half-life and decay rate fitted from
     the 0-60 min series
-  field_description: The paper^s expression-threshold call at t0. false = below background
+  field_description: The paper’s expression-threshold call at t0. false = below background
     — the paper excluded these genes from its global half-life statistics and clustering,
     and their decay fits are unreliable. Use as a reliability filter on rna_half_life_min
     / rna_decay_time_min.
@@ -266,7 +266,7 @@ results:
     + pooled-stress hybridizations used only to call expressed segments). Derived
     per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene map —
     they do not capture transcript boundaries, UTR lengths, operon structure or the
-    ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
+    ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
   field_description: At least one primary/genic TSS (gTSS) mapped for this gene. false
     = gene appears in the TSS map only via antisense/internal sites. Routing signal
     reduced from the Voigt 2014 TSS map — NOT a complete promoter annotation.
@@ -487,7 +487,7 @@ results:
     the 0-60 min series
   field_description: Two-phase-fit mRNA decay time in minutes per twofold decrease,
     measured relative to the timepoint of maximal expression (the paper idiosyncratically
-    calls this ^decay rate^; it is a TIME, not a rate constant). Higher = MORE stable
+    calls this ’decay rate’; it is a TIME, not a rate constant). Higher = MORE stable
     — same direction as rna_half_life_min, which it complements (different fitting
     approach; median 2.6 min for expressed genes). Standard error and error-interval
     bounds per gene in source columns decay_time_se_min / decay_time_lower / decay_time_upper
@@ -562,11 +562,11 @@ results:
     + pooled-stress hybridizations used only to call expressed segments). Derived
     per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene map —
     they do not capture transcript boundaries, UTR lengths, operon structure or the
-    ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
+    ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
   field_description: Number of mapped antisense TSS rows (aTSS + array-only aArray)
-    at this gene^s locus. 0 = gene is in the TSS map but with no antisense site. Routing
-    signal (^does this gene have mapped antisense transcription?^) — NOT a complete
-    antisense-transcript annotation (the paper^s asRNA/ncRNA catalogue is not wired).
+    at this gene’s locus. 0 = gene is in the TSS map but with no antisense site. Routing
+    signal (’does this gene have mapped antisense transcription?’) — NOT a complete
+    antisense-transcript annotation (the paper’s asRNA/ncRNA catalogue is not wired).
   gene_name: null
   has_p_value: false
   light_condition: continuous cool white light
@@ -597,8 +597,8 @@ results:
     + pooled-stress hybridizations used only to call expressed segments). Derived
     per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene map —
     they do not capture transcript boundaries, UTR lengths, operon structure or the
-    ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
-  field_description: Number of mapped internal TSS (iTSS) rows inside this gene^s
+    ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
+  field_description: Number of mapped internal TSS (iTSS) rows inside this gene’s
     CDS. Routing signal reduced from the Voigt 2014 TSS map.
   gene_name: null
   has_p_value: false
@@ -832,7 +832,7 @@ results:
     (control + pooled-stress hybridizations used only to call expressed segments).
     Derived per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene
     map — they do not capture transcript boundaries, UTR lengths, operon structure
-    or the ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
+    or the ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
   field_description: At least one primary/genic TSS (gTSS) mapped for this gene. false
     = gene appears in the TSS map only via antisense/internal sites. Routing signal
     reduced from the Voigt 2014 TSS map — NOT a complete promoter annotation.
@@ -895,9 +895,9 @@ results:
     (control + pooled-stress hybridizations used only to call expressed segments).
     Derived per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene
     map — they do not capture transcript boundaries, UTR lengths, operon structure
-    or the ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
+    or the ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
   field_description: Number of mapped antisense TSS rows (aTSS + array-only aArray)
-    at this gene^s locus. 0 = gene is in the TSS map but with no antisense site. Routing
+    at this gene’s locus. 0 = gene is in the TSS map but with no antisense site. Routing
     signal — NOT a complete antisense-transcript annotation.
   gene_name: psbA
   has_p_value: false
@@ -929,8 +929,8 @@ results:
     (control + pooled-stress hybridizations used only to call expressed segments).
     Derived per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene
     map — they do not capture transcript boundaries, UTR lengths, operon structure
-    or the ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
-  field_description: Number of mapped internal TSS (iTSS) rows inside this gene^s
+    or the ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
+  field_description: Number of mapped internal TSS (iTSS) rows inside this gene’s
     CDS. Routing signal reduced from the Voigt 2014 TSS map.
   gene_name: psbA
   has_p_value: false
@@ -962,8 +962,8 @@ results:
     (control + pooled-stress hybridizations used only to call expressed segments).
     Derived per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene
     map — they do not capture transcript boundaries, UTR lengths, operon structure
-    or the ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
-  field_description: Maximum -10 promoter element motif score across the gene^s primary
+    or the ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
+  field_description: Maximum -10 promoter element motif score across the gene’s primary
     (gTSS) sites. Present only for genes with a gTSS. Higher = stronger canonical
     -10 box.
   gene_name: psbA
@@ -996,10 +996,10 @@ results:
     (control + pooled-stress hybridizations used only to call expressed segments).
     Derived per-gene scalars are ROUTING signals reduced from the multi-TSS-per-gene
     map — they do not capture transcript boundaries, UTR lengths, operon structure
-    or the ncRNA catalogue (the paper^s actual contribution; no schema slot yet).
-  field_description: Distance from the gene^s dominant primary TSS (strongest gTSS
+    or the ncRNA catalogue (the paper’s actual contribution; no schema slot yet).
+  field_description: Distance from the gene’s dominant primary TSS (strongest gTSS
     by normalized Solexa read value; fallback raw Solexa / 454 reads) to the CDS start
-    = 5^UTR length in nt. 0 = leaderless. Present only for genes with a gTSS carrying
+    = 5’UTR length in nt. 0 = leaderless. Present only for genes with a gTSS carrying
     a mapped distance.
   gene_name: psbA
   has_p_value: false
@@ -1008,7 +1008,7 @@ results:
   metric_bucket: low
   metric_percentile: 7.0769
   metric_type: tss_distance_to_cds
-  name: TSS distance to CDS (5^UTR length)
+  name: TSS distance to CDS (5’UTR length)
   organism_name: Prochlorococcus MIT9313
   publication_doi: 10.1038/ismej.2014.57
   rank_by_metric: 907

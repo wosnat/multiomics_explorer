@@ -20,7 +20,7 @@ rows:
   - '{''count'': 1, ''value_kind'': ''numeric'', ''name'': ''MED4 vesicle protein
     Mascot identification probability (Biller 2014 Table S2)'', ''metric_type'': ''mascot_identification_probability'',
     ''derived_metric_id'': ''derived_metric:science.1243457:s2_med4_vesicle_proteome:mascot_identification_probability''}'
-  - '{''count'': 1, ''value_kind'': ''numeric'', ''name'': ''TSS distance to CDS (5^UTR
+  - '{''count'': 1, ''value_kind'': ''numeric'', ''name'': ''TSS distance to CDS (5’UTR
     length)'', ''metric_type'': ''tss_distance_to_cds'', ''derived_metric_id'': ''derived_metric:ismej.2014.57:tss_metrics_med4:tss_distance_to_cds''}'
   - '{''count'': 2, ''value_kind'': ''boolean'', ''name'': ''Expressed above background
     at t0'', ''metric_type'': ''expressed_above_background'', ''derived_metric_id'':

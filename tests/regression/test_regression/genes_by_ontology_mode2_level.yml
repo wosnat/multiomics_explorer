@@ -408,7 +408,7 @@ results:
   organism_name: Prochlorococcus MED4
   product: HNH endonuclease family protein
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
 - evidence: curated
   gene_category: Unknown
@@ -561,7 +561,7 @@ results:
   organism_name: Prochlorococcus MED4
   product: nucleoside diphosphate kinase
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
 - evidence: curated
   gene_category: Nucleotide metabolism
@@ -948,7 +948,7 @@ results:
   level: 1
   locus_tag: PMM0078
   organism_name: Prochlorococcus MED4
-  product: putative 4^-phosphopantetheinyl transferase family domain protein
+  product: putative 4’-phosphopantetheinyl transferase family domain protein
   term_id: cyanorak.role:H.2
   term_name: Fatty acid, phospholipid and sterol metabolism > Fatty acid metabolism
 - evidence: curated
@@ -958,7 +958,7 @@ results:
   level: 1
   locus_tag: PMM0078
   organism_name: Prochlorococcus MED4
-  product: putative 4^-phosphopantetheinyl transferase family domain protein
+  product: putative 4’-phosphopantetheinyl transferase family domain protein
   term_id: cyanorak.role:Q.9
   term_name: Transport and binding proteins > Unknown substrate
 - evidence: curated
@@ -1288,7 +1288,7 @@ results:
   level: 1
   locus_tag: PMM0115
   organism_name: Prochlorococcus MED4
-  product: 9,9^-di-cis-zeta-carotene desaturase
+  product: 9,9’-di-cis-zeta-carotene desaturase
   term_id: cyanorak.role:B.5
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Pigments
 - evidence: curated
@@ -1408,7 +1408,7 @@ results:
   level: 1
   locus_tag: PMM0129
   organism_name: Prochlorococcus MED4
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   term_id: cyanorak.role:F.1
   term_name: DNA metabolism > DNA replication, recombination, and repair
 - evidence: curated
@@ -2071,7 +2071,7 @@ results:
   level: 1
   locus_tag: PMM0191
   organism_name: Prochlorococcus MED4
-  product: bifunctional GTP diphosphokinase / guanosine-3^,5^-bis(diphosphate) 3^-diphosphatase
+  product: bifunctional GTP diphosphokinase / guanosine-3’,5’-bis(diphosphate) 3’-diphosphatase
   term_id: cyanorak.role:D.1
   term_name: Cellular processes > Adaptation/acclimation to atypical conditions and
     detoxification
@@ -2082,7 +2082,7 @@ results:
   level: 1
   locus_tag: PMM0191
   organism_name: Prochlorococcus MED4
-  product: bifunctional GTP diphosphokinase / guanosine-3^,5^-bis(diphosphate) 3^-diphosphatase
+  product: bifunctional GTP diphosphokinase / guanosine-3’,5’-bis(diphosphate) 3’-diphosphatase
   term_id: cyanorak.role:M.3
   term_name: Purines, pyrimidines, nucleosides, and nucleotides > Purine ribonucleotide
     biosynthesis
@@ -2575,7 +2575,7 @@ results:
   organism_name: Prochlorococcus MED4
   product: deoxycytidine triphosphate deaminase
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
 - evidence: curated
   gene_category: Coenzyme metabolism
@@ -2948,7 +2948,7 @@ results:
   level: 1
   locus_tag: PMM0280
   organism_name: Prochlorococcus MED4
-  product: apocarotenoid-15,15^-oxygenase
+  product: apocarotenoid-15,15’-oxygenase
   term_id: cyanorak.role:B.5
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Pigments
 - evidence: curated
@@ -4148,7 +4148,7 @@ results:
   organism_name: Prochlorococcus MED4
   product: thioredoxin family protein
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
 - evidence: curated
   gene_category: Cell wall and membrane
@@ -4250,7 +4250,7 @@ results:
   level: 1
   locus_tag: PMM0422
   organism_name: Prochlorococcus MED4
-  product: tRNA guanosine-2^-O-methyltransferase
+  product: tRNA guanosine-2’-O-methyltransferase
   term_id: cyanorak.role:K.3
   term_name: Protein synthesis > tRNA and rRNA base modification
 - evidence: curated
@@ -5033,7 +5033,7 @@ results:
   level: 1
   locus_tag: PMM0497
   organism_name: Prochlorococcus MED4
-  product: primosomal protein N^
+  product: primosomal protein N’
   term_id: cyanorak.role:F.1
   term_name: DNA metabolism > DNA replication, recombination, and repair
 - evidence: curated
@@ -5399,7 +5399,7 @@ results:
   level: 1
   locus_tag: PMM0537
   organism_name: Prochlorococcus MED4
-  product: N-(5^phosphoribosyl)anthranilate isomerase
+  product: N-(5’phosphoribosyl)anthranilate isomerase
   term_id: cyanorak.role:A.1
   term_name: Amino acid biosynthesis > Aromatic amino acids family (Phe, Trp, Tyr)
 - evidence: curated
@@ -6679,7 +6679,7 @@ results:
   organism_name: Prochlorococcus MED4
   product: ribonucleoside-diphosphate reductase
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
 - evidence: curated
   gene_category: Stress response and adaptation
@@ -8727,7 +8727,7 @@ results:
   level: 1
   locus_tag: PMM0862
   organism_name: Prochlorococcus MED4
-  product: tRNA (cytidine/uridine-2^-O)-ribose methyltransferase
+  product: tRNA (cytidine/uridine-2’-O)-ribose methyltransferase
   term_id: cyanorak.role:K.3
   term_name: Protein synthesis > tRNA and rRNA base modification
 - evidence: curated
@@ -9428,7 +9428,7 @@ results:
   level: 1
   locus_tag: PMM0932
   organism_name: Prochlorococcus MED4
-  product: 4-(cytidine 5^-diphospho)-2-C-methyl-D-erythritol kinase
+  product: 4-(cytidine 5’-diphospho)-2-C-methyl-D-erythritol kinase
   term_id: cyanorak.role:B.11
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Other
 - evidence: curated
@@ -9558,7 +9558,7 @@ results:
   level: 1
   locus_tag: PMM0948
   organism_name: Prochlorococcus MED4
-  product: 23S rRNA (guanosine2251-2^-O)-methyltransferase
+  product: 23S rRNA (guanosine2251-2’-O)-methyltransferase
   term_id: cyanorak.role:K.3
   term_name: Protein synthesis > tRNA and rRNA base modification
 - evidence: curated
@@ -11275,7 +11275,7 @@ results:
   level: 1
   locus_tag: PMM1107
   organism_name: Prochlorococcus MED4
-  product: pyridoxine 5^-phosphate synthase
+  product: pyridoxine 5’-phosphate synthase
   term_id: cyanorak.role:B.10
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Vitamins
 - evidence: curated
@@ -12244,7 +12244,7 @@ results:
   level: 1
   locus_tag: PMM1192
   organism_name: Prochlorococcus MED4
-  product: 3^(2^), 5^-bisphosphate nucleotidase
+  product: 3’(2’), 5’-bisphosphate nucleotidase
   term_id: cyanorak.role:E.7
   term_name: Central intermediary metabolism > Sulfur metabolism
 - evidence: curated
@@ -12698,7 +12698,7 @@ results:
   level: 1
   locus_tag: PMM1271
   organism_name: Prochlorococcus MED4
-  product: 5^-nucleotidase
+  product: 5’-nucleotidase
   term_id: cyanorak.role:M.3
   term_name: Purines, pyrimidines, nucleosides, and nucleotides > Purine ribonucleotide
     biosynthesis
@@ -12709,7 +12709,7 @@ results:
   level: 1
   locus_tag: PMM1271
   organism_name: Prochlorococcus MED4
-  product: 5^-nucleotidase
+  product: 5’-nucleotidase
   term_id: cyanorak.role:M.4
   term_name: Purines, pyrimidines, nucleosides, and nucleotides > Pyrimidine ribonucleotide
     biosynthesis
@@ -13521,7 +13521,7 @@ results:
   level: 1
   locus_tag: PMM1358
   organism_name: Prochlorococcus MED4
-  product: pyridoxamine 5^-phosphate oxidase
+  product: pyridoxamine 5’-phosphate oxidase
   term_id: cyanorak.role:B.10
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Vitamins
 - evidence: curated
@@ -13886,7 +13886,7 @@ results:
   organism_name: Prochlorococcus MED4
   product: HNH endonuclease family protein
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
 - evidence: curated
   gene_category: Stress response and adaptation
@@ -14272,7 +14272,7 @@ results:
   level: 1
   locus_tag: PMM1454
   organism_name: Prochlorococcus MED4
-  product: ATP synthase B^
+  product: ATP synthase B’
   term_id: cyanorak.role:J.1
   term_name: Photosynthesis and respiration > ATP synthase
 - evidence: curated
@@ -14607,7 +14607,7 @@ results:
   level: 1
   locus_tag: PMM1483
   organism_name: Prochlorococcus MED4
-  product: DNA-directed RNA polymerase, beta^^ subunit
+  product: DNA-directed RNA polymerase, beta’’ subunit
   term_id: cyanorak.role:P.2
   term_name: Transcription > DNA-dependent RNA polymerase
 - evidence: curated
@@ -15384,7 +15384,7 @@ results:
   level: 1
   locus_tag: PMM1566
   organism_name: Prochlorococcus MED4
-  product: C-3^,4^ desaturase
+  product: C-3’,4’ desaturase
   term_id: cyanorak.role:B.5
   term_name: Biosynthesis of cofactors, prosthetic groups, and carriers > Pigments
 - evidence: curated

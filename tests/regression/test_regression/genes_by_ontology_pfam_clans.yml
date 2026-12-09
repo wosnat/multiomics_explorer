@@ -754,7 +754,7 @@ results:
   level: 0
   locus_tag: PMM0115
   organism_name: Prochlorococcus MED4
-  product: 9,9^-di-cis-zeta-carotene desaturase
+  product: 9,9’-di-cis-zeta-carotene desaturase
   term_id: pfam.clan:CL0063
   term_name: NADP_Rossmann
 - evidence: signature
@@ -834,7 +834,7 @@ results:
   level: 0
   locus_tag: PMM0129
   organism_name: Prochlorococcus MED4
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   term_id: pfam.clan:CL0023
   term_name: P-loop_NTPase
 - evidence: curated
@@ -1294,7 +1294,7 @@ results:
   level: 0
   locus_tag: PMM0191
   organism_name: Prochlorococcus MED4
-  product: bifunctional GTP diphosphokinase / guanosine-3^,5^-bis(diphosphate) 3^-diphosphatase
+  product: bifunctional GTP diphosphokinase / guanosine-3’,5’-bis(diphosphate) 3’-diphosphatase
   term_id: pfam.clan:CL0070
   term_name: ACT
 - evidence: curated
@@ -1304,7 +1304,7 @@ results:
   level: 0
   locus_tag: PMM0191
   organism_name: Prochlorococcus MED4
-  product: bifunctional GTP diphosphokinase / guanosine-3^,5^-bis(diphosphate) 3^-diphosphatase
+  product: bifunctional GTP diphosphokinase / guanosine-3’,5’-bis(diphosphate) 3’-diphosphatase
   term_id: pfam.clan:CL0072
   term_name: Ubiquitin
 - evidence: curated
@@ -1314,7 +1314,7 @@ results:
   level: 0
   locus_tag: PMM0191
   organism_name: Prochlorococcus MED4
-  product: bifunctional GTP diphosphokinase / guanosine-3^,5^-bis(diphosphate) 3^-diphosphatase
+  product: bifunctional GTP diphosphokinase / guanosine-3’,5’-bis(diphosphate) 3’-diphosphatase
   term_id: pfam.clan:CL0237
   term_name: HD_PDEase
 - evidence: curated
@@ -1324,7 +1324,7 @@ results:
   level: 0
   locus_tag: PMM0191
   organism_name: Prochlorococcus MED4
-  product: bifunctional GTP diphosphokinase / guanosine-3^,5^-bis(diphosphate) 3^-diphosphatase
+  product: bifunctional GTP diphosphokinase / guanosine-3’,5’-bis(diphosphate) 3’-diphosphatase
   term_id: pfam.clan:CL0260
   term_name: NTP_transf
 - evidence: curated
@@ -1875,7 +1875,7 @@ results:
   level: 0
   locus_tag: PMM0280
   organism_name: Prochlorococcus MED4
-  product: apocarotenoid-15,15^-oxygenase
+  product: apocarotenoid-15,15’-oxygenase
   term_id: pfam.clan:CL0186
   term_name: Beta_propeller
 - evidence: curated
@@ -2669,7 +2669,7 @@ results:
   level: 0
   locus_tag: PMM0422
   organism_name: Prochlorococcus MED4
-  product: tRNA guanosine-2^-O-methyltransferase
+  product: tRNA guanosine-2’-O-methyltransferase
   term_id: pfam.clan:CL0098
   term_name: SPOUT
 - evidence: curated
@@ -3111,7 +3111,7 @@ results:
   level: 0
   locus_tag: PMM0497
   organism_name: Prochlorococcus MED4
-  product: primosomal protein N^
+  product: primosomal protein N’
   term_id: pfam.clan:CL0023
   term_name: P-loop_NTPase
 - evidence: curated
@@ -3361,7 +3361,7 @@ results:
   level: 0
   locus_tag: PMM0537
   organism_name: Prochlorococcus MED4
-  product: N-(5^phosphoribosyl)anthranilate isomerase
+  product: N-(5’phosphoribosyl)anthranilate isomerase
   term_id: pfam.clan:CL0036
   term_name: TIM_barrel
 - evidence: curated
@@ -5406,7 +5406,7 @@ results:
   level: 0
   locus_tag: PMM0862
   organism_name: Prochlorococcus MED4
-  product: tRNA (cytidine/uridine-2^-O)-ribose methyltransferase
+  product: tRNA (cytidine/uridine-2’-O)-ribose methyltransferase
   term_id: pfam.clan:CL0098
   term_name: SPOUT
 - evidence: curated
@@ -5916,7 +5916,7 @@ results:
   level: 0
   locus_tag: PMM0932
   organism_name: Prochlorococcus MED4
-  product: 4-(cytidine 5^-diphospho)-2-C-methyl-D-erythritol kinase
+  product: 4-(cytidine 5’-diphospho)-2-C-methyl-D-erythritol kinase
   term_id: pfam.clan:CL0329
   term_name: S5
 - evidence: curated
@@ -6046,7 +6046,7 @@ results:
   level: 0
   locus_tag: PMM0948
   organism_name: Prochlorococcus MED4
-  product: 23S rRNA (guanosine2251-2^-O)-methyltransferase
+  product: 23S rRNA (guanosine2251-2’-O)-methyltransferase
   term_id: pfam.clan:CL0098
   term_name: SPOUT
 - evidence: curated
@@ -7007,7 +7007,7 @@ results:
   level: 0
   locus_tag: PMM1107
   organism_name: Prochlorococcus MED4
-  product: pyridoxine 5^-phosphate synthase
+  product: pyridoxine 5’-phosphate synthase
   term_id: pfam.clan:CL0036
   term_name: TIM_barrel
 - evidence: signature
@@ -10041,7 +10041,7 @@ results:
   level: 0
   locus_tag: PMM1566
   organism_name: Prochlorococcus MED4
-  product: C-3^,4^ desaturase
+  product: C-3’,4’ desaturase
   term_id: pfam.clan:CL0063
   term_name: NADP_Rossmann
 - evidence: curated

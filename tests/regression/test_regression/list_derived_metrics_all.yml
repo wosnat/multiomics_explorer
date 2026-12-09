@@ -541,7 +541,7 @@ rows:
   experiment_id: 10.1128/aem.00798-26_ez55_exudate_proteome
   field_description: Protein detected by LC-MS/MS in the >50 kDa cell-free supernatant
     fraction of Alteromonas macleodii EZ55 strain LTPE403, evolved 500 generations
-    at elevated (800 ppm) pCO2 (Lu 2026 Table S1). This strain^s exudate proteome
+    at elevated (800 ppm) pCO2 (Lu 2026 Table S1). This strain’s exudate proteome
     shared only 1.7-4.2% of proteins with the ancestor and the 400 ppm strain.
   growth_phases: []
   has_p_value: false
@@ -629,7 +629,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_bacterial_chemotaxis
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Bacterial chemotaxis^ KEGG/topic enrichment set used
+  field_description: Member of ’Bacterial chemotaxis’ KEGG/topic enrichment set used
     in Hennon 2017 EZ55 coculture analysis
   growth_phases:
   - acclimated_steady_state
@@ -652,7 +652,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_biosynthesis_of_amino_acids
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Biosynthesis of amino acids^ KEGG/topic enrichment
+  field_description: Member of ’Biosynthesis of amino acids’ KEGG/topic enrichment
     set
   growth_phases:
   - acclimated_steady_state
@@ -675,7 +675,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_carbon_metabolism
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Carbon Metabolism^ KEGG/topic enrichment set
+  field_description: Member of ’Carbon Metabolism’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -697,7 +697,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_fatty_acid_metabolism
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Fatty Acid Metabolism^ KEGG/topic enrichment set
+  field_description: Member of ’Fatty Acid Metabolism’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -719,7 +719,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_flagellar_assembly
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Flagellar assembly^ KEGG/topic enrichment set
+  field_description: Member of ’Flagellar assembly’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -741,7 +741,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_redox_genes
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Redox genes^ enrichment set
+  field_description: Member of ’Redox genes’ enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -763,7 +763,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_ribosome
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Ribosome^ KEGG/topic enrichment set
+  field_description: Member of ’Ribosome’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -785,7 +785,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_tonb_associated_genes
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^TonB-associated genes^ enrichment set
+  field_description: Member of ’TonB-associated genes’ enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -1705,7 +1705,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:gb-2010-11-5-r54:halflife_table:expressed_above_background
   experiment_id: 10.1186/gb-2010-11-5-r54_rifampicin_rna_decay_med4
-  field_description: The paper^s expression-threshold call at t0. false = below background
+  field_description: The paper’s expression-threshold call at t0. false = below background
     — the paper excluded these genes from its global half-life statistics and clustering,
     and their decay fits are unreliable. Use as a reliability filter on rna_half_life_min
     / rna_decay_time_min.
@@ -2093,7 +2093,7 @@ rows:
   experiment_id: 10.1186/gb-2010-11-5-r54_rifampicin_rna_decay_med4
   field_description: Two-phase-fit mRNA decay time in minutes per twofold decrease,
     measured relative to the timepoint of maximal expression (the paper idiosyncratically
-    calls this ^decay rate^; it is a TIME, not a rate constant). Higher = MORE stable
+    calls this ’decay rate’; it is a TIME, not a rate constant). Higher = MORE stable
     — same direction as rna_half_life_min, which it complements (different fitting
     approach; median 2.6 min for expressed genes). Standard error and error-interval
     bounds per gene in source columns decay_time_se_min / decay_time_lower / decay_time_upper
@@ -2147,9 +2147,9 @@ rows:
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:antisense_tss_count
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_med4
   field_description: Number of mapped antisense TSS rows (aTSS + array-only aArray)
-    at this gene^s locus. 0 = gene is in the TSS map but with no antisense site. Routing
-    signal (^does this gene have mapped antisense transcription?^) — NOT a complete
-    antisense-transcript annotation (the paper^s asRNA/ncRNA catalogue is not wired).
+    at this gene’s locus. 0 = gene is in the TSS map but with no antisense site. Routing
+    signal (’does this gene have mapped antisense transcription?’) — NOT a complete
+    antisense-transcript annotation (the paper’s asRNA/ncRNA catalogue is not wired).
   growth_phases: []
   has_p_value: false
   metric_type: antisense_tss_count
@@ -2170,7 +2170,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:internal_tss_count
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_med4
-  field_description: Number of mapped internal TSS (iTSS) rows inside this gene^s
+  field_description: Number of mapped internal TSS (iTSS) rows inside this gene’s
     CDS. Routing signal reduced from the Voigt 2014 TSS map.
   growth_phases: []
   has_p_value: false
@@ -2192,7 +2192,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:minus10_element_score
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_med4
-  field_description: Maximum -10 promoter element motif score across the gene^s primary
+  field_description: Maximum -10 promoter element motif score across the gene’s primary
     (gTSS) sites. Present only for genes with a gTSS. Higher = stronger canonical
     -10 box.
   growth_phases: []
@@ -2215,14 +2215,14 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_med4:tss_distance_to_cds
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_med4
-  field_description: Distance from the gene^s dominant primary TSS (strongest gTSS
+  field_description: Distance from the gene’s dominant primary TSS (strongest gTSS
     by normalized Solexa read value; fallback raw Solexa / 454 reads) to the CDS start
-    = 5^UTR length in nt. 0 = leaderless. Present only for genes with a gTSS carrying
+    = 5’UTR length in nt. 0 = leaderless. Present only for genes with a gTSS carrying
     a mapped distance.
   growth_phases: []
   has_p_value: false
   metric_type: tss_distance_to_cds
-  name: TSS distance to CDS (5^UTR length)
+  name: TSS distance to CDS (5’UTR length)
   omics_type: RNASEQ
   organism_name: Prochlorococcus MED4
   publication_doi: 10.1038/ismej.2014.57
@@ -4134,7 +4134,7 @@ rows:
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:antisense_tss_count
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_mit9313
   field_description: Number of mapped antisense TSS rows (aTSS + array-only aArray)
-    at this gene^s locus. 0 = gene is in the TSS map but with no antisense site. Routing
+    at this gene’s locus. 0 = gene is in the TSS map but with no antisense site. Routing
     signal — NOT a complete antisense-transcript annotation.
   growth_phases: []
   has_p_value: false
@@ -4156,7 +4156,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:internal_tss_count
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_mit9313
-  field_description: Number of mapped internal TSS (iTSS) rows inside this gene^s
+  field_description: Number of mapped internal TSS (iTSS) rows inside this gene’s
     CDS. Routing signal reduced from the Voigt 2014 TSS map.
   growth_phases: []
   has_p_value: false
@@ -4178,7 +4178,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:minus10_element_score
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_mit9313
-  field_description: Maximum -10 promoter element motif score across the gene^s primary
+  field_description: Maximum -10 promoter element motif score across the gene’s primary
     (gTSS) sites. Present only for genes with a gTSS. Higher = stronger canonical
     -10 box.
   growth_phases: []
@@ -4201,14 +4201,14 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2014.57:tss_metrics_mit9313:tss_distance_to_cds
   experiment_id: 10.1038/ismej.2014.57_tss_mapping_mit9313
-  field_description: Distance from the gene^s dominant primary TSS (strongest gTSS
+  field_description: Distance from the gene’s dominant primary TSS (strongest gTSS
     by normalized Solexa read value; fallback raw Solexa / 454 reads) to the CDS start
-    = 5^UTR length in nt. 0 = leaderless. Present only for genes with a gTSS carrying
+    = 5’UTR length in nt. 0 = leaderless. Present only for genes with a gTSS carrying
     a mapped distance.
   growth_phases: []
   has_p_value: false
   metric_type: tss_distance_to_cds
-  name: TSS distance to CDS (5^UTR length)
+  name: TSS distance to CDS (5’UTR length)
   omics_type: RNASEQ
   organism_name: Prochlorococcus MIT9313
   publication_doi: 10.1038/ismej.2014.57
@@ -5376,8 +5376,8 @@ rows:
   experiment_id: 10.1002/pmic.201400562_dss3_exoproteome_with_wh7803
   field_description: Detection confidence in the cell-free supernatant of R. pomeroyi
     DSS-3 when co-cultured with Synechococcus sp. WH7803, derived from the three replicate
-    % NSAF values (A/B/C in the source xlsx). ^detected^ = non-zero in all 3 replicates,
-    ^sporadic^ = non-zero in 1 or 2 replicates, ^not_detected^ = zero or absent in
+    % NSAF values (A/B/C in the source xlsx). ’detected’ = non-zero in all 3 replicates,
+    ’sporadic’ = non-zero in 1 or 2 replicates, ’not_detected’ = zero or absent in
     all 3 replicates.
   growth_phases: []
   has_p_value: false
@@ -5403,8 +5403,8 @@ rows:
   experiment_id: 10.1002/pmic.201400562_dss3_exoproteome_with_wh8102
   field_description: Detection confidence in the cell-free supernatant of R. pomeroyi
     DSS-3 when co-cultured with Synechococcus sp. WH8102, derived from the three replicate
-    % NSAF values (A/B/C in the source xlsx). ^detected^ = non-zero in all 3 replicates,
-    ^sporadic^ = non-zero in 1 or 2 replicates, ^not_detected^ = zero or absent in
+    % NSAF values (A/B/C in the source xlsx). ’detected’ = non-zero in all 3 replicates,
+    ’sporadic’ = non-zero in 1 or 2 replicates, ’not_detected’ = zero or absent in
     all 3 replicates.
   growth_phases: []
   has_p_value: false

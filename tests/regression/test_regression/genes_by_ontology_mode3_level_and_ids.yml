@@ -87,7 +87,7 @@ results:
   level: 1
   locus_tag: PMM0537
   organism_name: Prochlorococcus MED4
-  product: N-(5^phosphoribosyl)anthranilate isomerase
+  product: N-(5’phosphoribosyl)anthranilate isomerase
   term_id: cyanorak.role:A.1
   term_name: Amino acid biosynthesis > Aromatic amino acids family (Phe, Trp, Tyr)
 - evidence: curated

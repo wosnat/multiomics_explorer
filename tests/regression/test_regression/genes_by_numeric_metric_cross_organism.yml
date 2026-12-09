@@ -147,7 +147,7 @@ results:
   locus_tag: PMT0106
   metric_bucket: top_quartile
   metric_percentile: 83.0637
-  product: N,N^-diacetyllegionaminate synthase
+  product: N,N’-diacetyllegionaminate synthase
   rank_by_metric: 179
   value: 0.0
 - derived_metric_id: derived_metric:1462-2920.15834:s3_mit9313_abundance:cell_abundance_biovolume_normalized
@@ -2372,7 +2372,7 @@ results:
   locus_tag: PMT9312_1346
   metric_bucket: top_quartile
   metric_percentile: 78.4449
-  product: N,N^-diacetyllegionaminate synthase
+  product: N,N’-diacetyllegionaminate synthase
   rank_by_metric: 220
   value: 0.0
 - derived_metric_id: derived_metric:1462-2920.15834:s3_mit9312_abundance:cell_abundance_biovolume_normalized

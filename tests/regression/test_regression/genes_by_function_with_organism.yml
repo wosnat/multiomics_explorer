@@ -7,14 +7,14 @@ rows:
   locus_tag: PMM0001
   organism_name: Prochlorococcus MED4
   product: DNA polymerase III, beta subunit
-  score: 5.3923
+  score: 5.3922
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: PMM0005
   organism_name: Prochlorococcus MED4
   product: DNA gyrase/topoisomerase IV, subunit A family protein
-  score: 7.9863
+  score: 7.9862
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: msrB
@@ -28,21 +28,21 @@ rows:
   locus_tag: PMM0017
   organism_name: Prochlorococcus MED4
   product: DnaJ type I chaperone protein
-  score: 1.4383
+  score: 1.4382
 - annotation_quality: 3
   gene_category: Unknown
   gene_name: null
   locus_tag: PMM0020
   organism_name: Prochlorococcus MED4
   product: DNA-binding protein, YbaB/EbfC family
-  score: 3.8615
+  score: 3.8614
 - annotation_quality: 3
   gene_category: Post-translational modification
   gene_name: null
   locus_tag: PMM0025
   organism_name: Prochlorococcus MED4
   product: cyclophilin type peptidyl-prolyl cis-trans isomerase/CLD family protein
-  score: 0.9317
+  score: 0.9316
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
@@ -56,7 +56,7 @@ rows:
   locus_tag: PMM0038
   organism_name: Prochlorococcus MED4
   product: putative restriction endonuclease
-  score: 1.4786
+  score: 1.4785
 - annotation_quality: 3
   gene_category: Cell cycle and division
   gene_name: null
@@ -105,21 +105,21 @@ rows:
   locus_tag: PMM0128
   organism_name: Prochlorococcus MED4
   product: two-component system response regulator RR class II (RRII)-CheY-OmpR
-  score: 1.1329
+  score: 1.1328
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: PMM0129
   organism_name: Prochlorococcus MED4
-  product: DNA polymerase III, delta^ subunit
-  score: 6.1622
+  product: DNA polymerase III, delta’ subunit
+  score: 6.1621
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: radA
   locus_tag: PMM0133
   organism_name: Prochlorococcus MED4
   product: DNA repair protein Sms/RadA
-  score: 6.3826
+  score: 6.3825
 - annotation_quality: 3
   gene_category: Signal transduction
   gene_name: rpaB
@@ -140,7 +140,7 @@ rows:
   locus_tag: PMM0151
   organism_name: Prochlorococcus MED4
   product: scpA/B family protein
-  score: 2.3836
+  score: 2.3835
 - annotation_quality: 3
   gene_category: Regulatory functions
   gene_name: pedR
@@ -154,7 +154,7 @@ rows:
   locus_tag: PMM0169
   organism_name: Prochlorococcus MED4
   product: two-component response regulator, NarL subfamily
-  score: 1.5401
+  score: 1.54
 - annotation_quality: 3
   gene_category: Transcription
   gene_name: rnhA
@@ -260,21 +260,21 @@ rows:
   locus_tag: PMM0285
   organism_name: Prochlorococcus MED4
   product: deoxyribodipyrimidine photolyase (DNA photolyase) (photoreactivating enzyme)
-  score: 6.2455
+  score: 6.2454
 - annotation_quality: 3
   gene_category: Nucleotide metabolism
   gene_name: nudF
   locus_tag: PMM0286
   organism_name: Prochlorococcus MED4
   product: ADP-ribose diphosphatase, NUDIX hydrolase superfamily
-  score: 6.4716
+  score: 6.4715
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: uvrD
   locus_tag: PMM0304
   organism_name: Prochlorococcus MED4
   product: DNA-dependent ATPase I and helicase II
-  score: 5.8233
+  score: 5.8232
 - annotation_quality: 2
   gene_category: Unknown
   gene_name: unk6
@@ -359,7 +359,7 @@ rows:
   locus_tag: PMM0425
   organism_name: Prochlorococcus MED4
   product: deoxyribodipyrimidine photolyase-like, FAD-domain containing protein
-  score: 4.3693
+  score: 4.3692
 - annotation_quality: 2
   gene_category: Unknown
   gene_name: null
@@ -380,7 +380,7 @@ rows:
   locus_tag: PMM0436
   organism_name: Prochlorococcus MED4
   product: DNA topoisomerase I, omega subunit
-  score: 5.6729
+  score: 5.6728
 - annotation_quality: 1
   gene_category: Unknown
   gene_name: null
@@ -429,13 +429,13 @@ rows:
   locus_tag: PMM0484
   organism_name: Prochlorococcus MED4
   product: exodeoxyribonuclease III
-  score: 4.2535
+  score: 4.2534
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: priA
   locus_tag: PMM0497
   organism_name: Prochlorococcus MED4
-  product: primosomal protein N^
+  product: primosomal protein N’
   score: 3.393
 - annotation_quality: 3
   gene_category: Stress response and adaptation
@@ -450,7 +450,7 @@ rows:
   locus_tag: PMM0502
   organism_name: Prochlorococcus MED4
   product: possible single-stranded DNA-binding protein
-  score: 6.2557
+  score: 6.2556
 - annotation_quality: 3
   gene_category: Photosynthesis
   gene_name: psb27
@@ -506,7 +506,7 @@ rows:
   locus_tag: PMM0621
   organism_name: Prochlorococcus MED4
   product: exonuclease family protein
-  score: 2.0958
+  score: 2.0957
 - annotation_quality: 3
   gene_category: Mobile elements
   gene_name: null
@@ -520,7 +520,7 @@ rows:
   locus_tag: PMM0637
   organism_name: Prochlorococcus MED4
   product: ferric uptake regulator
-  score: 1.7226
+  score: 1.7225
 - annotation_quality: 2
   gene_category: Unknown
   gene_name: null
@@ -569,7 +569,7 @@ rows:
   locus_tag: PMM0680
   organism_name: Prochlorococcus MED4
   product: repair family protein
-  score: 4.3756
+  score: 4.3755
 - annotation_quality: 3
   gene_category: Post-translational modification
   gene_name: clpS1
@@ -597,7 +597,7 @@ rows:
   locus_tag: PMM0714
   organism_name: Prochlorococcus MED4
   product: bacterial regulatory protein, ArsR family
-  score: 1.0846
+  score: 1.0845
 - annotation_quality: 3
   gene_category: Regulatory functions
   gene_name: null
@@ -611,7 +611,7 @@ rows:
   locus_tag: PMM0727
   organism_name: Prochlorococcus MED4
   product: metallophosphoesterase, DNA ligase-associated
-  score: 5.5493
+  score: 5.5492
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
@@ -625,7 +625,7 @@ rows:
   locus_tag: PMM0729
   organism_name: Prochlorococcus MED4
   product: ATP-dependent DNA ligase
-  score: 6.5555
+  score: 6.5554
 - annotation_quality: 3
   gene_category: Transcription
   gene_name: null
@@ -639,7 +639,7 @@ rows:
   locus_tag: PMM0741
   organism_name: Prochlorococcus MED4
   product: photosystem II repair protein Psb29
-  score: 3.212
+  score: 3.2119
 - annotation_quality: 3
   gene_category: Post-translational modification
   gene_name: ftsH2
@@ -667,7 +667,7 @@ rows:
   locus_tag: PMM0756
   organism_name: Prochlorococcus MED4
   product: ATP-dependent DNA helicase
-  score: 6.5911
+  score: 6.591
 - annotation_quality: 3
   gene_category: Photosynthesis
   gene_name: ccsA
@@ -681,7 +681,7 @@ rows:
   locus_tag: PMM0791
   organism_name: Prochlorococcus MED4
   product: DNA damage response protein YqgF / putative pre-16S rRNA nuclease
-  score: 3.9574
+  score: 3.9573
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: nth
@@ -702,14 +702,14 @@ rows:
   locus_tag: PMM0806
   organism_name: Prochlorococcus MED4
   product: possible transcriptional regulator of iron metabolism, Crp/Fnr family protein
-  score: 1.5401
+  score: 1.54
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: mfd
   locus_tag: PMM0839
   organism_name: Prochlorococcus MED4
   product: transcription-repair coupling factor
-  score: 8.1169
+  score: 8.1168
 - annotation_quality: 3
   gene_category: Unknown
   gene_name: pmbA
@@ -779,14 +779,14 @@ rows:
   locus_tag: PMM0937
   organism_name: Prochlorococcus MED4
   product: DNA polymerase V, subunit C
-  score: 6.412
+  score: 6.4119
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaG
   locus_tag: PMM0939
   organism_name: Prochlorococcus MED4
   product: DNA primase
-  score: 6.2531
+  score: 6.253
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: ruvA
@@ -800,7 +800,7 @@ rows:
   locus_tag: PMM0945
   organism_name: Prochlorococcus MED4
   product: DNA polymerase III, alpha subunit
-  score: 6.4155
+  score: 6.4154
 - annotation_quality: 3
   gene_category: Signal transduction
   gene_name: null
@@ -828,35 +828,35 @@ rows:
   locus_tag: PMM0988
   organism_name: Prochlorococcus MED4
   product: helix-hairpin-helix DNA-binding motif class 1-containing protein
-  score: 3.4302
+  score: 3.4301
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: PMM1014
   organism_name: Prochlorococcus MED4
   product: type II-like restriction endonuclease
-  score: 1.214
+  score: 1.2139
 - annotation_quality: 3
   gene_category: Regulatory functions
   gene_name: zur
   locus_tag: PMM1030
   organism_name: Prochlorococcus MED4
   product: zinc uptake regulator family protein
-  score: 1.7226
+  score: 1.7225
 - annotation_quality: 2
   gene_category: Unknown
   gene_name: null
   locus_tag: PMM1035
   organism_name: Prochlorococcus MED4
   product: possible DNA gyrase/topoisomerase IV, subunit
-  score: 3.7497
+  score: 3.7496
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: ruvC
   locus_tag: PMM1054
   organism_name: Prochlorococcus MED4
   product: crossover junction endodeoxyribonuclease RuvC
-  score: 3.9403
+  score: 3.9402
 - annotation_quality: 3
   gene_category: Translation
   gene_name: rsmD
@@ -870,7 +870,7 @@ rows:
   locus_tag: PMM1063
   organism_name: Prochlorococcus MED4
   product: DNA gyrase, A subunit
-  score: 6.2434
+  score: 6.2433
 - annotation_quality: 3
   gene_category: Carbohydrate metabolism
   gene_name: sasA
@@ -905,28 +905,28 @@ rows:
   locus_tag: PMM1097
   organism_name: Prochlorococcus MED4
   product: recombination protein RecR
-  score: 7.5188
+  score: 7.5187
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: crhR
   locus_tag: PMM1101
   organism_name: Prochlorococcus MED4
   product: cyanobacterial RNA helicase
-  score: 1.2601
+  score: 1.26
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
   locus_tag: PMM1102
   organism_name: Prochlorococcus MED4
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 3.7292
+  score: 3.7291
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recB
   locus_tag: PMM1103
   organism_name: Prochlorococcus MED4
   product: exodeoxyribonuclease V (RecBCD complex), beta subunit
-  score: 6.1659
+  score: 6.1658
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recC
@@ -954,7 +954,7 @@ rows:
   locus_tag: PMM1140
   organism_name: Prochlorococcus MED4
   product: DNA polymerase I
-  score: 5.9481
+  score: 5.948
 - annotation_quality: 3
   gene_category: Transport
   gene_name: null
@@ -989,7 +989,7 @@ rows:
   locus_tag: PMM1290
   organism_name: Prochlorococcus MED4
   product: bifunctional NAD(P)HX epimerase / NAD(P)HX dehydratase
-  score: 2.0595
+  score: 2.0594
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: sodX
@@ -1010,7 +1010,7 @@ rows:
   locus_tag: PMM1321
   organism_name: Prochlorococcus MED4
   product: DNA-binding protein HU-beta
-  score: 5.9893
+  score: 5.9892
 - annotation_quality: 2
   gene_category: Unknown
   gene_name: null
@@ -1038,7 +1038,7 @@ rows:
   locus_tag: PMM1333
   organism_name: Prochlorococcus MED4
   product: peptide methionine sulfoxide reductase
-  score: 2.9429
+  score: 2.9428
 - annotation_quality: 3
   gene_category: Signal transduction
   gene_name: nblS
@@ -1052,7 +1052,7 @@ rows:
   locus_tag: PMM1342
   organism_name: Prochlorococcus MED4
   product: circadian clock protein KaiC
-  score: 1.5353
+  score: 1.5352
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: null
@@ -1094,21 +1094,21 @@ rows:
   locus_tag: PMM1403
   organism_name: Prochlorococcus MED4
   product: HNH endonuclease family protein
-  score: 2.5082
+  score: 2.5081
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: PMM1417
   organism_name: Prochlorococcus MED4
   product: nuclease (SNase-like)
-  score: 4.2634
+  score: 4.2633
 - annotation_quality: 3
   gene_category: Transcription
   gene_name: rpoZ
   locus_tag: PMM1431
   organism_name: Prochlorococcus MED4
   product: DNA-directed RNA polymerase omega subunit
-  score: 3.8941
+  score: 3.894
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: glnB
@@ -1128,7 +1128,7 @@ rows:
   gene_name: rpoC2
   locus_tag: PMM1483
   organism_name: Prochlorococcus MED4
-  product: DNA-directed RNA polymerase, beta^^ subunit
+  product: DNA-directed RNA polymerase, beta’’ subunit
   score: 4.1819
 - annotation_quality: 3
   gene_category: Transcription
@@ -1157,7 +1157,7 @@ rows:
   locus_tag: PMM1502
   organism_name: Prochlorococcus MED4
   product: ribonuclease HII
-  score: 4.8381
+  score: 4.838
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
@@ -1178,7 +1178,7 @@ rows:
   locus_tag: PMM1562
   organism_name: Prochlorococcus MED4
   product: recombinase A
-  score: 5.7426
+  score: 5.7425
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dinG
@@ -1192,7 +1192,7 @@ rows:
   locus_tag: PMM1573
   organism_name: Prochlorococcus MED4
   product: DNA replication and repair protein recF
-  score: 7.7506
+  score: 7.7505
 - annotation_quality: 3
   gene_category: Post-translational modification
   gene_name: ptpA
@@ -1213,7 +1213,7 @@ rows:
   locus_tag: PMM1615
   organism_name: Prochlorococcus MED4
   product: holliday junction ATP-dependent DNA helicase RuvB
-  score: 4.8314
+  score: 4.8313
 - annotation_quality: 3
   gene_category: Regulatory functions
   gene_name: srrA
@@ -1227,7 +1227,7 @@ rows:
   locus_tag: PMM1623
   organism_name: Prochlorococcus MED4
   product: single-stranded DNA-binding protein
-  score: 6.5664
+  score: 6.5663
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: rpoD8
@@ -1241,7 +1241,7 @@ rows:
   locus_tag: PMM1634
   organism_name: Prochlorococcus MED4
   product: DNA gyrase, B subunit
-  score: 6.1832
+  score: 6.1831
 - annotation_quality: 3
   gene_category: Regulatory functions
   gene_name: null
@@ -1255,35 +1255,35 @@ rows:
   locus_tag: PMM1645
   organism_name: Prochlorococcus MED4
   product: DNA mismatch repair protein MutS
-  score: 7.6233
+  score: 7.6232
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holA
   locus_tag: PMM1647
   organism_name: Prochlorococcus MED4
   product: DNA polymerase III, delta subunit
-  score: 6.0488
+  score: 6.0487
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: uvrB
   locus_tag: PMM1649
   organism_name: Prochlorococcus MED4
   product: excinuclease UvrABC complex, helicase subunit
-  score: 5.2876
+  score: 5.2875
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaX
   locus_tag: PMM1658
   organism_name: Prochlorococcus MED4
   product: DNA polymerase III, gamma and tau subunits
-  score: 5.9333
+  score: 5.9332
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaB
   locus_tag: PMM1674
   organism_name: Prochlorococcus MED4
   product: replicative DNA helicase
-  score: 6.3781
+  score: 6.378
 - annotation_quality: 3
   gene_category: Coenzyme metabolism
   gene_name: ubiC
@@ -1311,7 +1311,7 @@ rows:
   locus_tag: PMM1712
   organism_name: Prochlorococcus MED4
   product: excinuclease UvrABC complex, ATPase subunit
-  score: 6.352
+  score: 6.3519
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: recN
@@ -1325,7 +1325,7 @@ rows:
   locus_tag: PMM1841
   organism_name: Prochlorococcus MED4
   product: Putative Type III restriction-modification system, R subunit
-  score: 3.0042
+  score: 3.0041
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null

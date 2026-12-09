@@ -87,7 +87,7 @@ results:
   level: 6
   locus_tag: PMM0129
   organism_name: Prochlorococcus MED4
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   term_id: go:0006260
   term_name: DNA replication
 - evidence: curated
@@ -117,7 +117,7 @@ results:
   level: 6
   locus_tag: PMM0497
   organism_name: Prochlorococcus MED4
-  product: primosomal protein N^
+  product: primosomal protein N’
   term_id: go:0006260
   term_name: DNA replication
 - evidence: curated

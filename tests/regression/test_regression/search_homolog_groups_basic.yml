@@ -57,7 +57,7 @@ rows:
   group_name: 2Z7YX@2
   member_count: 101
   organism_count: 101
-  score: 6.2795
+  score: 6.2794
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -67,7 +67,7 @@ rows:
   group_name: 33AKP@2
   member_count: 100
   organism_count: 100
-  score: 6.2795
+  score: 6.2794
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -77,7 +77,7 @@ rows:
   group_name: 33CII@2
   member_count: 101
   organism_count: 101
-  score: 6.2795
+  score: 6.2794
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -97,7 +97,7 @@ rows:
   group_name: 33UPE@2
   member_count: 45
   organism_count: 45
-  score: 5.821
+  score: 5.8209
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -368,7 +368,7 @@ rows:
   group_name: 466PS@72275
   member_count: 1
   organism_count: 1
-  score: 3.6591
+  score: 3.659
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -378,7 +378,7 @@ rows:
   group_name: 1Q7AA@1224
   member_count: 1
   organism_count: 1
-  score: 3.6591
+  score: 3.659
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -388,7 +388,7 @@ rows:
   group_name: 1R5ZV@1224
   member_count: 1
   organism_count: 1
-  score: 3.6591
+  score: 3.659
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -458,7 +458,7 @@ rows:
   group_name: COG3861@2
   member_count: 10
   organism_count: 10
-  score: 2.627
+  score: 2.6269
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -2724,7 +2724,7 @@ rows:
   specificity_rank: 0
   taxonomic_level: curated
 - consensus_gene_name: atpG
-  consensus_product: ATP synthase B^
+  consensus_product: ATP synthase B’
   group_id: cyanorak:CK_00001120
   group_name: CK_00001120
   member_count: 96
@@ -3015,7 +3015,7 @@ rows:
   specificity_rank: 1
   taxonomic_level: Synechococcus
 - consensus_gene_name: atpG
-  consensus_product: ATP synthase B^
+  consensus_product: ATP synthase B’
   group_id: eggnog:1H098@1129
   group_name: 1H098@1129
   member_count: 54
@@ -3286,7 +3286,7 @@ rows:
   specificity_rank: 1
   taxonomic_level: Prochloraceae
 - consensus_gene_name: atpG
-  consensus_product: ATP synthase B^
+  consensus_product: ATP synthase B’
   group_id: eggnog:1MMCM@1212
   group_name: 1MMCM@1212
   member_count: 45
@@ -3607,7 +3607,7 @@ rows:
   specificity_rank: 2
   taxonomic_level: Cyanobacteria
 - consensus_gene_name: atpG
-  consensus_product: ATP synthase B^
+  consensus_product: ATP synthase B’
   group_id: eggnog:1G6NA@1117
   group_name: 1G6NA@1117
   member_count: 102

@@ -176,7 +176,7 @@ rows:
   id: tigr.role:123
   is_informative: true
   level: 1
-  name: Purines, pyrimidines, nucleosides, and nucleotides / 2^-Deoxyribonucleotide
+  name: Purines, pyrimidines, nucleosides, and nucleotides / 2’-Deoxyribonucleotide
     metabolism
   organism_count: 118
   score: 0.4958

@@ -1022,9 +1022,10 @@ rows:
   data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  design_notes: Both arms sampled 8 h after bacterial inoculation, during the light
-    period. The control is axenic DSS-3 on glucose rather than DSS-3 alone without
-    carbon, so the contrast also includes the carbon-source difference (diatom exometabolites
+  design_notes: Both arms sampled 8 h after bacterial inoculation; the coculture was
+    in the light period, the light conditions of the glucose control are not given.
+    The control is axenic DSS-3 on glucose rather than DSS-3 alone without carbon,
+    so the contrast also includes the carbon-source difference (diatom exometabolites
     vs glucose); the authors chose it to give a baseline of actively growing cells.
     Table sign was control minus co-culture and is negated in the builder.
   distinct_gene_count: 4224

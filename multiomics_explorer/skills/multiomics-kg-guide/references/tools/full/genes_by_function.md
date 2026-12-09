@@ -88,8 +88,8 @@ genes_by_function(search_text="photosystem")
     {"category": "Unknown", "count": 545},
     ...
   ],
-  "score_max": 5.997106552124023,
-  "score_median": 3.9823899269104004,
+  "score_max": 5.997082233428955,
+  "score_median": 3.9823436737060547,
   "returned": 5,
   "offset": 0,
   "truncated": true,
@@ -102,7 +102,7 @@ genes_by_function(search_text="photosystem")
       "organism_name": "Synechococcus elongatus PCC 7942",
       "gene_category": "Unknown",
       "annotation_quality": 3,
-      "score": 5.997106552124023
+      "score": 5.997082233428955
     },
     {
       "locus_tag": "M744_01545",
@@ -111,7 +111,7 @@ genes_by_function(search_text="photosystem")
       "organism_name": "Synechococcus elongatus UTEX 2973",
       "gene_category": "Unknown",
       "annotation_quality": 3,
-      "score": 5.997106552124023
+      "score": 5.997082233428955
     },
     {
       "locus_tag": "SYNPCC7002_A0269",
@@ -120,7 +120,7 @@ genes_by_function(search_text="photosystem")
       "organism_name": "Synechococcus PCC 7002",
       "gene_category": "Unknown",
       "annotation_quality": 3,
-      "score": 5.997106552124023
+      "score": 5.997082233428955
     },
     ...
   ]
@@ -156,8 +156,8 @@ genes_by_function(search_text="chaperone", summary=True)
     {"category": "Coenzyme metabolism", "count": 385},
     ...
   ],
-  "score_max": 7.7050580978393555,
-  "score_median": 4.206903457641602,
+  "score_max": 7.705033302307129,
+  "score_median": 4.206854820251465,
   "returned": 0,
   "offset": 0,
   "truncated": true,

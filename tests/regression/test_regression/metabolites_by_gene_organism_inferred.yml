@@ -208,13 +208,13 @@ top_reactions:
 - ec_numbers: []
   gene_count: 1
   metabolite_count: 3
-  name: deoxyadenosine 5^-triphosphate:DNA deoxynucleotidyltransferase (DNA-directed);
+  name: deoxyadenosine 5’-triphosphate:DNA deoxynucleotidyltransferase (DNA-directed);
     dATP + DNA <=> Diphosphate + DNA
   reaction_id: kegg.reaction:R00375
 - ec_numbers: []
   gene_count: 1
   metabolite_count: 3
-  name: deoxyguanosine 5^-triphosphate:DNA deoxynucleotidyltransferase (DNA-directed);
+  name: deoxyguanosine 5’-triphosphate:DNA deoxynucleotidyltransferase (DNA-directed);
     dGTP + DNA <=> Diphosphate + DNA
   reaction_id: kegg.reaction:R00376
 - ec_numbers: []

@@ -46,7 +46,7 @@ rows:
     and bidirectionally along dsDNA. Initially characterized for its ability to contact
     the catalytic subunit of DNA polymerase III (Pol III), a complex, multichain enzyme
     responsible for most of the replicative synthesis in bacteria; Pol III exhibits
-    3^-5^ exonuclease proofreading activity. The beta chain is required for initiation
+    3’-5’ exonuclease proofreading activity. The beta chain is required for initiation
     of replication as well as for processivity of DNA replication'
   annotation_quality: 3
   annotation_state: informative_multi
@@ -103,7 +103,7 @@ rows:
     and bidirectionally along dsDNA. Initially characterized for its ability to contact
     the catalytic subunit of DNA polymerase III (Pol III), a complex, multichain enzyme
     responsible for most of the replicative synthesis in bacteria; Pol III exhibits
-    3^-5^ exonuclease proofreading activity. The beta chain is required for initiation
+    3’-5’ exonuclease proofreading activity. The beta chain is required for initiation
     of replication as well as for processivity of DNA replication
   gene_category: Replication and repair
   gene_name: dnaN
@@ -113,7 +113,7 @@ rows:
     in an ATP-independent manner freely and bidirectionally along dsDNA. Initially
     characterized for its ability to contact the catalytic subunit of DNA polymerase
     III (Pol III), a complex, multichain enzyme responsible for most of the replicative
-    synthesis in bacteria; Pol III exhibits 3^-5^ exonuclease proofreading activity.
+    synthesis in bacteria; Pol III exhibits 3’-5’ exonuclease proofreading activity.
     The beta chain is required for initiation of replication as well as for processivity
     of DNA replication'
   id: ncbigene:PMM0001

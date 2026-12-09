@@ -226,7 +226,7 @@ genes_by_ontology(ontology="go_bp", organism="MED4", term_ids=["go:0006260"])
       "locus_tag": "PMM0129",
       "organism_name": "Prochlorococcus MED4",
       "gene_name": "holB",
-      "product": "DNA polymerase III, delta^ subunit",
+      "product": "DNA polymerase III, delta’ subunit",
       "gene_category": "Replication and repair",
       "term_id": "go:0006260",
       "term_name": "DNA replication",

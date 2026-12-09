@@ -21,7 +21,7 @@ rows:
   locus_tag: ACZ81_14200
   organism_name: Alteromonas macleodii HOT1A3
   product: catalase family protein
-  score: 11.4538
+  score: 11.4537
 - annotation_quality: 3
   gene_category: Inorganic ion transport
   gene_name: katG
@@ -35,7 +35,7 @@ rows:
   locus_tag: ACZ81_16915
   organism_name: Alteromonas macleodii HOT1A3
   product: catalase
-  score: 11.1717
+  score: 11.1716
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katA
@@ -70,7 +70,7 @@ rows:
   locus_tag: ALT831_03465
   organism_name: Alteromonas macleodii 83-1
   product: catalase
-  score: 10.3931
+  score: 10.393
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katA
@@ -105,7 +105,7 @@ rows:
   locus_tag: ALTBGP6_03466
   organism_name: Alteromonas macleodii BGP6
   product: catalase
-  score: 10.3931
+  score: 10.393
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katA
@@ -133,7 +133,7 @@ rows:
   locus_tag: AMBAS45_16980
   organism_name: Alteromonas macleodii AD45
   product: catalase
-  score: 11.1717
+  score: 11.1716
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katA
@@ -154,7 +154,7 @@ rows:
   locus_tag: AMBLS11_16155
   organism_name: Alteromonas macleodii BS11
   product: catalase
-  score: 11.1717
+  score: 11.1716
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: katG
@@ -175,7 +175,7 @@ rows:
   locus_tag: Cyagr_0788
   organism_name: Cyanobium PCC6307
   product: catalase
-  score: 14.0095
+  score: 14.0094
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: katG
@@ -238,7 +238,7 @@ rows:
   locus_tag: EZ55_03522
   organism_name: Alteromonas macleodii EZ55
   product: catalase
-  score: 11.1717
+  score: 11.1716
 - annotation_quality: 3
   gene_category: Coenzyme metabolism
   gene_name: katG
@@ -287,14 +287,14 @@ rows:
   locus_tag: M8001_00585
   organism_name: Pseudomonas putida KT2440
   product: catalase HPII
-  score: 10.2325
+  score: 10.2324
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katA
   locus_tag: M8001_02555
   organism_name: Pseudomonas putida KT2440
   product: catalase
-  score: 13.4964
+  score: 13.4963
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katE
@@ -364,7 +364,7 @@ rows:
   locus_tag: MASE_16450
   organism_name: Alteromonas macleodii ATCC27126
   product: catalase
-  score: 11.1717
+  score: 11.1716
 - annotation_quality: 3
   gene_category: Energy production
   gene_name: katA
@@ -399,7 +399,7 @@ rows:
   locus_tag: MIT1002_03530
   organism_name: Alteromonas macleodii MIT1002
   product: catalase
-  score: 11.1717
+  score: 11.1716
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: katG
@@ -420,7 +420,7 @@ rows:
   locus_tag: SPO2184
   organism_name: Ruegeria pomeroyi DSS-3
   product: catalase family protein
-  score: 13.0654
+  score: 13.0653
 - annotation_quality: 3
   gene_category: Inorganic ion transport
   gene_name: katG
@@ -434,14 +434,14 @@ rows:
   locus_tag: SY28_10565
   organism_name: Meiothermus ruber
   product: ferritin-like domain-containing protein
-  score: 5.2482
+  score: 5.2481
 - annotation_quality: 3
   gene_category: Unknown
   gene_name: null
   locus_tag: SY28_10575
   organism_name: Meiothermus ruber
   product: ferritin-like domain-containing protein
-  score: 5.2482
+  score: 5.2481
 - annotation_quality: 3
   gene_category: Inorganic ion transport
   gene_name: ydbD
@@ -483,7 +483,7 @@ rows:
   locus_tag: Sputw3181_3582
   organism_name: Shewanella sp. W3-18-1
   product: catalase
-  score: 13.3646
+  score: 13.3645
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: katG
@@ -560,7 +560,7 @@ rows:
   locus_tag: SynRCC2555_01929
   organism_name: Synechococcus WH8101
   product: catalase/peroxidase
-  score: 11.8367
+  score: 11.8366
 - annotation_quality: 3
   gene_category: Stress response and adaptation
   gene_name: katG

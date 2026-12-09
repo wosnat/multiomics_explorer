@@ -2216,7 +2216,7 @@ rows:
   log2fc: 0.7504
   low_signal_reason: null
   padj: 0.0386
-  product: bifunctional GTP diphosphokinase/guanosine-3^,5^-bis pyrophosphate 3^-pyrophosphohydrolase
+  product: bifunctional GTP diphosphokinase/guanosine-3’,5’-bis pyrophosphate 3’-pyrophosphohydrolase
   rank: 1502
   rank_down: null
   rank_up: 407
@@ -2236,7 +2236,7 @@ rows:
   log2fc: 0.6593
   low_signal_reason: null
   padj: 0.0287
-  product: bifunctional GTP diphosphokinase/guanosine-3^,5^-bis pyrophosphate 3^-pyrophosphohydrolase
+  product: bifunctional GTP diphosphokinase/guanosine-3’,5’-bis pyrophosphate 3’-pyrophosphohydrolase
   rank: 1682
   rank_down: null
   rank_up: 521
@@ -2336,7 +2336,7 @@ rows:
   log2fc: 1.6466
   low_signal_reason: null
   padj: 0.0078
-  product: tRNA (guanosine(18)-2^-O)-methyltransferase TrmH
+  product: tRNA (guanosine(18)-2’-O)-methyltransferase TrmH
   rank: 528
   rank_down: null
   rank_up: 324
@@ -10502,7 +10502,7 @@ rows:
   log2fc: 2.5577
   low_signal_reason: null
   padj: 0.0002
-  product: RNA 2^,3^-cyclic phosphodiesterase
+  product: RNA 2’,3’-cyclic phosphodiesterase
   rank: 80
   rank_down: null
   rank_up: 54
@@ -10522,7 +10522,7 @@ rows:
   log2fc: 1.8341
   low_signal_reason: null
   padj: 0.0043
-  product: RNA 2^,3^-cyclic phosphodiesterase
+  product: RNA 2’,3’-cyclic phosphodiesterase
   rank: 198
   rank_down: null
   rank_up: 119
@@ -10542,7 +10542,7 @@ rows:
   log2fc: 1.4416
   low_signal_reason: null
   padj: 0.0129
-  product: RNA 2^,3^-cyclic phosphodiesterase
+  product: RNA 2’,3’-cyclic phosphodiesterase
   rank: 252
   rank_down: null
   rank_up: 132
@@ -10562,7 +10562,7 @@ rows:
   log2fc: 1.1106
   low_signal_reason: null
   padj: 0.0395
-  product: RNA 2^,3^-cyclic phosphodiesterase
+  product: RNA 2’,3’-cyclic phosphodiesterase
   rank: 588
   rank_down: null
   rank_up: 289
@@ -12802,7 +12802,7 @@ rows:
   log2fc: 5.0875
   low_signal_reason: condition_at_column_minimum
   padj: 0.0
-  product: tRNA (uridine(34)/cytosine(34)/5-carboxymethylaminomethyluridine(34)-2^-O)-methyltransferase
+  product: tRNA (uridine(34)/cytosine(34)/5-carboxymethylaminomethyluridine(34)-2’-O)-methyltransferase
     TrmL
   rank: 119
   rank_down: null
@@ -25513,7 +25513,7 @@ rows:
   log2fc: 4.9307
   low_signal_reason: null
   padj: 0.0
-  product: 3^-5^ exonuclease
+  product: 3’-5’ exonuclease
   rank: 131
   rank_down: null
   rank_up: 35
@@ -39773,7 +39773,7 @@ rows:
   log2fc: 1.7168
   low_signal_reason: null
   padj: 0.0221
-  product: 3^(2^),5^-bisphosphate nucleotidase CysQ
+  product: 3’(2’),5’-bisphosphate nucleotidase CysQ
   rank: 165
   rank_down: null
   rank_up: 41
@@ -43913,7 +43913,7 @@ rows:
   log2fc: 1.2067
   low_signal_reason: null
   padj: 0.0272
-  product: dihydroneopterin triphosphate 2^-epimerase
+  product: dihydroneopterin triphosphate 2’-epimerase
   rank: 456
   rank_down: null
   rank_up: 179
@@ -43933,7 +43933,7 @@ rows:
   log2fc: 1.0555
   low_signal_reason: null
   padj: 0.0014
-  product: dihydroneopterin triphosphate 2^-epimerase
+  product: dihydroneopterin triphosphate 2’-epimerase
   rank: 670
   rank_down: null
   rank_up: 343
@@ -43953,7 +43953,7 @@ rows:
   log2fc: 0.9732
   low_signal_reason: null
   padj: 0.0006
-  product: dihydroneopterin triphosphate 2^-epimerase
+  product: dihydroneopterin triphosphate 2’-epimerase
   rank: 699
   rank_down: null
   rank_up: 343
@@ -43973,7 +43973,7 @@ rows:
   log2fc: 0.8909
   low_signal_reason: null
   padj: 0.0049
-  product: dihydroneopterin triphosphate 2^-epimerase
+  product: dihydroneopterin triphosphate 2’-epimerase
   rank: 805
   rank_down: null
   rank_up: 349
@@ -47660,7 +47660,7 @@ rows:
   log2fc: 2.3882
   low_signal_reason: null
   padj: 0.0
-  product: 4-(cytidine 5^-diphospho)-2-C-methyl-D-erythritol kinase
+  product: 4-(cytidine 5’-diphospho)-2-C-methyl-D-erythritol kinase
   rank: 192
   rank_down: null
   rank_up: 77
@@ -47680,7 +47680,7 @@ rows:
   log2fc: 1.8611
   low_signal_reason: null
   padj: 0.0004
-  product: 4-(cytidine 5^-diphospho)-2-C-methyl-D-erythritol kinase
+  product: 4-(cytidine 5’-diphospho)-2-C-methyl-D-erythritol kinase
   rank: 306
   rank_down: null
   rank_up: 97
@@ -47700,7 +47700,7 @@ rows:
   log2fc: 1.7376
   low_signal_reason: null
   padj: 0.001
-  product: 4-(cytidine 5^-diphospho)-2-C-methyl-D-erythritol kinase
+  product: 4-(cytidine 5’-diphospho)-2-C-methyl-D-erythritol kinase
   rank: 391
   rank_down: null
   rank_up: 162
@@ -47720,7 +47720,7 @@ rows:
   log2fc: 1.7029
   low_signal_reason: null
   padj: 0.0019
-  product: 4-(cytidine 5^-diphospho)-2-C-methyl-D-erythritol kinase
+  product: 4-(cytidine 5’-diphospho)-2-C-methyl-D-erythritol kinase
   rank: 288
   rank_down: null
   rank_up: 128
@@ -48000,7 +48000,7 @@ rows:
   log2fc: 4.0
   low_signal_reason: null
   padj: 0.0
-  product: 23S rRNA (cytidine(2498)-2^-O)-methyltransferase RlmM
+  product: 23S rRNA (cytidine(2498)-2’-O)-methyltransferase RlmM
   rank: 250
   rank_down: null
   rank_up: 112
@@ -48020,7 +48020,7 @@ rows:
   log2fc: 2.5385
   low_signal_reason: null
   padj: 0.0
-  product: 23S rRNA (cytidine(2498)-2^-O)-methyltransferase RlmM
+  product: 23S rRNA (cytidine(2498)-2’-O)-methyltransferase RlmM
   rank: 157
   rank_down: null
   rank_up: 65
@@ -48040,7 +48040,7 @@ rows:
   log2fc: 2.2466
   low_signal_reason: null
   padj: 0.0015
-  product: 23S rRNA (cytidine(2498)-2^-O)-methyltransferase RlmM
+  product: 23S rRNA (cytidine(2498)-2’-O)-methyltransferase RlmM
   rank: 295
   rank_down: null
   rank_up: 245
@@ -48060,7 +48060,7 @@ rows:
   log2fc: 1.9363
   low_signal_reason: null
   padj: 0.0001
-  product: 23S rRNA (cytidine(2498)-2^-O)-methyltransferase RlmM
+  product: 23S rRNA (cytidine(2498)-2’-O)-methyltransferase RlmM
   rank: 275
   rank_down: null
   rank_up: 87
@@ -48080,7 +48080,7 @@ rows:
   log2fc: 1.561
   low_signal_reason: null
   padj: 0.0001
-  product: 23S rRNA (cytidine(2498)-2^-O)-methyltransferase RlmM
+  product: 23S rRNA (cytidine(2498)-2’-O)-methyltransferase RlmM
   rank: 492
   rank_down: null
   rank_up: 196
@@ -48100,7 +48100,7 @@ rows:
   log2fc: 0.8898
   low_signal_reason: null
   padj: 0.0455
-  product: 23S rRNA (cytidine(2498)-2^-O)-methyltransferase RlmM
+  product: 23S rRNA (cytidine(2498)-2’-O)-methyltransferase RlmM
   rank: 1228
   rank_down: null
   rank_up: 337
@@ -53380,7 +53380,7 @@ rows:
   log2fc: 5.0702
   low_signal_reason: null
   padj: 0.0
-  product: pyridoxamine 5^-phosphate oxidase family protein
+  product: pyridoxamine 5’-phosphate oxidase family protein
   rank: 12
   rank_down: null
   rank_up: 9
@@ -53400,7 +53400,7 @@ rows:
   log2fc: 4.6342
   low_signal_reason: null
   padj: 0.0
-  product: pyridoxamine 5^-phosphate oxidase family protein
+  product: pyridoxamine 5’-phosphate oxidase family protein
   rank: 18
   rank_down: null
   rank_up: 13
@@ -53420,7 +53420,7 @@ rows:
   log2fc: 4.0088
   low_signal_reason: null
   padj: 0.0004
-  product: pyridoxamine 5^-phosphate oxidase family protein
+  product: pyridoxamine 5’-phosphate oxidase family protein
   rank: 38
   rank_down: null
   rank_up: 25
@@ -54600,7 +54600,7 @@ rows:
   log2fc: 4.585
   low_signal_reason: condition_at_column_minimum
   padj: 0.0
-  product: pyridoxamine 5^-phosphate oxidase family protein
+  product: pyridoxamine 5’-phosphate oxidase family protein
   rank: 166
   rank_down: null
   rank_up: 59
@@ -68201,7 +68201,7 @@ rows:
   log2fc: 0.4083
   low_signal_reason: null
   padj: 0.0396
-  product: orotidine-5^-phosphate decarboxylase
+  product: orotidine-5’-phosphate decarboxylase
   rank: 2419
   rank_down: null
   rank_up: 598
@@ -85024,7 +85024,7 @@ rows:
   log2fc: 0.8195
   low_signal_reason: null
   padj: 0.0102
-  product: pyridoxamine 5^-phosphate oxidase
+  product: pyridoxamine 5’-phosphate oxidase
   rank: 912
   rank_down: null
   rank_up: 418
@@ -98751,7 +98751,7 @@ rows:
   log2fc: 0.5355
   low_signal_reason: null
   padj: 0.0387
-  product: 16S rRNA (cytidine(1402)-2^-O)-methyltransferase
+  product: 16S rRNA (cytidine(1402)-2’-O)-methyltransferase
   rank: 1316
   rank_down: null
   rank_up: 520
@@ -99711,7 +99711,7 @@ rows:
   log2fc: 1.2302
   low_signal_reason: null
   padj: 0.0009
-  product: 5^-methylthioadenosine/adenosylhomocysteine nucleosidase
+  product: 5’-methylthioadenosine/adenosylhomocysteine nucleosidase
   rank: 498
   rank_down: null
   rank_up: 253
@@ -99731,7 +99731,7 @@ rows:
   log2fc: 1.2095
   low_signal_reason: null
   padj: 0.0002
-  product: 5^-methylthioadenosine/adenosylhomocysteine nucleosidase
+  product: 5’-methylthioadenosine/adenosylhomocysteine nucleosidase
   rank: 501
   rank_down: null
   rank_up: 271
@@ -99751,7 +99751,7 @@ rows:
   log2fc: 1.1889
   low_signal_reason: null
   padj: 0.0011
-  product: 5^-methylthioadenosine/adenosylhomocysteine nucleosidase
+  product: 5’-methylthioadenosine/adenosylhomocysteine nucleosidase
   rank: 549
   rank_down: null
   rank_up: 289
@@ -99771,7 +99771,7 @@ rows:
   log2fc: 0.9319
   low_signal_reason: null
   padj: 0.0082
-  product: 5^-methylthioadenosine/adenosylhomocysteine nucleosidase
+  product: 5’-methylthioadenosine/adenosylhomocysteine nucleosidase
   rank: 578
   rank_down: null
   rank_up: 259
@@ -112131,7 +112131,7 @@ rows:
   log2fc: 1.555
   low_signal_reason: null
   padj: 0.0063
-  product: 3^-5^ exonuclease
+  product: 3’-5’ exonuclease
   rank: 463
   rank_down: null
   rank_up: 119
@@ -112151,7 +112151,7 @@ rows:
   log2fc: 1.3195
   low_signal_reason: null
   padj: 0.0073
-  product: 3^-5^ exonuclease
+  product: 3’-5’ exonuclease
   rank: 627
   rank_down: null
   rank_up: 199
@@ -121438,7 +121438,7 @@ rows:
   log2fc: 1.0292
   low_signal_reason: null
   padj: 0.0444
-  product: DNA-directed RNA polymerase subunit beta^
+  product: DNA-directed RNA polymerase subunit beta’
   rank: 1007
   rank_down: null
   rank_up: 277
@@ -126600,7 +126600,7 @@ rows:
   log2fc: 0.8153
   low_signal_reason: null
   padj: 0.0388
-  product: 5^-nucleotidase, lipoprotein e(P4) family
+  product: 5’-nucleotidase, lipoprotein e(P4) family
   rank: 1399
   rank_down: null
   rank_up: 455

@@ -179,7 +179,7 @@ rows:
   experiment_id: 10.1128/aem.00798-26_ez55_exudate_proteome
   field_description: Protein detected by LC-MS/MS in the >50 kDa cell-free supernatant
     fraction of Alteromonas macleodii EZ55 strain LTPE403, evolved 500 generations
-    at elevated (800 ppm) pCO2 (Lu 2026 Table S1). This strain^s exudate proteome
+    at elevated (800 ppm) pCO2 (Lu 2026 Table S1). This strain’s exudate proteome
     shared only 1.7-4.2% of proteins with the ancestor and the 400 ppm strain.
   growth_phases: []
   has_p_value: false
@@ -267,7 +267,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_bacterial_chemotaxis
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Bacterial chemotaxis^ KEGG/topic enrichment set used
+  field_description: Member of ’Bacterial chemotaxis’ KEGG/topic enrichment set used
     in Hennon 2017 EZ55 coculture analysis
   growth_phases:
   - acclimated_steady_state
@@ -290,7 +290,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_biosynthesis_of_amino_acids
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Biosynthesis of amino acids^ KEGG/topic enrichment
+  field_description: Member of ’Biosynthesis of amino acids’ KEGG/topic enrichment
     set
   growth_phases:
   - acclimated_steady_state
@@ -313,7 +313,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_carbon_metabolism
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Carbon Metabolism^ KEGG/topic enrichment set
+  field_description: Member of ’Carbon Metabolism’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -335,7 +335,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_fatty_acid_metabolism
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Fatty Acid Metabolism^ KEGG/topic enrichment set
+  field_description: Member of ’Fatty Acid Metabolism’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -357,7 +357,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_flagellar_assembly
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Flagellar assembly^ KEGG/topic enrichment set
+  field_description: Member of ’Flagellar assembly’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -379,7 +379,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_redox_genes
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Redox genes^ enrichment set
+  field_description: Member of ’Redox genes’ enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -401,7 +401,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_ribosome
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^Ribosome^ KEGG/topic enrichment set
+  field_description: Member of ’Ribosome’ KEGG/topic enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -423,7 +423,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:ismej.2017.189:supp_table_5_categories:enrichment_tonb_associated_genes
   experiment_id: 10.1038/ismej.2017.189_carbon_stress_elevated_co2_800_ppm_ez55_rnaseq_coculture
-  field_description: Member of ^TonB-associated genes^ enrichment set
+  field_description: Member of ’TonB-associated genes’ enrichment set
   growth_phases:
   - acclimated_steady_state
   has_p_value: false
@@ -1205,7 +1205,7 @@ rows:
   compartment: whole_cell
   derived_metric_id: derived_metric:gb-2010-11-5-r54:halflife_table:expressed_above_background
   experiment_id: 10.1186/gb-2010-11-5-r54_rifampicin_rna_decay_med4
-  field_description: The paper^s expression-threshold call at t0. false = below background
+  field_description: The paper’s expression-threshold call at t0. false = below background
     — the paper excluded these genes from its global half-life statistics and clustering,
     and their decay fits are unreliable. Use as a reliability filter on rna_half_life_min
     / rna_decay_time_min.
@@ -4368,8 +4368,8 @@ rows:
   experiment_id: 10.1002/pmic.201400562_dss3_exoproteome_with_wh7803
   field_description: Detection confidence in the cell-free supernatant of R. pomeroyi
     DSS-3 when co-cultured with Synechococcus sp. WH7803, derived from the three replicate
-    % NSAF values (A/B/C in the source xlsx). ^detected^ = non-zero in all 3 replicates,
-    ^sporadic^ = non-zero in 1 or 2 replicates, ^not_detected^ = zero or absent in
+    % NSAF values (A/B/C in the source xlsx). ’detected’ = non-zero in all 3 replicates,
+    ’sporadic’ = non-zero in 1 or 2 replicates, ’not_detected’ = zero or absent in
     all 3 replicates.
   growth_phases: []
   has_p_value: false
@@ -4395,8 +4395,8 @@ rows:
   experiment_id: 10.1002/pmic.201400562_dss3_exoproteome_with_wh8102
   field_description: Detection confidence in the cell-free supernatant of R. pomeroyi
     DSS-3 when co-cultured with Synechococcus sp. WH8102, derived from the three replicate
-    % NSAF values (A/B/C in the source xlsx). ^detected^ = non-zero in all 3 replicates,
-    ^sporadic^ = non-zero in 1 or 2 replicates, ^not_detected^ = zero or absent in
+    % NSAF values (A/B/C in the source xlsx). ’detected’ = non-zero in all 3 replicates,
+    ’sporadic’ = non-zero in 1 or 2 replicates, ’not_detected’ = zero or absent in
     all 3 replicates.
   growth_phases: []
   has_p_value: false

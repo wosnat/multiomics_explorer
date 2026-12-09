@@ -631,6 +631,8 @@ list_filter_values(filter_type='partner_role') → list_experiments(coculture_ro
 
 - A DE time point label (e.g. 'day 18') and `growth_phase` describe the treatment arm; check `control_timing` / `design_notes` before reading it as both arms' state. See docs://guide/conventions.
 
+- On experiments that change the light regime or run under a light–dark cycle, the verbose `control` text ends with 'Light phase at sampling: ...' — where the control arm was in its light cycle at each sampled time (or 'not reported' and why). Read it before treating the control as a steady reference: Biller 2018's extended-darkness controls were in the light at 36 and 40 h and at dusk at 48 h.
+
 - `background_factors` containing both `axenic` and `coculture` marks a pooled design (axenic and coculture arms analyzed together) — a background partner on such an experiment was present in some arms, not all.
 
 - `timepoints` is omitted for non-time-course experiments, not an empty list.

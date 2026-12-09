@@ -226,7 +226,7 @@ rows:
   metric_type: presence_flag_intracellular
   n_positive: 0
   n_replicates: 1
-  name: N,N^,N^^-triacetylchitotriose
+  name: N,N’,N’’-triacetylchitotriose
   organism_name: Prochlorococcus MIT9301
   stereo_assignment: as_reported
 - assay_id: metabolite_assay:msystems.01261-22:presence_flags_table_s2:presence_flag_intracellular

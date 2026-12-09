@@ -13,7 +13,7 @@ rows:
   gene_name: holB
   locus_tag: A9601_01461
   organism_name: Prochlorococcus AS9601
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -42,7 +42,7 @@ rows:
   locus_tag: A9601_12081
   organism_name: Prochlorococcus AS9601
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -70,7 +70,7 @@ rows:
   locus_tag: ACZ81_07415
   organism_name: Alteromonas macleodii HOT1A3
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -84,7 +84,7 @@ rows:
   locus_tag: ALT831_01546
   organism_name: Alteromonas macleodii 83-1
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -98,7 +98,7 @@ rows:
   locus_tag: ALTBGP6_01546
   organism_name: Alteromonas macleodii BGP6
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -112,7 +112,7 @@ rows:
   locus_tag: AMBAS45_07300
   organism_name: Alteromonas macleodii AD45
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -126,7 +126,7 @@ rows:
   locus_tag: AMBLS11_06990
   organism_name: Alteromonas macleodii BS11
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -139,7 +139,7 @@ rows:
   gene_name: holB
   locus_tag: BL107_05069
   organism_name: Synechococcus sp. BL107
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -203,7 +203,7 @@ rows:
   locus_tag: BL107_15355
   organism_name: Synechococcus sp. BL107
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -224,13 +224,13 @@ rows:
   locus_tag: CB0101_RS0101150
   organism_name: Synechococcus CB0101
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: CB0101_RS0102835
   organism_name: Synechococcus CB0101
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -300,7 +300,7 @@ rows:
   gene_name: holB
   locus_tag: CB0205_RS0101015
   organism_name: Synechococcus CB0205
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -364,7 +364,7 @@ rows:
   locus_tag: CB0205_RS0112970
   organism_name: Synechococcus CB0205
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -377,7 +377,7 @@ rows:
   gene_name: holB
   locus_tag: CPCC7001_1302
   organism_name: Cyanobium PCC7001
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -385,7 +385,7 @@ rows:
   locus_tag: CPCC7001_1331
   organism_name: Cyanobium PCC7001
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaX
@@ -427,7 +427,7 @@ rows:
   locus_tag: CPCC7001_485
   organism_name: Cyanobium PCC7001
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -468,7 +468,7 @@ rows:
   gene_name: holB
   locus_tag: CyaNS01_00408
   organism_name: Cyanobium NS01
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -511,21 +511,21 @@ rows:
   locus_tag: CyaNS01_02010
   organism_name: Cyanobium NS01
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: CyaNS01_02077
   organism_name: Cyanobium NS01
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: Cyagr_0314
   organism_name: Cyanobium PCC6307
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -560,7 +560,7 @@ rows:
   locus_tag: Cyagr_0909
   organism_name: Cyanobium PCC6307
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -594,14 +594,14 @@ rows:
   gene_name: holB
   locus_tag: Cyagr_2920
   organism_name: Cyanobium PCC6307
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: EU91_0298
   organism_name: Prochlorococcus GP2
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -630,7 +630,7 @@ rows:
   locus_tag: EU91_1086
   organism_name: Prochlorococcus GP2
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -686,7 +686,7 @@ rows:
   locus_tag: EU92_0970
   organism_name: Prochlorococcus MIT9107
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -713,7 +713,7 @@ rows:
   gene_name: holB
   locus_tag: EU92_1836
   organism_name: Prochlorococcus MIT9107
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -721,7 +721,7 @@ rows:
   locus_tag: EU92_1963
   organism_name: Prochlorococcus MIT9107
   product: AAA domain protein
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaN
@@ -763,7 +763,7 @@ rows:
   locus_tag: EU93_1414
   organism_name: Prochlorococcus MIT9116
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -790,7 +790,7 @@ rows:
   gene_name: holB
   locus_tag: EU93_1900
   organism_name: Prochlorococcus MIT9116
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -804,7 +804,7 @@ rows:
   gene_name: holB
   locus_tag: EU94_0182
   organism_name: Prochlorococcus MIT9123
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -833,7 +833,7 @@ rows:
   locus_tag: EU94_1258
   organism_name: Prochlorococcus MIT9123
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -889,7 +889,7 @@ rows:
   locus_tag: EU95_1477
   organism_name: Prochlorococcus MIT9201
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaN
@@ -916,14 +916,14 @@ rows:
   gene_name: holB
   locus_tag: EU95_1868
   organism_name: Prochlorococcus MIT9201
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: EU96_0214
   organism_name: Prochlorococcus MIT9302
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -980,7 +980,7 @@ rows:
   locus_tag: EU96_1880
   organism_name: Prochlorococcus MIT9302
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaX
@@ -1001,7 +1001,7 @@ rows:
   locus_tag: EU97_0281
   organism_name: Prochlorococcus MIT9311
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -1021,7 +1021,7 @@ rows:
   gene_name: holB
   locus_tag: EU97_1342
   organism_name: Prochlorococcus MIT9311
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1050,7 +1050,7 @@ rows:
   locus_tag: EU98_0243
   organism_name: Prochlorococcus MIT9314
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -1077,7 +1077,7 @@ rows:
   gene_name: holB
   locus_tag: EU98_1100
   organism_name: Prochlorococcus MIT9314
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1113,13 +1113,13 @@ rows:
   locus_tag: EU99_0019
   organism_name: Prochlorococcus MIT9321
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: EU99_0142
   organism_name: Prochlorococcus MIT9321
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1196,7 +1196,7 @@ rows:
   gene_name: holB
   locus_tag: EV00_0513
   organism_name: Prochlorococcus MIT9322
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1204,7 +1204,7 @@ rows:
   locus_tag: EV00_0725
   organism_name: Prochlorococcus MIT9322
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -1239,7 +1239,7 @@ rows:
   locus_tag: EV01_0020
   organism_name: Prochlorococcus MIT9401
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holA
@@ -1294,7 +1294,7 @@ rows:
   gene_name: holB
   locus_tag: EV01_1991
   organism_name: Prochlorococcus MIT9401
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1323,13 +1323,13 @@ rows:
   locus_tag: EV02_0509
   organism_name: Prochlorococcus SB
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: EV02_1095
   organism_name: Prochlorococcus SB
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1364,7 +1364,7 @@ rows:
   gene_name: holB
   locus_tag: EV03_0460
   organism_name: Prochlorococcus PAC1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1400,14 +1400,14 @@ rows:
   locus_tag: EV03_1482
   organism_name: Prochlorococcus PAC1
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EV03_1518
   organism_name: Prochlorococcus PAC1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -1442,14 +1442,14 @@ rows:
   locus_tag: EV04_0419
   organism_name: Prochlorococcus LG
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EV04_0455
   organism_name: Prochlorococcus LG
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -1483,7 +1483,7 @@ rows:
   gene_name: holB
   locus_tag: EV04_1060
   organism_name: Prochlorococcus LG
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1532,7 +1532,7 @@ rows:
   gene_name: holB
   locus_tag: EV05_0926
   organism_name: Prochlorococcus MIT0601
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1547,7 +1547,7 @@ rows:
   locus_tag: EV05_1439
   organism_name: Prochlorococcus MIT0601
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -1581,7 +1581,7 @@ rows:
   gene_name: holB
   locus_tag: EV06_0653
   organism_name: Prochlorococcus MIT0602
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1610,14 +1610,14 @@ rows:
   locus_tag: EV06_1289
   organism_name: Prochlorococcus MIT0602
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EV06_1324
   organism_name: Prochlorococcus MIT0602
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -1651,7 +1651,7 @@ rows:
   gene_name: holB
   locus_tag: EV07_0131
   organism_name: Prochlorococcus MIT0603
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1680,14 +1680,14 @@ rows:
   locus_tag: EV07_1136
   organism_name: Prochlorococcus MIT0603
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EV07_1172
   organism_name: Prochlorococcus MIT0603
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -1778,20 +1778,20 @@ rows:
   locus_tag: EV08_1554
   organism_name: Prochlorococcus SS2
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EV08_1590
   organism_name: Prochlorococcus SS2
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: EV08_1758
   organism_name: Prochlorococcus SS2
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1827,14 +1827,14 @@ rows:
   locus_tag: EV09_0981
   organism_name: Prochlorococcus SS35
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
   locus_tag: EV09_1017
   organism_name: Prochlorococcus SS35
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -1861,7 +1861,7 @@ rows:
   gene_name: holB
   locus_tag: EV09_1525
   organism_name: Prochlorococcus SS35
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1896,7 +1896,7 @@ rows:
   gene_name: holB
   locus_tag: EV10_0978
   organism_name: Prochlorococcus SS51
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -1925,14 +1925,14 @@ rows:
   locus_tag: EV10_1486
   organism_name: Prochlorococcus SS51
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EV10_1522
   organism_name: Prochlorococcus SS51
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holA
@@ -1960,7 +1960,7 @@ rows:
   locus_tag: EV11_0428
   organism_name: Prochlorococcus SS52
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
@@ -1995,13 +1995,13 @@ rows:
   locus_tag: EV11_1271
   organism_name: Prochlorococcus SS52
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: EV11_1339
   organism_name: Prochlorococcus SS52
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2036,7 +2036,7 @@ rows:
   gene_name: holB
   locus_tag: EV12_0654
   organism_name: Prochlorococcus MIT0701
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2044,7 +2044,7 @@ rows:
   locus_tag: EV12_1026
   organism_name: Prochlorococcus MIT0701
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaX
@@ -2093,7 +2093,7 @@ rows:
   locus_tag: EV13_0180
   organism_name: Prochlorococcus MIT0702
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2113,7 +2113,7 @@ rows:
   gene_name: holB
   locus_tag: EV13_0833
   organism_name: Prochlorococcus MIT0702
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2162,7 +2162,7 @@ rows:
   gene_name: holB
   locus_tag: EV14_0339
   organism_name: Prochlorococcus MIT0703
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2184,7 +2184,7 @@ rows:
   locus_tag: EV14_2442
   organism_name: Prochlorococcus MIT0703
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaN
@@ -2225,7 +2225,7 @@ rows:
   gene_name: holB
   locus_tag: EW14_0171
   organism_name: Prochlorococcus MIT0604
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2254,7 +2254,7 @@ rows:
   locus_tag: EW14_1242
   organism_name: Prochlorococcus MIT0604
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2288,7 +2288,7 @@ rows:
   gene_name: holB
   locus_tag: EW15_0216
   organism_name: Prochlorococcus MIT0801
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2317,14 +2317,14 @@ rows:
   locus_tag: EW15_1538
   organism_name: Prochlorococcus MIT0801
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: EW15_1573
   organism_name: Prochlorococcus MIT0801
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2352,7 +2352,7 @@ rows:
   locus_tag: EZ55_01557
   organism_name: Alteromonas macleodii EZ55
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -2408,14 +2408,14 @@ rows:
   locus_tag: KR100_05920
   organism_name: Synechococcus KORDI-100
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
   locus_tag: KR100_07355
   organism_name: Synechococcus KORDI-100
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -2442,7 +2442,7 @@ rows:
   gene_name: holB
   locus_tag: KR100_14730
   organism_name: Synechococcus KORDI-100
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2478,14 +2478,14 @@ rows:
   locus_tag: KR49_03690
   organism_name: Synechococcus KORDI-49
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: KR49_04795
   organism_name: Synechococcus KORDI-49
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2498,7 +2498,7 @@ rows:
   gene_name: holB
   locus_tag: KR49_07485
   organism_name: Synechococcus KORDI-49
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2547,7 +2547,7 @@ rows:
   gene_name: holB
   locus_tag: KR52_04195
   organism_name: Synechococcus KORDI-52
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2562,7 +2562,7 @@ rows:
   locus_tag: KR52_06660
   organism_name: Synechococcus KORDI-52
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -2611,7 +2611,7 @@ rows:
   locus_tag: MADE_1007740
   organism_name: Alteromonas mediterranea AltDE
   product: hypothetical protein
-  score: 4.5641
+  score: 4.564
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -2625,7 +2625,7 @@ rows:
   locus_tag: MASE_06970
   organism_name: Alteromonas macleodii ATCC27126
   product: replication initiation negative regulator SeqA
-  score: 4.367
+  score: 4.3669
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -2639,7 +2639,7 @@ rows:
   locus_tag: MIT1002_01533
   organism_name: Alteromonas macleodii MIT1002
   product: hypothetical protein
-  score: 4.5641
+  score: 4.564
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -2659,7 +2659,7 @@ rows:
   gene_name: holB
   locus_tag: NATL1_02011
   organism_name: Prochlorococcus NATL1A
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2688,14 +2688,14 @@ rows:
   locus_tag: NATL1_14781
   organism_name: Prochlorococcus NATL1A
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: NATL1_15131
   organism_name: Prochlorococcus NATL1A
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2729,7 +2729,7 @@ rows:
   gene_name: holB
   locus_tag: P9202_1865
   organism_name: Prochlorococcus MIT9202
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2758,7 +2758,7 @@ rows:
   locus_tag: P9202_694
   organism_name: Prochlorococcus MIT9202
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuC
@@ -2792,7 +2792,7 @@ rows:
   gene_name: holB
   locus_tag: P9211_01431
   organism_name: Prochlorococcus MIT9211
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2828,7 +2828,7 @@ rows:
   locus_tag: P9211_11171
   organism_name: Prochlorococcus MIT9211
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2862,7 +2862,7 @@ rows:
   gene_name: holB
   locus_tag: P9215_01461
   organism_name: Prochlorococcus MIT9215
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2898,7 +2898,7 @@ rows:
   locus_tag: P9215_12381
   organism_name: Prochlorococcus MIT9215
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -2932,7 +2932,7 @@ rows:
   gene_name: holB
   locus_tag: P9301_01481
   organism_name: Prochlorococcus MIT9301
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -2961,7 +2961,7 @@ rows:
   locus_tag: P9301_12091
   organism_name: Prochlorococcus MIT9301
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3017,7 +3017,7 @@ rows:
   locus_tag: P9303_09351
   organism_name: Prochlorococcus MIT9303
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -3051,7 +3051,7 @@ rows:
   gene_name: holB
   locus_tag: P9303_26481
   organism_name: Prochlorococcus MIT9303
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3065,7 +3065,7 @@ rows:
   gene_name: holB
   locus_tag: P9515_01571
   organism_name: Prochlorococcus MIT9515
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3094,7 +3094,7 @@ rows:
   locus_tag: P9515_11931
   organism_name: Prochlorococcus MIT9515
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3142,7 +3142,7 @@ rows:
   gene_name: holB
   locus_tag: PMM0129
   organism_name: Prochlorococcus MED4
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3171,7 +3171,7 @@ rows:
   locus_tag: PMM1102
   organism_name: Prochlorococcus MED4
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3220,14 +3220,14 @@ rows:
   locus_tag: PMN2A_0646
   organism_name: Prochlorococcus NATL2A
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: PMN2A_RS06565
   locus_tag: PMN2A_0679
   organism_name: Prochlorococcus NATL2A
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3248,7 +3248,7 @@ rows:
   locus_tag: PMN2A_1256
   organism_name: Prochlorococcus NATL2A
   product: DNA polymerase III, gamma and tau subunits
-  score: 0.8815
+  score: 0.8814
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaN
@@ -3261,7 +3261,7 @@ rows:
   gene_name: holB
   locus_tag: PMN2A_1495
   organism_name: Prochlorococcus NATL2A
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3290,7 +3290,7 @@ rows:
   locus_tag: PMT0302
   organism_name: Prochlorococcus MIT9313
   product: type III restriction enzyme, res subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -3325,7 +3325,7 @@ rows:
   locus_tag: PMT1107
   organism_name: Prochlorococcus MIT9313
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.7105
+  score: 1.7104
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3338,7 +3338,7 @@ rows:
   gene_name: holB
   locus_tag: PMT1989
   organism_name: Prochlorococcus MIT9313
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3352,7 +3352,7 @@ rows:
   gene_name: holB
   locus_tag: PMT9312_0131
   organism_name: Prochlorococcus MIT9312
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3381,7 +3381,7 @@ rows:
   locus_tag: PMT9312_1113
   organism_name: Prochlorococcus MIT9312
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3409,13 +3409,13 @@ rows:
   locus_tag: PROCH_0017
   organism_name: Prochlorococcus EQPAC1
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: holB
   locus_tag: PROCH_0290
   organism_name: Prochlorococcus EQPAC1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3478,7 +3478,7 @@ rows:
   gene_name: holB
   locus_tag: Pro0151
   organism_name: Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3514,14 +3514,14 @@ rows:
   locus_tag: Pro1093
   organism_name: Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: Pro1127
   organism_name: Prochlorococcus marinus subsp. marinus CCMP1375 (SS120)
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3605,7 +3605,7 @@ rows:
   locus_tag: RH83_RS00705
   organism_name: Prochlorococcus HNLC2
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -3632,7 +3632,7 @@ rows:
   gene_name: holB
   locus_tag: RH83_RS05070
   organism_name: Prochlorococcus HNLC2
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3668,7 +3668,7 @@ rows:
   locus_tag: RH84_RS00590
   organism_name: Prochlorococcus HNLC1
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -3695,7 +3695,7 @@ rows:
   gene_name: holB
   locus_tag: RH84_RS04765
   organism_name: Prochlorococcus HNLC1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3745,7 +3745,7 @@ rows:
   locus_tag: RS9916_31542
   organism_name: Synechococcus RS9916
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3758,7 +3758,7 @@ rows:
   gene_name: holB
   locus_tag: RS9916_35792
   organism_name: Synechococcus RS9916
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3787,14 +3787,14 @@ rows:
   locus_tag: RS9917_00842
   organism_name: Synechococcus RS9917
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: RS9917_01137
   organism_name: Synechococcus RS9917
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -3828,7 +3828,7 @@ rows:
   gene_name: holB
   locus_tag: RS9917_07190
   organism_name: Synechococcus RS9917
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3864,7 +3864,7 @@ rows:
   locus_tag: SOI86_RS08710
   organism_name: Prochlorococcus MIT1314
   product: TM0106 family RecB-like putative nuclease
-  score: 2.045
+  score: 2.0449
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD2
@@ -3885,7 +3885,7 @@ rows:
   locus_tag: SYN9616_RS0102995
   organism_name: Synechococcus CC9616
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -3912,7 +3912,7 @@ rows:
   gene_name: holB
   locus_tag: SYN9616_RS0110000
   organism_name: Synechococcus CC9616
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -3941,14 +3941,14 @@ rows:
   locus_tag: SYN9616_RS14950
   organism_name: Synechococcus CC9616
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
   locus_tag: SYNRCC307_RS07425
   organism_name: Synechococcus RCC307
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaN
@@ -3983,7 +3983,7 @@ rows:
   locus_tag: SYNW0744
   organism_name: Synechococcus WH8102
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -4017,7 +4017,7 @@ rows:
   gene_name: holB
   locus_tag: SYNW2237
   organism_name: Synechococcus WH8102
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4053,7 +4053,7 @@ rows:
   locus_tag: Syn8016DRAFT_0143
   organism_name: Synechococcus WH8016
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -4094,7 +4094,7 @@ rows:
   gene_name: holB
   locus_tag: Syn8016DRAFT_1835
   organism_name: Synechococcus WH8016
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4172,14 +4172,14 @@ rows:
   locus_tag: SynA15127_01767
   organism_name: Synechococcus A15-127
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: SynA15127_01986
   organism_name: Synechococcus A15-127
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4192,7 +4192,7 @@ rows:
   gene_name: holB
   locus_tag: SynA15127_02589
   organism_name: Synechococcus A15-127
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4228,7 +4228,7 @@ rows:
   locus_tag: SynA1524_00801
   organism_name: Synechococcus A15-24
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -4262,7 +4262,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1524_02458
   organism_name: Synechococcus A15-24
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4298,14 +4298,14 @@ rows:
   locus_tag: SynA1528_00774
   organism_name: Synechococcus A15-28
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
   locus_tag: SynA1528_00952
   organism_name: Synechococcus A15-28
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -4339,7 +4339,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1528_02498
   organism_name: Synechococcus A15-28
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4403,7 +4403,7 @@ rows:
   locus_tag: SynA1544_02195
   organism_name: Synechococcus A15-44
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4416,7 +4416,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1544_02924
   organism_name: Synechococcus A15-44
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4473,7 +4473,7 @@ rows:
   locus_tag: SynA1560_02299
   organism_name: Synechococcus A15-60
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4486,7 +4486,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1560_02720
   organism_name: Synechococcus A15-60
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4543,7 +4543,7 @@ rows:
   locus_tag: SynA1562_02055
   organism_name: Synechococcus A15-62
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4556,7 +4556,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1562_02542
   organism_name: Synechococcus A15-62
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4613,7 +4613,7 @@ rows:
   locus_tag: SynA1825c_02260
   organism_name: Synechococcus A18-25c
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4626,7 +4626,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1825c_02684
   organism_name: Synechococcus A18-25c
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4662,7 +4662,7 @@ rows:
   locus_tag: SynA1840_00784
   organism_name: Synechococcus A18-40
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -4696,7 +4696,7 @@ rows:
   gene_name: holB
   locus_tag: SynA1840_02518
   organism_name: Synechococcus A18-40
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4732,7 +4732,7 @@ rows:
   locus_tag: SynA18461_00813
   organism_name: Synechococcus A18-46.1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -4766,7 +4766,7 @@ rows:
   gene_name: holB
   locus_tag: SynA18461_02615
   organism_name: Synechococcus A18-46.1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4795,7 +4795,7 @@ rows:
   locus_tag: SynBIOSE41_01463
   organism_name: Synechococcus BIOS-E4-1
   product: P-loop containing nucleoside triphosphate hydrolase
-  score: 2.1781
+  score: 2.178
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -4830,7 +4830,7 @@ rows:
   locus_tag: SynBIOSE41_02939
   organism_name: Synechococcus BIOS-E4-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4843,7 +4843,7 @@ rows:
   gene_name: holB
   locus_tag: SynBIOSE41_04103
   organism_name: Synechococcus BIOS-E4-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4879,7 +4879,7 @@ rows:
   locus_tag: SynBIOSU31_01116
   organism_name: Synechococcus BIOS-U3-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -4913,7 +4913,7 @@ rows:
   gene_name: holB
   locus_tag: SynBIOSU31_03158
   organism_name: Synechococcus BIOS-U3-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -4977,7 +4977,7 @@ rows:
   locus_tag: SynBMKMC1_01859
   organism_name: Synechococcus BMK-MC-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -4997,7 +4997,7 @@ rows:
   gene_name: holB
   locus_tag: SynBMKMC1_02829
   organism_name: Synechococcus BMK-MC-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5033,7 +5033,7 @@ rows:
   locus_tag: SynBOUM118_00798
   organism_name: Synechococcus BOUM118
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5067,7 +5067,7 @@ rows:
   gene_name: holB
   locus_tag: SynBOUM118_02479
   organism_name: Synechococcus BOUM118
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5124,7 +5124,7 @@ rows:
   locus_tag: SynM161_01828
   organism_name: Synechococcus M16.1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -5137,7 +5137,7 @@ rows:
   gene_name: holB
   locus_tag: SynM161_02295
   organism_name: Synechococcus M16.1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5201,7 +5201,7 @@ rows:
   locus_tag: SynMEDNS5_01664
   organism_name: Synechococcus MEDNS5
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -5214,7 +5214,7 @@ rows:
   gene_name: holB
   locus_tag: SynMEDNS5_02484
   organism_name: Synechococcus MEDNS5
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5256,7 +5256,7 @@ rows:
   gene_name: holB
   locus_tag: SynMINOS11_00269
   organism_name: Synechococcus MINOS11
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5264,7 +5264,7 @@ rows:
   locus_tag: SynMINOS11_00827
   organism_name: Synechococcus MINOS11
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -5278,7 +5278,7 @@ rows:
   locus_tag: SynMINOS11_01686
   organism_name: Synechococcus MINOS11
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -5320,7 +5320,7 @@ rows:
   locus_tag: SynMITS9220_01032
   organism_name: Synechococcus MITS9220
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5354,7 +5354,7 @@ rows:
   gene_name: holB
   locus_tag: SynMITS9220_02797
   organism_name: Synechococcus MITS9220
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5390,7 +5390,7 @@ rows:
   locus_tag: SynMVIR181_01078
   organism_name: Synechococcus MVIR-18-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5424,7 +5424,7 @@ rows:
   gene_name: holB
   locus_tag: SynMVIR181_02773
   organism_name: Synechococcus MVIR-18-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5460,7 +5460,7 @@ rows:
   locus_tag: SynNOUM97013_00941
   organism_name: Synechococcus NOUM97013
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5501,7 +5501,7 @@ rows:
   gene_name: holB
   locus_tag: SynNOUM97013_02621
   organism_name: Synechococcus NOUM97013
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5565,7 +5565,7 @@ rows:
   locus_tag: SynPROS71_01791
   organism_name: Synechococcus PROS-7-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -5578,7 +5578,7 @@ rows:
   gene_name: holB
   locus_tag: SynPROS71_02547
   organism_name: Synechococcus PROS-7-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5614,7 +5614,7 @@ rows:
   locus_tag: SynPROS91_00985
   organism_name: Synechococcus PROS-9-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5648,7 +5648,7 @@ rows:
   gene_name: holB
   locus_tag: SynPROS91_02553
   organism_name: Synechococcus PROS-9-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5698,14 +5698,14 @@ rows:
   locus_tag: SynPROSU1_01990
   organism_name: Synechococcus PROS-U-1
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: null
   locus_tag: SynPROSU1_02340
   organism_name: Synechococcus PROS-U-1
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -5718,7 +5718,7 @@ rows:
   gene_name: holB
   locus_tag: SynPROSU1_02845
   organism_name: Synechococcus PROS-U-1
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5754,7 +5754,7 @@ rows:
   locus_tag: SynRCC2555_00922
   organism_name: Synechococcus WH8101
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5788,7 +5788,7 @@ rows:
   gene_name: holB
   locus_tag: SynRCC2555_02656
   organism_name: Synechococcus WH8101
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5830,7 +5830,7 @@ rows:
   gene_name: holB
   locus_tag: SynRCC307_0255
   organism_name: Synechococcus RCC307
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5838,7 +5838,7 @@ rows:
   locus_tag: SynRCC307_0753
   organism_name: Synechococcus RCC307
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: dnaE
@@ -5894,7 +5894,7 @@ rows:
   locus_tag: SynROS8604_01363
   organism_name: Synechococcus ROS8604
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5928,7 +5928,7 @@ rows:
   gene_name: holB
   locus_tag: SynROS8604_03432
   organism_name: Synechococcus ROS8604
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -5964,7 +5964,7 @@ rows:
   locus_tag: SynRS9902_00965
   organism_name: Synechococcus RS9902
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -5998,7 +5998,7 @@ rows:
   gene_name: holB
   locus_tag: SynRS9902_02691
   organism_name: Synechococcus RS9902
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6055,7 +6055,7 @@ rows:
   locus_tag: SynRS9907_02169
   organism_name: Synechococcus RS9907
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -6068,7 +6068,7 @@ rows:
   gene_name: holB
   locus_tag: SynRS9907_02729
   organism_name: Synechococcus RS9907
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6104,14 +6104,14 @@ rows:
   locus_tag: SynRS9909_00946
   organism_name: Synechococcus RS9909
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
   locus_tag: SynRS9909_01005
   organism_name: Synechococcus RS9909
   product: exodeoxyribonuclease V (RecBCD complex), alpha subunit
-  score: 1.5236
+  score: 1.5235
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -6138,7 +6138,7 @@ rows:
   gene_name: holB
   locus_tag: SynRS9909_02556
   organism_name: Synechococcus RS9909
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6174,7 +6174,7 @@ rows:
   locus_tag: SynRS9915_00833
   organism_name: Synechococcus RS9915
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -6208,7 +6208,7 @@ rows:
   gene_name: holB
   locus_tag: SynRS9915_02583
   organism_name: Synechococcus RS9915
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6244,7 +6244,7 @@ rows:
   locus_tag: SynSYN20_01188
   organism_name: Synechococcus SYN20
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -6278,7 +6278,7 @@ rows:
   gene_name: holB
   locus_tag: SynSYN20_03100
   organism_name: Synechococcus SYN20
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6335,7 +6335,7 @@ rows:
   locus_tag: SynTAK9802_01950
   organism_name: Synechococcus TAK9802
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -6348,7 +6348,7 @@ rows:
   gene_name: holB
   locus_tag: SynTAK9802_02403
   organism_name: Synechococcus TAK9802
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6405,7 +6405,7 @@ rows:
   locus_tag: SynWH7803_1567
   organism_name: Synechococcus WH7803
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -6418,7 +6418,7 @@ rows:
   gene_name: holB
   locus_tag: SynWH7803_2243
   organism_name: Synechococcus WH7803
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6454,7 +6454,7 @@ rows:
   locus_tag: SynWH8103_00847
   organism_name: Synechococcus WH8103
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -6488,7 +6488,7 @@ rows:
   gene_name: holB
   locus_tag: SynWH8103_02570
   organism_name: Synechococcus WH8103
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6538,7 +6538,7 @@ rows:
   locus_tag: Syncc8109_2019
   organism_name: Synechococcus WH8109
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.5812
+  score: 1.5811
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -6551,7 +6551,7 @@ rows:
   gene_name: holB
   locus_tag: Syncc8109_2488
   organism_name: Synechococcus WH8109
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6608,7 +6608,7 @@ rows:
   locus_tag: Syncc9605_1924
   organism_name: Synechococcus CC9605
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -6621,7 +6621,7 @@ rows:
   gene_name: holB
   locus_tag: Syncc9605_2379
   organism_name: Synechococcus CC9605
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6649,7 +6649,7 @@ rows:
   gene_name: holB
   locus_tag: Syncc9902_0313
   organism_name: Synechococcus CC9902
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6664,7 +6664,7 @@ rows:
   locus_tag: Syncc9902_0741
   organism_name: Synechococcus CC9902
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuD
@@ -6698,7 +6698,7 @@ rows:
   gene_name: holB
   locus_tag: WH5701_00750
   organism_name: Synechococcus WH5701
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6748,7 +6748,7 @@ rows:
   locus_tag: WH5701_10180
   organism_name: Synechococcus WH5701
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: umuC
@@ -6811,7 +6811,7 @@ rows:
   locus_tag: WH7805_04646
   organism_name: Synechococcus WH7805
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: polA
@@ -6845,7 +6845,7 @@ rows:
   gene_name: holB
   locus_tag: WH7805_11168
   organism_name: Synechococcus WH7805
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503
 - annotation_quality: 3
   gene_category: Replication and repair
@@ -6895,7 +6895,7 @@ rows:
   locus_tag: sync_0993
   organism_name: Synechococcus CC9311
   product: UvrD-like P-loop containing nucleoside triphosphate hydrolase
-  score: 1.6433
+  score: 1.6432
 - annotation_quality: 3
   gene_category: Replication and repair
   gene_name: recD
@@ -6929,5 +6929,5 @@ rows:
   gene_name: holB
   locus_tag: sync_2592
   organism_name: Synechococcus CC9311
-  product: DNA polymerase III, delta^ subunit
+  product: DNA polymerase III, delta’ subunit
   score: 1.2503

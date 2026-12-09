@@ -594,7 +594,7 @@ rows:
   specificity_rank: 0
   taxonomic_level: curated
 - consensus_gene_name: atpG
-  consensus_product: ATP synthase B^
+  consensus_product: ATP synthase B’
   group_id: cyanorak:CK_00001120
   group_name: CK_00001120
   member_count: 96

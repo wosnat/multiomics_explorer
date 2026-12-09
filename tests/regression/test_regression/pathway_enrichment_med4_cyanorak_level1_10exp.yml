@@ -9120,7 +9120,7 @@ results:
   signed_score: -0.12
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 18
   timepoint_hours: 432.0
@@ -17071,7 +17071,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: steady state
   timepoint_hours: null
@@ -19523,7 +19523,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: steady state
   timepoint_hours: null
@@ -21938,7 +21938,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: steady state
   timepoint_hours: null
@@ -24316,7 +24316,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: steady state
   timepoint_hours: null
@@ -26659,7 +26659,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 11
   timepoint_hours: 264.0
@@ -28914,7 +28914,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 11
   timepoint_hours: 264.0
@@ -32160,7 +32160,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 18
   timepoint_hours: 432.0
@@ -63226,7 +63226,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 18
   timepoint_hours: 432.0
@@ -65716,7 +65716,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 18
   timepoint_hours: 432.0
@@ -67575,7 +67575,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 31
   timepoint_hours: 744.0
@@ -69655,7 +69655,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 31
   timepoint_hours: 744.0
@@ -71515,7 +71515,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 60
   timepoint_hours: 1440.0
@@ -73670,7 +73670,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 60
   timepoint_hours: 1440.0
@@ -76086,7 +76086,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 89
   timepoint_hours: 2136.0
@@ -78203,7 +78203,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: day 89
   timepoint_hours: 2136.0
@@ -80619,7 +80619,7 @@ results:
   signed_score: 0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: days 60+89
   timepoint_hours: null
@@ -82774,7 +82774,7 @@ results:
   signed_score: -0.0
   table_scope: all_detected_genes
   term_id: cyanorak.role:M.1
-  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2^-Deoxyribonucleotide
+  term_name: Purines, pyrimidines, nucleosides, and nucleotides > 2’-Deoxyribonucleotide
     metabolism
   timepoint: days 60+89
   timepoint_hours: null

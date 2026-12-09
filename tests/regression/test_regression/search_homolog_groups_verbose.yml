@@ -89,7 +89,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 11
   organism_count: 11
-  score: 5.9715
+  score: 5.9714
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -110,7 +110,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 14
   organism_count: 14
-  score: 5.9715
+  score: 5.9714
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -724,7 +724,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 60
   organism_count: 56
-  score: 3.2677
+  score: 3.2676
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Cyanobacteria
@@ -742,7 +742,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 2
   organism_count: 2
-  score: 3.2677
+  score: 3.2676
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Cyanobacteria
@@ -760,7 +760,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 2
   organism_count: 2
-  score: 3.2677
+  score: 3.2676
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -784,7 +784,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 208
   organism_count: 105
-  score: 3.0843
+  score: 3.0842
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -3041,7 +3041,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 6
   organism_count: 6
-  score: 1.907
+  score: 1.9069
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -3060,7 +3060,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 5
   organism_count: 5
-  score: 1.907
+  score: 1.9069
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -3080,7 +3080,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 6
   organism_count: 6
-  score: 1.907
+  score: 1.9069
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -4768,8 +4768,8 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the cyclization of GTP to (8S)-3^,8-cyclo-7,8- dihydroguanosine
-    5^-triphosphate
+  description: Catalyzes the cyclization of GTP to (8S)-3’,8-cyclo-7,8- dihydroguanosine
+    5’-triphosphate
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
     and detoxification > Nitrogen; Central intermediary metabolism > Nitrogen metabolism;
@@ -4796,7 +4796,7 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the conversion of (8S)-3^,8-cyclo-7,8- dihydroguanosine 5^-triphosphate
+  description: Catalyzes the conversion of (8S)-3’,8-cyclo-7,8- dihydroguanosine 5’-triphosphate
     to cyclic pyranopterin monophosphate (cPMP)
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
@@ -4962,8 +4962,8 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the cyclization of GTP to (8S)-3^,8-cyclo-7,8- dihydroguanosine
-    5^-triphosphate
+  description: Catalyzes the cyclization of GTP to (8S)-3’,8-cyclo-7,8- dihydroguanosine
+    5’-triphosphate
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
     and detoxification > Nitrogen; Central intermediary metabolism > Nitrogen metabolism;
@@ -4990,7 +4990,7 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the conversion of (8S)-3^,8-cyclo-7,8- dihydroguanosine 5^-triphosphate
+  description: Catalyzes the conversion of (8S)-3’,8-cyclo-7,8- dihydroguanosine 5’-triphosphate
     to cyclic pyranopterin monophosphate (cPMP)
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
@@ -5103,8 +5103,8 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the cyclization of GTP to (8S)-3^,8-cyclo-7,8- dihydroguanosine
-    5^-triphosphate
+  description: Catalyzes the cyclization of GTP to (8S)-3’,8-cyclo-7,8- dihydroguanosine
+    5’-triphosphate
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
     and detoxification > Nitrogen; Central intermediary metabolism > Nitrogen metabolism;
@@ -5163,7 +5163,7 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the conversion of (8S)-3^,8-cyclo-7,8- dihydroguanosine 5^-triphosphate
+  description: Catalyzes the conversion of (8S)-3’,8-cyclo-7,8- dihydroguanosine 5’-triphosphate
     to cyclic pyranopterin monophosphate (cPMP)
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
@@ -5364,7 +5364,7 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: ^Molybdopterin
+  description: ’Molybdopterin
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
     and detoxification > Nitrogen; Central intermediary metabolism > Nitrogen metabolism;
@@ -5543,8 +5543,8 @@ rows:
     to atypical conditions and detoxification > Nitrogen''}'
   - '{''id'': ''cyanorak.role:E.4'', ''name'': ''Central intermediary metabolism >
     Nitrogen metabolism''}'
-  description: Catalyzes the cyclization of GTP to (8S)-3^,8-cyclo-7,8- dihydroguanosine
-    5^-triphosphate
+  description: Catalyzes the cyclization of GTP to (8S)-3’,8-cyclo-7,8- dihydroguanosine
+    5’-triphosphate
   functional_description: Biosynthesis of cofactors, prosthetic groups, and carriers
     > Molybdopterin; Cellular processes > Adaptation/acclimation to atypical conditions
     and detoxification > Nitrogen; Central intermediary metabolism > Nitrogen metabolism;
@@ -6249,7 +6249,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 18
   organism_count: 11
-  score: 1.6746
+  score: 1.6745
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -6271,7 +6271,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 30
   organism_count: 14
-  score: 1.6746
+  score: 1.6745
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -6554,7 +6554,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 1
   organism_count: 1
-  score: 1.5784
+  score: 1.5783
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -6574,7 +6574,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 1
   organism_count: 1
-  score: 1.5784
+  score: 1.5783
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -6596,7 +6596,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 42
   organism_count: 42
-  score: 1.5784
+  score: 1.5783
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -7391,7 +7391,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 11
   organism_count: 11
-  score: 1.3972
+  score: 1.3971
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -7420,7 +7420,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 14
   organism_count: 14
-  score: 1.3972
+  score: 1.3971
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -7443,7 +7443,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 53
   organism_count: 53
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Synechococcus
@@ -7466,7 +7466,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 45
   organism_count: 45
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Prochloraceae
@@ -7486,7 +7486,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 11
   organism_count: 11
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -7511,7 +7511,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 99
   organism_count: 99
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Cyanobacteria
@@ -7534,7 +7534,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 3
   organism_count: 3
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Cyanobacteria
@@ -7555,7 +7555,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 13
   organism_count: 12
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -7577,7 +7577,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 13
   organism_count: 13
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria
@@ -7607,7 +7607,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 118
   organism_count: 116
-  score: 1.3802
+  score: 1.3801
   source: eggnog
   specificity_rank: 3
   taxonomic_level: Bacteria
@@ -8010,7 +8010,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 53
   organism_count: 53
-  score: 1.2835
+  score: 1.2834
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Synechococcus
@@ -8033,7 +8033,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 44
   organism_count: 44
-  score: 1.2835
+  score: 1.2834
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Prochloraceae
@@ -8053,7 +8053,7 @@ rows:
   has_cross_genus_members: single_genus
   member_count: 11
   organism_count: 11
-  score: 1.2835
+  score: 1.2834
   source: eggnog
   specificity_rank: 1
   taxonomic_level: Alteromonadaceae
@@ -8079,7 +8079,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 101
   organism_count: 101
-  score: 1.2835
+  score: 1.2834
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Cyanobacteria
@@ -8102,7 +8102,7 @@ rows:
   has_cross_genus_members: cross_genus
   member_count: 15
   organism_count: 14
-  score: 1.2835
+  score: 1.2834
   source: eggnog
   specificity_rank: 2
   taxonomic_level: Proteobacteria

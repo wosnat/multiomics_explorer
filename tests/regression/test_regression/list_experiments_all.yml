@@ -8678,7 +8678,7 @@ rows:
   significant_down_count: 882
   significant_up_count: 866
   table_scope: all_detected_genes
-  table_scope_detail: Unfiltered DESeq2 output, 2,047 rows (authors^ custom MIT0604_*
+  table_scope_detail: Unfiltered DESeq2 output, 2,047 rows (authors’ custom MIT0604_*
     annotation bridged to KG genes by genome position; 32 genes our annotation does
     not call stay unresolved)
   time_point_count: 1
@@ -10520,7 +10520,7 @@ rows:
   significant_down_count: 4
   significant_up_count: 4
   table_scope: all_detected_genes
-  table_scope_detail: Every protein quantified with >= 2 peptides; the paper^s fold-change
+  table_scope_detail: Every protein quantified with >= 2 peptides; the paper’s fold-change
     cutoff (>1.6 or <0.6) is applied as logfc_threshold.
   time_point_count: 1
   time_point_growth_phases:
@@ -12887,7 +12887,7 @@ rows:
   significant_down_count: 1
   significant_up_count: 6
   table_scope: all_detected_genes
-  table_scope_detail: Every protein quantified with >= 2 peptides; the paper^s fold-change
+  table_scope_detail: Every protein quantified with >= 2 peptides; the paper’s fold-change
     cutoff (>1.6 or <0.6) is applied as logfc_threshold.
   time_point_count: 1
   time_point_growth_phases:
@@ -13593,7 +13593,7 @@ rows:
   significant_down_count: 1
   significant_up_count: 4
   table_scope: all_detected_genes
-  table_scope_detail: Every protein quantified with >= 2 peptides; the paper^s fold-change
+  table_scope_detail: Every protein quantified with >= 2 peptides; the paper’s fold-change
     cutoff (>1.6 or <0.6) is applied as logfc_threshold.
   time_point_count: 1
   time_point_growth_phases:
@@ -13997,9 +13997,10 @@ rows:
   data_caveats_reviewed_on: '2026-11-19'
   derived_metric_count: 0
   derived_metric_value_kinds: []
-  design_notes: Both arms sampled 8 h after bacterial inoculation, during the light
-    period. The control is axenic DSS-3 on glucose rather than DSS-3 alone without
-    carbon, so the contrast also includes the carbon-source difference (diatom exometabolites
+  design_notes: Both arms sampled 8 h after bacterial inoculation; the coculture was
+    in the light period, the light conditions of the glucose control are not given.
+    The control is axenic DSS-3 on glucose rather than DSS-3 alone without carbon,
+    so the contrast also includes the carbon-source difference (diatom exometabolites
     vs glucose); the authors chose it to give a baseline of actively growing cells.
     Table sign was control minus co-culture and is negated in the builder.
   distinct_gene_count: 4224
@@ -18046,8 +18047,8 @@ rows:
   table_scope: all_detected_genes
   table_scope_detail: All host probes on the array (WH7803); 232 BSV9_* Syn9 phage
     probes filtered out at CSV-generation time (no Gene nodes). adjusted_p_value is
-    wired ONLY on the terminal 4 h timepoint and is limma^s omnibus series-level FDR
-    (^this gene changed at some point in the series^), not a timepoint-specific test;
+    wired ONLY on the terminal 4 h timepoint and is limma’s omnibus series-level FDR
+    (’this gene changed at some point in the series’), not a timepoint-specific test;
     the other six timepoints carry log-ratios with null adjusted_p_value (decision
     D7(a)).
   time_point_count: 7
@@ -18755,8 +18756,8 @@ rows:
   table_scope: all_detected_genes
   table_scope_detail: All host probes on the array (WH8102); 232 BSV9_* Syn9 phage
     probes filtered out at CSV-generation time (no Gene nodes). adjusted_p_value is
-    wired ONLY on the terminal 4 h timepoint and is limma^s omnibus series-level FDR
-    (^this gene changed at some point in the series^), not a timepoint-specific test;
+    wired ONLY on the terminal 4 h timepoint and is limma’s omnibus series-level FDR
+    (’this gene changed at some point in the series’), not a timepoint-specific test;
     the other six timepoints carry log-ratios with null adjusted_p_value (decision
     D7(a)).
   time_point_count: 7
@@ -19560,8 +19561,8 @@ rows:
   table_scope: all_detected_genes
   table_scope_detail: All host probes on the array (WH8109); 232 BSV9_* Syn9 phage
     probes filtered out at CSV-generation time (no Gene nodes). adjusted_p_value is
-    wired ONLY on the terminal 4 h timepoint and is limma^s omnibus series-level FDR
-    (^this gene changed at some point in the series^), not a timepoint-specific test;
+    wired ONLY on the terminal 4 h timepoint and is limma’s omnibus series-level FDR
+    (’this gene changed at some point in the series’), not a timepoint-specific test;
     the other six timepoints carry log-ratios with null adjusted_p_value (decision
     D7(a)).
   time_point_count: 7

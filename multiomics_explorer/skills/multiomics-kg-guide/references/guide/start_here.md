@@ -135,7 +135,7 @@ The **literature index** — a recall-biased index of genes and KEGG pathways ea
 - KEGG pathway → discussing papers: `search_ontology(ontology='kegg')` carries `discussed_by_n_publications` per term (verbose: the DOI list).
 
 ### "I want raw Cypher."
-- `run_cypher(query="...")`. Read-only; writes blocked. Validate against `kg_schema` first; use it only when no typed tool fits. Apostrophes in stored names are carets (`^`) — `docs://guide/conventions`.
+- `run_cypher(query="...")`. Read-only; writes blocked. Validate against `kg_schema` first; use it only when no typed tool fits. Apostrophes in stored names are ’ (U+2019) — `docs://guide/conventions`.
 
 ---
 

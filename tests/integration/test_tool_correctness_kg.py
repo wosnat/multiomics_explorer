@@ -5,7 +5,7 @@ the original annotation JSONs. Tests are marked with @pytest.mark.kg and
 auto-skip if Neo4j is unavailable.
 
 Note: The KG build pipeline replaces reserved characters before loading:
-  ' (apostrophe) → ^ (caret)
+  ' (apostrophe) → ’ (U+2019)
   | (pipe) → , (comma)
 So product/description strings in the KG may differ from raw annotation JSONs.
 """

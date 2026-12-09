@@ -428,7 +428,7 @@ rows:
   id: go:0003730
   is_informative: true
   level: 5
-  name: mRNA 3^-UTR binding
+  name: mRNA 3’-UTR binding
   organism_count: 116
   score: 1.0881
   tree: null
@@ -1661,7 +1661,7 @@ rows:
   id: go:0035925
   is_informative: true
   level: 6
-  name: mRNA 3^-UTR AU-rich region binding
+  name: mRNA 3’-UTR AU-rich region binding
   organism_count: 3
   score: 0.8498
   tree: null
@@ -2021,7 +2021,7 @@ rows:
   id: go:0048027
   is_informative: true
   level: 5
-  name: mRNA 5^-UTR binding
+  name: mRNA 5’-UTR binding
   organism_count: 93
   score: 1.0881
   tree: null
@@ -2066,7 +2066,7 @@ rows:
   id: go:0050656
   is_informative: true
   level: 3
-  name: 3^-phosphoadenosine 5^-phosphosulfate binding
+  name: 3’-phosphoadenosine 5’-phosphosulfate binding
   organism_count: 75
   score: 0.9951
   tree: null

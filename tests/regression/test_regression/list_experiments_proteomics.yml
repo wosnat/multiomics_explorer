@@ -3170,7 +3170,7 @@ rows:
   significant_down_count: 4
   significant_up_count: 4
   table_scope: all_detected_genes
-  table_scope_detail: Every protein quantified with >= 2 peptides; the paper^s fold-change
+  table_scope_detail: Every protein quantified with >= 2 peptides; the paper’s fold-change
     cutoff (>1.6 or <0.6) is applied as logfc_threshold.
   time_point_count: 1
   time_point_growth_phases:
@@ -3226,7 +3226,7 @@ rows:
   significant_down_count: 1
   significant_up_count: 6
   table_scope: all_detected_genes
-  table_scope_detail: Every protein quantified with >= 2 peptides; the paper^s fold-change
+  table_scope_detail: Every protein quantified with >= 2 peptides; the paper’s fold-change
     cutoff (>1.6 or <0.6) is applied as logfc_threshold.
   time_point_count: 1
   time_point_growth_phases:
@@ -3575,7 +3575,7 @@ rows:
   significant_down_count: 1
   significant_up_count: 4
   table_scope: all_detected_genes
-  table_scope_detail: Every protein quantified with >= 2 peptides; the paper^s fold-change
+  table_scope_detail: Every protein quantified with >= 2 peptides; the paper’s fold-change
     cutoff (>1.6 or <0.6) is applied as logfc_threshold.
   time_point_count: 1
   time_point_growth_phases:

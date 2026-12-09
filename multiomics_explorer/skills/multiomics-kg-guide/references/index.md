@@ -3,7 +3,7 @@
 ## Guides
 
 - `docs://guide/concepts` — ~7002 tok — Read when an entity in a tool output is unfamiliar: what each node and…
-- `docs://guide/conventions` — ~7043 tok — Read when a cross-tool behaviour surprises you: envelopes, filters…
+- `docs://guide/conventions` — ~7029 tok — Read when a cross-tool behaviour surprises you: envelopes, filters…
 - `docs://guide/python_api` — ~4377 tok — Read before scripting: Python vs MCP, imports, the three return…
 - `docs://guide/start_here` — ~4017 tok — Read first: the tool families, a question-shape decision tree, and…
 
@@ -88,7 +88,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
 - `docs://tools/list_derived_metrics/full` — ~3368 tok
-- `docs://tools/list_experiments/full` — ~10955 tok
+- `docs://tools/list_experiments/full` — ~11056 tok
 - `docs://tools/list_filter_values/full` — ~7884 tok
 - `docs://tools/list_metabolite_assays/full` — ~3650 tok
 - `docs://tools/list_metabolites/full` — ~12440 tok
@@ -101,8 +101,8 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/ontology_term_details/full` — ~8755 tok
 - `docs://tools/pathway_enrichment/full` — ~14746 tok
 - `docs://tools/resolve_gene/full` — ~1717 tok
-- `docs://tools/run_cypher/full` — ~991 tok
-- `docs://tools/search_homolog_groups/full` — ~2231 tok
+- `docs://tools/run_cypher/full` — ~975 tok
+- `docs://tools/search_homolog_groups/full` — ~2236 tok
 - `docs://tools/search_ontology/full` — ~11310 tok
 
 ## Analysis

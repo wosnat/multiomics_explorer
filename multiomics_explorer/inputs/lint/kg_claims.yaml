@@ -800,3 +800,28 @@
   used_in:
     - multiomics_explorer/skills/multiomics-kg-guide/references/analysis/expression.md
   note: "KG 2026-12-02: asterisk-marked tables (8 papers) carry no adjusted_p_value; the tag names exactly those experiments"
+
+- id: apostrophe_stored_as_u2019
+  cypher: >
+    MATCH (g:Gene)
+    WITH sum(CASE WHEN g.product CONTAINS '5’-nucleotidase' THEN 1 ELSE 0 END) AS rsq,
+         sum(CASE WHEN g.product CONTAINS '5^-nucleotidase' THEN 1 ELSE 0 END) AS caret
+    RETURN rsq > 0 AS has_u2019, caret = 0 AS no_caret
+  expect: {has_u2019: true, no_caret: true}
+  quoted:
+    - '5’-nucleotidase'
+  used_in:
+    - multiomics_explorer/skills/multiomics-kg-guide/references/guide/conventions.md
+    - multiomics_explorer/inputs/tools/run_cypher.yaml
+  note: "the KG stores ' as ’ (U+2019); ^ was the encoding before the 2026-12-09 build"
+
+- id: control_light_phase_at_sampling
+  cypher: >
+    MATCH (e:Experiment {id: '10.1128/mSystems.00040-18_darkness_extended_darkness_natl2a_rnaseq_coculture'})
+    RETURN e.control CONTAINS 'Light phase at sampling: light at 36 h and 40 h' AS biller_light_phase
+  expect: {biller_light_phase: true}
+  quoted:
+    - 'Light phase at sampling'
+  used_in:
+    - multiomics_explorer/inputs/tools/list_experiments.yaml
+  note: "Experiment.control on light-regime / light–dark experiments ends with the control arm's light phase at each sampled time (74 experiments at the 2026-12-09 build)"

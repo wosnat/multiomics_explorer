@@ -253,7 +253,7 @@ results:
   metabolite_formula: C11H15N5O3S
   metabolite_id: kegg.compound:C00170
   metabolite_mass: 297.34
-  metabolite_name: 5^-Methylthioadenosine
+  metabolite_name: 5’-Methylthioadenosine
   metabolite_structure_kind: defined
   product: transmembrane component of ECF transporter energizing module
   reaction_id: null
@@ -592,7 +592,7 @@ top_metabolites:
   metabolism_rows: 0
   metabolite_id: kegg.compound:C00170
   multi_source_gene_count: 0
-  name: 5^-Methylthioadenosine
+  name: 5’-Methylthioadenosine
   reaction_count: 0
   tcdb_direct_rows: 0
   tcdb_family_rows: 1

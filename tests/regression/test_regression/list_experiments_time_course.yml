@@ -3240,8 +3240,8 @@ rows:
   table_scope: all_detected_genes
   table_scope_detail: All host probes on the array (WH7803); 232 BSV9_* Syn9 phage
     probes filtered out at CSV-generation time (no Gene nodes). adjusted_p_value is
-    wired ONLY on the terminal 4 h timepoint and is limma^s omnibus series-level FDR
-    (^this gene changed at some point in the series^), not a timepoint-specific test;
+    wired ONLY on the terminal 4 h timepoint and is limma’s omnibus series-level FDR
+    (’this gene changed at some point in the series’), not a timepoint-specific test;
     the other six timepoints carry log-ratios with null adjusted_p_value (decision
     D7(a)).
   time_point_count: 7
@@ -3353,8 +3353,8 @@ rows:
   table_scope: all_detected_genes
   table_scope_detail: All host probes on the array (WH8102); 232 BSV9_* Syn9 phage
     probes filtered out at CSV-generation time (no Gene nodes). adjusted_p_value is
-    wired ONLY on the terminal 4 h timepoint and is limma^s omnibus series-level FDR
-    (^this gene changed at some point in the series^), not a timepoint-specific test;
+    wired ONLY on the terminal 4 h timepoint and is limma’s omnibus series-level FDR
+    (’this gene changed at some point in the series’), not a timepoint-specific test;
     the other six timepoints carry log-ratios with null adjusted_p_value (decision
     D7(a)).
   time_point_count: 7
@@ -3536,8 +3536,8 @@ rows:
   table_scope: all_detected_genes
   table_scope_detail: All host probes on the array (WH8109); 232 BSV9_* Syn9 phage
     probes filtered out at CSV-generation time (no Gene nodes). adjusted_p_value is
-    wired ONLY on the terminal 4 h timepoint and is limma^s omnibus series-level FDR
-    (^this gene changed at some point in the series^), not a timepoint-specific test;
+    wired ONLY on the terminal 4 h timepoint and is limma’s omnibus series-level FDR
+    (’this gene changed at some point in the series’), not a timepoint-specific test;
     the other six timepoints carry log-ratios with null adjusted_p_value (decision
     D7(a)).
   time_point_count: 7
