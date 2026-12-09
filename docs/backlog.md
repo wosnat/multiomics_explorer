@@ -16,6 +16,7 @@ Empty.
 | # | Item | Size | Origin |
 |---|---|---|---|
 | 2d.16 | `pytest -m kg tests/integration/ tests/regression/` in one process ran the machine out of memory (~40% in, 31 GB box) on 2026-11-30 — other jobs were likely running on the box at the time, so it may not be ours. First re-run it on a quiet machine and watch RSS; only if it still climbs, find the leak / split the run (e.g. per-directory, or `pytest-xdist` with a worker cap) so the release preflight can run it. Workaround that passed 2026-11-30: one `pytest <file> -m kg` process per integration file. | S | hli re-check fix 2026-11-30 |
+| 2g.3 | Unit tests that open a real Neo4j connection: with the KG down (2026-12-09), 31 tests in `tests/unit` failed with `ConnectionRefusedError` and the suite took 23 min instead of ~70 s — e.g. `test_query_builders.py::TestClusterEnrichmentBuilderInformativeOnly`, `test_api_functions.py::TestEnrichmentKeggModule` (cluster-enrichment paths). Find where they reach `GraphConnection()` (likely an organism / cluster lookup with `conn=None` defaulting to a live connection) and mock it; add a guard that fails any unit test opening a socket. | S | KG-down unit run 2026-12-09 |
 | 2d.12 | Lint: extend `LINT_PATTERN` to catch internal review/backlog ids (`llm-review`, `carried-over`, `backlog 2b.x`) in rendered docs and public docstrings; private comments in api/functions.py and tools.py carry them today, so scope the scan or move them first. | S | de_table_qc code review 2026-11-25 |
 
 ## 3. Larger — needs a spec / design
