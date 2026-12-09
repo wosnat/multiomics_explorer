@@ -289,8 +289,10 @@ tool call.
 
 ### Anchors that aren't measurement
 
-- **`DataSource`** — metadata about ingestion pipelines. Rarely surfaced
-  through tools.
+- **`DataSource`** — one node per source database (Cyanorak, eggNOG,
+  CAZy, ChEBI, …) with version, scope and how to cite it (`citations`,
+  `dois`). No tool returns them; read via `run_cypher`
+  (`MATCH (d:DataSource) RETURN d.name, d.version, d.dois`).
 - **`Schema_info`** (1 node) — release identity: version, `built_at`,
   counts, `controlled_vocabularies_hash`. Read via `kg_release_info`.
 - **`ControlledVocabulary`** — one node per closed value set the tools

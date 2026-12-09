@@ -101,6 +101,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
   - Apostrophes in all text are stored as ’ (U+2019) instead of `^`; a `^` left in the graph is a real caret.
   - `contributing_sources` lists `ncbi` only for genes with an NCBI record and `eggnog` only for genes with an eggNOG hit.
   - Expasy ENZYME 2026-12 (98 new EC numbers; 1.2.8.1 now on 10 pyruvate:flavodoxin oxidoreductase genes).
+  - Each source database (`DataSource` node) says how to cite it, with DOIs; read them with `run_cypher` (`docs://guide/concepts`).
   - Publication "discusses" edges re-extracted; InterPro 111.0 re-scan; reference refresh (2026-11-11); corrections to several papers' experiment metadata.
 
 ### Fixed
