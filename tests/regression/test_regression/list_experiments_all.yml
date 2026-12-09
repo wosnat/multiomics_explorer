@@ -8589,12 +8589,12 @@ rows:
   design_notes: Untreated parallel exponential cultures are the control; methods do
     not state their harvest time relative to the UV shock plus 1h recovery (1h post-shock),
     so matched is assumed from the parallel design.
-  distinct_gene_count: 2003
+  distinct_gene_count: 2015
   experiment_id: 10.1016/j.cell.2022.12.006_uv_dna_damage_mit0604
   experiment_name: MIT0604 UV shock vs untreated control (RNA-seq)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 2003
+  gene_count: 2015
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -8604,8 +8604,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus MIT0604
   publication_doi: 10.1016/j.cell.2022.12.006
-  significant_down_count: 429
-  significant_up_count: 439
+  significant_down_count: 434
+  significant_up_count: 441
   table_scope: all_detected_genes
   table_scope_detail: Unfiltered DESeq2 output, 2,047 rows
   time_point_count: 1
@@ -8618,11 +8618,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '429'
+  - '434'
   time_point_significant_up:
-  - '439'
+  - '441'
   time_point_totals:
-  - '2003'
+  - '2015'
   treatment_type:
   - light
 - authors:
@@ -8660,12 +8660,12 @@ rows:
   design_notes: Untreated parallel exponential cultures are the control; methods do
     not state their harvest time relative to the 2h mitomycin C exposure (timepoint
     2h), so matched is assumed from the parallel design.
-  distinct_gene_count: 2003
+  distinct_gene_count: 2015
   experiment_id: 10.1016/j.cell.2022.12.006_mmc_dna_damage_mit0604
   experiment_name: MIT0604 mitomycin C DNA-damage induction vs untreated control (RNA-seq)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 2003
+  gene_count: 2015
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -8675,11 +8675,12 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus MIT0604
   publication_doi: 10.1016/j.cell.2022.12.006
-  significant_down_count: 871
-  significant_up_count: 861
+  significant_down_count: 882
+  significant_up_count: 866
   table_scope: all_detected_genes
   table_scope_detail: Unfiltered DESeq2 output, 2,047 rows (authors^ custom MIT0604_*
-    annotation bridged to Cyanorak ids via prefix id_translation)
+    annotation bridged to KG genes by genome position; 32 genes our annotation does
+    not call stay unresolved)
   time_point_count: 1
   time_point_growth_phases:
   - acute_stress
@@ -8690,11 +8691,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '871'
+  - '882'
   time_point_significant_up:
-  - '861'
+  - '866'
   time_point_totals:
-  - '2003'
+  - '2015'
   treatment_type:
   - chemical
 - authors:
@@ -8732,13 +8733,13 @@ rows:
   design_notes: 'Treatment-vs-treatment contrast: mitomycin C arm (2h exposure) vs
     UV arm (1h post-shock); both are parallel exponential cultures of the same nine-culture
     experiment, harvest times not stated, matched assumed.'
-  distinct_gene_count: 2003
+  distinct_gene_count: 2015
   experiment_id: 10.1016/j.cell.2022.12.006_mmc_vs_uv_mit0604
   experiment_name: MIT0604 mitomycin C vs UV shock (treatment-vs-treatment contrast,
     RNA-seq)
   fold_change_provenance: []
   fold_change_type: log2
-  gene_count: 2003
+  gene_count: 2015
   growth_phases:
   - acute_stress
   is_time_course: single_time_point
@@ -8748,8 +8749,8 @@ rows:
   omics_type: RNASEQ
   organism_name: Prochlorococcus MIT0604
   publication_doi: 10.1016/j.cell.2022.12.006
-  significant_down_count: 846
-  significant_up_count: 865
+  significant_down_count: 858
+  significant_up_count: 871
   table_scope: all_detected_genes
   table_scope_detail: Unfiltered DESeq2 output, 2,047 rows
   time_point_count: 1
@@ -8762,11 +8763,11 @@ rows:
   time_point_orders:
   - '1'
   time_point_significant_down:
-  - '846'
+  - '858'
   time_point_significant_up:
-  - '865'
+  - '871'
   time_point_totals:
-  - '2003'
+  - '2015'
   treatment_type:
   - chemical
 - authors:

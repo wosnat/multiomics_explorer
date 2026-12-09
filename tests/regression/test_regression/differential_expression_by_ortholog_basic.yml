@@ -819,10 +819,10 @@ rows:
   genes_with_expression: 1
   group_id: cyanorak:CK_00000570
   growth_phase: acute_stress
-  not_significant: 0
+  not_significant: 1
   organism_name: Prochlorococcus MIT0604
   significant_down: 0
-  significant_up: 1
+  significant_up: 0
   timepoint: 1h post-shock
   timepoint_hours: 1.0
   timepoint_order: 1
