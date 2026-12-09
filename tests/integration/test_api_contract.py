@@ -1827,7 +1827,8 @@ class TestKGReleaseInfoDataSourcesLive:
 
     def test_entry_shape(self, conn):
         for d in self._sources(conn):
-            assert set(d) == {"source", "name", "version", "scope", "url", "dois"}
+            assert set(d) == {"source", "name", "version", "scope", "url", "dois",
+                              "citations"}
             assert not d["source"].startswith("data_source:")
             assert d["version"] != ""  # '' mapped to None
 
@@ -1835,6 +1836,11 @@ class TestKGReleaseInfoDataSourcesLive:
         for d in self._sources(conn):
             assert isinstance(d["dois"], list) and len(d["dois"]) >= 1, d["source"]
             assert d["url"], d["source"]
+
+    def test_citations_parallel_to_dois(self, conn):
+        for d in self._sources(conn):
+            assert len(d["citations"]) == len(d["dois"]), d["source"]
+            assert all(c for c in d["citations"]), d["source"]
 
     def test_sorted_by_source(self, conn):
         keys = [d["source"] for d in self._sources(conn)]

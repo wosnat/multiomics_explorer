@@ -15339,20 +15339,30 @@ def _evaluate_version_compat(explorer_version: str, kg_min: str | None) -> dict:
 _DATA_SOURCE_PREFIX = "data_source:"
 
 
-def _map_data_sources(raw: list[dict] | None) -> list[dict]:
-    """Map raw DataSource rows to the public `data_sources` entries."""
+def _map_data_sources(
+    raw: list[dict] | None, kegg_release: str | None = None,
+) -> list[dict]:
+    """Map raw DataSource rows to the public `data_sources` entries.
+
+    KEGG without a stamped version takes `kegg_release` (the per-database
+    release dates on Schema_info) as its version.
+    """
     out: list[dict] = []
     for d in raw or []:
         sid = d.get("id") or ""
         if sid.startswith(_DATA_SOURCE_PREFIX):
             sid = sid[len(_DATA_SOURCE_PREFIX):]
+        version = d.get("version") or None
+        if version is None and sid == "kegg":
+            version = kegg_release or None
         out.append({
             "source": sid,
             "name": d.get("name"),
-            "version": d.get("version") or None,
+            "version": version,
             "scope": d.get("scope"),
             "url": d.get("url"),
             "dois": list(d.get("dois") or []),
+            "citations": list(d.get("citations") or []),
         })
     return out
 
@@ -15387,8 +15397,10 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
     matches `Gene.contributing_sources` and annotation-row `sources` values,
     e.g. 'cyanorak', 'eggnog', 'kegg'), `name` (display name), `version`
     (str | None: the release the KG ingested; None when the KG records no
-    version — cite the KG release / `built_at` instead), `scope`, `url`
-    and `dois` (list[str], the papers to cite; may be []).
+    version — cite the KG release / `built_at` instead; KEGG falls back to
+    `kg.kegg_release`, its per-database release dates), `scope`, `url`,
+    `dois` (list[str], the papers to cite; may be []) and `citations`
+    (list[str], the reference text for each DOI, same order; may be []).
     """
     conn = _default_conn(conn)
     cypher, params = build_kg_release_info()
@@ -15406,7 +15418,10 @@ def kg_release_info(*, conn: GraphConnection | None = None) -> dict:
     rel_types = set(row.get("rel_types") or [])
 
     explorer_version = _get_explorer_version()
-    data_sources = _map_data_sources(row.get("data_sources"))
+    data_sources = _map_data_sources(
+        row.get("data_sources"),
+        kegg_release=(schema_info or {}).get("kegg_release"),
+    )
 
     # No Schema_info node -> verdict='unknown', short-circuit
     if schema_info is None:

@@ -10530,7 +10530,7 @@ class TestKGReleaseInfoDataSourcesWrapper:
     def test_data_source_info_fields(self):
         from multiomics_explorer.mcp_server.tools import DataSourceInfo
         assert set(DataSourceInfo.model_fields) == {
-            "source", "name", "version", "scope", "url", "dois"}
+            "source", "name", "version", "scope", "url", "dois", "citations"}
 
     def test_response_validates_with_data_sources(self):
         from multiomics_explorer.mcp_server.tools import (
@@ -10544,6 +10544,7 @@ class TestKGReleaseInfoDataSourcesWrapper:
         assert response.data_sources[0].source == "cyanorak"
         assert response.data_sources[0].dois == ["10.1093/nar/gkaa958"]
         assert response.data_sources[1].version is None
+        assert response.data_sources[0].citations == []
 
     def test_source_without_name_validates(self):
         from multiomics_explorer.mcp_server.tools import KGReleaseInfoResponse

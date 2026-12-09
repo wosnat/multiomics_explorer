@@ -1983,10 +1983,11 @@ class DataSourceInfo(BaseModel):
     """One source database the KG was built from — version + DOIs to cite."""
     source: str = Field(description="Source key (e.g. 'cyanorak'); matches Gene.contributing_sources and annotation-row `sources` values.")
     name: str | None = Field(default=None, description="Display name (e.g. 'EggNOG-mapper').")
-    version: str | None = Field(default=None, description="Version the KG used (e.g. 'eggNOG 5.0.2 (eggNOG-mapper 2.1.13)'); null when the KG records none.")
+    version: str | None = Field(default=None, description="Version the KG used (e.g. 'eggNOG 5.0.2 (eggNOG-mapper 2.1.13)'); KEGG gives its release dates (as kg.kegg_release); null when the KG records none.")
     scope: str | None = Field(default=None, description="'global' (reference database), 'gene_level' (per-gene tool or annotation) or 'organism_restricted' (covers some organisms only, e.g. Cyanorak).")
     url: str | None = Field(default=None, description="Citation or home page URL (e.g. 'https://www.kegg.jp/kegg/kegg1.html').")
     dois: list[str] = Field(default_factory=list, description="DOIs to cite (e.g. ['10.1093/nar/gkaa958']).")
+    citations: list[str] = Field(default_factory=list, description="Reference text for each DOI, same order (e.g. 'Garczarek L et al. 2021. Cyanorak v2.1: … Nucleic Acids Research 49:D667-D676.').")
 
 
 class KGIdentity(BaseModel):

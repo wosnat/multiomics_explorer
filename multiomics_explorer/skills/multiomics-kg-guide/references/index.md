@@ -34,7 +34,7 @@
 - `docs://tools/genes_by_ontology` — ~1583 tok
 - `docs://tools/genes_in_cluster` — ~773 tok
 - `docs://tools/kegg_module_completeness` — ~1202 tok
-- `docs://tools/kg_release_info` — ~740 tok
+- `docs://tools/kg_release_info` — ~795 tok
 - `docs://tools/kg_schema` — ~623 tok
 - `docs://tools/list_clustering_analyses` — ~992 tok
 - `docs://tools/list_derived_metrics` — ~1501 tok
@@ -84,7 +84,7 @@ Append /full for the complete page — all worked examples + full response forma
 - `docs://tools/genes_by_ontology/full` — ~14913 tok
 - `docs://tools/genes_in_cluster/full` — ~1967 tok
 - `docs://tools/kegg_module_completeness/full` — ~5783 tok
-- `docs://tools/kg_release_info/full` — ~2599 tok
+- `docs://tools/kg_release_info/full` — ~2688 tok
 - `docs://tools/kg_schema/full` — ~2201 tok
 - `docs://tools/list_clustering_analyses/full` — ~2401 tok
 - `docs://tools/list_derived_metrics/full` — ~3368 tok
@@ -107,7 +107,7 @@ Append /full for the complete page — all worked examples + full response forma
 
 ## Analysis
 
-- `docs://analysis/annotation_evidence` — ~8163 tok — Read before trusting, filtering or ranking gene→term annotations…
+- `docs://analysis/annotation_evidence` — ~8543 tok — Read before trusting, filtering or ranking gene→term annotations…
 - `docs://analysis/derived_metrics` — ~2778 tok — Read for non-DE gene evidence (rhythmicity, amplitudes, classes)…
 - `docs://analysis/enrichment` — ~9466 tok — Read before any enrichment tool (pathway, gene-set, cluster): building…
 - `docs://analysis/expression` — ~6052 tok — Read for DE questions: the DE tool family, plus response_matrix /…

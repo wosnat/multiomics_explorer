@@ -11257,9 +11257,9 @@ class TestBuildKGReleaseInfoDataSources:
         for field in ("d.id", "d.name", "d.version", "d.scope", "d.url"):
             assert field in cypher
 
-    def test_data_sources_omits_citations(self):
+    def test_data_sources_citations_coalesced(self):
         cypher = self._cypher()
-        assert "citations" not in cypher
+        assert "citations: coalesce(d.citations, [])" in cypher
 
 
 # ===========================================================================

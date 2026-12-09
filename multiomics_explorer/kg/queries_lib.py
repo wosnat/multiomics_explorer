@@ -14192,7 +14192,7 @@ def build_kg_release_info() -> tuple[str, dict]:
 
     RETURN columns: ``schema_info`` (map or null), ``labels``,
     ``rel_types``, ``data_sources``. ``data_sources`` is one map per
-    DataSource node (id, name, version, scope, url, dois), ordered by
+    DataSource node (id, name, version, scope, url, dois, citations), ordered by
     ``d.id``; it is ``[]`` on a KG without DataSource nodes (the OPTIONAL
     MATCH yields a single null that the CASE drops from the collect).
 
@@ -14211,7 +14211,8 @@ CALL { OPTIONAL MATCH (d:DataSource)
        WITH d ORDER BY d.id
        RETURN collect(CASE WHEN d IS NULL THEN null ELSE {
          id: d.id, name: d.name, version: d.version, scope: d.scope,
-         url: d.url, dois: coalesce(d.dois, [])
+         url: d.url, dois: coalesce(d.dois, []),
+         citations: coalesce(d.citations, [])
        } END) AS data_sources }
 RETURN schema_info, labels, rel_types, data_sources"""
     return cypher.strip(), {}

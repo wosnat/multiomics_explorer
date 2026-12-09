@@ -114,7 +114,8 @@ kg_release_info → kg_schema (verify compat, then introspect schema)
 kg_release_info → any analysis tool (if verdict != 'ok', surface warning before running real analysis)
 kg_release_info (controlled_vocabularies_hash assert failed) → list_filter_values(filter_type=...) for the live value set instead of any quoted list
 kg_release_info → kg.go_transport_excluded_targets / kg.tcdb_substrate_excluded_targets → read before interpreting an empty `go_transport` / `transport` answer from genes_by_metabolite / metabolites_by_gene
-gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version and DOIs to cite for each source the results came from
+gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version, DOIs and reference text to cite for each source the results came from
+ontology-based result (genes_by_ontology, pathway_enrichment, …) → docs://analysis/annotation_evidence (which sources define the terms and which put genes on them) → kg_release_info().data_sources
 ```
 
 ## Common mistakes
@@ -154,7 +155,7 @@ Citing a source database by name only, or by a version guessed from memory
 ```
 
 ```correction
-Look the source up in `data_sources` (its `source` key is the same value as `contributing_sources` and the verbose row `sources`) and cite its `dois` with its `version`. `version` is null for sources that record none: for KEGG the release dates are in `kg.kegg_release`; otherwise cite the KG release (`kg.version`) and its `built_at` as the retrieval point.
+Look the source up in `data_sources` (its `source` key is the same value as `contributing_sources` and the verbose row `sources`) and cite its `citations` (reference text, one per DOI) with its `version`. An ontology key (`ec`, `tcdb`) is not a source key: docs://analysis/annotation_evidence maps each ontology to its sources. KEGG's `version` is its release dates (as `kg.kegg_release`); where `version` is null, cite the KG release (`kg.version`) and its `built_at` as the retrieval point.
 ```
 
 ## Package import equivalent

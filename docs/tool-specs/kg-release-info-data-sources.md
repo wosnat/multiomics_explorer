@@ -18,8 +18,7 @@ list there, keyed so it joins to the provenance keys other tools return
 - A separate `list_data_sources` tool (17 small, build-stable rows; one more
   call and doc page for no new capability).
 - Per-row citations on annotation tools (join on `source` instead).
-- The full citation text (`DataSource.citations`): a DOI is the citation key;
-  the text stays reachable via `run_cypher` (`docs://guide/concepts`).
+- (Moved in scope after spock C1/E1: `citations` is returned, see below.)
 
 ## Status / Prerequisites
 
@@ -78,6 +77,15 @@ present.
 | `scope` | str \| None | `global` (reference database), `gene_level` (per-gene tool or annotation), `organism_restricted` (covers some organisms only, e.g. Cyanorak) |
 | `url` | str \| None | Citation or home page URL |
 | `dois` | list[str] | DOIs to cite (e.g. `['10.1093/nar/gkaa958']`) |
+| `citations` | list[str] | Reference text, one per DOI in the same order (spock C1/E1; verified 17/17 parallel on KG alpha.10) |
+
+**KEGG version (spock C1/E2).** KEGG's DataSource records no version; when
+`version` is null and `kg.kegg_release` is stamped, the KEGG entry takes it.
+A version the KG stamps later wins.
+
+**Ontology → source (spock C1/E3).** Docs only: a table in
+`docs://analysis/annotation_evidence` maps each ontology to the source of its
+terms and the sources on its gene edges.
 
 Size: ~3.4k characters for 17 sources. No params, no verbose split (the tool
 takes no arguments and is served from the lifespan cache).
@@ -94,7 +102,8 @@ CALL { OPTIONAL MATCH (d:DataSource)
        WITH d ORDER BY d.id
        RETURN collect(CASE WHEN d IS NULL THEN null ELSE {
          id: d.id, name: d.name, version: d.version, scope: d.scope,
-         url: d.url, dois: coalesce(d.dois, [])
+         url: d.url, dois: coalesce(d.dois, []),
+         citations: coalesce(d.citations, [])
        } END) AS data_sources }
 RETURN schema_info, labels, rel_types, data_sources
 ```

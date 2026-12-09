@@ -79,3 +79,6 @@
 
 - tokens: [that_id, cluster_membership_exp1]
   reason: placeholders in prose examples.
+
+- tokens: [expasy_enzyme, ncbi_taxonomy]
+  reason: kg_release_info data_sources `source` keys (DataSource ids) that no gene or edge `sources` value carries.

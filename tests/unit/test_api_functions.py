@@ -14647,7 +14647,8 @@ class TestKGReleaseInfoDataSources:
     _RAW = [
         {"id": "data_source:cyanorak", "name": "Cyanorak", "version": "2.1",
          "scope": "organism_restricted", "url": "https://cyanorak.sb-roscoff.fr",
-         "dois": ["10.1093/nar/gkaa958"]},
+         "dois": ["10.1093/nar/gkaa958"],
+         "citations": ["Garczarek L et al. 2021. Cyanorak v2.1. NAR 49:D667-D676."]},
         {"id": "data_source:eggnog", "name": "EggNOG-mapper",
          "version": "eggNOG 5.0.2 (eggNOG-mapper 2.1.13)", "scope": "gene_level",
          "url": "http://eggnog-mapper.embl.de",
@@ -14706,7 +14707,37 @@ class TestKGReleaseInfoDataSources:
         from multiomics_explorer.api.functions import kg_release_info
         report = kg_release_info(conn=self._conn())
         for d in report["data_sources"]:
-            assert set(d) == {"source", "name", "version", "scope", "url", "dois"}
+            assert set(d) == {"source", "name", "version", "scope", "url", "dois",
+                              "citations"}
+
+    def test_citations_passthrough(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        assert report["data_sources"][0]["citations"] == [
+            "Garczarek L et al. 2021. Cyanorak v2.1. NAR 49:D667-D676."]
+
+    def test_missing_citations_yields_empty_list(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        report = kg_release_info(conn=self._conn())
+        assert report["data_sources"][1]["citations"] == []
+
+    def test_kegg_version_falls_back_to_kegg_release(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        si = TestKGReleaseInfo()._ok_schema_info()
+        si["kegg_release"] = "pathway 2026-11-18, ko 2026-11-18"
+        report = kg_release_info(conn=self._conn(schema_info=si))
+        by_src = {d["source"]: d for d in report["data_sources"]}
+        assert by_src["kegg"]["version"] == "pathway 2026-11-18, ko 2026-11-18"
+        assert by_src["cyanorak"]["version"] == "2.1"
+
+    def test_kegg_stamped_version_wins_over_kegg_release(self):
+        from multiomics_explorer.api.functions import kg_release_info
+        si = TestKGReleaseInfo()._ok_schema_info()
+        si["kegg_release"] = "pathway 2026-11-18"
+        raw = [dict(d) for d in self._RAW]
+        raw[2]["version"] = "Release 116.0"
+        report = kg_release_info(conn=self._conn(schema_info=si, data_sources=raw))
+        assert report["data_sources"][2]["version"] == "Release 116.0"
 
     def test_entry_values_passthrough(self):
         from multiomics_explorer.api.functions import kg_release_info

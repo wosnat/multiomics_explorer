@@ -159,6 +159,35 @@ edge to have its own trust facts.
 
 ---
 
+## Which sources to cite for an ontology
+
+An ontology key is not a source key. A result built on an ontology rests on two
+kinds of source: the one that defines the terms, and the ones that put genes on
+them (the gene edge's `sources`). Cite both from `kg_release_info().data_sources`
+(`version`, `dois`, `citations`), looking each up by its `source` key.
+
+| Ontology | Terms from | Genes put on terms by (edge `sources`) |
+|---|---|---|
+| `go_bp`, `go_mf`, `go_cc` | `go` | `eggnog`, `cyanorak`, `interproscan`, `ncbi`, `uniprot` |
+| `ec` | `expasy_enzyme` | `eggnog`, `uniprot`, `interproscan`, `cyanorak` |
+| `kegg`, `brite`, `kegg_module` | `kegg` | `eggnog` (KOs) |
+| `cog_category` | `eggnog` | `eggnog` |
+| `cyanorak_role` | `cyanorak` | `cyanorak` |
+| `tigr_role` | `cyanorak`, `interproscan` (NCBIfam) | `cyanorak`, `interproscan` |
+| `pfam` | `pfam` | `interproscan`, `eggnog`, `cyanorak`, `uniprot` |
+| `interpro`, `ncbifam` | `interproscan` | `interproscan` |
+| `tcdb` | `tcdb_diamond` | `tcdb_diamond`, `eggnog` |
+| `cazy` | `cazy` | `eggnog`, `interproscan` |
+| `merops` | `merops_diamond` | `merops_diamond` |
+| `subcellular_localization` | `psortb` | `psortb` (edges carry no `sources`) |
+| `signal_peptide_type` | `signalp` | `signalp` (edges carry no `sources`) |
+
+To cite only the sources a result actually used, read the edge `sources` on its
+rows (`verbose=True`) or the `by_sources` rollup. Chemistry results also rest on
+`chebi` and `metanetx` (metabolite identity) and `kegg` (reactions).
+
+---
+
 ## One edge per (gene, term)
 
 A hierarchical ontology lets one gene reach the same ancestor term through

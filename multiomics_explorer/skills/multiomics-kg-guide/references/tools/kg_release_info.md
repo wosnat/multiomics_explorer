@@ -60,6 +60,7 @@ It is a warn, never worse. The hash covers the vocabulary VALUE SETS (ids, value
 - kg_release_info → any analysis tool (if verdict != 'ok', surface warning before running real analysis)
 - kg_release_info (controlled_vocabularies_hash assert failed) → list_filter_values(filter_type=...) for the live value set instead of any quoted list
 - kg_release_info → kg.go_transport_excluded_targets / kg.tcdb_substrate_excluded_targets → read before interpreting an empty `go_transport` / `transport` answer from genes_by_metabolite / metabolites_by_gene
-- gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version and DOIs to cite for each source the results came from
+- gene_overview / gene_details (contributing_sources) or gene_ontology_terms(verbose=True) (row sources) → kg_release_info().data_sources — version, DOIs and reference text to cite for each source the results came from
+- ontology-based result (genes_by_ontology, pathway_enrichment, …) → docs://analysis/annotation_evidence (which sources define the terms and which put genes on them) → kg_release_info().data_sources
 
 Full reference (all examples, full response format, verbose fields): `docs://tools/kg_release_info/full`
