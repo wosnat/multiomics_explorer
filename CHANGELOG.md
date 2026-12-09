@@ -107,6 +107,7 @@ Upgrading from alpha.6: read **Breaking** (a locus tag from another organism now
 - **`genes_by_ontology` ran out of memory on large terms**: a detail page on a term with several thousand genes failed even with a small `limit`. Trust rollups are also about 50× faster (GO BP level 3, one organism: 8–16 s → under a second). `pathway_enrichment` and `cluster_enrichment` get the same fixes.
 - **Trust filters were skipped on Pfam `term_ids`** in `genes_by_ontology` and Pfam enrichment: with a Pfam (not clan) term and e.g. `evidence=['curated']`, every annotated gene came back.
 - **`list_organisms` counted a phantom organism when nothing matched**: `by_measurement_capability` read `no_metabolomics: 1` on an empty match; it now reads 0.
+- **`to_dataframe(list_experiments(...))` dropped time points** when the first experiment was not a time course (most Synechococcus calls): `timepoints` was dropped with a warning instead of being unwound into one row per experiment × time point. It now unwinds whenever any row has time points.
 - **`by_*` rollups keep a stable order**: entries with equal counts are ordered by value, so their order no longer shifts between KG builds.
 
 ## [0.1.0-alpha.6] - 2026-11-01

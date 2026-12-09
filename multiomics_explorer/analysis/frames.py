@@ -230,7 +230,7 @@ def analyses_to_dataframe(result: dict) -> pd.DataFrame:
     return _flatten_columns(df)
 
 
-# Dispatch table — maps a key present in ``result["results"][0]`` to the
+# Dispatch table — maps a key present in any ``result["results"]`` row to the
 # dedicated converter. Order matters only when keys could collide
 # (currently none do).
 _DISPATCH_BY_KEY: dict[str, Any] = {
@@ -290,9 +290,10 @@ def to_dataframe(result: dict[str, Any]) -> pd.DataFrame:
 def _to_dataframe(result: dict[str, Any]) -> pd.DataFrame:
     rows = result["results"]
     if rows and isinstance(rows[0], dict):
-        first_keys = rows[0].keys()
+        # Any row, not just the first: compact rows omit not-applicable
+        # keys (e.g. `timepoints` on non-time-course experiments).
         for key, dispatched_fn in _DISPATCH_BY_KEY.items():
-            if key in first_keys:
+            if any(isinstance(r, dict) and key in r for r in rows):
                 return dispatched_fn(result)
 
     df = pd.DataFrame(rows)

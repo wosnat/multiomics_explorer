@@ -339,6 +339,22 @@ class TestToDataFrameWarnings:
         assert any(c.startswith("tp_") for c in df.columns)
         assert "timepoints" not in df.columns
 
+    def test_timepoints_dispatch_when_first_row_lacks_key(self):
+        """Compact list_experiments rows omit `timepoints` on non-time-course
+        experiments, so the dispatch key may appear only in a later row
+        (spock hli_non_med4, Synechococcus: 7 of 97 rows). Dispatch must
+        still unwind it, not drop the column with a warning."""
+        result = {**_EXPERIMENTS_RESULT,
+                  "results": list(reversed(_EXPERIMENTS_RESULT["results"]))}
+        assert "timepoints" not in result["results"][0]
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            df = to_dataframe(result)
+        assert not [w for w in caught if issubclass(w.category, UserWarning)]
+        assert "timepoints" not in df.columns
+        assert df["timepoint"].dropna().tolist() == ["T0", "T1"]
+        assert df.shape[0] == 3
+
     def test_unknown_nested_generic_warning(self):
         result = {
             "results": [
